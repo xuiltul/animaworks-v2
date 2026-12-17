@@ -204,8 +204,10 @@ async fn sync(c: &Value, apply: bool, renew: bool) -> Result<()> {
             std::env::var("AW_V2_ZOOM_ACCESS")?
         },
     };
-    let files = api.files().await?;
+    let files = api.files().await.context("note listing")?;
     let mut changed = 0;
+    let mut deferred = 0;
+    let mut received = 0;
 
     for file in &files {
         let id = field(file, "file_id")?;
@@ -226,7 +228,31 @@ async fn sync(c: &Value, apply: bool, renew: bool) -> Result<()> {
         let mut url = reqwest::Url::parse("https://api.zoom.us/v2/my_notes/notes")?;
         url.path_segments_mut().unwrap().push(id).push("content");
         url.query_pairs_mut().append_pair("include", "transcript");
-        let content = api.get(url).await?;
+        let content = match api.get(url).await {
+            Ok(v) => v,
+            Err(e)
+                if matches!(
+                    e.to_string().as_str(),
+                    "provider HTTP 400" | "provider HTTP 404"
+                ) =>
+            {
+                deferred += 1;
+                // Do not turn a provider failure into a permanent skip.
+                if apply && previous["error"] != e.to_string() {
+                    let mut item = if previous.is_object() {
+                        previous.clone()
+                    } else {
+                        json!({})
+                    };
+                    item["error"] = json!(e.to_string());
+                    ledger[id] = item;
+                    atomic(&state, &serde_json::to_vec(&ledger)?)?;
+                }
+                continue;
+            }
+            Err(e) => return Err(e.context("note content")),
+        };
+
         ensure!(
             content.is_object()
                 && [
@@ -239,6 +265,7 @@ async fn sync(c: &Value, apply: bool, renew: bool) -> Result<()> {
                 .any(|k| content.get(k).is_some()),
             "missing note"
         );
+        received += 1;
         let sig = signature(&content);
         if sig[1] == 0 && sig[2] == 0 && sig[3] == 0 {
             continue;
@@ -296,6 +323,13 @@ async fn sync(c: &Value, apply: bool, renew: bool) -> Result<()> {
         }
         changed += 1;
     }
+    if deferred > 0 {
+        println!("content_pending={deferred} content_received={received}");
+    }
+    ensure!(
+        deferred == 0 || received > 0,
+        "all requested note bodies unavailable"
+    );
     println!(
         "Canvas 上のファイル {} 件を検出\n新規/更新 {changed} 件 / 変更なし {} 件",
         files.len(),
