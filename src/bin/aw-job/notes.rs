@@ -590,7 +590,95 @@ async fn sync(c: &Value, apply: bool, renew: bool) -> Result<()> {
     );
     Ok(())
 }
+// This audit must never construct the API client or rotate credentials.
+fn verify_saved(c: &Value) -> Result<usize> {
+    use sha2::{Digest, Sha256};
+    let pin = field(c, "recover_sha256")?;
+    ensure!(
+        pin.len() == 64 && pin.bytes().all(|x| x.is_ascii_hexdigit()),
+        "invalid recovery pin"
+    );
+    let ledger = audit::load(&path(c, "state")?)?;
+    let (id, entry) = ledger
+        .as_object()
+        .context("invalid ledger")?
+        .iter()
+        .find(|(k, _)| format!("{:x}", Sha256::digest(k.as_bytes())) == pin)
+        .context("missing recovery entry")?;
+    let meta = &entry["canvas"];
+    ensure!(
+        entry["skip"] != true
+            && entry["error"].is_null()
+            && meta["http"] == 200
+            && meta["empty"] == false,
+        "recovery pending"
+    );
+    let root = path(c, "root")?.canonicalize()?;
+    let file = path(entry, "path")?;
+    ensure!(
+        file.starts_with(&root) && file.canonicalize()? == file && file.is_file(),
+        "invalid saved path"
+    );
+    let mut existing = BTreeMap::new();
+    index(&root, &mut existing, 0)?;
+    ensure!(existing.get(id) == Some(&file), "saved identity mismatch");
+    let doc = fs::read_to_string(&file)?;
+    ensure!(
+        format!("{:x}", Sha256::digest(doc.as_bytes())) == field(entry, "saved_hash")?,
+        "saved file changed"
+    );
+    let n = meta["body_bytes"]
+        .as_u64()
+        .and_then(|x| usize::try_from(x).ok())
+        .context("missing size")?;
+    let tail = doc.strip_suffix('\n').context("invalid document")?;
+    let offset = tail.len().checked_sub(n).context("invalid length")?;
+    let (head, body) = tail.split_at_checked(offset).context("invalid boundary")?;
+    ensure!(
+        head.ends_with("\n## Canvas\n\n")
+            && !body.trim().is_empty()
+            && format!("{:x}", Sha256::digest(body.as_bytes())) == field(meta, "body_sha256")?,
+        "saved body mismatch"
+    );
+    Ok(n)
+}
+#[test]
+fn saved_document_audit_checks_independent_body_and_identity() -> Result<()> {
+    use sha2::{Digest, Sha256};
+    let hash = |s: &str| format!("{:x}", Sha256::digest(s.as_bytes()));
+    let root = tempfile::tempdir()?;
+    let base = root.path().canonicalize()?;
+    let state = base.join("state");
+    let file = base.join("sample.md");
+    let cfg = json!({"root":base,"state":state,"recover_sha256":hash("sample")});
+    let body = "文書\n## Canvas\n\n続き\n";
+    let doc = format!("---\nzoom_note_id: sample\n---\n\n## Canvas\n\n{body}\n");
+    fs::write(&file, &doc)?;
+    let mut ledger = json!({"sample":{"path":file,"saved_hash":hash(&doc),"canvas":{"http":200,"empty":false,"body_bytes":body.len(),"body_sha256":hash(body)}}});
+    fs::write(&state, ledger.to_string())?;
+    assert_eq!(verify_saved(&cfg)?, body.len());
+    let duplicate = base.join("copy.md");
+    fs::write(&duplicate, &doc)?;
+    assert!(verify_saved(&cfg).is_err());
+    fs::remove_file(duplicate)?;
+    fs::write(&file, doc.replace("続き", "変更"))?;
+    assert!(verify_saved(&cfg).is_err());
+    fs::write(&file, &doc)?;
+    ledger["sample"]["canvas"]["body_sha256"] = json!(hash("other"));
+    fs::write(&state, ledger.to_string())?;
+    assert!(verify_saved(&cfg).is_err());
+    Ok(())
+}
 pub fn run(args: &[String], c: &Value) -> Result<()> {
+    if args == ["--verify-saved"] {
+        let n = verify_saved(c)?;
+        println!(
+            "{}",
+            json!({"identity_verified":true,"file_verified":true,"body_verified":true,"body_bytes":n})
+        );
+        return Ok(());
+    }
+
     ensure!(
         args.is_empty()
             || args == ["--apply"]
