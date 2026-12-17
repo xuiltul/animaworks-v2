@@ -116,11 +116,17 @@ fn backup(cfg: &Value, t: i64) -> Result<Vec<String>> {
             ))
         }
         let snap = v["last_snapshot_epoch"].as_i64().unwrap_or_default();
-        if snap == 0 || t - snap > 108000 && running.is_none() {
+        if snap == 0 {
+            lines.push("BACKUP_ALERT timemachine: まだ一度も完了していない".into());
+        } else if t - snap > 108000 && running.is_none() {
+            let stamp = v["last_snapshot"]
+                .as_str()
+                .filter(|x| !x.is_empty())
+                .map(str::to_owned)
+                .unwrap_or_else(|| at(snap, "%FT%T%z"));
             lines.push(format!(
-                "BACKUP_ALERT timemachine 最終完了 {}",
-                at(snap, "%FT%T%z")
-            ))
+                "BACKUP_ALERT timemachine: 最後の完了が {stamp}（基準 30時間より古い）。間隔は1日"
+            ));
         }
     }
     Ok(lines)
@@ -340,4 +346,34 @@ fn host_boundaries() {
     let state = json!({"epoch":5000,"alerts":["[medium] job","[low] runner"],"alert_first_seen":{"[medium] job":1400}});
     assert!(!service_lines(&state, 4999)[0].0);
     assert!(service_lines(&state, 5000).iter().all(|v| v.0));
+}
+
+#[test]
+fn backup_repeat_respects_snapshot_identity() -> Result<()> {
+    let temp = tempfile::tempdir()?;
+    let dir = temp.path();
+    let cfg = json!({"restic":dir,"image":dir,"state":dir,"as_of":"2026-08-01T00:00:00+09:00"});
+    let t = now(&cfg)?.timestamp();
+    for name in ["last-backup.json", "last-fullimage.json"] {
+        fs::write(dir.join(name), json!({"epoch":t}).to_string())?;
+    }
+    let snapshot = |stamp: &str| {
+        fs::write(
+            dir.join("tm-status.json"),
+            json!({"last_snapshot_epoch":t-108001,"last_snapshot":stamp,"last_ok_epoch":t})
+                .to_string(),
+        )
+    };
+    snapshot("previous")?;
+    let ack = dir.join("backup-notified.txt");
+    fs::write(
+        &ack,
+        "BACKUP_ALERT timemachine: 最後の完了が previous（基準 30時間より古い）。間隔は1日\n",
+    )?;
+    routine(&["backup".into()], &cfg)?;
+    assert!(ack.exists() && dir.join("backup-repeat.log").exists());
+    snapshot("changed")?;
+    routine(&["backup".into()], &cfg)?;
+    assert!(!ack.exists());
+    Ok(())
 }
