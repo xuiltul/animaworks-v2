@@ -126,6 +126,7 @@ fn backup(cfg: &Value, t: i64) -> Result<Vec<String>> {
     Ok(lines)
 }
 pub(super) async fn probe(mut cmd: Command, limit: u64) -> Result<String> {
+    cmd.env_remove("AW_V2_RELEASE_SECRET");
     let r = tokio::time::timeout(
         Duration::from_secs(limit),
         cmd.kill_on_drop(true)
@@ -232,7 +233,7 @@ fn available(s: &str) -> Option<u64> {
     let n = mem.get(index)?.parse::<u64>().ok()?;
     (n <= mem.get(1)?.parse().ok()?).then_some(n)
 }
-async fn capacity(cfg: &Value) -> Result<(String, i64)> {
+pub(super) async fn capacity(cfg: &Value) -> Result<(String, i64)> {
     let mut ssh = Command::new(path(cfg, "colima")?);
     ssh.args(["ssh", "--profile", "default", "--", "free", "-g"]);
     let mut probes = vec![("ssh".into(), ssh)];

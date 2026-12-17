@@ -13,6 +13,8 @@ mod approvals;
 mod audit;
 mod baseline;
 mod cloud;
+mod crawl;
+mod devices;
 mod digest;
 mod events;
 mod flow;
@@ -21,13 +23,17 @@ mod github;
 mod guard;
 mod host;
 mod inbox;
+mod inventory;
 mod local;
 mod monthly;
+mod release;
 mod remote;
 mod reviews;
+mod security;
 mod simulator;
 mod tidy;
 mod tracker;
+mod usage;
 
 fn field<'a>(cfg: &'a Value, key: &str) -> Result<&'a str> {
     cfg[key]
@@ -116,6 +122,14 @@ const TOOLS: &[(&str, Tool)] = &[
     ("forum", forum::run),
     ("apply-watch", apply_watch::run),
     ("tidy", tidy::run),
+    ("inventory", inventory::run),
+    ("crawl", crawl::run),
+    ("device-env", devices::run),
+    ("usage", usage::run),
+    ("release", release::run),
+    ("securityhub", security::hub),
+    ("inspector", security::inspector),
+    ("audit-month", audit::monthly),
     ("tracker", tracker::run),
     ("canary", cloud::canary),
     ("patrol", cloud::patrol),

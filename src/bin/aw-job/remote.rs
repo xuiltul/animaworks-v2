@@ -11,6 +11,7 @@ pub(super) fn block<T>(task: impl std::future::Future<Output = Result<T>>) -> Re
         .block_on(task)
 }
 pub(super) async fn call(mut cmd: Command) -> Result<Value> {
+    cmd.env_remove("AW_V2_RELEASE_SECRET");
     let out = tokio::time::timeout(
         Duration::from_secs(120),
         cmd.stdin(Stdio::null()).kill_on_drop(true).output(),

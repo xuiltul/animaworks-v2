@@ -64,3 +64,13 @@ GitHub は gh、クラウド監視は aws、ホストの観測は ssh、colima�
 forum と monthly の読み取りにはそれぞれ AW_V2_FORUM_TOKEN と AW_V2_USAGE_TOKEN を使う。monthly の書き込みには AW_V2_SHEETS_TOKEN も必要。既定でも外部への読み取りが発生する。既存の認証ファイルは読み込まない。既存の報告文に含まれる氏名やコメント本文を省くため、担当者は必要に応じて元サービスを参照する。
 
 tidy は animas、devices、avds、tabs、trees、fd、log、owners を設定する。通常は停止中の端末の整理候補とディスクなどの警告だけを出す。--apply は対象の仮想端末を削除する。実行前に所有者の接頭辞、端末の保存場所、除外対象を点検する。iOS は3日、Android は7日を経過した候補を再確認する。Android のロックや使用中のプロセスが見つかった端末は削除しない。
+
+## 定期処理の実行範囲
+
+- inventory は home、output、roots、locks、apps、editors、tools、metadata で調査範囲を指定する。認証ファイルは属性だけを扱う。prune が true のときだけ14日を超えた日別記録を整理する。
+- crawl は queries に時刻別の検索語、sources に公式サイト、keywords、exclude、relevance に判定語を設定する。正午は直接取得し、それ以外は Brave または DuckDuckGo を使う。directory に prefix で始まる Markdown を作る。検索語は公開可能なものに限る。
+- device-env は引数なしで前回の報告を表示する。--scheduled は端末の状態を記録する。--scheduled --apply は条件を満たす場合に監査記録を残して専用の仮想端末を作成・起動する。実機への適用は未検証。
+- usage の check は前週の集計と送信用ファイル作成までを行う。送信履歴と所属を照合する。出力と中間データは非公開領域に限定する。AW_V2_USAGE_TOKEN と AW_V2_USAGE_HEADERS を処理単位で与える。USAGE_WAIT の次回は取得済みの結果を再利用する。外部への投稿は行わない。
+- release の tick はリリースの状態を照合する。tick --apply は本番の実行依頼を発行できるため、旧経路の停止と承認条件の検証が済むまで使用しない。AW_V2_RELEASE_SECRET は実行時だけ与える。応答が不明な場合は uncertain で停止し、運用者が実行番号を照合する。
+- inspector は稼働中のリソースを修正版の有無で集計する。securityhub は profiles ごとに差分を比較し state を更新する。--dry-run で状態の更新を省く。見えなくなった指摘は要確認とする。
+- audit-month は directory にある最新の月次監査報告から件数と要対応の上位5件を読み取る。月初実行を想定して前日が属する月を選ぶ。監査判定の再計算や外部通知は行わない。

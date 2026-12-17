@@ -3,7 +3,7 @@ use chrono::{Datelike, Timelike, Weekday};
 use github::{api, valid};
 use regex::Regex;
 
-fn latest(data: &Value) -> Result<(&str, &str)> {
+pub(super) fn latest(data: &Value) -> Result<(&str, &str)> {
     let re = Regex::new(r"^refs/heads/Release/0\.(\d+)$")?;
     let (_, branch, item) = data
         .as_array()
@@ -26,7 +26,7 @@ fn latest(data: &Value) -> Result<(&str, &str)> {
     );
     Ok((branch, sha))
 }
-fn migrated(cfg: &Value, repo: &str) -> Result<String> {
+pub(super) fn migrated(cfg: &Value, repo: &str) -> Result<String> {
     let refs = api(&format!("repos/{repo}/git/matching-refs/heads/Release/0."))?;
     let (branch, sha) = latest(&refs)?;
     let key = field(cfg, "key_path")?;

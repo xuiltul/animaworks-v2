@@ -200,3 +200,105 @@ fn partial_rotate_and_stale() -> Result<()> {
     assert!(out.contains("ERROR") && out.contains("1件"));
     Ok(())
 }
+
+fn month_message(dir: &Path, month: &str) -> Result<String> {
+    let prefix = format!("{}_月次セキュリティ監査", month.replace('-', ""));
+    let mut files = BTreeMap::new();
+    for item in fs::read_dir(dir)? {
+        let item = item?;
+        if !item.file_type()?.is_file() {
+            continue;
+        }
+        let name = item.file_name();
+        let Some(suffix) = name
+            .to_str()
+            .and_then(|n| n.strip_prefix(&prefix))
+            .and_then(|s| s.strip_suffix(".md"))
+        else {
+            continue;
+        };
+        let version = if suffix.is_empty() {
+            1
+        } else if let Some(i) = suffix
+            .strip_prefix("_v")
+            .and_then(|s| s.parse::<u64>().ok())
+        {
+            i
+        } else {
+            continue;
+        };
+        files.insert(version, item.path());
+    }
+    let (_, p) = files.last_key_value().context("missing report")?;
+    let text = fs::read_to_string(p)?;
+    ensure!(
+        text.lines().any(|l| l == format!("- 対象月: {month}")),
+        "wrong report month"
+    );
+    let mut counts = vec![];
+    for key in ["要対応", "要確認", "参考"] {
+        let value = text
+            .lines()
+            .find_map(|line| {
+                line.strip_prefix(&format!("| {key} | "))?
+                    .strip_suffix(" |")?
+                    .parse::<usize>()
+                    .ok()
+            })
+            .context("report counts")?;
+        counts.push(value)
+    }
+    let urgent = text
+        .split_once("### 要対応")
+        .and_then(|v| v.1.split_once("### 要確認"))
+        .context("missing section")?
+        .0
+        .lines()
+        .filter_map(|l| l.strip_prefix("- **")?.split_once("**: "))
+        .collect::<Vec<_>>();
+    ensure!(urgent.len() == counts[0], "incomplete report");
+    let mut lines = vec![
+        format!("SEC_MONTHLY_RESULT {month}"),
+        format!("【月次セキュリティ監査】{month}"),
+        format!(
+            "要対応 {} / 要確認 {} / 参考 {}",
+            counts[0], counts[1], counts[2]
+        ),
+    ];
+    for (i, (source, message)) in urgent.iter().take(5).enumerate() {
+        lines.push(format!(
+            "{}. [{source}] {}",
+            i + 1,
+            message.chars().take(120).collect::<String>()
+        ))
+    }
+    lines.push(format!("レポート {}", p.display()));
+    Ok(lines.join("\n"))
+}
+pub fn monthly(args: &[String], cfg: &Value) -> Result<()> {
+    ensure!(args.is_empty(), "unexpected arguments");
+    let month = (now(cfg)? - Duration::days(1)).format("%Y-%m").to_string();
+    match month_message(&path(cfg, "directory")?, &month) {
+        Ok(msg) => println!("{msg}"),
+        Err(e) => {
+            println!("SEC_MONTHLY_FAILED {month}");
+            return Err(e);
+        }
+    }
+    Ok(())
+}
+#[test]
+fn newest_report_version() -> Result<()> {
+    let tmp = tempfile::tempdir()?;
+    for n in [2, 10] {
+        fs::write(
+            tmp.path()
+                .join(format!("202601_月次セキュリティ監査_v{n}.md")),
+            format!(
+                "- 対象月: 2026-01\n| 要対応 | 1 |\n| 要確認 | 0 |\n| 参考 | 0 |\n### 要対応\n- **test**: detail {n}\n### 要確認\n"
+            ),
+        )?
+    }
+    assert!(month_message(tmp.path(), "2026-01")?.contains("detail 10"));
+    Ok(())
+}
