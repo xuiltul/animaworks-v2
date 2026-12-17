@@ -95,19 +95,38 @@ impl Mail {
         )
         .await
     }
-    async fn list(&self, q: &str) -> Result<Vec<String>> {
-        let page = self
-            .get("messages", &[("q", q), ("maxResults", "50")])
-            .await?;
-        if let Some(rows) = page["messages"].as_array() {
-            ensure!(rows.len() <= 50, "unexpected mailbox window");
-            return rows
-                .iter()
-                .map(|row| Ok(github::valid(field(row, "id")?)?.to_string()))
-                .collect();
+    async fn list(&self, q: &str, all: bool) -> Result<Vec<String>> {
+        let mut ids = vec![];
+        let mut tokens = BTreeSet::new();
+        let mut cursor = String::new();
+        loop {
+            let mut args = vec![("q", q), ("maxResults", "50")];
+            if !cursor.is_empty() {
+                args.push(("pageToken", &cursor))
+            }
+            let page = self.get("messages", &args).await?;
+            if let Some(rows) = page["messages"].as_array() {
+                ensure!(rows.len() <= 50, "unexpected mailbox window");
+                for row in rows {
+                    ids.push(github::valid(field(row, "id")?)?.to_owned())
+                }
+            } else {
+                ensure!(page["resultSizeEstimate"] == 0, "missing page")
+            }
+            if !all || page["nextPageToken"].is_null() {
+                break;
+            }
+            cursor = field(&page, "nextPageToken")?.to_owned();
+            ensure!(
+                tokens.len() < 99 && tokens.insert(cursor.clone()),
+                "mail pagination incomplete"
+            );
         }
-        ensure!(page["resultSizeEstimate"] == 0, "missing page");
-        Ok(vec![])
+        ensure!(
+            ids.iter().collect::<BTreeSet<_>>().len() == ids.len(),
+            "mailbox changed during pagination"
+        );
+        Ok(ids)
     }
     async fn message(&self, id: &str) -> Result<Value> {
         let msg = self
@@ -128,10 +147,13 @@ fn seen(p: &Path) -> Result<BTreeSet<String>> {
     Ok(fs::read_to_string(p)?.lines().map(str::to_owned).collect())
 }
 fn save(p: &Path, s: &BTreeSet<String>) -> Result<()> {
-    atomic(
-        p,
-        (s.iter().cloned().collect::<Vec<_>>().join("\n") + "\n").as_bytes(),
-    )
+    let data = s.iter().cloned().collect::<Vec<_>>().join("\n") + "\n";
+    atomic(p, data.as_bytes())?;
+    ensure!(
+        fs::read(p)? == data.as_bytes(),
+        "mail state readback failed"
+    );
+    Ok(())
 }
 fn reserve(dir: &Path, id: &str) -> Result<PathBuf> {
     let p = dir.join(format!(".pending-{:x}", Sha256::digest(id)));
@@ -144,6 +166,47 @@ fn reserve(dir: &Path, id: &str) -> Result<PathBuf> {
     f.sync_all()?;
     fs::File::open(dir)?.sync_all()?;
     Ok(p)
+}
+fn verify_forward(saved: &Value, mid: &str, sender: &str, msg: &str) -> Result<()> {
+    ensure!(
+        remote::id(&saved["message_id"])? == mid
+            && remote::id(&saved["account"]["account_id"])? == sender
+            && field(saved, "body")?.replace("\r\n", "\n") == msg.replace("\r\n", "\n"),
+        "unconfirmed delivery"
+    );
+    Ok(())
+}
+fn tab_name(name: &str) -> String {
+    name.strip_prefix('\'')
+        .and_then(|n| n.strip_suffix('\''))
+        .map_or_else(|| name.to_owned(), |n| n.replace("''", "'"))
+}
+fn append_range<'a>(ack: &'a Value, sheet: &str, range: &str, n: usize) -> Result<&'a str> {
+    ensure!(
+        ack["spreadsheetId"] == sheet && ack["updates"]["updatedRows"] == n && n > 0,
+        "unconfirmed append"
+    );
+    let saved = field(&ack["updates"], "updatedRange")?;
+    let (name, span) = saved.rsplit_once('!').context("missing tab")?;
+    let (expected, _) = range.rsplit_once('!').context("expected tab")?;
+    ensure!(tab_name(name) == tab_name(expected), "different tab");
+    let (start, end) = span
+        .strip_prefix('A')
+        .and_then(|s| s.split_once(":I"))
+        .context("wrong columns")?;
+    let first = start.parse::<usize>()?;
+    ensure!(
+        first > 0 && first.checked_add(n - 1) == Some(end.parse::<usize>()?),
+        "wrong row range"
+    );
+    Ok(saved)
+}
+fn verify_rows(saved: &Value, range: &str, rows: &[Vec<Value>]) -> Result<()> {
+    ensure!(
+        saved["range"] == range && saved["values"] == json!(rows),
+        "appended cells differ"
+    );
+    Ok(())
 }
 async fn forward(
     http: &reqwest::Client,
@@ -175,10 +238,19 @@ async fn forward(
     let receipt = fetch(
         http.post(format!("https://api.chatwork.com/v2/rooms/{room}/messages"))
             .header("X-ChatWorkToken", &token)
-            .form(&[("body", msg)]),
+            .form(&[("body", &msg)]),
     )
     .await?;
-    remote::id(&receipt["message_id"])?;
+    let mid = remote::id(&receipt["message_id"])?;
+    let saved = fetch(
+        http.get(format!(
+            "https://api.chatwork.com/v2/rooms/{room}/messages/{mid}"
+        ))
+        .header("X-ChatWorkToken", &token),
+    )
+    .await?;
+    verify_forward(&saved, &mid, &remote::id(&c["sender"])?, &msg)?;
+
     Ok(claim)
 }
 async fn scan(c: &Value, account: &Value, apply: bool) -> Result<Vec<String>> {
@@ -187,7 +259,7 @@ async fn scan(c: &Value, account: &Value, apply: bool) -> Result<Vec<String>> {
     let mut ids = seen(&p)?;
     let mail = Mail::open(account).await?;
     let mut out = vec![];
-    for id in mail.list("in:inbox is:unread").await? {
+    for id in mail.list("in:inbox is:unread", false).await? {
         if ids.contains(&id) {
             continue;
         }
@@ -435,7 +507,7 @@ async fn listings(c: &Value, apply: bool) -> Result<()> {
     let mut rows = vec![];
     let mut parsed = 0;
     let query = format!("{} after:{}", field(c, "query")?, since.timestamp() - 1);
-    let mut messages = mail.list(&query).await?;
+    let mut messages = mail.list(&query, true).await?;
     messages.reverse();
     for id in messages {
         let msg = mail.message(&id).await?;
@@ -483,10 +555,19 @@ async fn listings(c: &Value, apply: bool) -> Result<()> {
                 .json(&json!({"values":rows})),
         )
         .await?;
-        ensure!(
-            ack["spreadsheetId"] == sheet && ack["updates"]["updatedRows"] == rows.len(),
-            "unconfirmed append"
-        );
+        let range = append_range(&ack, sheet, field(c, "range")?, rows.len())?;
+        let mut url = reqwest::Url::parse(&format!(
+            "https://sheets.googleapis.com/v4/spreadsheets/{sheet}/values"
+        ))?;
+        url.path_segments_mut().unwrap().push(range);
+        let saved = fetch(
+            mail.http
+                .get(url)
+                .bearer_auth(&token)
+                .query(&[("valueRenderOption", "UNFORMATTED_VALUE")]),
+        )
+        .await?;
+        verify_rows(&saved, range, &rows)?;
         save(&p, &ids)?;
         fs::remove_file(marker)?;
     }
@@ -535,4 +616,21 @@ mod tests {
         );
         Ok(())
     }
+}
+#[test]
+fn readbacks_require_matching_sender_range_and_cells() -> Result<()> {
+    let v = json!({"message_id":"7","account":{"account_id":4},"body":"line\ntext"});
+    verify_forward(&v, "7", "4", "line\r\ntext")?;
+    assert!(verify_forward(&v, "7", "5", "line\ntext").is_err());
+    assert!(verify_forward(&v, "7", "4", "changed").is_err());
+    let ack = json!({"spreadsheetId":"sheet","updates":{"updatedRows":1,"updatedRange":"'Example'!A9:I9"}});
+    let range = append_range(&ack, "sheet", "Example!A1", 1)?;
+    assert!(append_range(&ack, "sheet", "Other!A1", 1).is_err());
+    let mut row = vec![json!(""); 9];
+    row[8] = json!("link");
+    let mut saved = json!({"range":range,"values":[row]});
+    verify_rows(&saved, range, std::slice::from_ref(&row))?;
+    saved["values"][0][0] = json!("changed");
+    assert!(verify_rows(&saved, range, &[row]).is_err());
+    Ok(())
 }
