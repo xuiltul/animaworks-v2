@@ -25,6 +25,7 @@ mod services;
 mod settings;
 mod views;
 mod voice;
+mod voice_route;
 mod web;
 use anyhow::{Context, Result, ensure};
 use axum::{

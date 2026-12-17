@@ -425,6 +425,16 @@ async fn meeting_reply(a: &Shared, name: &str, text: &str) -> crate::Api {
     if crate::read_only() {
         return Err(StatusCode::FORBIDDEN);
     }
+    if let Some(front) = crate::voice_route::load(&a.state, &p.dir, name)
+        .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?
+        .and_then(|r| r.front)
+    {
+        let reply = front
+            .reply(text)
+            .await
+            .map_err(|_| StatusCode::BAD_GATEWAY)?;
+        return Ok(Json(json!({"response":reply})));
+    }
     let model = p
         .model
         .strip_prefix("openai/")
@@ -487,7 +497,7 @@ async fn respond(
                     json!({"type": "response_text", "text": response, "done": false}),
                 ));
                 send(OutMsg::Json(json!({"type": "tts_start", "text": response})));
-                match synthesize(a, name, response).await {
+                match synthesize(a, name, response, meeting).await {
                     Ok(wav) => send(OutMsg::Audio(wav)),
                     Err(message) => {
                         send(OutMsg::Json(
@@ -520,12 +530,15 @@ async fn respond(
 }
 
 fn wav_bytes(pcm: &[u8]) -> Vec<u8> {
+    wav_at(pcm, SAMPLE_RATE)
+}
+pub(crate) fn wav_at(pcm: &[u8], rate: u32) -> Vec<u8> {
     let data = if pcm.len().is_multiple_of(2) {
         pcm
     } else {
         &pcm[..pcm.len() - 1]
     };
-    let byte_rate = SAMPLE_RATE * 2;
+    let byte_rate = rate * 2;
     let mut out = Vec::with_capacity(44 + data.len());
     out.extend_from_slice(b"RIFF");
     out.extend_from_slice(&((36 + data.len()) as u32).to_le_bytes());
@@ -533,7 +546,7 @@ fn wav_bytes(pcm: &[u8]) -> Vec<u8> {
     out.extend_from_slice(&16u32.to_le_bytes());
     out.extend_from_slice(&1u16.to_le_bytes());
     out.extend_from_slice(&1u16.to_le_bytes());
-    out.extend_from_slice(&SAMPLE_RATE.to_le_bytes());
+    out.extend_from_slice(&rate.to_le_bytes());
     out.extend_from_slice(&byte_rate.to_le_bytes());
     out.extend_from_slice(&2u16.to_le_bytes());
     out.extend_from_slice(&16u16.to_le_bytes());
@@ -687,7 +700,21 @@ async fn irodori(port: u16, text: &str, voice: &Value) -> Result<Vec<u8>, String
     Ok(wav)
 }
 
-async fn synthesize(a: &Shared, name: &str, text: &str) -> Result<Vec<u8>, String> {
+async fn synthesize(a: &Shared, name: &str, text: &str, meeting: bool) -> Result<Vec<u8>, String> {
+    if meeting {
+        crate::meeting::allowed(a, name, "join").map_err(|_| "meeting unavailable")?;
+        let p = a.current(name).map_err(|_| "profile unavailable")?;
+        if let Some(speech) = crate::voice_route::load(&a.state, &p.dir, name)
+            .map_err(|_| "voice route unavailable")?
+            .and_then(|r| r.speech)
+        {
+            return speech
+                .audio(text)
+                .await
+                .map_err(|_| "speech generation failed".to_string());
+        }
+    }
+
     if let Ok(port) = env::var("AW_V2_IRODORI_PORT") {
         let port = port
             .parse::<u16>()

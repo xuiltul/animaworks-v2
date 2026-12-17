@@ -29,3 +29,9 @@ Set AW_V2_WHISPER_BIN and AW_V2_WHISPER_MODEL to absolute paths for whisper-cli 
 AW_V2_IRODORI_PORT explicitly selects a local speech service on IPv4 loopback. It must accept POST /voice and return WAV. A profile selecting Irodori supplies the voice ID and speed. Other profiles use service defaults in this mode. Redirects and environment proxies are disabled. Leave this setting unset to keep the macOS synthesizer. No voice service or scheduled job is installed by these settings.
 
 For Japanese meeting names that Whisper mishears, the optional phonetic_hint field in meeting.json accepts 2 to 16 Katakana characters matching a configured wake word. Only use a public alias because whisper-cli receives the hint in process arguments. This does not add a wake word. Test unrelated speech and silence as well as the intended call before deployment.
+
+### Meeting model and speech overrides
+
+A private file `voice-route-PROFILE.json` in STATE selects meeting-only providers. The optional `front` object contains an Azure OpenAI HTTPS origin in `endpoint`, a `deployment`, the API `version` and a three-part opsa `credential` reference. The deployment must match the profile's `voice.front_model` with the azure/ prefix. The optional `speech` object contains a Gemini `model`, `voice_id` and its own `credential` reference. Both the provider and voice ID must match the profile. Use mode 0600.
+
+Enabling these routes sends addressed transcripts to the selected model and response text to the selected speech service. The model has no tools. Provider errors stop the operation. Validate the provider permissions and the permitted data destination before enabling a route.

@@ -363,6 +363,40 @@ impl Provider {
     }
 }
 
+pub(crate) async fn credential(reference: &[String; 3]) -> Result<String> {
+    ensure!(
+        reference.iter().all(|s| data::valid(s)),
+        "invalid reference"
+    );
+    let home = PathBuf::from(std::env::var_os("HOME").context("home")?);
+    let mut cmd = tokio::process::Command::new(home.join(".local/bin/opsa"));
+    cmd.env_clear()
+        .env("HOME", &home)
+        .env(
+            "PATH",
+            format!(
+                "{}/.local/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin",
+                home.display()
+            ),
+        )
+        .args([
+            "read",
+            "--no-newline",
+            &format!("op://{}", reference.join("/")),
+        ])
+        .kill_on_drop(true)
+        .stdin(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null());
+    let out = tokio::time::timeout(Duration::from_secs(20), cmd.output())
+        .await
+        .context(Failure::Credential)?
+        .context(Failure::Credential)?;
+    if !out.status.success() || out.stdout.is_empty() {
+        return Err(Failure::Credential.into());
+    }
+
+    String::from_utf8(out.stdout).context(Failure::Credential)
+}
 async fn run(a: Shared, name: &str, svc: &str, i: &Input) -> Result<Value> {
     ensure!(
         data::valid(name) && matches!(svc, "github" | "chatwork"),
@@ -383,37 +417,7 @@ async fn run(a: Shared, name: &str, svc: &str, i: &Input) -> Result<Value> {
         Ok((r, write))
     };
     let (r, write) = load()?;
-    ensure!(
-        r.credential.iter().all(|s| data::valid(s)),
-        "invalid reference"
-    );
-    let home = PathBuf::from(std::env::var_os("HOME").context("home")?);
-    let mut cmd = tokio::process::Command::new(home.join(".local/bin/opsa"));
-    cmd.env_clear()
-        .env("HOME", &home)
-        .env(
-            "PATH",
-            format!(
-                "{}/.local/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin",
-                home.display()
-            ),
-        )
-        .args([
-            "read",
-            "--no-newline",
-            &format!("op://{}", r.credential.join("/")),
-        ])
-        .kill_on_drop(true)
-        .stdin(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null());
-    let out = tokio::time::timeout(Duration::from_secs(20), cmd.output())
-        .await
-        .context(Failure::Credential)?
-        .context(Failure::Credential)?;
-    if !out.status.success() || out.stdout.is_empty() {
-        return Err(Failure::Credential.into());
-    }
-
+    let key = credential(&r.credential).await?;
     let github = svc == "github";
     let api = Provider {
         client: reqwest::Client::builder()
@@ -429,7 +433,7 @@ async fn run(a: Shared, name: &str, svc: &str, i: &Input) -> Result<Value> {
         }
         .into(),
         github,
-        key: String::from_utf8(out.stdout).context(Failure::Credential)?,
+        key,
     };
     ensure!(api.actor().await? == r.actor, "credential mismatch");
     let (again, current) = load()?;
