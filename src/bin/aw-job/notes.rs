@@ -55,7 +55,11 @@ fn render(file: &Value, v: &Value, id: &str, now: DateTime<FixedOffset>) -> Resu
     let title = field(v, "note_name")
         .or_else(|_| field(file, "file_name"))
         .unwrap_or(id);
-    let link = field(v, "note_url").unwrap_or(val(file, "file_link"));
+    let link = if v["canvas_markdown"].is_string() {
+        val(v, "note_url")
+    } else {
+        field(v, "note_url").unwrap_or(val(file, "file_link"))
+    };
     let modified = field(file, "modified_time")?;
     ensure!(
         ![id, link, modified]
@@ -350,6 +354,62 @@ fn verified_metadata(raw: &[u8], file: &Value, info: &Value, meta: &mut Value) -
     ));
     json!({"note_name":file["file_name"],"note_url":link,"canvas_markdown":body})
 }
+
+// Browser URLs can be aliases and are not the API file identifier. For the
+// pinned recovery only, bracket an independent export with versioned metadata.
+// Do not navigate to, persist, or reconstruct a disputed browser link.
+fn stable_export(
+    file: &Value,
+    first: &[u8],
+    before: &Value,
+    second: &Value,
+    after: &Value,
+    meta: &mut Value,
+) -> Value {
+    let one: Value = serde_json::from_slice(first).unwrap_or_default();
+    let id = val(file, "file_id");
+    let body = val(&one, "file_content");
+    let identity = !id.is_empty()
+        && file["file_type"] == "doc"
+        && [before, after]
+            .iter()
+            .all(|d| d["file_id"] == id && d["file_type"] == "doc")
+        && [&one, second]
+            .iter()
+            .all(|d| d.get("file_id").is_none_or(|v| v == id));
+    let names = !val(file, "file_name").trim().is_empty()
+        && [&one, before, second, after]
+            .iter()
+            .all(|d| d["file_name"] == file["file_name"]);
+    let same_time = |key: &str| {
+        let Ok(t) = parse_time(val(file, key)) else {
+            return false;
+        };
+        [before, after]
+            .iter()
+            .all(|d| parse_time(val(d, key)).is_ok_and(|ts| ts == t))
+    };
+    let version = same_time("modified_time") && same_time("created_time");
+    let unchanged = !body.trim().is_empty() && second["file_content"] == body;
+    let consistent = [file, &one, before, second, after]
+        .iter()
+        .all(|d| canvas_id(val(d, "file_link")).is_none_or(|s| s == id));
+    meta["stable_identity"] = json!(identity);
+    meta["stable_version"] = json!(version);
+    meta["stable_title"] = json!(names);
+    meta["repeat_match"] = json!(unchanged);
+    meta["no_conflicting_id"] = json!(consistent);
+    if !(identity && names && version && unchanged && consistent) {
+        return Value::Null;
+    }
+    meta["body_bytes"] = json!(body.len());
+    meta["body_sha256"] = json!(format!(
+        "{:x}",
+        <sha2::Sha256 as sha2::Digest>::digest(body)
+    ));
+    json!({"note_name":file["file_name"],"note_url":"","canvas_markdown":body})
+}
+
 fn canvas_result(status: u16, raw: &[u8], file: &Value) -> (Value, Value) {
     let v: Value = serde_json::from_slice(raw).unwrap_or(Value::Null);
     let mut meta = json!({"http":status,"code":v["code"].as_i64()});
@@ -411,6 +471,18 @@ impl Api {
                     let info: Value =
                         serde_json::from_slice(&remote::body(r).await?).unwrap_or_default();
                     doc = verified_metadata(&raw, file, &info, &mut meta);
+                    if doc.is_null()
+                        && meta["metadata_id_match"] == true
+                        && meta["metadata_name_match"] == true
+                    {
+                        if let Ok(second) = self.get(url).await
+                            && let Ok(after) = self.get(details).await
+                        {
+                            doc = stable_export(file, &raw, &info, &second, &after, &mut meta);
+                        } else {
+                            meta["repeat_failed"] = json!(true);
+                        }
+                    }
                 }
             }
         }
@@ -891,5 +963,41 @@ async fn retry_the_same_listing_page_only_for_gateway_errors() -> Result<()> {
     assert!(api.get(url).await.unwrap_err().to_string().contains("401"));
     assert_eq!(count.load(Ordering::SeqCst), 4);
     task.abort();
+    Ok(())
+}
+
+#[test]
+fn disputed_links_require_a_repeat_export_and_an_unchanged_revision() -> Result<()> {
+    let file = json!({"file_id":"key","file_type":"doc","file_name":"report","file_link":"https://zoom.us/alias/a","created_time":"2026-01-01T00:00:00Z","modified_time":"2026-01-02T00:00:00Z"});
+    let data = json!({"file_name":"report","file_link":"https://zoom.us/alias/b","file_content":"doc\ntext"});
+    let raw = serde_json::to_vec(&data)?;
+    let verify = |second: &Value, after: &Value| {
+        stable_export(&file, &raw, &file, second, after, &mut json!({}))
+    };
+    let recovered = verify(&data, &file);
+    assert!(has_body(&recovered));
+    let saved = render(&file, &recovered, "key", now(&json!({}))?)?;
+    assert!(saved.contains("doc\ntext") && !saved.contains("alias"));
+    for key in [
+        "file_id",
+        "modified_time",
+        "created_time",
+        "file_type",
+        "file_name",
+    ] {
+        let mut bad = file.clone();
+        bad[key] = json!("other");
+        assert!(verify(&data, &bad).is_null());
+    }
+    for (key, value) in [
+        ("file_content", "other"),
+        ("file_name", "another"),
+        ("file_link", "https://docs.zoom.us/doc/other"),
+        ("file_id", "wrong"),
+    ] {
+        let mut bad = data.clone();
+        bad[key] = json!(value);
+        assert!(verify(&bad, &file).is_null());
+    }
     Ok(())
 }
