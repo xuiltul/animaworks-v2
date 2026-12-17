@@ -49,8 +49,15 @@ pub fn followup(j: &Job, code: i32, stdout: &str, stderr: &str) -> Option<String
 }
 pub async fn run(root: &Path, p: &Profile, j: &Job) -> Result<(i32, String, String)> {
     crate::policy::command(p, &j.command)?;
-    let mut c = Command::new("/bin/sh");
-    c.arg("-c").arg(&j.command).env_clear();
+    let mut c = match crate::native::command(root, p, j)? {
+        Some(native) => Command::from(native),
+        None => {
+            let mut shell = Command::new("/bin/sh");
+            shell.arg("-c").arg(&j.command);
+            shell
+        }
+    };
+    c.env_clear();
     for k in ["PATH", "HOME", "LANG", "USER", "TMPDIR"] {
         if let Some(v) = std::env::var_os(k) {
             c.env(k, v);

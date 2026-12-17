@@ -171,14 +171,25 @@ pub fn main() -> Result<()> {
             .find(|j| j.kind == "command" && commands::digest(&name, j) == digest && permitted(j))
             .context("definition changed")?;
         crate::policy::command(p, &j.command)?;
+        let native = crate::native::command(&root, p, j)?;
         ensure!(
             c.execute(
                 "UPDATE runs SET status='running' WHERE claim=? AND status='reserved'",
-                [id]
+                [&id]
             )? == 1,
             "already executed"
         );
+        if native.is_some() {
+            c.execute_batch("CREATE TABLE IF NOT EXISTS native_dispatch(claim TEXT PRIMARY KEY,started TEXT NOT NULL)")?;
+            c.execute(
+                "INSERT INTO native_dispatch VALUES(?,?)",
+                params![id, Local::now().to_rfc3339()],
+            )?;
+        }
         drop(c);
+        if let Some(mut cmd) = native {
+            return Err(cmd.exec().into());
+        }
         return Err(std::process::Command::new("/bin/sh")
             .arg("-c")
             .arg(&j.command)

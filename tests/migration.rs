@@ -57,3 +57,59 @@ fn compare_dispatch_and_activity() {
     fs::write(&f, format!("{command}\n{command}\n")).unwrap();
     assert!(!run().status.success());
 }
+
+#[test]
+fn native_dispatch_executes_once_without_original_shell() -> anyhow::Result<()> {
+    use serde_json::json;
+    use sha2::{Digest, Sha256};
+    use std::{io::Write, os::unix::fs::OpenOptionsExt, process::Stdio};
+    let tmp = tempfile::tempdir()?;
+    let root = tmp.path().canonicalize()?;
+    let profile = root.join("animas/runner");
+    let ledger = root.join("run/cron-v2");
+    fs::create_dir_all(&profile)?;
+    fs::create_dir_all(ledger.join("native"))?;
+    fs::write(profile.join("status.json"), r#"{"model":"test"}"#)?;
+    fs::write(
+        profile.join("cron.md"),
+        "## probe\nschedule: * * * * *\ntype: command\ncommand: exit 77\n",
+    )?;
+    let bridge = |action: &str| {
+        let mut cmd = Command::new(BIN);
+        cmd.args(["bridge", action]).arg(&root);
+        cmd
+    };
+    let plan: Value = serde_json::from_slice(&bridge("plan").output()?.stdout)?;
+    let id = plan[0]["digest"].as_str().unwrap();
+    fs::write(ledger.join("approved"), id)?;
+    let write = |p: std::path::PathBuf, text: &str| {
+        fs::OpenOptions::new()
+            .create_new(true)
+            .write(true)
+            .mode(0o600)
+            .open(p)?
+            .write_all(text.as_bytes())
+    };
+    let data = json!({"digest":id,"tool":"freshness","args":[],"config":{"directory":profile}})
+        .to_string();
+    write(ledger.join("native").join(format!("{id}.json")), &data)?;
+    write(
+        ledger.join("native.allow"),
+        &format!("{id} {:x}", Sha256::digest(&data)),
+    )?;
+    let mut child = bridge("claim")
+        .arg("runner")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()?;
+    child.stdin.take().unwrap().write_all(
+        br#"{"name":"probe","schedule":"* * * * *","type":"command","command":"exit 77"}"#,
+    )?;
+    let claim = String::from_utf8(child.wait_with_output()?.stdout)?;
+    let exec = || bridge("exec").args(["runner", claim.trim()]).output();
+    let out = exec()?;
+    assert!(out.status.success(), "{:?}", out);
+    assert!(out.stdout.starts_with(b"MONITOR_STALE"));
+    assert!(!exec()?.status.success());
+    Ok(())
+}

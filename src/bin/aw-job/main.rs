@@ -160,10 +160,6 @@ fn main() -> Result<()> {
         }
         return Ok(());
     }
-    let (_, tool) = TOOLS
-        .iter()
-        .find(|(n, _)| *n == name)
-        .context("unknown tool")?;
     let file = PathBuf::from(argv.next().context("configuration file required")?);
     let mut input = fs::OpenOptions::new()
         .read(true)
@@ -177,7 +173,36 @@ fn main() -> Result<()> {
             && m.mode() & 0o077 == 0,
         "use private configuration (0600)"
     );
-    let config: Value = serde_json::from_reader(&mut input).context("invalid job configuration")?;
+    use std::io::Read;
+    let mut bytes = Vec::new();
+    (&mut input).take(1_048_577).read_to_end(&mut bytes)?;
+    ensure!(bytes.len() <= 1_048_576, "oversized configuration");
+    let (name, args, config) = if name == "--bound" {
+        use sha2::{Digest, Sha256};
+        ensure!(
+            argv.next() == Some(format!("{:x}", Sha256::digest(&bytes))) && argv.next().is_none(),
+            "configuration changed"
+        );
+        #[derive(serde::Deserialize)]
+        struct Binding {
+            tool: String,
+            config: Value,
+            args: Vec<String>,
+        }
+        let v: Binding =
+            serde_json::from_slice(&bytes).map_err(|_| anyhow::anyhow!("invalid binding"))?;
+        (v.tool, v.args, v.config)
+    } else {
+        (
+            name,
+            argv.collect(),
+            serde_json::from_slice(&bytes).context("invalid job configuration")?,
+        )
+    };
+    let (_, tool) = TOOLS
+        .iter()
+        .find(|(n, _)| *n == name)
+        .context("unknown tool")?;
     ensure!(config.is_object(), "expected configuration object");
-    tool(&argv.collect::<Vec<_>>(), &config)
+    tool(&args, &config)
 }

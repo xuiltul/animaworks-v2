@@ -42,7 +42,20 @@ pub fn inspect(root: &Path) -> Result<Value> {
             };
             *counts.entry(class).or_insert(0usize) += 1;
             let digest = commands::digest(&p.name, j);
-            jobs.push(json!({"owner":p.name,"number":i+1,"class":class,"approved":approved.lines().any(|s|s==digest),"valid_schedule":j.timer().is_ok()}));
+            let route = if !p.enabled {
+                "disabled"
+            } else if j.kind == "llm" {
+                "model"
+            } else if crate::policy::command(p, &j.command).is_err() {
+                "denied"
+            } else {
+                match crate::native::command(root, p, j) {
+                    Ok(Some(_)) => "native",
+                    Ok(None) => "original",
+                    Err(_) => "blocked",
+                }
+            };
+            jobs.push(json!({"route":route,"owner":p.name,"number":i+1,"class":class,"approved":approved.lines().any(|s|s==digest),"valid_schedule":j.timer().is_ok()}));
         }
     }
     Ok(json!({"counts":counts,"total":jobs.len(),"jobs":jobs}))

@@ -10,6 +10,7 @@ mod harness;
 mod heartbeat;
 mod inventory;
 mod legacy;
+mod native;
 mod policy;
 mod queue;
 mod reconcile;
