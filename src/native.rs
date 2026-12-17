@@ -47,6 +47,10 @@ fn key_allowed(tool: &str, key: &str) -> bool {
         "AW_V2_USAGE_TOKEN" | "AW_V2_USAGE_HEADERS" => {
             matches!(tool, "amplitude" | "backend" | "usage" | "monthly")
         }
+        "AW_V2_EDGE_HOST" | "AW_V2_EDGE_CLIENT" | "AW_V2_EDGE_SECRET" => {
+            matches!(tool, "forum" | "patrol" | "backend" | "usage" | "amplitude")
+        }
+        "AW_V2_FLOW_TOKEN" => tool == "patrol",
         "AW_V2_FLOW_HEADERS" => tool == "patrol",
         "AW_V2_FORUM_TOKEN" => tool == "forum",
         "AW_V2_RELEASE_SECRET" => tool == "release",

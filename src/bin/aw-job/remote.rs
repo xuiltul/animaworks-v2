@@ -330,3 +330,58 @@ mod tests {
         Ok(())
     }
 }
+
+fn issuer(domain: &str) -> Result<reqwest::Url> {
+    ensure!(
+        !domain.is_empty()
+            && domain.split('.').count() >= 2
+            && domain.split('.').all(|part| !part.is_empty()
+                && part.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')),
+        "invalid OAuth host"
+    );
+    Ok(reqwest::Url::parse(&format!(
+        "https://{domain}/oauth2/token"
+    ))?)
+}
+pub(super) async fn edge_headers(
+    legacy: &str,
+) -> Result<std::collections::BTreeMap<String, String>> {
+    if std::env::var_os("AW_V2_EDGE_HOST").is_none() {
+        if legacy.is_empty() {
+            return Ok(Default::default());
+        }
+        return Ok(serde_json::from_str(&std::env::var(legacy)?)?);
+    }
+    let url = issuer(&std::env::var("AW_V2_EDGE_HOST")?)?;
+    let response = fetch(
+        client()?
+            .post(url)
+            .basic_auth(
+                std::env::var("AW_V2_EDGE_CLIENT")?,
+                Some(std::env::var("AW_V2_EDGE_SECRET")?),
+            )
+            .form(&[
+                ("grant_type", "client_credentials"),
+                ("scope", "api/db:read"),
+            ]),
+    )
+    .await?;
+    let value = field(&response, "access_token")?;
+    Ok(std::collections::BTreeMap::from([(
+        "X-FS-Authorization".into(),
+        format!("Bearer {value}"),
+    )]))
+}
+#[test]
+fn issuer_is_a_host_only() {
+    assert!(issuer("oauth.example.org").is_ok());
+    for bad in [
+        "user@localhost",
+        "host.example/redirect",
+        "host.example:8000",
+        "host.example?param",
+        "",
+    ] {
+        assert!(issuer(bad).is_err())
+    }
+}

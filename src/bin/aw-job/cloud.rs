@@ -249,8 +249,11 @@ async fn inspect(
             .pop_if_empty()
             .extend(["teams", &team.to_string(), "flows", flow]);
         let headers: std::collections::BTreeMap<String, String> =
-            serde_json::from_str(&std::env::var("AW_V2_FLOW_HEADERS")?)?;
+            remote::edge_headers("AW_V2_FLOW_HEADERS").await?;
         let mut req = client()?.get(url);
+        if std::env::var_os("AW_V2_EDGE_HOST").is_some() {
+            req = req.bearer_auth(std::env::var("AW_V2_FLOW_TOKEN")?);
+        }
         for (key, value) in headers {
             req = req.header(key, value);
         }

@@ -542,14 +542,13 @@ struct Database {
     headers: reqwest::header::HeaderMap,
 }
 impl Database {
-    fn new(c: &Value) -> Result<Self> {
+    async fn new(c: &Value) -> Result<Self> {
         let url = reqwest::Url::parse(field(c, "url")?)?;
         ensure!(
             url.scheme() == "https" && url.username().is_empty() && url.password().is_none(),
             "database URL"
         );
-        let h: BTreeMap<String, String> =
-            serde_json::from_str(&std::env::var("AW_V2_USAGE_HEADERS")?)?;
+        let h: BTreeMap<String, String> = remote::edge_headers("AW_V2_USAGE_HEADERS").await?;
         let mut headers = reqwest::header::HeaderMap::new();
         for (k, v) in h {
             headers.insert(
@@ -749,7 +748,7 @@ async fn weekly(c: &Value, w: &Value, b: Time, state: &mut Value, db: &Database)
     Ok(!docs.is_empty() || !schedules.is_empty())
 }
 async fn check(c: &Value, b: Time, dry: bool) -> Result<(Vec<&'static str>, String)> {
-    let db = Database::new(c)?;
+    let db = Database::new(c).await?;
     let rules = audit::load(&path(c, "rules")?)?;
     let p = path(c, "state")?;
     let _lock = if dry {

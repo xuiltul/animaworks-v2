@@ -204,8 +204,7 @@ impl Scan {
             "invalid endpoint"
         );
         let token = std::env::var("AW_V2_USAGE_TOKEN")?;
-        let headers: BTreeMap<String, String> =
-            serde_json::from_str(&std::env::var("AW_V2_USAGE_HEADERS")?)?;
+        let headers: BTreeMap<String, String> = remote::edge_headers("AW_V2_USAGE_HEADERS").await?;
         let http = remote::client()?;
         for batch in ids.into_iter().collect::<Vec<_>>().chunks(1000) {
             for strings in [false, true] {

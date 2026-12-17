@@ -379,7 +379,7 @@ fn dispatch(
         http: remote::client()?,
         url,
         token: std::env::var("AW_V2_USAGE_TOKEN")?,
-        headers: serde_json::from_str(&std::env::var("AW_V2_USAGE_HEADERS")?)?,
+        headers: remote::block(remote::edge_headers("AW_V2_USAGE_HEADERS"))?,
         cache: cache.clone(),
         start,
         next: start,

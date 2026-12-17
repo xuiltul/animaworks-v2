@@ -59,9 +59,17 @@ async fn collect(cfg: &Value) -> Result<Vec<Value>> {
     );
     let token = std::env::var("AW_V2_FORUM_TOKEN")?;
     let http = remote::client()?;
+    let headers = remote::edge_headers("").await?;
     let mut posts = vec![];
     for n in 1..=100 {
-        let data = remote::fetch(http.get(url.clone()).bearer_auth(&token).query(&[
+        let mut req = http
+            .get(url.clone())
+            .bearer_auth(&token)
+            .header("Accept", "application/json");
+        for (k, v) in &headers {
+            req = req.header(k, v);
+        }
+        let data = remote::fetch(req.query(&[
             ("status", "open,in_progress"),
             ("include", "user,team,comments"),
             ("per_page", "100"),
