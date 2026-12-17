@@ -70,6 +70,7 @@ fn render(file: &Value, v: &Value, id: &str, now: DateTime<FixedOffset>) -> Resu
         now.format("%FT%T%:z")
     );
     for (key, heading) in [
+        ("canvas_markdown", "Canvas"),
         ("manual_note_content", "手入力メモ"),
         ("generated_note_content", "AI生成サマリ"),
     ] {
@@ -137,9 +138,13 @@ fn provider_code(body: &[u8]) -> i64 {
         .unwrap_or(-1)
 }
 fn has_body(v: &Value) -> bool {
-    ["manual_note_content", "generated_note_content"]
-        .iter()
-        .any(|k| !val(v, k).trim().is_empty())
+    [
+        "manual_note_content",
+        "generated_note_content",
+        "canvas_markdown",
+    ]
+    .iter()
+    .any(|k| !val(v, k).trim().is_empty())
         || v["transcript"]["items"]
             .as_array()
             .is_some_and(|rows| rows.iter().any(|r| !val(r, "text").trim().is_empty()))
@@ -237,6 +242,58 @@ impl Api {
     }
 }
 
+fn recovery(c: &Value, file: &Value, previous: &Value) -> bool {
+    use sha2::{Digest, Sha256};
+    let Some(id) = file["file_id"].as_str() else {
+        return false;
+    };
+    file["file_type"] == "doc"
+        && previous["error"] == "provider HTTP 400"
+        && previous["skip"] != true
+        && previous["path"].is_null()
+        && c["recover_sha256"] == format!("{:x}", Sha256::digest(id.as_bytes()))
+}
+fn canvas_result(status: u16, raw: &[u8], file: &Value) -> (Value, Value) {
+    let v: Value = serde_json::from_slice(raw).unwrap_or(Value::Null);
+    let mut meta = json!({"http":status,"code":v["code"].as_i64()});
+    if status != 200 {
+        meta["missing_export_scope"] = json!(val(&v, "message").contains("docs:read:export"));
+        return (Value::Null, meta);
+    }
+    let body = val(&v, "file_content");
+    if body.trim().is_empty()
+        || val(&v, "file_link") != val(file, "file_link")
+        || val(file, "file_link").is_empty()
+    {
+        meta["empty"] = json!(body.trim().is_empty());
+        meta["link_match"] = json!(val(&v, "file_link") == val(file, "file_link"));
+        return (Value::Null, meta);
+    }
+    (
+        json!({"note_name":file["file_name"],"note_url":file["file_link"],"canvas_markdown":body}),
+        meta,
+    )
+}
+impl Api {
+    async fn canvas(&self, file: &Value) -> Result<(Value, Value)> {
+        let mut url = reqwest::Url::parse("https://api.zoom.us/v2/docs/files")?;
+        url.path_segments_mut()
+            .unwrap()
+            .push(field(file, "file_id")?)
+            .push("content");
+        url.query_pairs_mut().append_pair("format", "markdown");
+        let response = self
+            .client
+            .get(url)
+            .bearer_auth(&self.access)
+            .send()
+            .await
+            .map_err(|_| anyhow::anyhow!("canvas read failed"))?;
+        let status = response.status().as_u16();
+        Ok(canvas_result(status, &remote::body(response).await?, file))
+    }
+}
+
 async fn sync(c: &Value, apply: bool, renew: bool) -> Result<()> {
     let state = path(c, "state")?;
     let base = path(c, "root")?.canonicalize()?;
@@ -271,6 +328,9 @@ async fn sync(c: &Value, apply: bool, renew: bool) -> Result<()> {
         if previous["skip"] == true {
             continue;
         }
+        if previous["canvas"]["http"] == 200 && current.is_some() && previous["mtime"] == modified {
+            continue;
+        }
         if previous["error"].is_null()
             && previous["mtime"] == modified
             && previous["sig"].is_array()
@@ -282,7 +342,17 @@ async fn sync(c: &Value, apply: bool, renew: bool) -> Result<()> {
         let mut url = reqwest::Url::parse("https://api.zoom.us/v2/my_notes/notes")?;
         url.path_segments_mut().unwrap().push(id).push("content");
         url.query_pairs_mut().append_pair("include", "transcript");
-        let (content, code) = api.content(url).await.context("note content")?;
+        let (mut content, code) = api.content(url).await.context("note content")?;
+        let mut canvas = None;
+        if !has_body(&content) && code.is_some() && current.is_none() && recovery(c, file, previous)
+        {
+            let (doc, meta) = api
+                .canvas(file)
+                .await
+                .unwrap_or_else(|_| (Value::Null, json!({"read_failed":true})));
+            canvas = Some(meta);
+            content = doc;
+        }
         if !has_body(&content) {
             if !content.is_null() && code.is_none() && previous["error"].is_null() {
                 ensure!(content.get("note_name").is_some(), "missing note");
@@ -310,6 +380,9 @@ async fn sync(c: &Value, apply: bool, renew: bool) -> Result<()> {
             item["provider_code"] = json!(code);
             item["kind"] = json!(kind);
             item["plain_empty"] = json!(!content.is_null());
+            if let Some(meta) = canvas {
+                item["canvas"] = meta;
+            }
             if apply && &item != previous {
                 ledger[id] = item;
                 atomic(&state, &serde_json::to_vec(&ledger)?)?;
@@ -374,6 +447,9 @@ async fn sync(c: &Value, apply: bool, renew: bool) -> Result<()> {
                 fs::remove_file(old)?
             }
             ledger[id] = json!({"mtime":modified,"sig":sig,"path":dest,"created":file["created_time"],"hash":fingerprint,"transcript_fallback":code,"saved_hash":format!("{:x}",<sha2::Sha256 as sha2::Digest>::digest(&doc))});
+            if let Some(meta) = canvas {
+                ledger[id]["canvas"] = meta;
+            }
             atomic(&state, &serde_json::to_vec(&ledger)?)?;
         }
         changed += 1;
@@ -474,5 +550,34 @@ async fn retry_only_rejected_expansion() -> Result<()> {
     );
     assert!(api.content(url("private")?).await.is_err());
     task.abort();
+    Ok(())
+}
+#[test]
+fn canvas_recovery_requires_a_pinned_document_and_matching_link() -> Result<()> {
+    use sha2::{Digest, Sha256};
+    let mut file = json!({"file_id":"sample","file_type":"doc","file_link":"https://example.test/doc","file_name":"example","created_time":"2026-01-01T00:00:00Z","modified_time":"2026-01-01T00:00:00Z"});
+    let cfg = json!({"recover_sha256":format!("{:x}",Sha256::digest(b"sample"))});
+    let prev = json!({"error":"provider HTTP 400"});
+    assert!(recovery(&cfg, &file, &prev));
+    assert!(!recovery(&json!({}), &file, &prev));
+    assert!(!recovery(
+        &cfg,
+        &file,
+        &json!({"skip":true,"error":"provider HTTP 400"})
+    ));
+    let (bad, meta) = canvas_result(
+        401,
+        br#"{"code":4711,"message":"denied docs:read:export"}"#,
+        &file,
+    );
+    assert!(bad.is_null() && meta["missing_export_scope"] == true && meta.get("message").is_none());
+    let raw = br#"{"file_content":"a saved body","file_link":"https://example.test/doc"}"#;
+    let (body, _) = canvas_result(200, raw, &file);
+    assert!(has_body(&body));
+    assert!(render(&file, &body, "sample", now(&json!({}))?)?.contains("a saved body"));
+    file["file_link"] = json!("other");
+    assert!(canvas_result(200, raw, &file).0.is_null());
+    file["file_id"] = json!("other");
+    assert!(!recovery(&cfg, &file, &prev));
     Ok(())
 }
