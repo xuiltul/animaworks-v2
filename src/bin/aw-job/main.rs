@@ -65,6 +65,9 @@ fn path(cfg: &Value, key: &str) -> Result<PathBuf> {
     Ok(p)
 }
 fn atomic(p: &Path, bytes: &[u8]) -> Result<()> {
+    publish(p, bytes, true)
+}
+fn publish(p: &Path, bytes: &[u8], overwrite: bool) -> Result<()> {
     let parent = p.parent().context("output parent")?;
     ensure!(!p.is_symlink(), "unexpected symlink");
     let tmp = parent.join(format!(".aw-{}", uuid::Uuid::new_v4()));
@@ -76,7 +79,12 @@ fn atomic(p: &Path, bytes: &[u8]) -> Result<()> {
     let result = (|| -> Result<()> {
         output.write_all(bytes)?;
         output.sync_all()?;
-        fs::rename(&tmp, p)?;
+        if overwrite {
+            fs::rename(&tmp, p)?;
+        } else {
+            fs::hard_link(&tmp, p)?;
+            fs::remove_file(&tmp)?;
+        }
         fs::File::open(parent)?.sync_all()?;
         Ok(())
     })();

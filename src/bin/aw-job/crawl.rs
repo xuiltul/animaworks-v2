@@ -1,5 +1,5 @@
 use super::*;
-use chrono::{Duration, NaiveDate};
+use chrono::{Duration, NaiveDate, Timelike};
 use futures_util::{StreamExt, stream};
 use regex::Regex;
 use reqwest::Url;
@@ -95,7 +95,8 @@ fn index(cfg: &Value, src: &Value, day: NaiveDate, html: &str) -> Result<Vec<Str
             "その他"
         };
         out.push(format!(
-            "### {title}\n- URL: {url}\n- 概要: {d} {label} {title}"
+            "### {title}\n- 競合: {}\n- 公開日: {d}\n- 区分: {label}\n- URL: {url}",
+            field(src, "name")?
         ));
         if out.len() == 5 {
             break;
@@ -114,7 +115,7 @@ fn results(html: &str) -> Result<Vec<String>> {
         r#"(?is)<a[^>]*class="[^"]*result__a[^"]*"[^>]*href="([^"]+)"[^>]*>(.*?)</a>.*?class="result__snippet"[^>]*>(.*?)</a>"#,
     )?;
     let mut out = vec![];
-    for m in re.captures_iter(html).take(3) {
+    for m in re.captures_iter(html) {
         let u = Url::parse("https://html.duckduckgo.com/")?
             .join(&html_escape::decode_html_entities(&m[1]))?;
         let target = if let Some((_, s)) = u.query_pairs().find(|(k, _)| k == "uddg") {
@@ -122,11 +123,20 @@ fn results(html: &str) -> Result<Vec<String>> {
         } else {
             link(u.as_str())?
         };
+        if target
+            .domain()
+            .is_some_and(|s| s == "duckduckgo.com" || s.ends_with(".duckduckgo.com"))
+        {
+            continue;
+        }
         out.push(format!(
             "### {}\n- URL: {target}\n- 概要: {}",
             clean(&m[2], 200),
             clean(&m[3], 500)
-        ))
+        ));
+        if out.len() == 3 {
+            break;
+        }
     }
     ensure!(
         !out.is_empty() || html.contains("no-results"),
@@ -159,14 +169,20 @@ async fn search(query: &str) -> Result<Vec<String>> {
             .collect()
     } else {
         let body = remote::bytes(
-            http.get("https://html.duckduckgo.com/html/")
-                .query(&[("q", query)]),
+            http.post("https://html.duckduckgo.com/html/")
+                .header("User-Agent", "AnimaWorks/2")
+                .header("Accept-Language", "ja,en;q=0.5")
+                .header(
+                    "Accept",
+                    "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                )
+                .form(&[("q", query)]),
         )
         .await?;
         results(&String::from_utf8_lossy(&body))
     }
 }
-async fn news(cfg: &Value, day: NaiveDate) -> Result<Vec<String>> {
+async fn news(cfg: &Value, day: NaiveDate) -> Result<(Vec<String>, usize)> {
     let sources = cfg["sources"].as_array().context("sources")?;
     ensure!(!sources.is_empty(), "empty sources");
     let mut tasks = stream::iter(sources.iter().map(|s| async move {
@@ -183,14 +199,18 @@ async fn news(cfg: &Value, day: NaiveDate) -> Result<Vec<String>> {
     .buffered(4);
     let mut out = vec![];
     let mut n = 0;
+    let mut failures = 0;
     while let Some(r) = tasks.next().await {
         match r {
             Ok(lines) => out.extend(lines),
-            Err(_) => out.push(format!("### {}\n- 未確認", field(&sources[n], "name")?)),
+            Err(_) => {
+                failures += 1;
+                out.push(format!("### {}\n- 未確認", field(&sources[n], "name")?));
+            }
         }
         n += 1
     }
-    Ok(out)
+    Ok((out, failures))
 }
 pub fn run(args: &[String], cfg: &Value) -> Result<()> {
     ensure!(args.is_empty(), "unexpected arguments");
@@ -199,22 +219,30 @@ pub fn run(args: &[String], cfg: &Value) -> Result<()> {
     let prefix = github::valid(field(cfg, "prefix")?)?;
     let file =
         path(cfg, "directory")?.join(format!("{prefix}-crawl-{}.md", t.format("%Y%m%d-%H%M")));
-    let mut lines = if slot == "12" {
-        remote::block(news(cfg, t.date_naive()))?
+    ensure!(
+        cfg.get("as_of").is_none() && !file.try_exists()?,
+        "live unclaimed slot required"
+    );
+    let (lines, failures, scope) = if slot == "12" {
+        let (rows, failed) = remote::block(news(cfg, t.date_naive()))?;
+        (
+            rows,
+            failed,
+            "公式ニュースリリース（直近14日間）".to_string(),
+        )
     } else {
         let q = field(&cfg["queries"], &slot)?;
-        remote::block(search(q)).unwrap_or_else(|_| vec!["検索失敗・未確認".into()])
+        let scope = format!("Web検索1クエリ（「{q}」）、最大3件");
+        match remote::block(search(q)) {
+            Ok(rows) => (rows, 0, scope),
+            Err(_) => (vec![], 1, scope),
+        }
     };
-    if lines.is_empty() {
-        lines.push("該当なし".into())
-    }
-    let text = format!(
-        "# 競合情報クロール\n\n- 収集日時 {} JST\n\n## 競合候補\n\n{}\n",
-        t.format("%F %R"),
-        lines.join("\n\n")
-    );
-    atomic(&file, text.as_bytes())?;
+    let text = render(cfg, &t, &scope, &lines, failures)?;
+    publish(&file, text.as_bytes(), false)?;
+    ensure!(fs::read(&file)? == text.as_bytes(), "crawl readback failed");
     println!("クロール結果: {} ({} bytes)", file.display(), text.len());
+    ensure!(failures == 0, "incomplete sources: {failures}");
     Ok(())
 }
 #[test]
@@ -232,5 +260,49 @@ fn parse_news_and_search() -> Result<()> {
         r#"<a class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.org">Title</a><a class="result__snippet">test</a>"#,
     )?;
     assert!(rows[0].contains("https://example.org/"));
+    Ok(())
+}
+fn render(
+    cfg: &Value,
+    t: &DateTime<FixedOffset>,
+    scope: &str,
+    rows: &[String],
+    failures: usize,
+) -> Result<String> {
+    let heading = cfg["heading"].as_str().unwrap_or("競合情報クロール");
+    let mut body = rows.join("\n\n");
+    if rows.is_empty() && failures == 0 {
+        body = "該当なし。監視継続。".into();
+    }
+    let conclusion = if failures > 0 {
+        format!("取得失敗 {failures} 件（次回定時実行で再確認）")
+    } else if t.hour() == 12 {
+        format!(
+            "公式一覧の直接取得で一次発表候補 {} 件。",
+            rows.iter()
+                .filter(|s| s.contains("\n- 区分: 一次発表\n"))
+                .count()
+        )
+    } else {
+        format!("検索結果 {} 件。", rows.len())
+    };
+    Ok(format!(
+        "# {heading}\n\n- 収集日時: {} JST\n- スコープ: {scope}\n\n## 競合候補\n\n{body}\n\n## 結論\n{conclusion}\n",
+        t.format("%F %R")
+    ))
+}
+#[test]
+fn failed_sources_are_distinct_from_empty_results() -> Result<()> {
+    let t = DateTime::parse_from_rfc3339("2026-01-01T12:00:00+09:00")?;
+    let cfg = json!({});
+    let tmp = tempfile::tempdir()?;
+    let file = tmp.path().join("entry");
+    publish(&file, b"first", false)?;
+    assert!(publish(&file, b"duplicate", false).is_err());
+    assert_eq!(fs::read(&file)?, b"first");
+    let failed = render(&cfg, &t, "source", &[], 1)?;
+    assert!(failed.contains("取得失敗") && !failed.contains("該当なし"));
+    assert!(render(&cfg, &t, "source", &[], 0)?.contains("該当なし"));
+    assert!(results("<html>unavailable</html>").is_err());
     Ok(())
 }
