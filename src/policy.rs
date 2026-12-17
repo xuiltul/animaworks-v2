@@ -154,7 +154,21 @@ pub(crate) fn parse_permissions_json(text: &str) -> Result<Policy> {
         "incomplete policy"
     );
     let mut pol: Policy = serde_json::from_str(text).context("invalid permissions.json")?;
+    for root in pol
+        .file_roots
+        .iter()
+        .chain(&pol.file_roots_readonly)
+        .chain(&pol.file_roots_denied)
+    {
+        ensure!(
+            !Path::new(root)
+                .components()
+                .any(|c| c == Component::ParentDir),
+            "ambiguous policy root"
+        );
+    }
     let mut denied = Vec::with_capacity(pol.file_roots_denied.len());
+
     for raw in &pol.file_roots_denied {
         ensure!(
             !raw.contains('*') && !raw.contains('?') && !raw.contains('['),
@@ -935,6 +949,23 @@ pub fn file(p: &Profile, target: &Path, write: bool) -> Result<()> {
     ensure!(!target.as_os_str().is_empty(), "empty path");
     ensure!(target.is_absolute(), "absolute path required");
     ensure!(
+        !target.components().any(|c| c == Component::ParentDir),
+        "ambiguous target"
+    );
+    // Only a missing suffix is safe to append. Unresolvable links and permission
+    // errors in existing components must not behave like a new file.
+    for ancestor in target.ancestors() {
+        match fs::symlink_metadata(ancestor) {
+            Ok(_) => {
+                ancestor.canonicalize()?;
+                break;
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(e) => return Err(e.into()),
+        }
+    }
+
+    ensure!(
         p.dir.join("permissions.json").is_file() || p.dir.join("permissions.md").is_file(),
         "missing local policy"
     );
@@ -1152,6 +1183,10 @@ mod tests {
         assert!(file(&p, &root.join("config.json"), true).is_err());
         std::os::unix::fs::symlink(&shared, d.join("link"))?;
         assert!(file(&p, &d.join("link/example"), true).is_err());
+        assert!(file(&p, &d.join("link/../example"), true).is_err());
+        std::os::unix::fs::symlink("loop", d.join("loop"))?;
+        assert!(file(&p, &d.join("loop/notes.md"), true).is_err());
+
         assert!(external(&p, "github", "unknown_action", true).is_err());
         command(&p, "printf test")?;
         rules["commands"]["deny"] = serde_json::json!(["printf"]);
