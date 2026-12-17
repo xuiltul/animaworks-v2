@@ -192,7 +192,15 @@ pub fn run(args: &[String], cfg: &Value) -> Result<()> {
         }
         _ => anyhow::bail!("unexpected arguments"),
     };
+    let reviewer = valid(field(cfg, "reviewer")?)?;
+    ensure!(
+        gh(&["api", "user"])?["login"]
+            .as_str()
+            .is_some_and(|login| login.eq_ignore_ascii_case(reviewer)),
+        "wrong reviewer"
+    );
     let hold = path(cfg, "hold")?;
+
     let held = if since.is_none() && hold.try_exists()? {
         fs::read_to_string(hold)?
     } else {
@@ -236,7 +244,7 @@ pub fn run(args: &[String], cfg: &Value) -> Result<()> {
             waits.sort_by(|a, b| b.cmp(a));
             let n = waits.len();
             let detail = if n == 0 {
-                String::new()
+                format!("merge {missing} 本・最後の HEAD へのレビューなし {missing} 本")
             } else {
                 let slow = waits
                     .iter()
@@ -245,14 +253,12 @@ pub fn run(args: &[String], cfg: &Value) -> Result<()> {
                     .collect::<Vec<_>>()
                     .join("・");
                 format!(
-                    "中央値 {:.1}h・最大 {:.1}h・遅い順 {slow}",
+                    "{n} 本・中央値 {:.1}h・最大 {:.1}h・最後の HEAD へのレビューなし {missing} 本・遅い順 {slow}",
                     (waits[n / 2].0 + waits[(n - 1) / 2].0) as f64 / 7200.,
                     waits[0].0 as f64 / 3600.
                 )
             };
-            rows.push(format!(
-                "- {repo} レビュー {n} 本・最終HEADへのレビューなし {missing} 本 {detail}"
-            ));
+            rows.push(format!("- {repo}: {detail}"));
         }
         Ok(rows)
     })?
@@ -260,7 +266,9 @@ pub fn run(args: &[String], cfg: &Value) -> Result<()> {
     .flatten()
     .collect::<Vec<_>>();
     if let Some(d) = since {
-        println!("レビュー待ち時間（{d} 以降）")
+        println!(
+            "レビュー待ち時間（{d} 以降に merge・最後の HEAD の push から {reviewer} の最初のレビューまで）"
+        )
     } else {
         lines.sort()
     }
