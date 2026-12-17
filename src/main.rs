@@ -1,16 +1,23 @@
+mod admin;
+mod attachments;
 mod bridge;
 mod client;
 mod commands;
-mod compat;
+mod control;
 mod data;
 mod gateway;
 mod harness;
 mod heartbeat;
+mod inventory;
 mod legacy;
 mod policy;
 mod queue;
+mod reconcile;
 mod report;
 mod services;
+mod settings;
+mod views;
+mod voice;
 mod web;
 use anyhow::{Context, Result, ensure};
 use axum::{
@@ -44,10 +51,8 @@ type Shared = Arc<App>;
 type Api = Result<Json<Value>, StatusCode>;
 const ERR: StatusCode = StatusCode::INTERNAL_SERVER_ERROR;
 const BAD: StatusCode = StatusCode::BAD_REQUEST;
-fn v1_dir() -> Option<PathBuf> {
-    std::env::var_os("AW_V1_DIR")
-        .map(PathBuf::from)
-        .filter(|p| p.is_absolute())
+fn read_only() -> bool {
+    std::env::var("AW_V2_READ_ONLY").as_deref() == Ok("1")
 }
 fn config() -> Result<Shared> {
     let mut args = std::env::args_os().skip(1);
@@ -94,7 +99,8 @@ fn config() -> Result<Shared> {
         ensure!(people.contains_key(name), "unknown auto profile")
     }
     if !auto.is_empty() {
-        ensure!(!python_live(&root), "stop v1 before enabling automation");
+        ensure!(!read_only(), "automation disabled in read-only mode");
+        ensure!(!legacy_live(&root), "stop v1 before enabling automation");
         fs::create_dir_all(root.join("run"))?;
         let guard = fs::OpenOptions::new()
             .read(true)
@@ -114,24 +120,26 @@ fn config() -> Result<Shared> {
     }))
 }
 
-async fn check(State(a): State<Shared>, Path(name): Path<String>, Json(input): Json<Value>) -> Api {
-    let p = a.people.get(&name).ok_or(BAD)?;
-    if policy::compatibility() {
-        if !p.enabled {
-            return Ok(Json(json!({"allowed":false})));
-        }
-        let profile = p.clone();
-        let allowed = tokio::task::spawn_blocking(move || policy::worker(&profile, &input))
-            .await
-            .map_err(|_| ERR)?
-            .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
-        return Ok(Json(json!({"allowed":allowed})));
+impl App {
+    fn current(&self, name: &str) -> Result<Profile, StatusCode> {
+        let p = self.people.get(name).ok_or(StatusCode::NOT_FOUND)?;
+        let mut live: Profile =
+            serde_json::from_str(&data::read(&p.dir, "status.json").map_err(|_| ERR)?)
+                .map_err(|_| ERR)?;
+        live.name = p.name.clone();
+        live.dir = p.dir.clone();
+        Ok(live)
     }
+}
+async fn check(State(a): State<Shared>, Path(name): Path<String>, Json(input): Json<Value>) -> Api {
+    let p = &a.current(&name)?;
     let arg = input["value"].as_str().ok_or(BAD)?;
     let allowed = p.enabled
         && match input["kind"].as_str() {
             Some("command") => policy::command(p, arg).is_ok(),
-            Some("read") => policy::readable(p, std::path::Path::new(arg)).is_ok(),
+            Some("read" | "write") => {
+                policy::file(p, std::path::Path::new(arg), input["kind"] == "write").is_ok()
+            }
             Some("external") => {
                 policy::external(p, arg, input["action"].as_str().ok_or(BAD)?, true).is_ok()
             }
@@ -146,7 +154,12 @@ async fn health(State(a): State<Shared>) -> Api {
     ))
 }
 async fn list(State(a): State<Shared>) -> Api {
-    Ok(Json(json!(a.people.values().collect::<Vec<_>>())))
+    Ok(Json(json!(
+        a.people
+            .keys()
+            .map(|name| a.current(name))
+            .collect::<Result<Vec<_>, _>>()?
+    )))
 }
 async fn events(State(a): State<Shared>) -> Api {
     let db = a.db.lock().unwrap();
@@ -162,7 +175,8 @@ async fn tasks(State(a): State<Shared>) -> Api {
 }
 async fn schedule(State(a): State<Shared>) -> Api {
     let mut out = vec![];
-    for p in a.people.values() {
+    for name in a.people.keys() {
+        let p = &a.current(name)?;
         for j in data::jobs(p).map_err(|_| ERR)? {
             out.push(json!({"anima":p.name,"job":j,"next":j.next(),"digest":commands::digest(&p.name,&j),"valid_pattern":fancy_regex::Regex::new(&j.skip).is_ok(),"active":p.enabled && (j.kind=="llm" ||commands::approved(&a.state,&p.name,&j)) && a.auto.contains(&p.name) && j.next().is_some()}));
         }
@@ -205,8 +219,11 @@ async fn submit(
     Path((name, kind)): Path<(String, String)>,
     Json(i): Json<Input>,
 ) -> Api {
-    let p = a.people.get(&name).ok_or(StatusCode::NOT_FOUND)?;
+    let p = a.current(&name)?;
     if !p.enabled {
+        return Err(StatusCode::FORBIDDEN);
+    }
+    if read_only() {
         return Err(StatusCode::FORBIDDEN);
     }
     if !matches!(kind.as_str(), "chat" | "dm" | "task" | "heartbeat" | "cron") {
@@ -232,6 +249,9 @@ async fn submit(
     };
     {
         let db = a.db.lock().unwrap();
+        if control::paused(&a, &e.name) {
+            return Err(StatusCode::CONFLICT);
+        }
         if !queue::add(&db, &e).map_err(|_| ERR)? {
             let same:bool=db.query_row("SELECT EXISTS(SELECT 1 FROM events WHERE id=? AND name=? AND kind=? AND message=? AND thread=?)",rusqlite::params![id,e.name,e.kind,e.message,e.thread],|r|r.get(0)).map_err(|_|ERR)?;
             if !same {
@@ -254,10 +274,42 @@ async fn event(State(a): State<Shared>, Path(id): Path<String>) -> Api {
     ))
 }
 async fn run(a: &App, e: &Event) -> Result<(String, usize)> {
-    let p = a.people.get(&e.name).context("profile removed")?;
+    let p = a
+        .current(&e.name)
+        .map_err(|_| anyhow::anyhow!("profile unavailable"))?;
+    if e.id.starts_with("auto:") {
+        ensure!(
+            p.enabled && a.auto.contains(&e.name) && !legacy_live(&a.root),
+            "automation disabled"
+        );
+    }
+    let dispatch = bridge::Dispatch::begin(&a.root, &p, e)?;
+    let result = perform(a, e).await;
+    if let Some(d) = dispatch {
+        let follow = if e.kind == "command" {
+            queue::get(&a.db.lock().unwrap(), &format!("follow:{}", e.id)).is_ok()
+        } else {
+            false
+        };
+        if follow {
+            d.follow(a, &e.id, result.is_ok())?;
+        } else {
+            d.finish(if result.is_ok() { "done" } else { "failed" })?
+        }
+    }
+    result
+}
+async fn perform(a: &App, e: &Event) -> Result<(String, usize)> {
+    let p = &a
+        .current(&e.name)
+        .map_err(|_| anyhow::anyhow!("profile unavailable"))?;
+    ensure!(
+        p.enabled && !control::paused(a, &p.name),
+        "inactive profile"
+    );
     if e.id.contains(':') {
         ensure!(
-            a.auto.contains(&e.name) && !python_live(&a.root),
+            a.auto.contains(&e.name) && !legacy_live(&a.root),
             "automation disabled"
         );
     }
@@ -324,23 +376,35 @@ async fn worker(a: Shared) -> Result<()> {
     loop {
         let item = queue::claim(&a.db.lock().unwrap())?;
         if let Some(e) = item {
-            let (status, s, n) = match run(&a, &e).await {
+            let outcome = if e.kind == "chat" {
+                control::run_chat(&a, &e).await
+            } else {
+                run(&a, &e).await
+            };
+            let (status, s, n) = match outcome {
                 Ok((s, n)) if e.kind == "board" && s.lines().last() != Some("TASK_DONE") => {
                     ("needs_review", s, n)
                 }
                 Ok((s, n)) => ("done", s, n),
                 Err(err) => {
-                    eprintln!("event failed: {}", err.root_cause());
+                    eprintln!("event failed for {} ({})", e.name, e.kind);
+                    if err.to_string() == "interrupted" {
+                        queue::finish(&a.db.lock().unwrap(), &e.id, "uncertain", "interrupted", 0)?;
+                        continue;
+                    }
                     ("failed", "harness error".into(), 0)
                 }
             };
             queue::finish(&a.db.lock().unwrap(), &e.id, status, &s, n)?;
+            if e.id.starts_with("follow:auto:") {
+                bridge::resolve_follow(&a, &e.id)?;
+            }
         } else {
             tokio::time::sleep(Duration::from_millis(200)).await
         }
     }
 }
-fn python_live(root: &std::path::Path) -> bool {
+fn legacy_live(root: &std::path::Path) -> bool {
     match fs::read_to_string(root.join("server.pid")) {
         Ok(s) => s.trim().parse::<i32>().map_or(true, |pid| {
             pid <= 0
@@ -354,48 +418,67 @@ fn tick(a: &App) -> Result<()> {
     if a.auto.is_empty() {
         return Ok(());
     }
-    ensure!(!python_live(&a.root), "v1 running, pausing scheduler");
-    use chrono::{Local, Timelike};
-    let now = Local::now()
-        .with_nanosecond(0)
-        .unwrap()
-        .with_second(0)
-        .unwrap();
+    ensure!(!legacy_live(&a.root), "v1 running, pausing scheduler");
+    tick_at(a, chrono::Local::now())
+}
+fn tick_at(a: &App, now: chrono::DateTime<chrono::Local>) -> Result<()> {
+    use chrono::Timelike;
+    let now = now.with_nanosecond(0).unwrap().with_second(0).unwrap();
     let minute = now.timestamp() / 60;
     for name in &a.auto {
-        let p = &a.people[name];
-        if !p.enabled {
+        let Ok(ref p) = a.current(name) else { continue };
+        if !p.enabled || control::paused(a, name) {
             continue;
         }
-        if legacy::enabled()
-            && let Err(err) = legacy::scan(a, name)
-        {
-            eprintln!("legacy scan {name}: {err}")
+        if let Err(err) = plan_owner(a, p, name, now, minute) {
+            eprintln!("schedule error for {name}: {err}");
         }
-        let enqueue = |kind: &str, index: usize, message: String| -> Result<()> {
-            let e = Event {
-                id: format!("auto:{name}:{kind}:{index}:{minute}"),
-                name: name.clone(),
-                kind: kind.into(),
-                thread: format!("auto-{kind}-{index}"),
-                message,
-            };
-            queue::add(&a.db.lock().unwrap(), &e)?;
-            Ok(())
+    }
+    Ok(())
+}
+fn plan_owner(
+    a: &App,
+    p: &Profile,
+    name: &str,
+    now: chrono::DateTime<chrono::Local>,
+    minute: i64,
+) -> Result<()> {
+    if legacy::enabled()
+        && let Err(err) = legacy::scan(a, name)
+    {
+        eprintln!("legacy scan {name}: {err}")
+    }
+    let enqueue = |kind: &str, key: &str, message: String| -> Result<()> {
+        let e = Event {
+            id: format!("auto:{name}:{kind}:{key}:{minute}"),
+            name: name.to_string(),
+            kind: kind.into(),
+            thread: format!("auto-{kind}-{key}"),
+            message,
         };
-        for (i, j) in data::jobs(p)?.into_iter().enumerate() {
-            if !j.timer().is_ok_and(|s| s.includes(now)) {
-                continue;
-            }
-            if commands::approved(&a.state, name, &j) {
-                enqueue("command", i, commands::digest(name, &j))?;
-            } else if j.kind == "llm" {
-                enqueue("cron", i, format!("{}\n{}", j.name, j.body))?;
-            }
+        queue::add(&a.db.lock().unwrap(), &e)?;
+        Ok(())
+    };
+    for j in data::jobs(p)? {
+        if !j.timer().is_ok_and(|s| s.includes(now)) {
+            continue;
         }
-        if let Some(text) = heartbeat::due(a, p, now)? {
-            enqueue("heartbeat", 0, text)?;
+        if commands::approved(&a.state, name, &j) {
+            enqueue(
+                "command",
+                &commands::digest(name, &j),
+                commands::digest(name, &j),
+            )?;
+        } else if j.kind == "llm" {
+            enqueue(
+                "cron",
+                &commands::digest(name, &j),
+                format!("{}\n{}", j.name, j.body),
+            )?;
         }
+    }
+    if let Some(text) = heartbeat::due(a, p, now)? {
+        enqueue("heartbeat", "0", text)?;
     }
     Ok(())
 }
@@ -454,7 +537,9 @@ async fn server() -> Result<()> {
         .parse::<usize>()?
         .clamp(1, 128)
     {
-        pool.spawn(worker(a.clone()));
+        if !read_only() {
+            pool.spawn(worker(a.clone()));
+        }
     }
     if let Some(path) = std::env::var_os("AW_V2_REPORT") {
         let root = a.root.clone();
@@ -487,7 +572,7 @@ async fn server() -> Result<()> {
         result=&mut health_server=>{result?;break},
         _=&mut stop=>break,
         _=timer.tick()=>{if let Err(e)=tick(&a){eprintln!("schedule: {e}")}},
-        Some(result)=pool.join_next()=>{result??;break}
+        Some(result)=pool.join_next(), if !pool.is_empty()=>{result??;break}
         }
     }
     pool.shutdown().await;
@@ -529,8 +614,9 @@ mod tests {
         tick(&a)?;
         assert!(queue::claim(&a.db.lock().unwrap())?.is_none());
         a.auto.push("a".into());
-        tick(&a)?;
-        tick(&a)?;
+        let fixed = chrono::Local::now();
+        tick_at(&a, fixed)?;
+        tick_at(&a, fixed)?;
         let db = a.db.lock().unwrap();
         let n: i64 = db.query_row("SELECT COUNT(*) FROM events", [], |r| r.get(0))?;
         assert_eq!(n, 2);
@@ -551,6 +637,46 @@ mod tests {
         ] {
             fs::remove_dir(root.join(f))?
         }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod clock_tests {
+    use super::*;
+    use chrono::{Local, TimeZone};
+    #[test]
+    fn weekly_monthly_and_reordering() -> Result<()> {
+        let tmp = tempfile::tempdir()?;
+        let root = tmp.path().canonicalize()?;
+        let p = root.join("animas/test");
+        fs::create_dir_all(&p)?;
+        fs::write(p.join("status.json"), r#"{"model":"mock"}"#)?;
+        let monthly = "## monthly\nschedule: 30 9 3 * *\ntype: llm\nCheck report\n";
+        let weekly = "## weekly\nschedule: 30 9 * * 0\ntype: llm\nCheck week\n";
+        fs::write(p.join("cron.md"), format!("{monthly}{weekly}"))?;
+        let a = App {
+            people: data::profiles(&root)?,
+            state: root.join("state"),
+            root,
+            auto: vec!["test".to_owned()],
+            db: Mutex::new(queue::open(std::path::Path::new(":memory:"))?),
+        };
+        let slot = Local.with_ymd_and_hms(2027, 1, 3, 9, 30, 0).unwrap();
+        let count = || {
+            a.db.lock()
+                .unwrap()
+                .query_row("SELECT COUNT(*) FROM events", [], |r| r.get::<_, i64>(0))
+        };
+        tick_at(&a, slot - chrono::Duration::minutes(1))?;
+        assert_eq!(count()?, 0);
+        tick_at(&a, slot)?;
+        assert_eq!(count()?, 2);
+        fs::write(p.join("cron.md"), format!("{weekly}{monthly}"))?;
+        tick_at(&a, slot)?;
+        assert_eq!(count()?, 2);
+        tick_at(&a, slot + chrono::Duration::weeks(1))?;
+        assert_eq!(count()?, 3);
         Ok(())
     }
 }

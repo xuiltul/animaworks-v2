@@ -39,13 +39,13 @@ api system/scheduler | jq -er '.[] | select(.job.kind=="command") | .digest' > "
 stop
 start example
 for i in {1..120}; do
- if [[ -f $state/work/example/auto-heartbeat-0/result.txt && -f $state/work/example/auto-cron-1/result.txt && -f $state/work/example/follow-auto-command-0/result.txt ]] &&
+ if test -f "$state/work/example/auto-heartbeat-0/result.txt" && test -f "$state"/work/example/auto-cron-*/result.txt && test -f "$state"/work/example/follow-auto-command-*/result.txt &&
     [[ $(api system/health |jq '.running+.queued') == 0 ]]; then break; fi
  sleep .5
 done
 stop
 [[ $(cat "$state/work/example/auto-heartbeat-0/result.txt") == pulse ]]
-[[ $(cat "$state/work/example/auto-cron-1/result.txt") == clock ]]
-[[ $(cat "$state/work/example/follow-auto-command-0/result.txt") == FOLLOWUP_OK ]]
+[[ $(cat "$state"/work/example/auto-cron-*/result.txt) == clock ]]
+[[ $(cat "$state"/work/example/follow-auto-command-*/result.txt) == FOLLOWUP_OK ]]
 sqlite3 "$state/events.sqlite3" 'select kind,status,count(*) from events group by kind,status'
 [[ $(sqlite3 "$state/events.sqlite3" "select count(*) from events where status!='done'") == 0 ]]

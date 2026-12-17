@@ -1,0 +1,598 @@
+{
+  "chars": {
+    "sample_01": {
+      "file": "chars/sample_01.png",
+      "frameW": 64,
+      "frameH": 64,
+      "anims": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 4
+        },
+        "working": {
+          "row": 1,
+          "frames": 4,
+          "fps": 3
+        },
+        "thinking": {
+          "row": 2,
+          "frames": 4,
+          "fps": 4
+        },
+        "talking": {
+          "row": 3,
+          "frames": 4,
+          "fps": 8
+        },
+        "walk_down": {
+          "row": 4,
+          "frames": 4,
+          "fps": 8
+        },
+        "walk_up": {
+          "row": 5,
+          "frames": 4,
+          "fps": 8
+        },
+        "walk_side": {
+          "row": 6,
+          "frames": 4,
+          "fps": 8
+        },
+        "sleeping": {
+          "row": 7,
+          "frames": 4,
+          "fps": 2
+        },
+        "success": {
+          "row": 8,
+          "frames": 4,
+          "fps": 8
+        },
+        "error": {
+          "row": 9,
+          "frames": 4,
+          "fps": 8
+        }
+      }
+    },
+    "human": {
+      "file": "chars/human.png",
+      "frameW": 64,
+      "frameH": 64,
+      "anims": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 4
+        },
+        "working": {
+          "row": 1,
+          "frames": 4,
+          "fps": 3
+        },
+        "thinking": {
+          "row": 2,
+          "frames": 4,
+          "fps": 4
+        },
+        "talking": {
+          "row": 3,
+          "frames": 4,
+          "fps": 8
+        },
+        "walk_down": {
+          "row": 4,
+          "frames": 4,
+          "fps": 8
+        },
+        "walk_up": {
+          "row": 5,
+          "frames": 4,
+          "fps": 8
+        },
+        "walk_side": {
+          "row": 6,
+          "frames": 4,
+          "fps": 8
+        },
+        "sleeping": {
+          "row": 7,
+          "frames": 4,
+          "fps": 2
+        },
+        "success": {
+          "row": 8,
+          "frames": 4,
+          "fps": 8
+        },
+        "error": {
+          "row": 9,
+          "frames": 4,
+          "fps": 8
+        }
+      }
+    },
+    "customer_a": {
+      "file": "chars/customer_a.png",
+      "frameW": 64,
+      "frameH": 64,
+      "anims": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 4
+        },
+        "working": {
+          "row": 1,
+          "frames": 4,
+          "fps": 3
+        },
+        "thinking": {
+          "row": 2,
+          "frames": 4,
+          "fps": 4
+        },
+        "talking": {
+          "row": 3,
+          "frames": 4,
+          "fps": 8
+        },
+        "walk_down": {
+          "row": 4,
+          "frames": 4,
+          "fps": 8
+        },
+        "walk_up": {
+          "row": 5,
+          "frames": 4,
+          "fps": 8
+        },
+        "walk_side": {
+          "row": 6,
+          "frames": 4,
+          "fps": 8
+        },
+        "sleeping": {
+          "row": 7,
+          "frames": 4,
+          "fps": 2
+        },
+        "success": {
+          "row": 8,
+          "frames": 4,
+          "fps": 8
+        },
+        "error": {
+          "row": 9,
+          "frames": 4,
+          "fps": 8
+        }
+      }
+    },
+    "customer_b": {
+      "file": "chars/customer_b.png",
+      "frameW": 64,
+      "frameH": 64,
+      "anims": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 4
+        },
+        "working": {
+          "row": 1,
+          "frames": 4,
+          "fps": 3
+        },
+        "thinking": {
+          "row": 2,
+          "frames": 4,
+          "fps": 4
+        },
+        "talking": {
+          "row": 3,
+          "frames": 4,
+          "fps": 8
+        },
+        "walk_down": {
+          "row": 4,
+          "frames": 4,
+          "fps": 8
+        },
+        "walk_up": {
+          "row": 5,
+          "frames": 4,
+          "fps": 8
+        },
+        "walk_side": {
+          "row": 6,
+          "frames": 4,
+          "fps": 8
+        },
+        "sleeping": {
+          "row": 7,
+          "frames": 4,
+          "fps": 2
+        },
+        "success": {
+          "row": 8,
+          "frames": 4,
+          "fps": 8
+        },
+        "error": {
+          "row": 9,
+          "frames": 4,
+          "fps": 8
+        }
+      }
+    }
+  },
+  "scene": {
+    "tiles": {
+      "floor_wood": {
+        "file": "scene/floor_wood.png",
+        "w": 128,
+        "h": 128,
+        "px": 128,
+        "anchor": "top-left"
+      },
+      "floor_carpet": {
+        "file": "scene/floor_carpet.png",
+        "w": 128,
+        "h": 128,
+        "px": 128,
+        "anchor": "top-left"
+      }
+    },
+    "walls": {
+      "segment": {
+        "file": "scene/wall_segment.png",
+        "w": 256,
+        "h": 96,
+        "anchor": "top-left"
+      },
+      "plain": {
+        "file": "scene/wall_plain.png",
+        "w": 128,
+        "h": 96,
+        "anchor": "top-left"
+      }
+    },
+    "props": {
+      "desk": {
+        "file": "scene/desk.png",
+        "w": 112,
+        "h": 72,
+        "anchor": "bottom"
+      },
+      "whiteboard": {
+        "file": "scene/whiteboard.png",
+        "w": 160,
+        "h": 72,
+        "anchor": "bottom"
+      },
+      "coffee_corner": {
+        "file": "scene/coffee_corner.png",
+        "w": 96,
+        "h": 72,
+        "anchor": "bottom"
+      },
+      "sofa": {
+        "file": "scene/sofa.png",
+        "w": 96,
+        "h": 56,
+        "anchor": "bottom"
+      },
+      "vending": {
+        "file": "scene/vending.png",
+        "w": 56,
+        "h": 88,
+        "anchor": "bottom"
+      },
+      "server_rack": {
+        "file": "scene/server_rack.png",
+        "w": 56,
+        "h": 88,
+        "anchor": "bottom"
+      },
+      "meeting_table": {
+        "file": "scene/meeting_table.png",
+        "w": 96,
+        "h": 56,
+        "anchor": "bottom"
+      },
+      "welcome_mat": {
+        "file": "scene/welcome_mat.png",
+        "w": 96,
+        "h": 48,
+        "anchor": "bottom"
+      },
+      "entrance": {
+        "file": "scene/entrance.png",
+        "w": 176,
+        "h": 120,
+        "anchor": "bottom"
+      },
+      "bookshelf": {
+        "file": "scene/bookshelf.png",
+        "w": 112,
+        "h": 64,
+        "anchor": "bottom"
+      },
+      "plant_large": {
+        "file": "scene/plant_large.png",
+        "w": 32,
+        "h": 56,
+        "anchor": "bottom"
+      },
+      "cat": {
+        "file": "scene/cat.png",
+        "w": 28,
+        "h": 20,
+        "anchor": "bottom"
+      },
+      "chair": {
+        "file": "scene/chair.png",
+        "w": 32,
+        "h": 40,
+        "anchor": "bottom"
+      },
+      "rug": {
+        "file": "scene/rug.png",
+        "w": 144,
+        "h": 96,
+        "anchor": "bottom"
+      },
+      "trash_bin": {
+        "file": "scene/trash_bin.png",
+        "w": 20,
+        "h": 28,
+        "anchor": "bottom"
+      },
+      "side_table": {
+        "file": "scene/side_table.png",
+        "w": 56,
+        "h": 44,
+        "anchor": "bottom"
+      },
+      "trolley": {
+        "file": "scene/trolley.png",
+        "w": 56,
+        "h": 56,
+        "anchor": "bottom"
+      },
+      "cat_bed": {
+        "file": "scene/cat_bed.png",
+        "w": 32,
+        "h": 20,
+        "anchor": "bottom"
+      },
+      "sign_stand": {
+        "file": "scene/sign_stand.png",
+        "w": 24,
+        "h": 44,
+        "anchor": "bottom"
+      },
+      "poster_a": {
+        "file": "scene/poster_a.png",
+        "w": 24,
+        "h": 36,
+        "anchor": "bottom"
+      },
+      "poster_b": {
+        "file": "scene/poster_b.png",
+        "w": 24,
+        "h": 36,
+        "anchor": "bottom"
+      },
+      "desk_owner": {
+        "file": "scene/desk_owner.png",
+        "w": 136,
+        "h": 80,
+        "anchor": "bottom"
+      },
+      "desk64": {
+        "file": "scene/desk64.png",
+        "w": 108,
+        "h": 48,
+        "anchor": "bottom"
+      },
+      "chair64": {
+        "file": "scene/chair64.png",
+        "w": 39,
+        "h": 58,
+        "anchor": "bottom"
+      },
+      "pc_laptop": {
+        "file": "scene/pc_laptop.png",
+        "w": 26,
+        "h": 18,
+        "anchor": "bottom"
+      },
+      "pc_desktop": {
+        "file": "scene/pc_desktop.png",
+        "w": 32,
+        "h": 24,
+        "anchor": "bottom"
+      },
+      "prop_mug": {
+        "file": "scene/prop_mug.png",
+        "w": 16,
+        "h": 16,
+        "anchor": "bottom"
+      },
+      "prop_plant": {
+        "file": "scene/prop_plant.png",
+        "w": 20,
+        "h": 24,
+        "anchor": "bottom"
+      },
+      "prop_documents": {
+        "file": "scene/props/prop_documents.png",
+        "w": 20,
+        "h": 16,
+        "anchor": "bottom"
+      },
+      "prop_papers_stack": {
+        "file": "scene/props/prop_papers_stack.png",
+        "w": 20,
+        "h": 12,
+        "anchor": "bottom"
+      },
+      "prop_pen_stand": {
+        "file": "scene/props/prop_pen_stand.png",
+        "w": 12,
+        "h": 20,
+        "anchor": "bottom"
+      },
+      "prop_books": {
+        "file": "scene/props/prop_books.png",
+        "w": 22,
+        "h": 16,
+        "anchor": "bottom"
+      },
+      "prop_book_open": {
+        "file": "scene/props/prop_book_open.png",
+        "w": 24,
+        "h": 16,
+        "anchor": "bottom"
+      },
+      "prop_binder": {
+        "file": "scene/props/prop_binder.png",
+        "w": 20,
+        "h": 20,
+        "anchor": "bottom"
+      },
+      "prop_sticky_notes": {
+        "file": "scene/props/prop_sticky_notes.png",
+        "w": 14,
+        "h": 10,
+        "anchor": "bottom"
+      },
+      "prop_photo_frame": {
+        "file": "scene/props/prop_photo_frame.png",
+        "w": 16,
+        "h": 20,
+        "anchor": "bottom"
+      },
+      "prop_tissue_box": {
+        "file": "scene/props/prop_tissue_box.png",
+        "w": 20,
+        "h": 14,
+        "anchor": "bottom"
+      },
+      "prop_headphones": {
+        "file": "scene/props/prop_headphones.png",
+        "w": 22,
+        "h": 16,
+        "anchor": "bottom"
+      },
+      "prop_water_bottle": {
+        "file": "scene/props/prop_water_bottle.png",
+        "w": 10,
+        "h": 22,
+        "anchor": "bottom"
+      },
+      "prop_figurine": {
+        "file": "scene/props/prop_figurine.png",
+        "w": 12,
+        "h": 20,
+        "anchor": "bottom"
+      },
+      "prop_mug_red": {
+        "file": "scene/props/prop_mug_red.png",
+        "w": 16,
+        "h": 16,
+        "anchor": "bottom"
+      },
+      "prop_mug_green": {
+        "file": "scene/props/prop_mug_green.png",
+        "w": 16,
+        "h": 16,
+        "anchor": "bottom"
+      }
+    }
+  },
+  "fx": {
+    "bubble_small_question": {
+      "file": "fx/bubble_small.png",
+      "row": 0,
+      "frames": 2,
+      "fps": 2
+    },
+    "bubble_small_exclamation": {
+      "file": "fx/bubble_small.png",
+      "row": 1,
+      "frames": 2,
+      "fps": 2
+    },
+    "bubble_small_music": {
+      "file": "fx/bubble_small.png",
+      "row": 2,
+      "frames": 2,
+      "fps": 2
+    },
+    "bubble_small_sleep": {
+      "file": "fx/bubble_small.png",
+      "row": 3,
+      "frames": 2,
+      "fps": 2
+    },
+    "envelope": {
+      "file": "fx/envelope.png",
+      "row": 0,
+      "frames": 4,
+      "fps": 8
+    },
+    "parcel": {
+      "file": "fx/parcel.png",
+      "row": 0,
+      "frames": 2,
+      "fps": 3
+    },
+    "heart": {
+      "file": "fx/heart.png",
+      "row": 0,
+      "frames": 4,
+      "fps": 8
+    },
+    "sparkle": {
+      "file": "fx/sparkle.png",
+      "row": 0,
+      "frames": 4,
+      "fps": 8
+    },
+    "smoke": {
+      "file": "fx/smoke.png",
+      "row": 0,
+      "frames": 4,
+      "fps": 6
+    },
+    "flash": {
+      "file": "fx/flash.png",
+      "row": 0,
+      "frames": 4,
+      "fps": 8
+    },
+    "moon": {
+      "file": "fx/moon.png",
+      "row": 0,
+      "frames": 1,
+      "fps": 1
+    },
+    "sun": {
+      "file": "fx/sun.png",
+      "row": 0,
+      "frames": 1,
+      "fps": 1
+    },
+    "clock": {
+      "file": "fx/clock.png",
+      "row": 0,
+      "frames": 4,
+      "fps": 4
+    }
+  }
+}

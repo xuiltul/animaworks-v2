@@ -10,7 +10,6 @@ use std::fs;
 #[derive(Default, Deserialize)]
 struct Global {
     heartbeat: Option<Heartbeat>,
-    activity_level: Option<f64>,
 }
 #[derive(Deserialize)]
 struct Heartbeat {
@@ -83,8 +82,9 @@ pub fn due(a: &App, p: &Profile, now: DateTime<Local>) -> Result<Option<String>>
         .filter(|n| (1..=1440).contains(n))
         .or(cfg.heartbeat.and_then(|h| h.interval_minutes))
         .unwrap_or(30);
-    let interval = ((minutes as f64 * 100. / cfg.activity_level.unwrap_or(100.).clamp(10., 400.))
-        .round() as i64)
+    let interval = ((minutes as f64 * 100.
+        / crate::settings::level(a, now.time())?.clamp(10., 400.))
+    .round() as i64)
         .max(5)
         * 60;
     let (last,busy):(Option<i64>,bool)=a.db.lock().unwrap().query_row("SELECT max(unixepoch(created)),COALESCE(max(status IN ('queued','running','uncertain')),0) FROM events WHERE name=? AND kind='heartbeat'",[&p.name],|r|Ok((r.get(0)?,r.get(1)?)))?;

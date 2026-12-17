@@ -1,0 +1,3 @@
+# Preserve the imported UI and bundled font notices byte for byte.
+static/workspace/pixel/fonts/*.txt -text whitespace=-trailing-space
+static/meeting/face-stream.js whitespace=-blank-at-eof

@@ -1,0 +1,581 @@
+//! Native voice WebSocket and meeting-profile endpoints.
+//!
+//! PCM16 audio is accumulated per connection, transcribed with whisper.cpp,
+//! answered through the normal chat queue, and returned as a WAV produced by
+//! macOS `say`.  No Python process is involved.
+
+use crate::Shared;
+use axum::{
+    Json, Router,
+    extract::{
+        Path, State,
+        ws::{CloseFrame, Message, WebSocket, WebSocketUpgrade},
+    },
+    http::StatusCode,
+    response::Response,
+    routing::get,
+};
+use futures_util::{SinkExt, StreamExt, stream::SplitSink};
+use serde_json::{Value, json};
+use std::{env, fs, path::PathBuf, time::Duration};
+use tokio::{process::Command, sync::mpsc, task::JoinHandle, time::timeout};
+use uuid::Uuid;
+
+const SAMPLE_RATE: u32 = 16_000;
+const MAX_AUDIO_BYTES: usize = 60 * SAMPLE_RATE as usize * 2; // 60 s PCM16 mono
+const STT_TIMEOUT: Duration = Duration::from_secs(60);
+const TTS_TIMEOUT: Duration = Duration::from_secs(60);
+
+pub fn routes() -> Router<Shared> {
+    Router::new()
+        .route("/api/voice/meeting-profile/{name}", get(meeting_profile))
+        .route("/ws/voice/{name}", get(ws))
+}
+
+fn valid_name(name: &str) -> bool {
+    !name.is_empty() && !name.starts_with('.') && !name.contains("..") && !name.contains('/')
+}
+
+fn strings(value: Option<&Value>) -> Vec<String> {
+    let Some(value) = value else {
+        return Vec::new();
+    };
+    match value {
+        Value::String(s) => s
+            .split(',')
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(String::from)
+            .collect(),
+        Value::Array(items) => items
+            .iter()
+            .map(|item| match item {
+                Value::String(s) => s.trim().to_owned(),
+                other => other.to_string(),
+            })
+            .filter(|s| !s.is_empty())
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// Build the meeting-profile response from the Anima's `meeting.json`.
+/// Invalid or missing JSON is treated like an empty profile, matching v1.
+fn meeting_profile_json(name: &str, profile: &Value) -> Value {
+    let wake_exclude = strings(profile.get("wake_exclude"));
+    let mut wake_words = strings(profile.get("wake_words"));
+    let configured = profile["display_name"].as_str().unwrap_or("").trim();
+    let display_name = if configured.is_empty() {
+        wake_words
+            .first()
+            .cloned()
+            .unwrap_or_else(|| name.to_owned())
+    } else {
+        configured.to_owned()
+    };
+    wake_words.retain(|w| w != &display_name);
+    {
+        wake_words.insert(0, display_name.clone());
+    }
+    if !wake_words.iter().any(|w| w == name) {
+        wake_words.push(name.to_owned());
+    }
+    let look = profile["look"].as_str().unwrap_or("").trim().to_owned();
+    json!({
+        "anima": name,
+        "display_name": display_name,
+        "wake_words": wake_words,
+        "wake_exclude": wake_exclude,
+        "look": look,
+    })
+}
+
+pub async fn meeting_profile(
+    State(a): State<Shared>,
+    Path(name): Path<String>,
+) -> Result<Json<Value>, StatusCode> {
+    if !valid_name(&name) {
+        return Err(StatusCode::BAD_REQUEST);
+    }
+    let p = a.people.get(&name).ok_or(StatusCode::NOT_FOUND)?;
+    let path = p.dir.join("meeting.json");
+    let profile = fs::read_to_string(&path)
+        .ok()
+        .filter(|s| s.len() <= 4_000_000)
+        .and_then(|s| serde_json::from_str::<Value>(&s).ok())
+        .unwrap_or(Value::Null);
+    Ok(Json(meeting_profile_json(&name, &profile)))
+}
+
+pub async fn ws(
+    State(a): State<Shared>,
+    Path(name): Path<String>,
+    upgrade: WebSocketUpgrade,
+) -> Response {
+    upgrade.on_upgrade(move |socket| connection(a, name, socket))
+}
+
+enum OutMsg {
+    Json(Value),
+    Audio(Vec<u8>),
+    Done,
+}
+
+struct Out {
+    generation: u64,
+    msg: OutMsg,
+}
+
+async fn send_json(sink: &mut SplitSink<WebSocket, Message>, value: Value) -> bool {
+    sink.send(Message::Text(value.to_string().into()))
+        .await
+        .is_ok()
+}
+
+async fn send_out(sink: &mut SplitSink<WebSocket, Message>, msg: OutMsg) -> bool {
+    match msg {
+        OutMsg::Json(value) => send_json(sink, value).await,
+        OutMsg::Audio(bytes) => sink.send(Message::Binary(bytes.into())).await.is_ok(),
+        OutMsg::Done => true,
+    }
+}
+
+fn push_audio(buffer: &mut Vec<u8>, data: &[u8]) {
+    if data.len() >= MAX_AUDIO_BYTES {
+        buffer.clear();
+        buffer.extend_from_slice(&data[data.len() - MAX_AUDIO_BYTES..]);
+        return;
+    }
+    if buffer.len() + data.len() > MAX_AUDIO_BYTES {
+        buffer.clear();
+    }
+    buffer.extend_from_slice(data);
+}
+
+async fn connection(a: Shared, name: String, socket: WebSocket) {
+    let (mut sink, mut stream) = socket.split();
+    if !valid_name(&name) || !a.people.contains_key(&name) {
+        let _ = sink
+            .send(Message::Close(Some(CloseFrame {
+                code: 4000,
+                reason: "Invalid anima name".into(),
+            })))
+            .await;
+        return;
+    }
+    if !send_json(&mut sink, json!({"type": "status", "state": "loading"})).await
+        || !send_json(&mut sink, json!({"type": "status", "state": "ready"})).await
+    {
+        return;
+    }
+
+    let (tx, mut rx) = mpsc::unbounded_channel::<Out>();
+    let mut generation = 0u64;
+    let mut task: Option<JoinHandle<()>> = None;
+    let mut audio = Vec::new();
+    let mut probe = false;
+
+    loop {
+        tokio::select! {
+            frame = stream.next() => {
+                let Some(frame) = frame else { break };
+                match frame {
+                    Ok(Message::Binary(bytes)) => push_audio(&mut audio, bytes.as_ref()),
+                    Ok(Message::Text(text)) => {
+                        let text = text.to_string();
+                        let Ok(value) = serde_json::from_str::<Value>(&text) else { continue };
+                        match value["type"].as_str() {
+                            Some("speech_end") => {
+                                let data = std::mem::take(&mut audio);
+                                if probe {
+                                    probe = false;
+                                    if data.is_empty() {
+                                        if !send_json(&mut sink, json!({"type": "barge_verdict", "interrupt": false})).await { break }
+                                    } else {
+                                        let (a, name, tx) = (a.clone(), name.clone(), tx.clone());
+                                        task = Some(spawn_probe(a, name, data, generation, tx));
+                                    }
+                                } else if task.is_none() && !data.is_empty() {
+                                    let (a, name, tx) = (a.clone(), name.clone(), tx.clone());
+                                    task = Some(spawn_turn(a, name, data, generation, tx));
+                                }
+                            }
+                            Some("interrupt") => {
+                                generation = generation.wrapping_add(1);
+                                if let Some(handle) = task.take() {
+                                    handle.abort();
+                                }
+                                while rx.try_recv().is_ok() {}
+                                audio.clear();
+                                probe = false;
+                                if !send_json(&mut sink, json!({"type": "interrupted"})).await { break }
+                            }
+                            Some("barge_probe") => {
+                                if let Some(handle) = task.take() {
+                                    handle.abort();
+                                }
+                                generation = generation.wrapping_add(1);
+                                audio.clear();
+                                probe = true;
+                            }
+                            Some("discard_audio") => {
+                                audio.clear();
+                                probe = false;
+                            }
+                            _ => {}
+                        }
+                    }
+                    Ok(Message::Close(_)) | Err(_) => break,
+                    _ => {}
+                }
+            }
+            out = rx.recv() => {
+                let Some(out) = out else { continue };
+                if out.generation != generation {
+                    continue;
+                }
+                match out.msg {
+                    OutMsg::Done => task = None,
+                    msg => {
+                        if !send_out(&mut sink, msg).await {
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if let Some(handle) = task.take() {
+        handle.abort();
+        let _ = handle.await;
+    }
+}
+
+fn spawn_turn(
+    a: Shared,
+    name: String,
+    audio: Vec<u8>,
+    generation: u64,
+    tx: mpsc::UnboundedSender<Out>,
+) -> JoinHandle<()> {
+    tokio::spawn(async move {
+        process_turn(&a, &name, audio, generation, &tx).await;
+        let _ = tx.send(Out {
+            generation,
+            msg: OutMsg::Done,
+        });
+    })
+}
+
+fn spawn_probe(
+    a: Shared,
+    name: String,
+    audio: Vec<u8>,
+    generation: u64,
+    tx: mpsc::UnboundedSender<Out>,
+) -> JoinHandle<()> {
+    tokio::spawn(async move {
+        let text = transcribe(&a, &audio).await.unwrap_or_default();
+        if text.trim().is_empty() {
+            let _ = tx.send(Out {
+                generation,
+                msg: OutMsg::Json(json!({"type": "barge_verdict", "interrupt": false})),
+            });
+        } else {
+            let _ = tx.send(Out {
+                generation,
+                msg: OutMsg::Json(json!({"type": "barge_verdict", "interrupt": true})),
+            });
+            respond(&a, &name, text, generation, &tx).await;
+        }
+        let _ = tx.send(Out {
+            generation,
+            msg: OutMsg::Done,
+        });
+    })
+}
+
+async fn process_turn(
+    a: &Shared,
+    name: &str,
+    audio: Vec<u8>,
+    generation: u64,
+    tx: &mpsc::UnboundedSender<Out>,
+) {
+    let text = match transcribe(a, &audio).await {
+        Ok(text) if text.trim().is_empty() => return,
+        Ok(text) => text,
+        Err(message) => {
+            let _ = tx.send(Out {
+                generation,
+                msg: OutMsg::Json(json!({"type": "error", "message": message})),
+            });
+            return;
+        }
+    };
+    respond(a, name, text, generation, tx).await;
+}
+
+async fn respond(
+    a: &Shared,
+    name: &str,
+    text: String,
+    generation: u64,
+    tx: &mpsc::UnboundedSender<Out>,
+) {
+    let send = |msg: OutMsg| {
+        let _ = tx.send(Out { generation, msg });
+    };
+    send(OutMsg::Json(
+        json!({"type": "transcript", "text": text.clone()}),
+    ));
+    send(OutMsg::Json(json!({"type": "response_start"})));
+
+    let result = crate::submit(
+        State(a.clone()),
+        Path((name.to_owned(), "chat".into())),
+        Json(crate::Input {
+            message: text,
+            thread_id: "voice".into(),
+            request_id: None,
+        }),
+    )
+    .await;
+
+    match result {
+        Ok(Json(value)) => {
+            let response = value["response"].as_str().unwrap_or("");
+            if !response.is_empty() {
+                send(OutMsg::Json(
+                    json!({"type": "response_text", "text": response, "done": false}),
+                ));
+                send(OutMsg::Json(json!({"type": "tts_start", "text": response})));
+                match synthesize(a, name, response).await {
+                    Ok(wav) => send(OutMsg::Audio(wav)),
+                    Err(message) => {
+                        send(OutMsg::Json(
+                            json!({"type": "tts_error", "message": message}),
+                        ));
+                    }
+                }
+                send(OutMsg::Json(json!({"type": "tts_done"})));
+            }
+            send(OutMsg::Json(
+                json!({"type": "emotion", "emotion": "neutral"}),
+            ));
+            send(OutMsg::Json(
+                json!({"type": "response_done", "emotion": "neutral"}),
+            ));
+        }
+        Err(status) => {
+            send(OutMsg::Json(json!({
+                "type": "error",
+                "message": format!("conversation failed ({})", status.as_u16()),
+            })));
+            send(OutMsg::Json(
+                json!({"type": "emotion", "emotion": "neutral"}),
+            ));
+            send(OutMsg::Json(
+                json!({"type": "response_done", "emotion": "neutral"}),
+            ));
+        }
+    }
+}
+
+fn wav_bytes(pcm: &[u8]) -> Vec<u8> {
+    let data = if pcm.len().is_multiple_of(2) {
+        pcm
+    } else {
+        &pcm[..pcm.len() - 1]
+    };
+    let byte_rate = SAMPLE_RATE * 2;
+    let mut out = Vec::with_capacity(44 + data.len());
+    out.extend_from_slice(b"RIFF");
+    out.extend_from_slice(&((36 + data.len()) as u32).to_le_bytes());
+    out.extend_from_slice(b"WAVEfmt ");
+    out.extend_from_slice(&16u32.to_le_bytes());
+    out.extend_from_slice(&1u16.to_le_bytes());
+    out.extend_from_slice(&1u16.to_le_bytes());
+    out.extend_from_slice(&SAMPLE_RATE.to_le_bytes());
+    out.extend_from_slice(&byte_rate.to_le_bytes());
+    out.extend_from_slice(&2u16.to_le_bytes());
+    out.extend_from_slice(&16u16.to_le_bytes());
+    out.extend_from_slice(b"data");
+    out.extend_from_slice(&(data.len() as u32).to_le_bytes());
+    out.extend_from_slice(data);
+    out
+}
+
+struct TempFile(PathBuf);
+
+impl Drop for TempFile {
+    fn drop(&mut self) {
+        let _ = fs::remove_file(&self.0);
+    }
+}
+
+fn temp_path(a: &Shared, extension: &str) -> PathBuf {
+    let dir = a.state.join("voice");
+    let _ = fs::create_dir_all(&dir);
+    dir.join(format!("{}.{}", Uuid::new_v4(), extension))
+}
+
+async fn transcribe(a: &Shared, audio: &[u8]) -> Result<String, String> {
+    let bin = env::var("AW_V2_WHISPER_BIN")
+        .ok()
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or_else(|| "whisper-cli".into());
+    let model = env::var("AW_V2_WHISPER_MODEL")
+        .ok()
+        .filter(|s| !s.trim().is_empty())
+        .ok_or_else(|| "AW_V2_WHISPER_MODEL is not set".to_string())?;
+
+    let path = temp_path(a, "wav");
+    let _guard = TempFile(path.clone());
+    tokio::fs::write(&path, wav_bytes(audio))
+        .await
+        .map_err(|e| format!("audio temp write failed: {e}"))?;
+    whisper_output(&bin, &model, &path).await
+}
+
+async fn whisper_output(bin: &str, model: &str, path: &std::path::Path) -> Result<String, String> {
+    let mut cmd = Command::new(bin);
+    cmd.env_clear()
+        .arg("-m")
+        .arg(model)
+        .arg("-f")
+        .arg(path)
+        .arg("-l")
+        .arg("ja")
+        .arg("-nt")
+        .kill_on_drop(true)
+        .stdin(std::process::Stdio::null());
+    let output = timeout(STT_TIMEOUT, cmd.output())
+        .await
+        .map_err(|_| "speech recognition timed out".to_string())?
+        .map_err(|e| format!("speech recognition failed to start: {e}"))?;
+    if !output.status.success() {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        return Err(format!(
+            "speech recognition failed ({}){}",
+            output.status,
+            if stderr.trim().is_empty() {
+                String::new()
+            } else {
+                format!(": {}", stderr.trim())
+            }
+        ));
+    }
+    Ok(String::from_utf8_lossy(&output.stdout).trim().to_owned())
+}
+
+async fn synthesize(a: &Shared, _name: &str, text: &str) -> Result<Vec<u8>, String> {
+    let path = temp_path(a, "wav");
+    let _guard = TempFile(path.clone());
+    let mut cmd = Command::new("/usr/bin/say");
+    cmd.env_clear()
+        .arg("-v")
+        .arg("Kyoko")
+        .arg("-o")
+        .arg(&path)
+        .arg("--data-format=LEI16@16000")
+        .arg(format!(" {text}"))
+        .kill_on_drop(true)
+        .stdin(std::process::Stdio::null());
+    let output = timeout(TTS_TIMEOUT, cmd.output())
+        .await
+        .map_err(|_| "speech synthesis timed out".to_string())?
+        .map_err(|e| format!("speech synthesis failed to start: {e}"))?;
+    if !output.status.success() {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        return Err(format!(
+            "speech synthesis failed ({}){}",
+            output.status,
+            if stderr.trim().is_empty() {
+                String::new()
+            } else {
+                format!(": {}", stderr.trim())
+            }
+        ));
+    }
+    let bytes = tokio::fs::read(&path)
+        .await
+        .map_err(|e| format!("synthesized audio unreadable: {e}"))?;
+    if bytes.is_empty() {
+        return Err("speech synthesis returned no audio".into());
+    }
+    Ok(bytes)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::os::unix::fs::PermissionsExt;
+
+    #[test]
+    fn meeting_profile_defaults_and_overrides() {
+        let v = meeting_profile_json("sakura", &Value::Null);
+        assert_eq!(v["anima"], "sakura");
+        assert_eq!(v["display_name"], "sakura");
+        assert_eq!(v["wake_words"], json!(["sakura"]));
+        assert_eq!(v["wake_exclude"], json!([]));
+        assert_eq!(v["look"], "");
+
+        let profile = json!({
+            "display_name": " さくら ",
+            "wake_words": "桜, さくら",
+            "wake_exclude": ["桜井"],
+            "look": "anime"
+        });
+        let v = meeting_profile_json("sakura", &profile);
+        assert_eq!(v["display_name"], "さくら");
+        assert_eq!(v["wake_words"], json!(["さくら", "桜", "sakura"]));
+        assert_eq!(v["wake_exclude"], json!(["桜井"]));
+        assert_eq!(v["look"], "anime");
+    }
+
+    #[test]
+    fn audio_buffer_is_bounded() {
+        let mut buf = Vec::new();
+        push_audio(&mut buf, &[1; 10]);
+        assert_eq!(buf.len(), 10);
+        push_audio(&mut buf, &vec![2; MAX_AUDIO_BYTES]);
+        assert_eq!(buf.len(), MAX_AUDIO_BYTES);
+        assert!(buf.iter().all(|b| *b == 2));
+        push_audio(&mut buf, &vec![3; MAX_AUDIO_BYTES - 5]);
+        assert_eq!(buf.len(), MAX_AUDIO_BYTES - 5);
+        assert!(buf.iter().all(|b| *b == 3));
+    }
+
+    #[test]
+    fn wav_header_is_valid_pcm16() {
+        let wav = wav_bytes(&[1, 2, 3, 4, 5]);
+        assert_eq!(&wav[..4], b"RIFF");
+        assert_eq!(&wav[8..12], b"WAVE");
+        assert_eq!(u32::from_le_bytes(wav[24..28].try_into().unwrap()), 16_000);
+        assert_eq!(u16::from_le_bytes(wav[34..36].try_into().unwrap()), 16);
+        assert_eq!(u32::from_le_bytes(wav[40..44].try_into().unwrap()), 4);
+        assert_eq!(&wav[44..], &[1, 2, 3, 4]);
+    }
+
+    #[tokio::test]
+    async fn whisper_cli_is_invoked_with_model_and_wav_file() {
+        let dir = std::env::temp_dir().join(Uuid::new_v4().to_string());
+        fs::create_dir_all(&dir).unwrap();
+        let script = dir.join("whisper");
+        fs::write(
+            &script,
+            "#!/bin/sh\nwhile [ $# -gt 0 ]; do case \"$1\" in -m) test \"$2\" = model.bin || exit 2; shift;; -f) test -s \"$2\" || exit 3; shift;; esac; shift; done\nprintf 'こんにちは'\n",
+        )
+        .unwrap();
+        fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
+        let wav = dir.join("input.wav");
+        fs::write(&wav, wav_bytes(&[0, 1, 0, 1])).unwrap();
+        let text = whisper_output(script.to_str().unwrap(), "model.bin", &wav)
+            .await
+            .unwrap();
+        assert_eq!(text, "こんにちは");
+        fs::remove_file(&script).unwrap();
+        fs::remove_dir_all(&dir).unwrap();
+    }
+}

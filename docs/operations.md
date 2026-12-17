@@ -1,93 +1,88 @@
-# AnimaWorks v2
+# AnimaWorks v2 の実行と移行
 
-Rust製の実行基盤。macOSで開発・検証している。現行サーバーを止めずに試せる既定モードでは、既存データの読み取りと手動の依頼を受け付ける。既存のWeb UIを配信し、業務用ワーカーと読み取りAPIをPython版と共有できる。
+## 最初の起動
 
-## 起動と操作
-
-リポジトリのルートで実行する。STATEには所有者だけがアクセスできる、DATAの外の専用ディレクトリを指定する。会話や生成ファイルを保存するので、機密情報を含む場合は組織の保管規則に従う。下の例は機密情報を含まない動作確認用。
+Rust stable と Cargo を使う。実行ファイルと `static/` をセットで配布する。別の場所へ移す場合は `AW_V2_STATIC` で静的ファイルの絶対パスを指定する。Web UI 内の一部のライブラリと 3D 素材は外部配信元に接続する。
 
 ```sh
-cargo build --locked
-B=target/debug/animaworks-v2
-D=$(mktemp -d /tmp/aw-v2.XXXXXXXX)
-"$B" "$HOME/.animaworks" "$D" 18502 &
+cargo build --release --locked
+bin="$PWD/target/release/animaworks-v2"
+umask 077
+base=$(mktemp -d)
+data="$base/data"
+state="$base/state"
+mkdir -p "$data/animas/example"
+printf '%s\n' '{"model":"openai/example","enabled":true}' > "$data/animas/example/status.json"
+printf '%s\n' 'You are a test assistant.' > "$data/animas/example/IDENTITY.md"
+AW_V2_STATIC="$PWD/static" "$bin" "$data" "$state" 18503 &
 pid=$!
-while ! test -S "$D/api.sock"; do kill -0 "$pid" || break; sleep 0.1; done
-"$B" client "$D" health
-"$B" client "$D" animas
-"$B" client "$D" scheduler
-"$B" client "$D" tasks
-# NAME を一覧にある有効な担当名に置き換える
-printf '%s' 'この作業フォルダにhello.txtを作り、helloと書いてください' | "$B" client "$D" chat NAME probe request-1
-"$B" client "$D" events
-"$B" client "$D" event request-1
-"$B" client "$D" history NAME probe
-# running と queued がどちらも0になってから停止
-kill -TERM "$pid"
-wait "$pid"
+for _ in $(seq 1 100); do
+  test -S "$state/api.sock" && break
+  sleep 0.1
+done
+"$bin" client "$state" health
+"$bin" client "$state" animas
+"$bin" client "$state" scheduler
+# デスクトップで開く場合
+"$bin" client "$state" web
 ```
 
-TCPはループバック限定。未認証で公開する状態情報は `GET /api/system/health` のみ。CLIは所有者限定の `STATE/api.sock` を使う。ヘルスチェックの成功はモデル接続や業務の完了を保証しない。
+停止時は `health` の running と queued がゼロであることを確認し、`kill -TERM "$pid"` で停止する。STATE は DATA の外に置き、所有者だけにアクセスを許可する。依頼、応答、添付の作業用コピーを含む。同じ STATE を他の DATA に使い回さない。
 
-- `client STATE chat|dm|task|heartbeat|cron NAME [THREAD [REQUEST_ID]]` は標準入力を読む。chat は最長約190秒待ち、ほかは受理後にIDを返す。dmは指定した担当へのローカル依頼。外部配信機能は持たない。
-- 同じID・同じ内容の再送は保存済みのイベントを返す。同じIDで条件を変えるとHTTP 409。同じ担当でも別スレッドは並列に動作する。同じ担当の同一スレッドは順番に処理する。chat以外でスレッドを省略すると依頼ごとに分かれる。並列数は全体で既定12、`AW_V2_PARALLEL` で1〜128。
-- `STATE/work/担当/スレッド` が作業ディレクトリ。`events.sqlite3` に依頼・応答を保存する。別のDATAにSTATEを使い回せない。強制停止した実行中の仕事は次回起動時に uncertain とし、同一スレッドを止める。外部作用の有無を確認せずに再実行しない。旧台帳の未完了attemptも自動解放しない。
-- Codex CLI は workspace-write、個別セッション。Claude CLI はテキストのみで実機未検証。openai/ モデルは status.json の credential に対応する config.json のループバック base_url を使う。バックグラウンドは background_model と background_credential を優先。明示指定には `AW_V2_OPENAI_BASE` とオプションの `AW_V2_OPENAI_KEY` を使える。キーは資格情報管理ツールから実行時に注入する。OpenAI互換モデルのツールは作業フォルダ直下でのテキストファイル新規作成と読み取りに限定。
-- `IDENTITY.md` と任意の `SOUL.md` を渡す。旧履歴は state/conversation.json、state/conversations、transcripts から直近20件まで表示する。旧履歴をchatのモデルにも渡すには `AW_V2_CONTEXT=legacy` を明示する。設定の再読込は再起動時。会話の完全移行や旧形式への書き戻しは行わない。
+## 利用範囲
 
-## 自動実行と移行上の注意
+- ローカルの所有者専用。Unix ソケットの権限を持つ人は所有者の操作ができる。Web のログインリンクは 60 秒間に 1 度だけ使用でき、セッションは 1 時間で失効する。外部公開や複数アカウント運用には使わない。
+- 本番データを比較するときは空の専用 STATE を用意し、`AW_V2_READ_ONLY=1` で起動する。チャット、管理の書き込み、音声接続、自動実行を止める。ブラウザーの表示状態、セッション、STATE 内の台帳は作成される。既存サーバーを止める前に本番の書き込み先を共有しない。
+- `client STATE chat NAME THREAD REQUEST_ID` は本文を標準入力から受け取る。task、dm、heartbeat、cron も同形式。独立したスレッドを並列に処理し、同じ担当の同じスレッドは順序を守る。並列数は `AW_V2_PARALLEL` で 1〜128、既定は 12。dm はローカルの依頼。外部に自動配信しない。
+- 同じ依頼 ID と内容の再送は一度だけ処理する。中断された依頼は uncertain とし、外部への作用を確認するまでそのスレッドを止める。`client STATE events` と `client STATE event ID` で確認する。
+- `client STATE history NAME THREAD` は既存ファイルと新しい会話を表示する。旧履歴をモデルに渡すには `AW_V2_CONTEXT=legacy` を明示する。旧形式の全履歴を書き戻す機能はない。
+- `codex/` と `claude-` のモデルは利用者が準備した CLI を呼ぶ。プロファイルの権限設定がある場合、Codex の直接シェルとアプリ連携を抑止する。作業ディレクトリは OS ユーザーの隔離を保証しない。
+- `openai/` はローカルの互換 HTTP サーバーを利用できる。例として `AW_V2_OPENAI_BASE=http://127.0.0.1:8080/v1` を起動時に設定する。明示指定した HTTPS エンドポイントにも対応する。必要な鍵は実行時の環境に注入し、リポジトリに保存しない。ツールは作業ディレクトリ内のテキスト読み取りと新規作成に限定する。
+- `client STATE public-probe SERVICE` は discord、google_calendar、google_tasks の公開メタデータと保護された一覧の匿名アクセス拒否を検査する。アカウント内操作の成功を意味しない。
 
-自動処理は既定で無効。まず新規のテスト用DATAで検証する。本番でv1と同時に有効にしない。v1のserver.pidとv2の排他ロックを検査するが、v1側はv2のロックを参照しない。外部スケジューラーやLaunchAgentによるv1の再起動にも注意する。
+## 定期処理の移行
 
-- `AW_V2_AUTO` に対象名をカンマ区切りで渡すとLLM cronとHeartbeatが動く。現地時間の5フィールドcron、活動時間、間隔、旧heartbeat_nextと前回起動時刻に対応。停止中の取りこぼしは再実行しない。
-- command は別途 `STATE/commands.allow` に確認済みの定義のSHA-256を1行ずつ登録したものだけ実行する。値は scheduler で確認できる。定義が変わると許可が外れる。シェルはサーバーのOSユーザーで動く。スクリプト本体や依存コマンドも確認する。stdoutのskip_pattern、stderr、終了コード、trigger_heartbeatを見て後続処理を登録し、同一定義・同じ出力の再通知を6時間抑止する。
-- さらに `AW_V2_LEGACY_WRITES=1` を設定した場合に限り、対象の内部messageを処理してprocessedに移し、既存SQLiteのreadyなllmタスクを引き受ける。実データの変更を伴う。依存先は同一担当の直接IDに対応。モデルが最後に TASK_DONE を返さなければ保留に戻す。これはモデルの自己申告で、成果物を自動検収するものではない。試行結果と必要な通知を旧台帳に記録する。受信箱への自動返信や外部通知は行わない。
-- 単独起動では、組織の共有ツール、既存作業ツリー、外部チャネルの受信、音声、モデル切替、全種のタスク待機・再開には未対応。作業ディレクトリの分離はOSユーザー分離を保証しない。未信頼入力を含む本番の全面移行には権限と配信の検証が必要。
+```sh
+"$bin" bridge inventory "$data"
+"$bin" bridge plan "$data"
+"$bin" bridge audit "$data"
+```
 
-## 既存画面と権限
+inventory はコマンド本文を出さず、明示的な旧ランタイム参照と要確認のシェルなどを分類する。静的な一次検査なので、別のスクリプトやリモート実行先は個別に確認する。plan は次回時刻と定義のダイジェスト、audit は直近 35 日間の活動記録も返す。出力に業務名を含むため共有先に注意する。
 
-既存UIやPython連携を使う場合は信頼するv1チェックアウトの絶対パスを指定する。例として隣のディレクトリにv1を配置した場合は `export AW_V1_DIR="$(cd ../animaworks && pwd)"` を起動前に実行する。v1の .venv に依存関係を準備する。Web UIの静的ファイルにもこの指定が必要。
+1. 復元試験済みのバックアップを用意する。既存の時計を停止し、進行中の仕事を確認する。プロセスの自動再起動にも注意する。v2 は既存の server.pid と専用ロックを検査する。
+2. 内容、実行環境、呼び出し先を確認したコマンドだけを STATE/commands.allow に SHA-256 で 1 行ずつ登録する。コマンドは OS ユーザーの権限で動作する。既に DATA/run/cron-v2/enabled/NAME が存在する場合、同じディレクトリ階層の cron-v2/approved にも定義の承認が必要。LLM cron は担当の自動化を有効にすると実行対象になる。
+3. `AW_V2_AUTO` に担当をカンマ区切りで指定する。既定は空。さらに `AW_V2_LEGACY_WRITES=1` を設定した場合のみ、旧受信箱と既存タスク台帳の対象レコードを処理する。最初は合成データで試す。旧タスクの TASK_DONE はモデルの申告であり、成果物の検収が別途必要。
+4. Rust の時計と外部の定刻通知アダプターは DATA/run/cron-v2/dispatch.sqlite3 で担当、業務名、予定分を照合する。通知元は一つだけにする。定刻を過ぎた未起動処理や結果不明の処理を自動でやり直さない。
+5. 既存の enabled と approved を持つ移行環境では `bridge reconcile DATA` で有効化以降の活動記録を照合する。`AW_V2_REPORT` を指定すると個別の業務名と実行結果を含む HTML を定期更新する。外部受領は別に確認する。
+6. 切り戻しは新しい受付を止めて処理中の仕事を確認し、同一時刻を二重処理しない状態で旧版を再開する。送信や更新をデータの復元だけで再実行しない。
 
-`animaworks-v2 client STATE web` で所有者のブラウザーを開く。リンクは発行から60秒以内に1回だけ使用可能。セッションは1時間で失効し、ログアウトまたはサーバー再起動で無効になる。既存のパスワードやブラウザーのCookieは移行しない。外部公開や複数ユーザー運用のための入口には使わない。
-
-- 静的ファイルはAW_V1_DIR 直下の server/static を使う。単独モードではRustが会話・履歴と実行状態を処理し、完了時にSSEで本文を送る。権限設定がある担当はCodexの直接シェルとアプリ連携を無効にする。独立した作業フォルダでファイルを作成できる。
-- `AW_V2_COMPAT=1` は同じDATAで稼働中のPython版が127.0.0.1の18500番にある場合のみ使用する。所有者としての管理権限を持つ。Rustは認証後に許可した経路とHTTPメソッドだけを中継する。ブラウザーの認証ヘッダーやCookieを転送せず、リダイレクトを追わない。管理操作は既存データを変更する。認証情報の保管庫や内部用APIは対象外。
-- 互換モードのWebチャット、添付、会話履歴、実行状態、音声、モデル変更、権限編集とプロセス管理には既存ワーカーを使う。SSE、バイナリ音声と割り込みイベントを中継する。音声認識・合成は既存プロバイダーの設定に依存する。ファイルは既存の添付先に保存される。単独モードの過去の会話は引き続きCLIのhistoryで確認できる。CLIのchatは独立した作業フォルダを使い続ける。
-- 互換モードの所有者用Unixソケット `POST /api/policy/NAME` は `kind`（command、read、write、external）、`value`、外部操作の場合は `action` を受け取る。`permissions.py` が既存のコマンド、ファイル、外部ツールの判定を実行する。動的な返信許可や管理者特権を判定依頼から指定できない。登録済みの定刻コマンドも起動前に同じ判定を通す。判定不能時は実行しない。v1の .venv とコードを維持する。
-- `client STATE public-probe SERVICE` は discord、google_calendar、google_tasks の公開メタデータと保護された一覧への匿名GETを確認する。公開データの識別子が一致し、保護された一覧が401のときだけ成功。認証済みの操作やユーザー別の権限は検査しない。
-- `client STATE probe NAME SERVICE` は担当の許可を確認したうえで所有者のCLIから固定の参照操作だけを試す。担当への本人権限の委譲は行わない。対象は github、slack、gmail、chatwork、discord、google_calendar、google_tasks。本文やキーは応答に含めない。
-
-## Python版と共同で動かす本番cron
-
-以下は移行中の構成の説明。v1側にもRustを呼ぶスケジューラーの変更と AW_V1_DIR の設定が必要。このリポジトリ単体で既存のv1サーバーの実行経路は変わらない。
-
-このモードでは `AW_V2_AUTO` と `AW_V2_LEGACY_WRITES` を設定しない。Python版のAPSchedulerだけが定刻通知を出す。Rustがcron.mdと時刻を読み直し、SQLiteの担当・業務名・実行分の一意制約で重複を防ぐ。コマンドはRustが一度だけ既存環境で起動する。LLMと後続処理は現行のPythonワーカーを使用し、権限・通知・モデル設定を引き継ぐ。中断時の結果が不確かな仕事は手動確認とし、再投入しない。
-
-- `bridge plan DATA` は登録内容、ダイジェスト、次回時刻、直近のRust実行記録をJSONで返す。`bridge audit DATA` は過去35日分の旧形式の活動記録も照合する。過去の活動記録はRust稼働の証拠には数えない。
-- 実行ファイルは ~/.local/libexec/animaworks-v2。DATA/run/cron-v2/approved に確認済み定義のダイジェストを1行ずつ保存。enabled/担当名 ファイルのある担当だけが参加する。定義が変われば再確認が必要。承認漏れは実行せず、エラーからの自動再試行も行わない。変更後の定義や新規ジョブを登録するときは runner の cron_registration と plan の両方を確認する。
-- `AW_V2_REPORT` に出力先を指定すると毎分HTMLを更新する。実行中・成功・失敗・未記録を区別する。監視開始は担当のenabledファイルの更新時刻。業務の実行記録は DATA/run/cron-v2/dispatch.sqlite3。スクリプトの終了とLLMの完了は、成果物の検収や外部受領の保証ではない。
-- 切り戻し時は実行中の処理が落ち着いてから担当のenabledファイルを退避する。次の定刻からPython版が直接実行する。単独実行のスケジューラーと重複させない。常駐UIを停止しても定刻用バイナリは残す。
-
-現在の監視期間のRust台帳を担当ごとの活動記録と突き合わせるには `"$AW_V1_DIR/.venv/bin/python" tests/reconcile.py "$HOME/.animaworks"` を実行する。担当・業務名・開始から終了までの時間帯で照合し、コマンドの後にLLMが続くケースを区別する。記録がローテーションで失われた場合も要確認になる。
-
-## 検証
+## 再現試験
 
 ```sh
 cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
-cargo build --locked
-"$AW_V1_DIR/.venv/bin/python" tests/compat.py
-# macOSでKyokoとキャッシュ済みの音声認識モデルを使う任意の試験
-TEST_LOCAL_AUDIO=1 "$AW_V1_DIR/.venv/bin/python" tests/compat.py
-# 互換モードで稼働中のインスタンスに対する読み取り専用の照合
-"$AW_V1_DIR/.venv/bin/python" tests/parity.py "$HOME/.animaworks" "$HOME/.animaworks-v2"
-"$AW_V1_DIR/.venv/bin/python" tests/dispatch.py "$HOME/.animaworks"
-uv run --no-project --with playwright python tests/ui.py
-bash tests/live.sh
-bash tests/legacy.sh
+docker build -t animaworks-v2:local .
 ```
 
-最後の2本は認証済みCodex CLI、sqlite3、jq、curlを使用してモデルを実際に呼ぶ。利用枠を消費する。仮の担当と新規データを使い、生成ファイルの内容まで検査する。legacy.sh は現行Python版のスキーマ定義から空の台帳を作る。試験用ディレクトリは冒頭に表示する。
+標準試験は合成データとローカルのモデル代替サーバーを使う。Docker イメージの実行時には利用するモデル接続や個別の CLI を別途用意する。任意の `bash tests/live.sh` と `bash tests/legacy.sh` は認証済み Codex CLI の利用枠を消費し、一時ディレクトリにテスト結果を残す。
 
-`tests/rust_cron.py` は比較試験用の呼び出しアダプター。v1のスケジューラーへの組み込みは行わない。
+`bash tests/image.sh` はネットワークを切った配布イメージで Python、pip、uv の不在と起動・停止を確認する。ブラウザー試験には Node.js、playwright-core と Chromium が必要。
+
+```sh
+cargo build --locked
+CHROME=/path/to/chromium node tests/browser.cjs
+```
+
+macOS で音声も試す場合は実行前に `AW_V2_WHISPER_BIN` に whisper.cpp の whisper-cli、`AW_V2_WHISPER_MODEL` に日本語対応モデルの絶対パスを設定する。合成入力には say の Kyoko を使う。
+
+接続確認の環境変数は `AW_V2_GITHUB_TOKEN`、`AW_V2_SLACK_TOKEN`、`AW_V2_CHATWORK_TOKEN`、`AW_V2_GMAIL_TOKEN`、`AW_V2_DISCORD_TOKEN`、`AW_V2_GOOGLE_CALENDAR_TOKEN`、`AW_V2_GOOGLE_TASKS_TOKEN`。利用するサービスだけを実行環境に渡す。未設定の場合は未接続として扱う。認証済みの読み取り確認だけでは書き込みの成功は保証できない。
+
+## 旧版と動作が異なる箇所
+
+- ロール変更では、既存の権限、接続先、モデルを維持する。権限とモデルは各専用の操作で変更する。権限の保存には commands と external_tools の両方が必要。
+- Web はローカル所有者用。掲示板は閲覧のみ。履歴の表示範囲には上限があり、活動のグループ表示は 1 イベント単位。利用状況はローカルで完了した件数とコマンド数を集計する。プロバイダーの残り利用枠は取得しない。
+- 添付の保存、取得、Office 文書の構造プレビューと、モデルが添付内容を解釈できるかは別の検査項目。HTTP モデルのファイルツールは UTF-8 テキストを 64,000 バイトずつ取得する。画像認識と任意のバイナリ解析は保証しない。
+- 音声の連続会話には whisper.cpp と macOS の say が必要。Linux の標準イメージには音声モデルも合成器も含まれない。
+- 外部ツールの認可は対応済みの操作に限定する。未知の操作、権限データの破損、対応外の設定では旧版と結果が異なることがある。期限付きの返信許可を前提とする業務は移行前に個別に確認する。

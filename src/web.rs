@@ -93,6 +93,13 @@ fetch("/_login",{method:"POST",headers:{"X-AW-Ticket":ticket}}).then(r=>{if(r.ok
         b.sessions.lock().unwrap().remove(session);
         return Json(json!({"ok":true})).into_response();
     }
+    if read_only()
+        && ((!matches!(*req.method(), Method::GET | Method::HEAD)
+            && !matches!(path, "/api/chat/ui-state" | "/api/system/frontend-logs"))
+            || path.starts_with("/ws/voice/"))
+    {
+        return StatusCode::FORBIDDEN.into_response();
+    }
     let mut res = next.run(req).await;
     for (k, v) in [
         ("x-content-type-options", "nosniff"),
@@ -140,23 +147,12 @@ async fn fallback(State(a): State<Shared>, req: Request) -> Result<Response, Sta
         return Err(StatusCode::METHOD_NOT_ALLOWED);
     }
     if let Some(api) = path.strip_prefix("/api/") {
-        if std::env::var("AW_V2_COMPAT").as_deref() == Ok("1")
-            && legacy_view(api)
-            && python_live(&a.root)
-        {
-            return view(req.uri()).await;
-        }
         let v = match api {
             "auth/me" => json!({"username":"owner","role":"owner","auth_mode":"local_session"}),
             "system/config" => {
                 json!({"locale":"ja","setup_complete":true,"version":"v2","anima_defaults":{}})
             }
-            "activity/recent" | "channels" | "dm" | "hub/members" => json!([]),
-            "timeline" | "task-board/outcomes" => json!({"items":[],"has_more":false}),
-            "task-board" => {
-                let Json(rows) = events(State(a.clone())).await?;
-                json!({"tasks":rows.as_array().ok_or(ERR)?.iter().filter(|v|v["kind"]=="task").collect::<Vec<_>>()})
-            }
+            "dm" | "hub/members" => json!([]),
             "users" => json!([{"username":"owner","role":"owner"}]),
             "hub/info" => json!({"enabled":false}),
             "notifications/awaiting" => json!({"animas":{},"items":{}}),
@@ -167,6 +163,17 @@ async fn fallback(State(a): State<Shared>, req: Request) -> Result<Response, Sta
                 let Json(rows) = events(State(a.clone())).await?;
                 let rows = rows.as_array().ok_or(ERR)?;
                 json!({"animas":a.people.keys().map(|n|json!({"name":n,"tasks":rows.iter().filter(|r|r["name"]==*n && r["status"]=="running").collect::<Vec<_>>() })).collect::<Vec<_>>()})
+            }
+            "system/connections" => {
+                let mut processes = BTreeMap::new();
+                for name in a.people.keys() {
+                    let running = a.current(name)?.enabled && !control::paused(&a, name);
+                    processes.insert(
+                        name,
+                        json!({"name":name,"status":if running{"running"}else{"stopped"}}),
+                    );
+                }
+                json!({"websocket":{"connected_clients":CONNECTED.load(Ordering::Relaxed)},"processes":processes})
             }
             "system/status" => {
                 json!({"status":"running","version":"v2","animas":a.people.len(),"scheduler_running":!a.auto.is_empty()})
@@ -187,7 +194,9 @@ async fn fallback(State(a): State<Shared>, req: Request) -> Result<Response, Sta
         s => s,
     };
     file(
-        v1_dir().ok_or(StatusCode::NOT_FOUND)?.join("server/static"),
+        std::env::var_os("AW_V2_STATIC")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("static")),
         rel,
         rel.ends_with(".html"),
     )
@@ -205,17 +214,6 @@ async fn asset(
 ) -> Result<Response, StatusCode> {
     let p = a.people.get(&name).ok_or(StatusCode::NOT_FOUND)?;
     if f == "metadata" {
-        if std::env::var("AW_V2_COMPAT").as_deref() == Ok("1")
-            && python_live(&a.root)
-            && data::valid(&name)
-        {
-            return view(
-                &format!("/api/animas/{name}/assets/metadata")
-                    .parse()
-                    .map_err(|_| BAD)?,
-            )
-            .await;
-        }
         let mut meta = json!({"name":name,"assets":{},"assets_realistic":{},"animations":{},"expressions":{},"expressions_realistic":{},"colors":null,"display_mode":"anime"});
         for entry in std::fs::read_dir(p.dir.join("assets"))
             .into_iter()
@@ -312,28 +310,48 @@ async fn save(State(a): State<Shared>, Json(v): Json<Value>) -> Api {
     Ok(Json(json!({"ok":true})))
 }
 async fn detail(State(a): State<Shared>, Path(name): Path<String>) -> Api {
-    let p = a.people.get(&name).ok_or(StatusCode::NOT_FOUND)?;
-    Ok(Json(json!(p)))
+    Ok(Json(json!(a.current(&name)?)))
 }
 async fn chat(
     State(a): State<Shared>,
     Path(name): Path<String>,
     Json(v): Json<Value>,
 ) -> Result<Response, StatusCode> {
-    if ["images", "files"]
-        .iter()
-        .any(|k| v[k].as_array().is_some_and(|l| !l.is_empty()))
-        || v["model"].as_str().is_some_and(|s| !s.is_empty())
+    let p = a.current(&name)?;
+    if !p.enabled {
+        return Err(StatusCode::FORBIDDEN);
+    }
+    if v["model"]
+        .as_str()
+        .is_some_and(|m| !m.is_empty() && m != p.model)
     {
         return Err(StatusCode::UNPROCESSABLE_ENTITY);
     }
     let id = v["request_id"]
         .as_str()
-        .map(str::to_string)
+        .map(str::to_owned)
         .unwrap_or_else(|| Uuid::new_v4().to_string());
+    let thread = v["thread_id"].as_str().unwrap_or("default");
+    let mut message = v["message"].as_str().ok_or(BAD)?.to_owned();
+    if !data::valid(thread) || !data::valid(&id) || message.len() > 64000 {
+        return Err(BAD);
+    }
+    if ["files", "images"].iter().any(|k| {
+        v.get(k)
+            .is_some_and(|x| x.as_array().is_none_or(|arr| !arr.is_empty()))
+    }) {
+        let work = a.state.join("work").join(&name).join(thread);
+        fs::create_dir_all(&work).map_err(|_| ERR)?;
+        if work.canonicalize().map_err(|_| ERR)? != work {
+            return Err(BAD);
+        }
+        policy::check_work(&p, &work).map_err(|_| StatusCode::FORBIDDEN)?;
+        let note = attachments::prepare(&p, &work, &v).await?;
+        message = note;
+    }
     let input = Input {
-        message: v["message"].as_str().ok_or(BAD)?.into(),
-        thread_id: v["thread_id"].as_str().unwrap_or("default").into(),
+        message,
+        thread_id: thread.into(),
         request_id: Some(id.clone()),
     };
     let response = submit(State(a), Path((name, "chat".into())), Json(input));
@@ -352,12 +370,17 @@ async fn chat(
         .keep_alive(KeepAlive::default())
         .into_response())
 }
-async fn ws(State(a): State<Shared>, upgrade: WebSocketUpgrade) -> Response {
-    if policy::compatibility() {
-        return compat::events(&a, upgrade);
+use std::sync::atomic::{AtomicUsize, Ordering};
+static CONNECTED: AtomicUsize = AtomicUsize::new(0);
+struct ConnectionCount;
+impl Drop for ConnectionCount {
+    fn drop(&mut self) {
+        CONNECTED.fetch_sub(1, Ordering::Relaxed);
     }
+}
+async fn ws(State(a): State<Shared>, upgrade: WebSocketUpgrade) -> Response {
     upgrade.on_upgrade(move |mut socket|async move{
- let mut last=BTreeMap::new();
+ CONNECTED.fetch_add(1,Ordering::Relaxed);let _guard=ConnectionCount;let mut last=BTreeMap::new();
  let mut interval=tokio::time::interval(Duration::from_secs(1));
  loop{tokio::select!{
  frame=socket.recv()=>{match frame{None|Some(Err(_))|Some(Ok(Message::Close(_)))=>break,_=>{}}}
@@ -396,7 +419,10 @@ pub fn routers(a: Shared, port: u16, private: Router) -> (Router, Router) {
         )
         .route("/api/animas", get(list))
         .route("/api/animas/{name}/conversation/history", get(history))
-        .route("/api/animas/{name}/chat/stream", post(chat))
+        .route(
+            "/api/animas/{name}/chat/stream",
+            post(chat).layer(axum::extract::DefaultBodyLimit::max(100 << 20)),
+        )
         .route("/api/animas/{name}/assets/{file}", get(asset))
         .route("/api/chat/ui-state", get(prefs).put(save))
         .route("/api/animas/{name}/summary", get(detail))
@@ -406,76 +432,18 @@ pub fn routers(a: Shared, port: u16, private: Router) -> (Router, Router) {
         .route("/api/animas/{name}/stream/active", get(active))
         .route("/api/animas/{name}/assets/face/{emotion}", get(face))
         .route("/ws", get(ws))
-        .route("/ws/voice/{name}", get(compat::voice))
+        .merge(voice::routes())
+        .merge(attachments::routes())
+        .merge(views::routes())
+        .merge(admin::routes())
+        .merge(settings::routes())
+        .merge(control::routes())
         .fallback(fallback)
         .with_state(a.clone())
-        .layer(middleware::from_fn_with_state(a, compat::dispatch))
         .layer(middleware::from_fn_with_state(b, guard));
     (browser, private)
 }
 
-// Only the owner's authenticated dashboard can read this closed set of v1 views.
-// No client credentials, forwarded headers, arbitrary backends or mutations.
-fn legacy_view(path: &str) -> bool {
-    if path.contains('%') || path.contains("..") || path.contains('\\') {
-        return false;
-    }
-    matches!(
-        path,
-        "timeline"
-            | "channels"
-            | "dm"
-            | "task-board"
-            | "task-board/summary"
-            | "task-board/outcomes"
-            | "system/scheduler"
-            | "system/status"
-            | "system/available-models"
-            | "system/connections"
-            | "activity/recent"
-            | "activity/group"
-            | "activity/running-tasks"
-            | "notifications/awaiting"
-            | "hub/info"
-            | "hub/members"
-            | "users"
-            | "settings/activity-level"
-            | "settings/activity-schedule"
-            | "external-tasks"
-            | "usage"
-            | "org/chart"
-            | "usage/summary"
-            | "usage/providers"
-            | "flows"
-    ) || matches!(path.split('/').collect::<Vec<_>>().as_slice(),["channels"|"dm",id]|["channels",id,"reads"|"info"] if data::valid(id))
-}
-async fn view(uri: &axum::http::Uri) -> Result<Response, StatusCode> {
-    let url = format!(
-        "http://127.0.0.1:{}{}",
-        compat::port(),
-        uri.path_and_query().ok_or(BAD)?
-    );
-    let client = reqwest::Client::builder()
-        .no_proxy()
-        .redirect(reqwest::redirect::Policy::none())
-        .timeout(Duration::from_secs(15))
-        .build()
-        .map_err(|_| ERR)?;
-    let r = client
-        .get(url)
-        .send()
-        .await
-        .map_err(|_| StatusCode::BAD_GATEWAY)?;
-    let status = r.status();
-    if !status.is_success() {
-        return Err(status);
-    }
-    let data = r
-        .json::<Value>()
-        .await
-        .map_err(|_| StatusCode::BAD_GATEWAY)?;
-    Ok(Json(data).into_response())
-}
 async fn sessions(State(a): State<Shared>, Path(name): Path<String>) -> Api {
     if !a.people.contains_key(&name) {
         return Err(StatusCode::NOT_FOUND);

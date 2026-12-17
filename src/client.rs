@@ -87,7 +87,7 @@ pub async fn run() -> Result<()> {
     ensure!(
         !matches!(
             response["status"].as_str(),
-            Some("failed" | "uncertain" | "needs_review")
+            Some("failed" | "uncertain" | "needs_review" | "unconnected" | "timeout")
         ),
         "event not completed"
     );

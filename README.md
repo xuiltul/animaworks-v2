@@ -1,11 +1,11 @@
 # AnimaWorks v2
 
-A small Rust orchestrator for concurrent AI agents. Experimental, built and tested on macOS. The goal is to retain [AnimaWorks](https://github.com/xuiltul/animaworks) data compatibility while removing Python from the build, test and runtime paths.
+A small Rust orchestrator for concurrent AI agents. Experimental. Developed on macOS and tested on Linux. The goal is to retain [AnimaWorks](https://github.com/xuiltul/animaworks) data compatibility while removing Python from the build, test and runtime paths.
 
-**Status** — The native CLI and queue run independently. The existing web UI, full worker permissions and several integrations still depend on a separate v1 checkout. Do not run two schedulers against the same data.
+**Status** — The server, scheduler, authorization checks and service adapters run in Rust. This repository includes the browser UI. Native mode does not use a v1 server. Production migration still requires verification of permissions, external jobs and provider capabilities. Do not run two schedulers against the same data.
 
 - [Python依存をゼロにする移行計画](docs/python-free.md)
-- [起動方法・互換モード・検証手順](docs/operations.md)
+- [起動方法・データ移行・検証手順](docs/operations.md)
 
 ## Local smoke test
 
@@ -33,8 +33,8 @@ cargo build --locked
 )
 ```
 
-The Unix socket grants local owner access. Keep the state directory private. The compatibility mode can change real v1 data. Use an isolated test environment first.
+The Unix socket grants local owner access. Keep the state directory private. Native mode can change existing data. Set `AW_V2_READ_ONLY=1` for an initial preview using a new state directory. Use an isolated test environment first.
 
 ## License
 
-Apache-2.0. Derived from AnimaWorks. Vendored [marked](vendor/marked/LICENSE.md) retains its own license.
+Apache-2.0. Derived from AnimaWorks. The [browser UI](static/) is adapted from the [upstream static tree](https://github.com/xuiltul/animaworks/tree/0840f51fe839873144caf30ae0225c7d85475148/server/static). See [third-party notices](NOTICE.md). Vendored [marked](vendor/marked/LICENSE.md) retains its own license.

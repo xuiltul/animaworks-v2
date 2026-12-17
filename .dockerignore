@@ -1,0 +1,7 @@
+*
+!Cargo.*
+!src/
+!static/
+!tests/
+!vendor/
+!templates/

@@ -109,7 +109,7 @@ pub fn refresh(root: &Path, out: &Path) -> Result<()> {
 body{{font:14px system-ui;color:#21354b;margin:3vw;background:#f6f8fc}}h1{{font-size:24px}}section{{display:flex;gap:12px;flex-wrap:wrap}}b{{background:white;border:1px solid #dce6ef;padding:14px;border-radius:10px}}.good td:nth-child(5){{color:#117054}}.bad{{background:#ffebe4;color:#a23913}}.active{{background:#e3f1ff}}table{{background:white;border-collapse:collapse;width:100%;white-space:nowrap}}td,th{{padding:10px;text-align:left;border-bottom:1px solid #e0e6ed}}th{{background:#244260;color:white;position:sticky;top:0}}div{{overflow:auto;max-height:70vh}}button{{padding:6px;margin:5px}}</style>
 <h1>AnimaWorks v2　定期業務の実行状況</h1><p>更新日時　{} JST　全{total}件</p>
 <section><b>完了　{completed}</b><b>実行中　{running}</b><b>未到来　{waiting}</b><b>要確認　{attention}</b></section>
-<p>Python版の定刻通知をRust版が受け付けた後の記録です。完了はコマンドと必要な後続処理、またはLLMワーカーが成功を返したことを示します。送信先での受領や成果の内容は別途確認が必要です。未記録は予定時刻から90秒以上経ったものです。実行中の重複抑止も含みます。</p>
+<p>Rust版が受け付けた定期処理の記録です。完了はコマンドと必要な後続処理、またはLLMワーカーが成功を返したことを示します。送信先での受領や成果の内容は別途確認が必要です。未記録は予定時刻から90秒以上経ったものです。実行中の重複抑止も含みます。</p>
 <p>未到来の最終予定　{} JST　ファイルを開き直すと更新結果を確認できます。</p>
 <button onclick="document.querySelectorAll('tbody tr').forEach(r=>r.hidden=!r.classList.contains('bad'))">要確認のみ</button><button onclick="document.querySelectorAll('tbody tr').forEach(r=>r.hidden=false)">すべて</button>
 <div><table><thead><tr><th>担当</th><th>業務</th><th>種別</th><th>cron</th><th>状態</th><th>成功</th><th>失敗・不明</th><th>未記録</th><th>直近の開始</th><th>次回</th></tr></thead><tbody>{body}</tbody></table></div></html>"#,

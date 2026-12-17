@@ -1,4 +1,4 @@
-// v1 supplies the sole wakeup and the existing privileged integration workers.
+// The scheduler and external clock adapter share the same dispatch ledger.
 // The Rust dispatcher validates the live definition and binds one claim to one scheduled minute.
 use crate::{commands, data};
 use anyhow::{Context, Result, bail, ensure};
@@ -61,13 +61,13 @@ fn history(p: &data::Profile, jobs: &[data::Job]) -> Result<Vec<Value>> {
                 continue;
             };
             let j = &jobs[i];
-            if j.kind == "command" && meta["command"] != j.command {
+            if meta["runtime"] != "rust" && j.kind == "command" && meta["command"] != j.command {
                 continue;
             }
             if j.kind == "llm" && !meta["status"].is_string() {
                 continue;
             }
-            today[i] = json!({"ts":v["ts"],"ok":if j.kind=="command"{meta["exit_code"]==0}else{meta["status"]=="completed"}});
+            today[i] = json!({"ts":v["ts"],"ok":if j.kind=="command" && meta["runtime"]!="rust"{meta["exit_code"]==0}else{meta["status"]=="completed"}});
         }
         for (v, t) in rows.iter_mut().zip(today) {
             if v.is_null() {
@@ -81,6 +81,13 @@ pub fn main() -> Result<()> {
     let mut args = std::env::args().skip(2);
     let action = args.next().context("action")?;
     let root = fs::canonicalize(args.next().context("data directory")?)?;
+    if action == "reconcile" {
+        return crate::reconcile::run(&root);
+    }
+    if action == "inventory" {
+        println!("{}", crate::inventory::inspect(&root)?);
+        return Ok(());
+    }
     let dir = root.join("run/cron-v2");
     let profiles = data::profiles(&root)?;
     if action == "audit" || action == "plan" {
@@ -100,23 +107,12 @@ pub fn main() -> Result<()> {
                 if cmds.is_empty() {
                     continue;
                 }
-                if crate::policy::compatibility() || dir.join("enabled").join(&p.name).is_file() {
-                    checks.push(scope.spawn(move || -> Result<()> {
-                        ensure!(
-                            crate::policy::worker(
-                                p,
-                                &json!({"kind":"command_batch","value":cmds})
-                            )?,
-                            "policy denied for {}",
-                            p.name
-                        );
-                        Ok(())
-                    }));
-                } else {
+                checks.push(scope.spawn(move || -> Result<()> {
                     for cmd in cmds {
                         crate::policy::command(p, cmd)?;
                     }
-                }
+                    Ok(())
+                }));
             }
             for check in checks {
                 check
@@ -138,7 +134,7 @@ pub fn main() -> Result<()> {
                 let id = commands::digest(&p.name, j);
                 let live = if dir.join("dispatch.sqlite3").exists() {
                     use rusqlite::OptionalExtension;
-                    db(&dir)?.query_row("SELECT status,started,ended FROM runs WHERE digest=? ORDER BY minute DESC LIMIT 1",[&id],|r|Ok(json!({"status":r.get::<_,String>(0)?,"started":r.get::<_,String>(1)?,"ended":r.get::<_,Option<String>>(2)?}))).optional()?
+                    Connection::open_with_flags(dir.join("dispatch.sqlite3"), rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?.query_row("SELECT status,started,ended FROM runs WHERE digest=? ORDER BY minute DESC LIMIT 1",[&id],|r|Ok(json!({"status":r.get::<_,String>(0)?,"started":r.get::<_,String>(1)?,"ended":r.get::<_,Option<String>>(2)?}))).optional()?
                 } else {
                     None
                 };
@@ -220,6 +216,150 @@ pub fn main() -> Result<()> {
     } else {
         println!("duplicate")
     }
+    Ok(())
+}
+/// Both clock sources reserve the same (owner, name, minute) before effects.
+/// A crash leaves a visible pending receipt. Never infer permission to retry.
+pub struct Dispatch {
+    dir: std::path::PathBuf,
+    receipt: String,
+}
+impl Dispatch {
+    pub fn begin(root: &Path, p: &data::Profile, e: &crate::queue::Event) -> Result<Option<Self>> {
+        let Some(rest) = e.id.strip_prefix("auto:") else {
+            return Ok(None);
+        };
+        if !matches!(e.kind.as_str(), "command" | "cron") {
+            return Ok(None);
+        }
+        let mut fields = rest.rsplit(':');
+        let minute = fields.next().context("slot")?.parse::<i64>()?;
+        let digest = fields.next().context("missing job digest")?;
+        let now = Local::now()
+            .with_second(0)
+            .unwrap()
+            .with_nanosecond(0)
+            .unwrap();
+        ensure!(minute == now.timestamp() / 60, "expired scheduled minute");
+        let job = data::jobs(p)?
+            .into_iter()
+            .find(|j| commands::digest(&p.name, j) == digest)
+            .context("job changed after scheduling")?;
+        ensure!(job.timer()?.includes(now), "outside scheduled minute");
+        let dir = root.join("run/cron-v2");
+        fs::create_dir_all(&dir)?;
+        ensure!(dir.canonicalize()? == dir, "invalid ledger");
+        if dir.join("enabled").join(&p.name).exists() {
+            ensure!(
+                fs::read_to_string(dir.join("approved"))?
+                    .lines()
+                    .any(|s| s == digest),
+                "not approved for this owner"
+            );
+        }
+        let c = db(&dir)?;
+        let receipt = claim(&c, &p.name, &job, minute)?.context("slot already dispatched")?;
+        if job.kind == "command" {
+            ensure!(
+                c.execute(
+                    "UPDATE runs SET status='running' WHERE claim=? AND status='reserved'",
+                    [&receipt]
+                )? == 1,
+                "receipt lost"
+            );
+        }
+        Ok(Some(Self { dir, receipt }))
+    }
+    pub fn finish(self, status: &str) -> Result<()> {
+        ensure!(
+            matches!(status, "done" | "failed" | "uncertain"),
+            "invalid result"
+        );
+        finalize(&self.dir, &self.receipt, status)?;
+        Ok(())
+    }
+}
+impl Dispatch {
+    fn follow_table(c: &Connection) -> Result<()> {
+        c.execute_batch("CREATE TABLE IF NOT EXISTS completion(event TEXT PRIMARY KEY,claim TEXT UNIQUE,command_ok INTEGER NOT NULL)")?;
+        Ok(())
+    }
+    pub fn follow(self, a: &crate::App, event: &str, ok: bool) -> Result<()> {
+        let c = db(&self.dir)?;
+        Self::follow_table(&c)?;
+        let id = format!("follow:{event}");
+        c.execute(
+            "INSERT INTO completion VALUES(?,?,?)",
+            params![id, self.receipt, ok],
+        )?;
+        // The follow-up can finish before its parent returns.
+        resolve_follow(a, &id)
+    }
+}
+pub fn resolve_follow(a: &crate::App, id: &str) -> Result<()> {
+    let result = crate::queue::get(&a.db.lock().unwrap(), id)?;
+    let state = match result["status"].as_str() {
+        Some("done") => "done",
+        Some("failed") => "failed",
+        Some("uncertain") => "uncertain",
+        _ => return Ok(()),
+    };
+    let dir = a.root.join("run/cron-v2");
+    let c = db(&dir)?;
+    Dispatch::follow_table(&c)?;
+    use rusqlite::OptionalExtension;
+    if let Some((receipt, ok)) = c
+        .query_row(
+            "SELECT claim,command_ok FROM completion WHERE event=?",
+            [id],
+            |r| Ok((r.get::<_, String>(0)?, r.get::<_, bool>(1)?)),
+        )
+        .optional()?
+    {
+        finalize(&dir, &receipt, if ok { state } else { "failed" })?;
+    }
+    Ok(())
+}
+fn finalize(dir: &Path, receipt: &str, status: &str) -> Result<()> {
+    use std::io::Write;
+    use std::os::unix::fs::OpenOptionsExt;
+    let mut conn = db(dir)?;
+    let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+    let (owner, job, previous): (String, String, String) = tx.query_row(
+        "SELECT owner,job,status FROM runs WHERE claim=?",
+        [receipt],
+        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+    )?;
+    if previous == status {
+        return Ok(());
+    }
+    ensure!(
+        previous == "running" && data::valid(&owner),
+        "invalid receipt"
+    );
+    let now = Local::now();
+    let log = dir
+        .parent()
+        .and_then(Path::parent)
+        .context("data root")?
+        .join("animas")
+        .join(&owner)
+        .join("activity_log");
+    fs::create_dir_all(&log)?;
+    ensure!(log.canonicalize()? == log, "invalid activity directory");
+    let mut file = fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .custom_flags(libc::O_NOFOLLOW)
+        .open(log.join(format!("{}.jsonl", now.format("%Y-%m-%d"))))?;
+    let record = json!({"ts":now.to_rfc3339(),"type":"cron_executed","meta":{"runtime":"rust","task_name":job,"status":if status=="done"{"completed"}else{status}}});
+    file.write_all(format!("{record}\n").as_bytes())?;
+    file.sync_data()?;
+    tx.execute(
+        "UPDATE runs SET status=?,ended=? WHERE claim=?",
+        params![status, Local::now().to_rfc3339(), receipt],
+    )?;
+    tx.commit()?;
     Ok(())
 }
 #[cfg(test)]

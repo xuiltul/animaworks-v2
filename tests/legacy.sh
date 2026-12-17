@@ -16,7 +16,7 @@ for n in example manager;do
  echo 'You are a test assistant.' > "$root/animas/$n/IDENTITY.md"
 done
 echo '{"id":"msg1","to_person":"example","from_person":"manager","source":"anima","type":"message","thread_id":"thread","content":"Reply exactly RECEIVED"}' > "$inbox/msg1.json"
-awk '/^_SCHEMA = """/{on=1;next}/^"""/{on=0}on' "${AW_V1_DIR:?}/core/tasks/board/tasks.py" | sqlite3 "$board"
+sqlite3 "$board" < tests/fixtures/taskboard.sql
 sqlite3 "$board" <<'SQL'
 INSERT INTO tasks(anima,task_id,entry_json,input_json,ready) VALUES
 ('example','first','{"status":"pending","meta":{}}','{"task_type":"llm","description":"Create proof.txt with exactly the string FIRST using printf. Verify the content. End your reply with TASK_DONE.","reply_to":"manager"}',1),
