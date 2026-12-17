@@ -253,6 +253,23 @@ fn recovery(c: &Value, file: &Value, previous: &Value) -> bool {
         && previous["path"].is_null()
         && c["recover_sha256"] == format!("{:x}", Sha256::digest(id.as_bytes()))
 }
+fn canvas_id(link: &str) -> Option<String> {
+    let url = reqwest::Url::parse(link).ok()?;
+    if url.scheme() != "https"
+        || url.port().is_some()
+        || !url.username().is_empty()
+        || url.password().is_some()
+        || !matches!(url.host_str(), Some("docs.zoom.us" | "docs.zoom.com"))
+    {
+        return None;
+    }
+    let id = url.path().strip_prefix("/doc/")?.trim_end_matches('/');
+    (!id.is_empty()
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"-_".contains(&b)))
+    .then(|| id.to_owned())
+}
 fn canvas_result(status: u16, raw: &[u8], file: &Value) -> (Value, Value) {
     let v: Value = serde_json::from_slice(raw).unwrap_or(Value::Null);
     let mut meta = json!({"http":status,"code":v["code"].as_i64()});
@@ -261,16 +278,29 @@ fn canvas_result(status: u16, raw: &[u8], file: &Value) -> (Value, Value) {
         return (Value::Null, meta);
     }
     let body = val(&v, "file_content");
-    if body.trim().is_empty()
-        || val(&v, "file_link") != val(file, "file_link")
-        || val(file, "file_link").is_empty()
-    {
-        meta["empty"] = json!(body.trim().is_empty());
-        meta["link_match"] = json!(val(&v, "file_link") == val(file, "file_link"));
+    let link = val(&v, "file_link");
+    let listed = val(file, "file_link");
+    let id = val(file, "file_id");
+    let same = !listed.is_empty() && link == listed;
+    let target = canvas_id(link);
+    let source = canvas_id(listed);
+    let name_match =
+        !val(file, "file_name").trim().is_empty() && val(file, "file_name") == val(&v, "file_name");
+    let id_match = target.as_deref() == Some(id) && source.as_deref().is_none_or(|s| s == id);
+    meta["empty"] = json!(body.trim().is_empty());
+    meta["link_match"] = json!(same);
+    meta["id_match"] = json!(id_match);
+    meta["name_match"] = json!(name_match);
+    if body.trim().is_empty() || !(same || id_match && name_match) {
         return (Value::Null, meta);
     }
+    meta["body_bytes"] = json!(body.len());
+    meta["body_sha256"] = json!(format!(
+        "{:x}",
+        <sha2::Sha256 as sha2::Digest>::digest(body)
+    ));
     (
-        json!({"note_name":file["file_name"],"note_url":file["file_link"],"canvas_markdown":body}),
+        json!({"note_name":file["file_name"],"note_url":link,"canvas_markdown":body}),
         meta,
     )
 }
@@ -328,7 +358,11 @@ async fn sync(c: &Value, apply: bool, renew: bool) -> Result<()> {
         if previous["skip"] == true {
             continue;
         }
-        if previous["canvas"]["http"] == 200 && current.is_some() && previous["mtime"] == modified {
+        if previous["canvas"]["http"] == 200
+            && previous["error"].is_null()
+            && current.is_some()
+            && previous["mtime"] == modified
+        {
             continue;
         }
         if previous["error"].is_null()
@@ -580,4 +614,27 @@ fn canvas_recovery_requires_a_pinned_document_and_matching_link() -> Result<()> 
     file["file_id"] = json!("other");
     assert!(!recovery(&cfg, &file, &prev));
     Ok(())
+}
+
+#[test]
+fn canvas_link_variants_require_matching_document_and_title() {
+    let file = json!({"file_id":"key","file_name":"title","file_link":"https://docs.zoom.us/doc/key?from=list"});
+    let mut data = json!({"file_content":"text","file_link":"https://docs.zoom.us/doc/key","file_name":"title"});
+    let read = |data: &Value| canvas_result(200, data.to_string().as_bytes(), &file);
+    let (content, meta) = read(&data);
+    assert_eq!(content["canvas_markdown"], "text");
+    assert_eq!(meta["body_bytes"], 4);
+    assert!(!meta.to_string().contains("title"));
+    for link in [
+        "https://docs.zoom.us/doc/other",
+        "https://docs.zoom.us.example.org/doc/key",
+        "https://docs.zoom.us/doc/key/sub",
+        "http://docs.zoom.us/doc/key",
+    ] {
+        data["file_link"] = json!(link);
+        assert!(read(&data).0.is_null());
+    }
+    data["file_link"] = json!("https://docs.zoom.us/doc/key");
+    data["file_name"] = json!("other");
+    assert!(read(&data).0.is_null());
 }
