@@ -21,12 +21,13 @@ pub(super) async fn token(name: &str) -> Result<String> {
         (None, Some(rt), None) if !rt.trim().is_empty() => {
             let id = std::env::var("AW_V2_GOOGLE_CLIENT_ID")?;
             let secret = std::env::var("AW_V2_GOOGLE_CLIENT_SECRET")?;
-            exchange(&id, &secret, &rt).await
+            exchange(name, &id, &secret, &rt).await
         }
         (None, None, Some(raw)) => {
             let v: Value = serde_json::from_str(&raw)
                 .map_err(|_| anyhow::anyhow!("invalid Google credential bundle"))?;
             exchange(
+                name,
                 field(&v, "client_id")?,
                 field(&v, "client_secret")?,
                 field(&v, "refresh_token")?,
@@ -37,18 +38,26 @@ pub(super) async fn token(name: &str) -> Result<String> {
     }
 }
 
-async fn exchange(id: &str, secret: &str, refresh: &str) -> Result<String> {
+const SHEETS_SCOPE: &str = "https://www.googleapis.com/auth/spreadsheets";
+async fn exchange(name: &str, id: &str, secret: &str, refresh: &str) -> Result<String> {
+    let mut form = vec![
+        ("client_id", id),
+        ("client_secret", secret),
+        ("grant_type", "refresh_token"),
+        ("refresh_token", refresh),
+    ];
+    if name == "AW_V2_SHEETS_TOKEN" {
+        form.push(("scope", SHEETS_SCOPE));
+    }
     let response = remote::fetch(
         remote::client()?
             .post("https://oauth2.googleapis.com/token")
-            .form(&[
-                ("client_id", id),
-                ("client_secret", secret),
-                ("grant_type", "refresh_token"),
-                ("refresh_token", refresh),
-            ]),
+            .form(&form),
     )
     .await?;
+    if name == "AW_V2_SHEETS_TOKEN" {
+        ensure!(response["scope"] == SHEETS_SCOPE, "unexpected Sheets grant");
+    }
     access(&response)
 }
 

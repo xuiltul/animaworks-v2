@@ -158,6 +158,13 @@ impl Query {
         Ok(self.get(json!({"table":"schedules","columns":["team_id"],"limit":1,"where":filter,"where_between":{"date":[a,b]}})).await?.1 as u64)
     }
 }
+fn pct(v: Option<f64>) -> String {
+    match v {
+        None => "-".into(),
+        Some(n) if n >= 100. => "100%以上".into(),
+        Some(n) => format!("{n:.1}%"),
+    }
+}
 fn rates(s: &[u64], m: &[u64], cfg: &Settings) -> Result<Value> {
     let n = s.len() - 1;
     let threshold = setting(cfg, "MIN_SCHEDULES", "20").parse::<u64>()?;
@@ -168,17 +175,17 @@ fn rates(s: &[u64], m: &[u64], cfg: &Settings) -> Result<Value> {
         threshold > 0 && n > 0 && n + 1 == m.len(),
         "invalid threshold"
     );
-    let pct = |a: u64, b: u64| (b >= threshold).then(|| 100. * a as f64 / b as f64);
+    let ratio = |a: u64, b: u64| (b >= threshold).then(|| 100. * a as f64 / b as f64);
     let avg = m[..n].iter().sum::<u64>() as f64 / n as f64;
     let mut reasons = vec![];
-    let (mode, rate, old, base, delta) = if let Some(r) = pct(m[n], s[n]) {
-        let base = pct(m[..n].iter().sum(), s[..n].iter().sum());
-        let old = pct(m[n - 1], s[n - 1]);
+    let (mode, rate, old, base, delta) = if let Some(r) = ratio(m[n], s[n]) {
+        let base = ratio(m[..n].iter().sum(), s[..n].iter().sum());
+        let old = ratio(m[n - 1], s[n - 1]);
         if r < low {
             reasons.push(format!("{low}%未満"))
         }
         if avg >= min && base.is_some_and(|v| r <= v * drop) {
-            reasons.push(format!("前{n}週の基準から低下"))
+            reasons.push(format!("前{n}週平均({})の半分以下", pct(base)))
         }
         (
             "schedule",
@@ -190,14 +197,14 @@ fn rates(s: &[u64], m: &[u64], cfg: &Settings) -> Result<Value> {
         )
     } else {
         if avg >= min && m[n] as f64 <= avg * drop {
-            reasons.push(format!("前{n}週の平均件数から低下"))
+            reasons.push(format!("カルテ作成数が前{n}週平均({avg:.1}件)の半分以下"))
         }
         (
             "count",
             (avg > 0.).then(|| m[n] as f64 * 100. / avg),
             None,
             None,
-            format!("{}件（前週{}件）", m[n], m[n - 1]),
+            format!("カルテ{}件（前週{}件）", m[n], m[n - 1]),
         )
     };
     Ok(
@@ -279,6 +286,7 @@ fn render(
     week: NaiveDate,
     partner: u64,
     all: bool,
+    settings: &Settings,
 ) -> Result<(String, Value, String, usize)> {
     let end = week + Duration::days(6);
     let md = |d: NaiveDate| format!("{}/{}", d.month(), d.day());
@@ -288,7 +296,18 @@ fn render(
         md(week),
         md(end)
     );
-    let mut text = format!("[info][title]{title}[/title]\n");
+    let n = setting(settings, "BASELINE_WEEKS", "4").parse::<usize>()?;
+    let low = setting(settings, "LOW_RATE_PCT", "10").parse::<f64>()?;
+    let mut text = format!(
+        "[info][title]{title}[/title]使用率は、院ごとの「診察予定の件数に対するカルテ作成の件数」の割合です"
+    );
+    if all {
+        text += "（予定とカルテを患者さんごとに突き合わせない、週次チェックの数え方です）。\n";
+    } else {
+        text += &format!(
+            "。診察予定が無い院は、カルテ作成数を前{n}週の平均と比べています。\nお知らせの基準: 使用率{low}%未満、または前{n}週平均の半分以下に減った院（利用停止中・トライアル開始前の院は除きます）\n"
+        );
+    }
     let mut rows = report["teams"]
         .as_array()
         .context("teams")?
@@ -303,6 +322,13 @@ fn render(
             .total_cmp(&b["rate"].as_f64().unwrap_or(-1.))
     });
     let mut hits = 0;
+    let count = rows
+        .iter()
+        .filter(|r| r["conditions"].as_array().is_some_and(|a| !a.is_empty()))
+        .count();
+    if !all && count > 0 {
+        text += &format!("\n該当 {count}院\n");
+    }
     for r in &rows {
         let reasons = r["conditions"].as_array().context("reasons")?;
         if !all && reasons.is_empty() {
@@ -310,38 +336,55 @@ fn render(
         }
         let name = field(r, "name")?;
         ensure!(!name.contains(['[', ']', '\r', '\n']), "unsafe label");
-        let last = |key: &str| {
-            r[key]
-                .as_array()
-                .and_then(|v| v.last())
-                .and_then(Value::as_u64)
-                .context("count")
-        };
-        let pct = match r["rate"].as_f64() {
-            None => "-".into(),
-            Some(v) if v >= 100. => "100%以上".into(),
-            Some(v) => format!("{v:.1}%"),
-        };
         let detail = reasons
             .iter()
             .filter_map(Value::as_str)
             .collect::<Vec<_>>()
             .join("／");
-        let label = if r["mode"] == "count" {
-            "平均比"
+        let percentage = pct(r["rate"].as_f64());
+        let schedule = r["mode"] == "schedule";
+        if all {
+            let pair = |key: &str| -> Result<(u64, u64)> {
+                let v = r[key].as_array().context("counts")?;
+                ensure!(v.len() >= 2, "short window");
+                Ok((
+                    v[v.len() - 1].as_u64().context("current")?,
+                    v[v.len() - 2].as_u64().context("previous")?,
+                ))
+            };
+            let (a, b) = pair("schedules")?;
+            let (m, p) = pair("medical_records")?;
+            if schedule {
+                text += &format!(
+                    "・{name}　予定{a}件中 カルテ{m}件（{percentage}）　前週 {b}件中{p}件（{}）",
+                    pct(r["prev_rate"].as_f64())
+                );
+            } else {
+                text += &format!(
+                    "・{name}　予定{a}件・カルテ{m}件（前週カルテ{p}件・前{n}週平均{:.1}件）",
+                    r["baseline_avg_mr"].as_f64().context("average")?
+                );
+            }
+            if !detail.is_empty() {
+                text += &format!("　※{detail}");
+            }
+            text.push('\n');
         } else {
-            "使用率"
-        };
-        text += &format!(
-            "・{name} 予定{}件 作成{}件 {label} {pct}（{}） {detail}\n",
-            last("schedules")?,
-            last("medical_records")?,
-            field(r, "delta")?
-        );
+            let delta = field(r, "delta")?;
+            if schedule {
+                text += &format!("・{name}　使用率 {percentage}（前週比 {delta}）　{detail}\n");
+            } else {
+                text += &format!("・{name}　前{n}週平均比 {percentage}（{delta}）　{detail}\n");
+            }
+        }
         hits += 1;
     }
     if hits == 0 {
-        text += "該当なし\n"
+        text += if all {
+            "\n対象の院なし\n"
+        } else {
+            "\n該当なし\n"
+        };
     }
     text += "[/info]\n";
     let mut data = report.clone();
@@ -401,7 +444,7 @@ fn dispatch(
         } else {
             setting(s, "POST_PARTNER_ID", "").parse()?
         };
-        let (title, mut data, body, hits) = render(&report, week, partner, all)?;
+        let (title, mut data, body, hits) = render(&report, week, partner, all, s)?;
         let name = if all {
             format!("usage-{week}-{tag}")
         } else {
@@ -488,7 +531,50 @@ fn check(cfg: &Value) -> Result<()> {
     dispatch(cfg, &dir, week, &s, &targets)
 }
 pub fn run(args: &[String], cfg: &Value) -> Result<()> {
+    if args == ["--compare"] {
+        let data = audit::load(&path(cfg, "fixture")?)?;
+        let week = NaiveDate::parse_from_str(field(&data, "week_start")?, "%F")?;
+        let all = data["list_all"].as_bool().context("mode")?;
+        let partner = data["config"]["post_partner_id"]
+            .as_u64()
+            .context("partner")?;
+        let s = settings(&fs::read_to_string(path(cfg, "settings")?)?);
+        let mut teams = vec![];
+        for r in data["teams"].as_array().context("teams")? {
+            if !r["excluded"].is_null() {
+                continue;
+            }
+            ensure!(r["partner_id"] == partner, "mixed partner");
+            let a: Vec<u64> = serde_json::from_value(r["schedules"].clone())?;
+            let b: Vec<u64> = serde_json::from_value(r["medical_records"].clone())?;
+            ensure!(a.len() >= 2, "window");
+            let mut row = r.clone();
+            let score = rates(&a, &b, &s)?;
+            for (k, v) in score.as_object().context("score")? {
+                ensure!(
+                    v == &row[k]
+                        || v.as_f64()
+                            .zip(row[k].as_f64())
+                            .is_some_and(|(a, b)| (a - b).abs() < 1e-9),
+                    "score mismatch {k}"
+                );
+                row[k] = v.clone();
+            }
+            teams.push(row);
+        }
+        let n = teams.len();
+        let (_, _, body, hits) = render(&json!({"teams":teams}), week, partner, all, &s)?;
+        let prior = fs::read_to_string(path(cfg, "expected")?)?;
+        ensure!(
+            body == prior,
+            "body differs: first mismatch at line {:?}",
+            body.lines().zip(prior.lines()).position(|(a, b)| a != b)
+        );
+        println!("USAGE_MATCH eligible={n} hits={hits}");
+        return Ok(());
+    }
     ensure!(args == ["check"], "expected check");
+
     if check(cfg).is_err() {
         println!("USAGE_ERROR 集計または宛先の照合に失敗しました")
     }
@@ -512,6 +598,7 @@ fn isolation_and_thresholds() -> Result<()> {
         NaiveDate::from_ymd_opt(2026, 2, 2).unwrap(),
         1,
         false,
+        &s,
     )?;
     assert_eq!(n, 1);
     assert!(!body.contains("unrelated"));

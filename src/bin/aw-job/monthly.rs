@@ -132,11 +132,22 @@ async fn export(cfg: &Value, month: &str, apply: bool) -> Result<String> {
     if apply {
         let receipt = fetch(
             http.post(format!("{endpoint}:batchUpdate"))
-                .bearer_auth(token)
+                .bearer_auth(&token)
                 .json(&payload),
         )
         .await?;
         validate_receipt(&payload, &receipt)?;
+        // Never retry a write when the provider response is ambiguous.
+        let saved = fetch(
+            http.get(format!("{endpoint}/values:batchGet"))
+                .query(&[
+                    ("ranges", format!("\x27{}\x27", tabs[0])),
+                    ("ranges", format!("\x27{}\x27", tabs[1])),
+                ])
+                .bearer_auth(&token),
+        )
+        .await?;
+        verify_saved(&rows, &saved)?;
     }
     Ok(format!(
         "USAGE_SHEET_OK {}{month} monthly={} daily={}",
@@ -144,6 +155,31 @@ async fn export(cfg: &Value, month: &str, apply: bool) -> Result<String> {
         rows[0].len(),
         rows[1].len()
     ))
+}
+fn verify_saved(rows: &[Rows; 2], saved: &Value) -> Result<()> {
+    let ranges = saved["valueRanges"]
+        .as_array()
+        .context("missing readback")?;
+    ensure!(ranges.len() == 2, "missing tab");
+    for (expected, range) in rows.iter().zip(ranges) {
+        let mut actual: Rows = serde_json::from_value(range["values"].clone())?;
+        let mut expected = expected.clone();
+        for tab in [&mut expected, &mut actual] {
+            for row in tab.iter_mut() {
+                while row.last().is_some_and(String::is_empty) {
+                    row.pop();
+                }
+            }
+            while tab.last().is_some_and(Vec::is_empty) {
+                tab.pop();
+            }
+        }
+        ensure!(
+            !expected.is_empty() && actual == expected,
+            "monthly cell readback mismatch"
+        );
+    }
+    Ok(())
 }
 fn validate_receipt(payload: &Value, receipt: &Value) -> Result<()> {
     let requests = payload["requests"].as_array().context("batch")?;
@@ -208,5 +244,17 @@ fn literal_csv_and_unique_ids() -> Result<()> {
         req[1]["updateCells"]["rows"][2]["values"][0]["userEnteredValue"]["stringValue"],
         "=1+1"
     );
+    Ok(())
+}
+#[test]
+fn sheet_readback_requires_every_cell() -> Result<()> {
+    let rows = [
+        vec![vec!["x".into(), "".into()], vec![]],
+        vec![vec!["y".into()]],
+    ];
+    let mut data = json!({"valueRanges":[{"values":[["x"]]},{"values":[["y"]]}]});
+    verify_saved(&rows, &data)?;
+    data["valueRanges"][0]["values"][0][0] = json!("other");
+    assert!(verify_saved(&rows, &data).is_err());
     Ok(())
 }
