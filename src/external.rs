@@ -418,16 +418,64 @@ pub(crate) async fn credential(reference: &[String; 3]) -> Result<String> {
         ])
         .kill_on_drop(true)
         .stdin(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null());
-    let out = tokio::time::timeout(Duration::from_secs(20), cmd.output())
+        .stderr(std::process::Stdio::piped());
+    tokio::time::timeout(Duration::from_secs(20), read_credential(&mut cmd))
         .await
         .context(Failure::Credential)?
-        .context(Failure::Credential)?;
+}
+
+// Retry the local credential read only. No provider request or job has started.
+// Keep both attempts within the original deadline and never log CLI output.
+async fn read_credential(cmd: &mut tokio::process::Command) -> Result<String> {
+    let mut out = cmd.output().await.context(Failure::Credential)?;
+    if !out.status.success()
+        && out.stdout.is_empty()
+        && [
+            "socket is not connected",
+            "connection reset by peer",
+            "i/o timeout",
+        ]
+        .iter()
+        .any(|m| out.stderr.windows(m.len()).any(|w| w == m.as_bytes()))
+    {
+        tokio::time::sleep(Duration::from_millis(400)).await;
+        out = cmd.output().await.context(Failure::Credential)?;
+    }
     if !out.status.success() || out.stdout.is_empty() {
         return Err(Failure::Credential.into());
     }
-
     String::from_utf8(out.stdout).context(Failure::Credential)
+}
+#[cfg(test)]
+#[tokio::test]
+async fn retry_only_transient_empty_credential_reads() -> Result<()> {
+    let d = tempfile::tempdir()?;
+    for (cause, partial, attempts) in [
+        ("socket is not connected", "", 2),
+        ("permission denied", "", 1),
+        ("i/o timeout", "partial", 1),
+        ("connection reset by peer", "", 2),
+    ] {
+        let log = d.path().join("attempts");
+        fs::write(&log, "")?;
+        let mut cmd = tokio::process::Command::new("/bin/sh");
+        cmd.arg("-c")
+            .arg(r#"printf x >> "$1"; printf %s "$2" >&2; printf %s "$3"; exit 1"#)
+            .arg("fixture")
+            .arg(&log)
+            .arg(cause)
+            .arg(partial);
+        let err = read_credential(&mut cmd).await.unwrap_err();
+        assert_eq!(status(&err), StatusCode::SERVICE_UNAVAILABLE);
+        assert!(!err.to_string().contains(cause));
+        assert_eq!(fs::metadata(log)?.len(), attempts);
+    }
+    let mut cmd = tokio::process::Command::new("/bin/sh");
+    cmd.arg("-c")
+        .arg(r#"if test -e "$1"; then printf fixture; else touch "$1"; echo 'i/o timeout' >&2; exit 1; fi"#)
+        .arg("fixture").arg(d.path().join("retry"));
+    assert_eq!(read_credential(&mut cmd).await?, "fixture");
+    Ok(())
 }
 async fn run(a: Shared, name: &str, svc: &str, i: &Input) -> Result<Value> {
     ensure!(
