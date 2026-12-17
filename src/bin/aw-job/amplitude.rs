@@ -392,6 +392,57 @@ async fn export(cfg: &Value, t: DateTime<FixedOffset>) -> Result<(Vec<u8>, [Stri
     }
     anyhow::bail!("export unavailable")
 }
+fn pauses(cfg: &Value) -> Result<BTreeSet<String>> {
+    if cfg.get("pause_file").is_none() && cfg.get("pause_count").is_none() {
+        return Ok(BTreeSet::new());
+    }
+    let file = path(cfg, "pause_file")?;
+    ensure!(
+        file.is_file() && !file.is_symlink(),
+        "pause decision unavailable"
+    );
+    let v = audit::load(&file)?;
+    let rows = v["decision"]["fps"].as_array().context("pause list")?;
+    let mut keys = BTreeSet::new();
+    for id in rows {
+        let k = id.as_str().context("pause id")?;
+        ensure!(
+            k.len() == 12 && k.bytes().all(|b| b.is_ascii_hexdigit()) && keys.insert(k.to_owned()),
+            "invalid pause"
+        );
+    }
+    ensure!(cfg["pause_count"] == keys.len(), "pause count");
+    Ok(keys)
+}
+fn carry(payload: &mut Value, paused: &BTreeSet<String>) -> Result<Value> {
+    let raw = payload["open_rows"].as_array().context("rows")?.clone();
+    let mut active = vec![];
+    let mut next = payload["next_prior_rows"]
+        .as_array()
+        .context("prior")?
+        .clone();
+    let mut seen = BTreeSet::new();
+    for row in &next {
+        let id = field(row, "fp")?;
+        ensure!(
+            !paused.contains(id) && seen.insert(id.to_string()),
+            "unexpected prior"
+        );
+    }
+    for row in &raw {
+        let id = field(row, "fp")?;
+        if !paused.contains(id) {
+            ensure!(seen.insert(id.to_string()), "duplicate open item");
+            active.push(row.clone());
+            next.push(row.clone());
+        }
+    }
+    payload["open_rows"] = json!(active);
+    payload["next_prior_rows"] = json!(next);
+    let mut obs = payload.clone();
+    obs["open_rows"] = json!(raw);
+    Ok(obs)
+}
 fn run_inner(cfg: &Value, dry: bool) -> Result<()> {
     let t = now(cfg)?;
     let offset = (t.hour() as i64 * 60 + t.minute() as i64 - 380).rem_euclid(480);
@@ -414,7 +465,17 @@ fn run_inner(cfg: &Value, dry: bool) -> Result<()> {
         prior["open_rows"].is_array() && previous.is_file(),
         "missing carryover input"
     );
-    merge(&mut prior, &audit::load(&previous)?)?;
+    let paused = pauses(cfg)?;
+    let prev = audit::load(&previous)?;
+    ensure!(
+        prev["next_prior_rows"].is_array() && prev["monitoring_complete"] != false,
+        "incomplete observation"
+    );
+    merge(&mut prior, &prev)?;
+    for row in prior["open_rows"].as_array().context("prior")? {
+        ensure!(!paused.contains(field(row, "fp")?), "paused prior");
+    }
+
     if dry {
         println!(
             "AMP_PREFLIGHT_OK rows={}",
@@ -426,6 +487,7 @@ fn run_inner(cfg: &Value, dry: bool) -> Result<()> {
         cfg.get("as_of").is_none() && cfg.get("fixture").is_none(),
         "live clock required"
     );
+    ensure!(!observation(slot)?.try_exists()?, "slot already captured");
     let claim = dir.join(format!("amp-slot-{key}.json"));
     let mut f = fs::OpenOptions::new()
         .create_new(true)
@@ -441,13 +503,21 @@ fn run_inner(cfg: &Value, dry: bool) -> Result<()> {
     let (mut payload, output) = scan.report(&prior, prod.as_ref())?;
     payload["ran_at"] = json!(t.to_rfc3339());
     payload["window_utc"] = json!(window);
+    let mut obs = carry(&mut payload, &paused)?;
+    obs["scheduled_jst"] = json!(
+        slot.with_second(0)
+            .context("slot")?
+            .with_nanosecond(0)
+            .context("slot")?
+            .to_rfc3339()
+    );
+    obs["run_id"] = json!(key);
+    obs["process_exit_code"] = json!(0);
+    obs["monitoring_complete"] = json!(prod.is_some());
     let stdout = dir.join(format!("amp-stdout-{key}.txt"));
     let manifest = json!({"phase":"completed","run_id":key,"stdout":stdout,"judgment":payload["judgment"],"returncode":0});
     atomic(&stdout, output.as_bytes())?;
-    atomic(
-        &observation(slot)?,
-        &serde_json::to_vec(&json!({"next_prior_rows":payload["next_prior_rows"]}))?,
-    )?;
+    atomic(&observation(slot)?, &serde_json::to_vec(&obs)?)?;
     atomic(&state, &serde_json::to_vec(&payload)?)?;
     atomic(
         &dir.join(format!("amp-capture-{key}.json")),
@@ -487,5 +557,16 @@ fn no_raw_key_and_order_independent_recovery() -> Result<()> {
     let row = json!({"fp":fp("key"),"dev":"abcd","t":"2026-02-01T00:00:00Z"});
     merge(&mut prev, &json!({"next_prior_rows":[row.clone(),row]}))?;
     assert_eq!(prev["open_rows"].as_array().unwrap().len(), 1);
+    Ok(())
+}
+#[test]
+fn paused_current_is_kept_in_evidence_only() -> Result<()> {
+    let mut p = json!({"open_rows":[{"fp":"a"},{"fp":"b"}],"next_prior_rows":[{"fp":"c"}]});
+    let paused = BTreeSet::from(["a".to_string()]);
+    let obs = carry(&mut p, &paused)?;
+    assert_eq!(obs["open_rows"].as_array().unwrap().len(), 2);
+    assert_eq!(p["open_rows"], json!([{"fp":"b"}]));
+    assert_eq!(obs["next_prior_rows"], json!([{"fp":"c"},{"fp":"b"}]));
+    assert!(carry(&mut p, &paused).is_err());
     Ok(())
 }

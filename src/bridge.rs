@@ -89,6 +89,9 @@ pub fn main() -> Result<()> {
     if action == "reconcile" {
         return crate::reconcile::run(&root);
     }
+    if action == "observations" {
+        return crate::inventory::observe(&root);
+    }
     if action == "inventory" {
         println!("{}", crate::inventory::inspect(&root)?);
         return Ok(());

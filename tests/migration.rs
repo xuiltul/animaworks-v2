@@ -166,3 +166,57 @@ fn stdio_task_access_is_bound_to_the_launching_profile() -> anyhow::Result<()> {
     assert_eq!(msgs[3]["result"]["isError"], true);
     Ok(())
 }
+
+#[test]
+fn observe_ignores_followup_and_detects_duplicate_and_changed_command() {
+    let root = tempfile::tempdir().unwrap();
+    let p = root.path().join("animas/runner");
+    fs::create_dir_all(p.join("activity_log")).unwrap();
+    fs::write(p.join("status.json"), r#"{"model":"test"}"#).unwrap();
+    fs::write(
+        p.join("cron.md"),
+        "## task\nschedule: * * * * *\ntype: command\ncommand: private-script\n",
+    )
+    .unwrap();
+    let run = || {
+        let r = Command::new(BIN)
+            .args(["bridge", "observations"])
+            .arg(root.path())
+            .output()
+            .unwrap();
+        assert!(r.status.success());
+        assert!(!String::from_utf8_lossy(&r.stdout).contains("private"));
+        serde_json::from_slice::<Value>(&r.stdout).unwrap()[0].clone()
+    };
+    let first = run();
+    assert_eq!(first["runs"], 0);
+    let mut files = std::collections::BTreeMap::new();
+    for offset in [0, 1] {
+        let t = chrono::DateTime::parse_from_rfc3339(first["start"].as_str().unwrap()).unwrap()
+            + chrono::Duration::minutes(offset);
+        let f = p
+            .join("activity_log")
+            .join(format!("{}.jsonl", t.format("%F")));
+        let data = files.entry(f).or_insert(String::new());
+        for meta in [
+            serde_json::json!({"task_name":"task","status":"completed"}),
+            serde_json::json!({"task_name":"task","command":"private-script","exit_code":0}),
+            serde_json::json!({"task_name":"task","command":"private-script","exit_code":2}),
+            serde_json::json!({"task_name":"task","command":"old"}),
+        ] {
+            data.push_str(&format!(
+                "{}\n",
+                serde_json::json!({"ts":t.to_rfc3339(),"type":"cron_executed","meta":meta})
+            ));
+        }
+    }
+    for (file, data) in files {
+        fs::write(file, data).unwrap()
+    }
+    let v = run();
+    assert_eq!(v["runs"], 2);
+    assert_eq!(v["exit_zero"], 1);
+    assert_eq!(v["changed"], 1);
+    assert_eq!(v["review"], "pending");
+    assert!(!root.path().join("run").exists())
+}

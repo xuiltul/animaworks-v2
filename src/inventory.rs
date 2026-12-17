@@ -106,6 +106,98 @@ pub fn inspect(root: &Path) -> Result<Value> {
     Ok(json!({"counts":counts,"total":jobs.len(),"commands":coverage,"jobs":jobs}))
 }
 
+// Look back across a completed observation window. A zero exit is evidence
+// of execution only. The operator still has to verify the business result.
+pub fn observe(root: &Path) -> Result<()> {
+    use chrono::{Duration, Local};
+    use std::io::{BufRead, BufReader};
+    let now = Local::now();
+    let cutoff = now - Duration::minutes(10);
+    let mut out = Vec::new();
+    for p in data::profiles(root)?.values() {
+        let mut by_day = BTreeMap::new();
+        for (index, j) in data::jobs(p)?.iter().enumerate() {
+            if j.kind != "command" {
+                continue;
+            }
+            let timer = j.timer()?;
+            let mut slots = timer.after(&cutoff);
+            let Some(start) = slots.next_back() else {
+                anyhow::bail!("missing slot")
+            };
+            let end = timer
+                .after(&start)
+                .next()
+                .map_or(cutoff, |n| n.min(start + Duration::minutes(10)));
+            let mut runs = 0;
+            let mut good = 0;
+            let mut changed = 0;
+            let mut invalid = 0;
+            let mut day = start.date_naive();
+            while day <= (end - Duration::milliseconds(1)).date_naive() {
+                if let std::collections::btree_map::Entry::Vacant(e) = by_day.entry(day) {
+                    let file = p.dir.join(format!("activity_log/{day}.jsonl"));
+                    let mut events = Vec::new();
+                    let mut errors = 0;
+                    if file.try_exists()? {
+                        anyhow::ensure!(
+                            file.is_file() && file.canonicalize()? == file,
+                            "invalid history path"
+                        );
+                        for line in BufReader::new(fs::File::open(file)?).lines() {
+                            let line = line?;
+                            if !line.contains("cron_executed") {
+                                continue;
+                            }
+                            let Ok(v) = serde_json::from_str::<Value>(&line) else {
+                                errors += 1;
+                                continue;
+                            };
+                            if v["type"] != "cron_executed" {
+                                continue;
+                            }
+                            let Some(stamp) = v["ts"]
+                                .as_str()
+                                .and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok())
+                            else {
+                                errors += 1;
+                                continue;
+                            };
+                            events.push((stamp, v));
+                        }
+                    } else {
+                        errors += 1
+                    }
+                    e.insert((events, errors));
+                }
+                let (events, errors) = &by_day[&day];
+                invalid += errors;
+                for (stamp, v) in events {
+                    let meta = &v["meta"];
+                    if *stamp < start || *stamp >= end || meta["task_name"] != j.name {
+                        continue;
+                    }
+                    if meta.get("command").is_none() && meta["status"].is_string() {
+                        continue;
+                    }
+                    if meta["command"] != j.command {
+                        changed += 1;
+                        continue;
+                    }
+                    runs += 1;
+                    if meta["exit_code"] == 0 {
+                        good += 1
+                    }
+                }
+                day += Duration::days(1);
+            }
+            out.push(json!({"digest":commands::digest(&p.name,j),"number":index+1,"enabled":p.enabled,"start":start.to_rfc3339(),"end":end.to_rfc3339(),"next":j.next(),"runs":runs,"exit_zero":good,"changed":changed,"invalid":invalid,"review":"pending"}));
+        }
+    }
+    println!("{}", serde_json::to_string(&out)?);
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
