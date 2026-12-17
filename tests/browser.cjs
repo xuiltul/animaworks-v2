@@ -56,6 +56,7 @@ const { chromium } = require("playwright-core"),
     browser = await chromium.launch({
       executablePath: process.env.CHROME,
       headless: true,
+      args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required"],
     });
     for (let i = 0; i < 200 && !fs.existsSync(state + "/api.sock"); i++)
       await new Promise((resolve) => setTimeout(resolve, 25));
@@ -92,22 +93,35 @@ const { chromium } = require("playwright-core"),
       return [await get(profile), await login(), await login(), await get(profile),
         await get("/api/animas"),await get("/api/voice/meeting-profile/other")];
     },ticket),[401,204,401,200,403,403]);
-    await page.evaluate(() => new Promise((resolve,reject) => {
-      const ws = new WebSocket("ws://" + location.host + "/ws/voice/example?mode=meeting");
-      window.meeting = ws;
-      ws.onerror = () => reject(Error("upgrade"));
-      ws.onmessage = event => {
-        const frame = JSON.parse(event.data);
-        if (frame.state === "ready") resolve(true);
-        if (frame.id) {
-          ws.send(JSON.stringify({type:frame.type+"_result",id:frame.id,ok:true,leaving:true}));
-          if (frame.type === "meeting_leave") ws.send(JSON.stringify({type:"meeting_left"}));
-        }
+    await page.addInitScript(() => {
+      window.calls = [];
+      window.joined = false;
+      const real = window.fetch;
+      window.fetch = (path, options) => {
+        const u = new URL(path, location.href);
+        if (!u.pathname.startsWith("/fake/")) return real(path,options);
+        window.calls.push(u.pathname.slice(6));
+        return Promise.resolve(Response.json({
+          meeting: window.joined, muted: false, participants: [],
+          left: true, shown: true, shared: true, posted: true,
+        }));
       };
-    }));
+      // Silent virtual input. Do not capture a real microphone.
+      navigator.mediaDevices.getUserMedia = async () =>
+        new AudioContext().createMediaStreamDestination().stream;
+    });
+    await page.goto(origin + "/meeting.html?anima=example&control=/fake&board=board&board_via=control");
+    await page.waitForFunction(() => window.calls.includes("state"));
+    assert(!await page.evaluate(() => !!window.__meetingVoice?.isConnected));
+    await page.evaluate(() => window.joined = true);
+    await page.waitForFunction(() => window.__meetingVoice?.isConnected && window.__meetingVoice._vad?.running);
     assert(privatePost("internal/voice/meeting-board",{anima:"example",text:"test"}).ok);
+    assert(privatePost("internal/voice/meeting-chat",{anima:"example",text:"test"}).posted);
     assert(privatePost("internal/voice/meeting-leave",{anima:"example"}).leaving);
-    await page.waitForFunction(() => window.meeting.readyState === 3, null, {timeout:3000});
+    await page.waitForFunction(() => document.body.innerText.includes("退出しました") && !window.__meetingVoice.isConnected);
+    assert.deepStrictEqual(await page.evaluate(() =>
+      window.calls.filter(k => ["board","share","chat","leave"].includes(k))
+    ), ["board","share","chat","leave"]);
     assert.strictEqual(await page.evaluate(async () => (await fetch("/meeting.html")).status),401);
     await vm.close();
     fs.unlinkSync(p + "/permissions.json");

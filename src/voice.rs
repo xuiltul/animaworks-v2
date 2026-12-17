@@ -102,13 +102,63 @@ pub async fn meeting_profile(
         return Err(StatusCode::BAD_REQUEST);
     }
     let p = a.people.get(&name).ok_or(StatusCode::NOT_FOUND)?;
-    let path = p.dir.join("meeting.json");
-    let profile = fs::read_to_string(&path)
-        .ok()
-        .filter(|s| s.len() <= 4_000_000)
-        .and_then(|s| serde_json::from_str::<Value>(&s).ok())
-        .unwrap_or(Value::Null);
-    Ok(Json(meeting_profile_json(&name, &profile)))
+    Ok(Json(read_meeting_profile(&p.dir, name.as_str())?))
+}
+
+fn read_meeting_profile(dir: &std::path::Path, name: &str) -> Result<Value, StatusCode> {
+    let path = dir.join("meeting.json");
+    let bad = StatusCode::SERVICE_UNAVAILABLE;
+    let profile = match path.symlink_metadata() {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Value::Null,
+        Ok(m) if m.is_file() && m.len() <= 4_000_000 => {
+            let v: Value =
+                serde_json::from_reader(fs::File::open(path).map_err(|_| bad)?).map_err(|_| bad)?;
+            if !v.is_object() {
+                return Err(bad);
+            }
+            v
+        }
+        _ => return Err(bad),
+    };
+    Ok(meeting_profile_json(name, &profile))
+}
+
+fn addressed(profile: &Value, text: &str) -> bool {
+    let fold = |s: &str| {
+        icu_normalizer::ComposingNormalizer::new_nfkc()
+            .normalize(s)
+            .to_lowercase()
+            .chars()
+            .filter(|c| !c.is_whitespace())
+            .collect::<String>()
+    };
+    let mut normalized = fold(text);
+    let mut exclude = strings(profile.get("wake_exclude"))
+        .iter()
+        .map(|s| fold(s))
+        .collect::<Vec<_>>();
+    exclude.sort_by_key(|x| std::cmp::Reverse(x.chars().count()));
+    for word in exclude {
+        if !word.is_empty() {
+            normalized = normalized.replace(&word, "\0")
+        }
+    }
+    strings(profile.get("wake_words")).iter().any(|word| {
+        let w = fold(word);
+        !w.is_empty() && normalized.contains(&w)
+    })
+}
+
+#[test]
+fn wake_filter() {
+    let p = meeting_profile_json(
+        "alpha",
+        &json!({"wake_words":["エイ"],"wake_exclude":["alpha beta","エイト"]}),
+    );
+    assert!(addressed(&p, "ＡＬ ＰＨＡ、テスト"));
+    assert!(!addressed(&p, "alpha beta ｴｲﾄ"));
+    assert!(addressed(&p, "alpha beta ｴｲ さん"));
+    assert!(!addressed(&p, "unrelated"));
 }
 
 pub async fn ws(
@@ -393,6 +443,20 @@ async fn respond(
     let send = |msg: OutMsg| {
         let _ = tx.send(Out { generation, msg });
     };
+    if meeting {
+        let Ok(profile) = a
+            .current(name)
+            .and_then(|p| read_meeting_profile(&p.dir, name))
+        else {
+            send(OutMsg::Json(
+                json!({"type":"error","message":"meeting profile unavailable"}),
+            ));
+            return;
+        };
+        if !addressed(&profile, &text) {
+            return;
+        }
+    }
     send(OutMsg::Json(
         json!({"type": "transcript", "text": text.clone()}),
     ));

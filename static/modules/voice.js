@@ -1,5 +1,5 @@
 import { VoicePlayback } from './voice-playback.js';
-import { VoiceVAD } from './voice-vad.js';
+import { VoiceVAD, MeetingVAD } from './voice-vad.js';
 import { acquireVoiceStream } from './voice-mic.js';
 import { basePath } from '/shared/base-path.js';
 
@@ -282,6 +282,7 @@ export class VoiceManager {
         if (this._standby && !this._recording) this._keepPreRoll(e.data);
         else if (this._holdPcm) this._heldPcm.push(e.data);
         else if (this._ws && this._ws.readyState === WebSocket.OPEN) this._ws.send(e.data);
+        this._vad?.accept?.(e.data);
       };
 
       const silentGain = this._audioContext.createGain();
@@ -510,7 +511,8 @@ export class VoiceManager {
         return;
       }
     }
-    const vad = new VoiceVAD({
+    const Detector = this._duplex ? MeetingVAD : VoiceVAD;
+    const vad = new Detector({
       model: VAD_MODEL,
       positiveSpeechThreshold: VAD_POSITIVE_THRESHOLD,
       negativeSpeechThreshold: VAD_NEGATIVE_THRESHOLD,

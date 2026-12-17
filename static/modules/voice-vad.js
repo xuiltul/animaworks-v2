@@ -139,3 +139,46 @@ export class VoiceVAD {
     }
   }
 }
+
+// The meeting bridge already captures 16 kHz PCM on its isolated input.
+// Segment locally so a network outage cannot disable capture. This is an
+// energy gate only. The server must still recognize a configured wake word.
+export class MeetingVAD {
+  constructor(callbacks) {
+    this.callbacks = callbacks;
+    this.stop();
+  }
+  async start() {
+    this.running = true;
+    return true;
+  }
+  stop() {
+    this.running = this.speaking = false;
+    this.loud = this.quiet = this.energy = this.samples = 0;
+  }
+  destroy() { this.stop(); }
+  accept(buffer) {
+    if (!this.running) return;
+    for (const sample of new Int16Array(buffer)) {
+      this.energy += sample * sample;
+      if (++this.samples < 320) continue;
+      const rms = Math.sqrt(this.energy / this.samples);
+      this.samples = this.energy = 0;
+      if (!this.speaking) {
+        this.loud = rms >= 400 ? this.loud + 1 : 0;
+        if (this.loud >= 6) {
+          this.speaking = true;
+          this.quiet = 0;
+          this.callbacks.onSpeechStart();
+        }
+      } else {
+        this.quiet = rms < 240 ? this.quiet + 1 : 0;
+        if (this.quiet >= 32) {
+          this.speaking = false;
+          this.loud = 0;
+          this.callbacks.onSpeechEnd();
+        }
+      }
+    }
+  }
+}

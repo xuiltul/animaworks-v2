@@ -42,6 +42,7 @@ dependencies = [
  "flate2",
  "futures-util",
  "html-escape",
+ "icu_normalizer",
  "libc",
  "mime_guess",
  "png",
