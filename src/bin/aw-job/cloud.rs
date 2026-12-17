@@ -3,7 +3,7 @@ use super::remote::{block, call, client, fetch, fixture};
 use super::*;
 use chrono::Duration;
 use sha2::{Digest, Sha256};
-async fn aws(cfg: &Value, args: &[&str]) -> Result<Value> {
+pub(super) async fn aws(cfg: &Value, args: &[&str]) -> Result<Value> {
     let mut cmd = tokio::process::Command::new("aws");
     cmd.args(args).args([
         "--profile",

@@ -5,7 +5,7 @@ type Time = DateTime<FixedOffset>;
 fn iso(t: Time) -> String {
     t.with_timezone(&Utc).format("%FT%TZ").to_string()
 }
-fn pages(route: &str, stop: Option<(&str, Time)>) -> Result<Vec<Value>> {
+pub(super) fn pages(route: &str, stop: Option<(&str, Time)>) -> Result<Vec<Value>> {
     let sep = if route.contains('?') { '&' } else { '?' };
     let mut rows = vec![];
     for n in 1..=30 {

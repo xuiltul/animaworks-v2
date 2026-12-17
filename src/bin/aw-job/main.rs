@@ -8,6 +8,7 @@ use std::{
     io::Write,
     path::{Path, PathBuf},
 };
+mod apply_watch;
 mod approvals;
 mod audit;
 mod baseline;
@@ -15,11 +16,17 @@ mod cloud;
 mod digest;
 mod events;
 mod flow;
+mod forum;
 mod github;
+mod guard;
 mod host;
+mod inbox;
 mod local;
+mod monthly;
 mod remote;
 mod reviews;
+mod simulator;
+mod tidy;
 mod tracker;
 
 fn field<'a>(cfg: &'a Value, key: &str) -> Result<&'a str> {
@@ -101,6 +108,14 @@ const TOOLS: &[(&str, Tool)] = &[
     ("reviews", reviews::run),
     ("flow", flow::run),
     ("events", events::run),
+    ("guard", guard::run),
+    ("log-counts", guard::counts),
+    ("sim-idle", simulator::run),
+    ("inbox", inbox::run),
+    ("monthly", monthly::run),
+    ("forum", forum::run),
+    ("apply-watch", apply_watch::run),
+    ("tidy", tidy::run),
     ("tracker", tracker::run),
     ("canary", cloud::canary),
     ("patrol", cloud::patrol),

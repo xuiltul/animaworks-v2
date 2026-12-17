@@ -281,7 +281,11 @@ pub async fn prepare(p: &crate::Profile, work: &FsPath, v: &Value) -> Result<Str
                 .create_new(true)
                 .open(work_dir.join(filename))
                 .await?;
-            f.write_all(&item.data).await
+            if f.write_all(&item.data).await.is_err() || f.flush().await.is_err() {
+                let _ = tokio::fs::remove_file(work_dir.join(filename)).await;
+                return Err(io::Error::other("attachment copy failed"));
+            }
+            Ok(())
         }
         .await
         .is_err()

@@ -15,7 +15,7 @@ pub(super) fn valid(value: &str) -> Result<&str> {
     );
     Ok(value)
 }
-fn repo(cfg: &Value) -> Result<String> {
+pub(super) fn repo(cfg: &Value) -> Result<String> {
     Ok(format!(
         "{}/{}",
         valid(field(cfg, "organization")?)?,

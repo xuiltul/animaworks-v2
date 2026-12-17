@@ -1,7 +1,7 @@
 use super::*;
 use std::time::Duration;
 use tokio::process::Command;
-fn append(cfg: &Value, p: PathBuf, line: &str) -> Result<()> {
+pub(super) fn append(cfg: &Value, p: PathBuf, line: &str) -> Result<()> {
     let mut f = fs::OpenOptions::new()
         .create(true)
         .append(true)
@@ -125,7 +125,7 @@ fn backup(cfg: &Value, t: i64) -> Result<Vec<String>> {
     }
     Ok(lines)
 }
-async fn probe(mut cmd: Command, limit: u64) -> Result<String> {
+pub(super) async fn probe(mut cmd: Command, limit: u64) -> Result<String> {
     let r = tokio::time::timeout(
         Duration::from_secs(limit),
         cmd.kill_on_drop(true)

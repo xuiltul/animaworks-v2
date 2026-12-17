@@ -27,6 +27,9 @@ pub(super) fn client() -> Result<reqwest::Client> {
         .build()?)
 }
 pub(super) async fn fetch(req: reqwest::RequestBuilder) -> Result<Value> {
+    Ok(serde_json::from_slice(&bytes(req).await?)?)
+}
+pub(super) async fn bytes(req: reqwest::RequestBuilder) -> Result<Vec<u8>> {
     let mut response = req
         .send()
         .await
@@ -45,7 +48,7 @@ pub(super) async fn fetch(req: reqwest::RequestBuilder) -> Result<Value> {
         ensure!(body.len() + chunk.len() <= 16 << 20, "response too large");
         body.extend_from_slice(&chunk);
     }
-    Ok(serde_json::from_slice(&body)?)
+    Ok(body)
 }
 pub(super) fn fixture(cfg: &Value) -> Result<Option<Value>> {
     if cfg.get("fixture").is_none() {

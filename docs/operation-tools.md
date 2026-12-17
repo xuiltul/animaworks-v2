@@ -48,3 +48,19 @@ GitHub は gh、クラウド監視は aws、ホストの観測は ssh、colima�
 - 旧版と出力文や記録項目が異なる場合がある。特に通知の抑制条件とバックアップの既報判定、本文を省く処理は運用側の判定を突き合わせる。
 - 対象ごとに起動経路を一本化し、実行ファイル、引数、設定、外部認証の権限を確認する。コマンドごとに異なる実行枠を並列に動かせる。同じ対象の同じ時刻を二重に実行しない。
 - 本番で送信や更新を伴う確認は通常の実行時刻に限る。終了コードだけで完了扱いにせず、受領先と状態の両方を確認する。
+
+## 追加の監視と集計
+
+|ツール|主なキー|動作|
+|---|---|---|
+|guard|directory, profile, region, log_group, starts, completions, queue_prefix, quiet, prewarm, instance|通常起動は計測と記録。--signal は最後の通知判定を読む。別の実行枠にする|
+|log-counts|directory, profile, region, groups|直近30分のエラーを並列集計し日別の記録へ追記|
+|forum|url, staff, state|新規投稿、追加コメント、7日間未返信の再通知を判定。--dry-run で記録を変更しない|
+|inbox|organization, author, recipient, team, decision, hints, ledger, output|未回答の問い合わせを台帳や既読状態と照合。本文を複製せず参照リンクを保存|
+|apply-watch|organization, project, assignee, title, errors, marker, public_key, key_path|申請の残り時間を確認。移行済みのリリースで公開鍵の一致を確認した場合に旧監視の終了を記録|
+|sim-idle|state, log, simlog, skip|最終利用、開発ツール、人の操作を確認。--apply がある場合のみ3時間以上未使用のシミュレーターを終了。強制終了はしない|
+|monthly|base_url, sheet, groups, titles|前月のCSVを集計。--apply がある場合のみ月次と日別の2タブをまとめて追加。片方だけあるときは停止。値は文字列として保存|
+
+forum と monthly の読み取りにはそれぞれ AW_V2_FORUM_TOKEN と AW_V2_USAGE_TOKEN を使う。monthly の書き込みには AW_V2_SHEETS_TOKEN も必要。既定でも外部への読み取りが発生する。既存の認証ファイルは読み込まない。既存の報告文に含まれる氏名やコメント本文を省くため、担当者は必要に応じて元サービスを参照する。
+
+tidy は animas、devices、avds、tabs、trees、fd、log、owners を設定する。通常は停止中の端末の整理候補とディスクなどの警告だけを出す。--apply は対象の仮想端末を削除する。実行前に所有者の接頭辞、端末の保存場所、除外対象を点検する。iOS は3日、Android は7日を経過した候補を再確認する。Android のロックや使用中のプロセスが見つかった端末は削除しない。
