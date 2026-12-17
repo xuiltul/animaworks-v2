@@ -14,6 +14,7 @@ mod approvals;
 mod audit;
 mod backend;
 mod baseline;
+mod chat_receive;
 mod chat_watch;
 mod cloud;
 mod crawl;
@@ -157,6 +158,7 @@ const TOOLS: &[(&str, Tool)] = &[
     ("amplitude", amplitude::run),
     ("backend", backend::run),
     ("chat-watch", chat_watch::run),
+    ("chat-receive", chat_receive::run),
     ("tracker", tracker::run),
     ("canary", cloud::canary),
     ("patrol", cloud::patrol),

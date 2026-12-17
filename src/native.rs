@@ -59,7 +59,10 @@ fn key_allowed(tool: &str, key: &str) -> bool {
             matches!(tool, "sheet" | "mail-sheet" | "monthly")
         }
         "AW_V2_CHATWORK_TOKEN" => {
-            matches!(tool, "tracker" | "newer" | "gmail-watch" | "temperature")
+            matches!(
+                tool,
+                "tracker" | "chat-receive" | "newer" | "gmail-watch" | "temperature"
+            )
         }
         _ => {
             matches!(tool, "mail-sheet" | "gmail-watch")
@@ -178,7 +181,10 @@ pub fn command(root: &Path, p: &Profile, j: &Job) -> Result<Option<Command>> {
     ) {
         crate::policy::external(p, "github", "issues", false)?;
     }
-    if matches!(tool.as_str(), "chat-watch" | "tracker" | "newer") {
+    if matches!(
+        tool.as_str(),
+        "chat-watch" | "tracker" | "chat-receive" | "newer"
+    ) {
         crate::policy::external(p, "chatwork", "messages", false)?;
     }
     if tool == "zoom-notes" {
