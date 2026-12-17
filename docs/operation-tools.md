@@ -91,3 +91,14 @@ tidy は animas、devices、avds、tabs、trees、fd、log、owners を設定す
 3. DATA/run/cron-v2/native.allow に「定義の digest、半角空白、JSON ファイル全体の SHA-256」を1行ずつ書く。両ファイルのモードは 0600。実行時刻を避けて配備する。従来の承認も必要。サーバーと同じ場所に aw-job を置く。
 4. bridge inventory の route が native になったことを確認する。定刻の実行で終了状態と成果物を確認する。bridge exec の native_dispatch は起動を試みた記録で、業務完了は runs と突き合わせる。
 5. 全対象を移したら DATA/run/cron-v2/native-only を作成すると、未移行のシェル実行も拒否する。移行中は登録のない定義は従来どおり実行する。承認だけ、または設定だけが残る状態、ハッシュ不一致、権限不足の場合は停止する。登録を外す際は両方を退避する。
+
+## Linux ホストとメールの業務
+
+- json-history は連続する複数行 JSON を読み、配列を原子的に置換する。--dry-run は既存の配列と内容を比較する。入力は input、出力は output に指定する。
+- weekly-check は直近の木曜と翌金曜について、成果物と宛先別の送信記録を照合する。directory、profile、recipient、task が必要。--date YYYYMMDD で対象日を固定できる。
+- kernel-check は apt-cache と dpkg で候補版を比較し、changelog の先頭リリースに issue が含まれるかを調べる。--dry-run は stamp の更新を省く。
+- tmp-patrol は一時領域の使用率と古いキャッシュを調べる。Linux で --apply を明示した場合のみ削除し log に記録する。既知のキャッシュ以外は高使用率でも extra_cache_prefixes に明記したものに限定する。無差別な一時ファイル削除は移植しない。
+- beeper はローカルの CLI から未読数を取得する。client、state、ignore_file、ignore を指定する。--dry-run は前回値を更新しない。
+- gmail-watch は複数の受信箱で重複と除外条件を調べる。mail-sheet はメールから一覧表の行を組み立てて既存リンクと比較する。どちらも引数なしでは読み取りのみ。--apply は転送または追記を伴う。転送では登録した送信元アカウント、宛先、送信元ドメインの検証が必要。追記では数式の評価を防ぐため RAW を使う。外部処理の結果が不明な場合は pending ファイルを保留し、サービス側の受領確認まで再試行しない。
+
+認証が必要なジョブは、承認する JSON の refs に、環境変数名をキー、保管庫内の項目名とフィールド ID をスラッシュでつないだ文字列を値として置く。実行サービスに AW_V2_VAULT を指定し、専用の opsa run で対象プロセスだけに注入する。メール用は AW_V2_GMAIL_ にアカウントキーの大文字を続ける。転送は AW_V2_CHATWORK_TOKEN、表の追記は AW_V2_SHEETS_TOKEN、未読監視は BEEPER_ACCESS_TOKEN を使う。環境変数名はツールごとに制限する。実際の保管庫名や参照、宛先、資格情報を公開設定に含めない。

@@ -789,6 +789,7 @@ fn gated_key(service: &str, action: &str) -> Option<&'static str> {
         ("github", "create-pr") => Some("github_create-pr"),
         ("gmail", "draft-update") => Some("gmail_draft-update"),
         ("gmail", "send") => Some("gmail_send"),
+        ("google_sheets", "append") => Some("google_sheets_append"),
         ("slack", "send") => Some("slack_send"),
         ("slack", "channel_post") => Some("slack_channel_post"),
         ("slack", "channel_update") => Some("slack_channel_update"),
@@ -819,6 +820,7 @@ pub fn external(p: &Profile, service: &str, action: &str, _write: bool) -> Resul
                     | ("slack", "channels")
                     | ("chatwork", "me")
                     | ("gmail", "unread")
+                    | ("google_sheets", "read")
                     | ("discord", "guilds")
                     | ("google_calendar", "list")
                     | ("google_tasks", "tasklists")

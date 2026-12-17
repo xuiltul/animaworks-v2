@@ -25,9 +25,11 @@ mod github;
 mod guard;
 mod handoff;
 mod host;
+mod host_jobs;
 mod inbox;
 mod inventory;
 mod local;
+mod mail;
 mod monthly;
 mod release;
 mod remote;
@@ -118,6 +120,13 @@ const TOOLS: &[(&str, Tool)] = &[
     ("flow", flow::run),
     ("events", events::run),
     ("guard", guard::run),
+    ("json-history", host_jobs::history),
+    ("weekly-check", host_jobs::weekly),
+    ("kernel-check", host_jobs::kernel),
+    ("tmp-patrol", host_jobs::patrol),
+    ("beeper", host_jobs::beeper),
+    ("gmail-watch", mail::unread),
+    ("mail-sheet", mail::append),
     ("log-counts", guard::counts),
     ("sim-idle", simulator::run),
     ("inbox", inbox::run),

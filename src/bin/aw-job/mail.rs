@@ -1,0 +1,526 @@
+use super::*;
+use base64::{
+    Engine,
+    engine::general_purpose::{URL_SAFE, URL_SAFE_NO_PAD},
+};
+use remote::fetch;
+use sha2::{Digest, Sha256};
+use std::collections::BTreeSet;
+
+fn header<'a>(msg: &'a Value, key: &str) -> Option<&'a str> {
+    msg["payload"]["headers"]
+        .as_array()?
+        .iter()
+        .rev()
+        .find(|h| {
+            h["name"]
+                .as_str()
+                .is_some_and(|n| n.eq_ignore_ascii_case(key))
+        })?["value"]
+        .as_str()
+        .filter(|v| !v.is_empty())
+}
+fn body(v: &Value, html: bool, depth: usize) -> Result<Option<String>> {
+    ensure!(depth < 32, "MIME nesting");
+    if v["filename"].as_str().unwrap_or_default().is_empty()
+        && v["mimeType"] == if html { "text/html" } else { "text/plain" }
+        && let Some(s) = v["body"]["data"].as_str()
+    {
+        let b = URL_SAFE_NO_PAD.decode(s).or_else(|_| URL_SAFE.decode(s))?;
+        let text = String::from_utf8_lossy(&b).trim().to_string();
+        if !text.is_empty() {
+            return Ok(Some(text));
+        }
+    }
+    if let Some(parts) = v["parts"].as_array() {
+        for part in parts {
+            if let Some(b) = body(part, html, depth + 1)? {
+                return Ok(Some(b));
+            }
+        }
+    }
+    Ok(None)
+}
+fn ignored(c: &Value, key: &str, text: &str) -> Result<bool> {
+    let text = text.to_lowercase();
+    for item in c[key].as_array().context("filters")? {
+        let s = item.as_str().context("filter")?;
+        ensure!(!s.is_empty(), "empty filter");
+        if text.contains(&s.to_lowercase()) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+fn key(account: &Value) -> Result<&str> {
+    let k = field(account, "key")?;
+    ensure!(
+        k.len() <= 64 && k.bytes().all(|v| v.is_ascii_alphanumeric() || v == b'_'),
+        "account key"
+    );
+    Ok(k)
+}
+struct Mail {
+    http: reqwest::Client,
+    token: String,
+}
+impl Mail {
+    async fn open(account: &Value) -> Result<Self> {
+        let mail = Self {
+            http: remote::client()?,
+            token: std::env::var(format!(
+                "AW_V2_GMAIL_{}",
+                key(account)?.to_ascii_uppercase()
+            ))?,
+        };
+        let profile = mail.get("profile", &[]).await?;
+        ensure!(
+            field(&profile, "emailAddress")?.eq_ignore_ascii_case(field(account, "address")?),
+            "account mismatch"
+        );
+        Ok(mail)
+    }
+    async fn get(&self, path: &str, q: &[(&str, &str)]) -> Result<Value> {
+        fetch(
+            self.http
+                .get(format!(
+                    "https://gmail.googleapis.com/gmail/v1/users/me/{path}"
+                ))
+                .query(q)
+                .bearer_auth(&self.token),
+        )
+        .await
+    }
+    async fn list(&self, q: &str) -> Result<Vec<String>> {
+        let mut ids = vec![];
+        let mut cursor = String::new();
+        for _ in 0..20 {
+            let mut params = vec![("q", q), ("maxResults", "50")];
+            if !cursor.is_empty() {
+                params.push(("pageToken", &cursor))
+            }
+            let page = self.get("messages", &params).await?;
+            if let Some(rows) = page["messages"].as_array() {
+                for row in rows {
+                    ids.push(github::valid(field(row, "id")?)?.to_string())
+                }
+            } else {
+                ensure!(page["resultSizeEstimate"] == 0, "missing page")
+            }
+            match page["nextPageToken"].as_str() {
+                Some(next) if !next.is_empty() => cursor = next.to_owned(),
+                _ => return Ok(ids),
+            }
+        }
+        anyhow::bail!("mailbox pagination limit")
+    }
+    async fn message(&self, id: &str) -> Result<Value> {
+        let msg = self
+            .get(&format!("messages/{id}"), &[("format", "full")])
+            .await?;
+        ensure!(
+            msg["id"] == id && msg["payload"].is_object(),
+            "message mismatch"
+        );
+        Ok(msg)
+    }
+}
+fn seen(p: &Path) -> Result<BTreeSet<String>> {
+    if !p.try_exists()? {
+        return Ok(BTreeSet::new());
+    }
+    ensure!(!p.is_symlink(), "state symlink");
+    Ok(fs::read_to_string(p)?.lines().map(str::to_owned).collect())
+}
+fn save(p: &Path, s: &BTreeSet<String>) -> Result<()> {
+    atomic(
+        p,
+        (s.iter().cloned().collect::<Vec<_>>().join("\n") + "\n").as_bytes(),
+    )
+}
+fn reserve(dir: &Path, id: &str) -> Result<PathBuf> {
+    let p = dir.join(format!(".pending-{:x}", Sha256::digest(id)));
+    let mut f = fs::OpenOptions::new()
+        .create_new(true)
+        .write(true)
+        .mode(0o600)
+        .open(&p)?;
+    f.write_all(b"uncertain\n")?;
+    f.sync_all()?;
+    fs::File::open(dir)?.sync_all()?;
+    Ok(p)
+}
+async fn forward(
+    http: &reqwest::Client,
+    c: &Value,
+    msg: &Value,
+    dir: &Path,
+    id: &str,
+) -> Result<PathBuf> {
+    let token = std::env::var("AW_V2_CHATWORK_TOKEN")?;
+    let me = fetch(
+        http.get("https://api.chatwork.com/v2/me")
+            .header("X-ChatWorkToken", &token),
+    )
+    .await?;
+    ensure!(
+        remote::id(&me["account_id"])? == remote::id(&c["sender"])?,
+        "sender mismatch"
+    );
+    let room = remote::id(&c["room"])?;
+    let target = remote::id(&c["target"])?;
+    let raw = body(&msg["payload"], false, 0)?.context("missing text")?;
+    let msg = format!(
+        "[To:{target}]\n{}\n{}",
+        field(c, "heading")?,
+        raw.replace('[', "［").replace(']', "］")
+    );
+    ensure!(msg.chars().count() < 10000, "message too long");
+    let claim = reserve(dir, id)?;
+    let receipt = fetch(
+        http.post(format!("https://api.chatwork.com/v2/rooms/{room}/messages"))
+            .header("X-ChatWorkToken", &token)
+            .form(&[("body", msg)]),
+    )
+    .await?;
+    remote::id(&receipt["message_id"])?;
+    Ok(claim)
+}
+async fn scan(c: &Value, account: &Value, apply: bool) -> Result<Vec<String>> {
+    let dir = path(c, "directory")?;
+    let p = dir.join(format!("{}.txt", key(account)?));
+    let mut ids = seen(&p)?;
+    let mail = Mail::open(account).await?;
+    let mut out = vec![];
+    for id in mail.list("in:inbox is:unread").await? {
+        if ids.contains(&id) {
+            continue;
+        }
+        let msg = mail.message(&id).await?;
+        let from = header(&msg, "From")
+            .or_else(|| header(&msg, "Sender"))
+            .context("sender")?;
+        let subject = header(&msg, "Subject").unwrap_or("（件名なし）");
+        let mut claim = None;
+        if !ignored(c, "ignore_domains", from)? && !ignored(c, "ignore_subjects", subject)? {
+            let mut who = from;
+            if let Some(domain) = c["forward"]["domain"].as_str() {
+                let address = from
+                    .rsplit_once('<')
+                    .map_or(from, |pair| pair.1)
+                    .trim_end_matches('>')
+                    .trim();
+                if !domain.is_empty()
+                    && address
+                        .rsplit_once('@')
+                        .is_some_and(|(_, v)| v.eq_ignore_ascii_case(domain))
+                {
+                    who = "転送候補";
+                    if apply {
+                        ensure!(
+                            header(&msg, "Authentication-Results").is_some_and(|s| s
+                                .contains("dmarc=pass")
+                                && s.to_lowercase()
+                                    .split_whitespace()
+                                    .any(|v| v.trim_end_matches(';')
+                                        == format!("header.from={domain}"))),
+                            "sender not authenticated"
+                        );
+                        claim = Some(
+                            forward(
+                                &mail.http,
+                                &c["forward"],
+                                &msg,
+                                &dir,
+                                &format!("{}:{id}", key(account)?),
+                            )
+                            .await?,
+                        );
+                        who = "Chatwork転送済み";
+                    }
+                }
+            }
+            out.push(format!(
+                "[{}] {who}\n  件名: {subject}\n  日時: {}",
+                key(account)?,
+                header(&msg, "Date").unwrap_or_default()
+            ))
+        }
+        if apply {
+            ids.insert(id);
+            save(&p, &ids)?;
+            if let Some(claim) = claim {
+                fs::remove_file(claim)?
+            }
+        }
+    }
+    Ok(out)
+}
+fn apply(args: &[String], c: &Value) -> Result<bool> {
+    ensure!(
+        args.is_empty() || args == ["--dry-run"] || args == ["--apply"],
+        "unexpected mail arguments"
+    );
+    if args != ["--apply"] {
+        return Ok(false);
+    }
+    ensure!(
+        c.get("as_of").is_none() && c.get("fixture").is_none(),
+        "live operation only"
+    );
+    Ok(true)
+}
+pub fn unread(args: &[String], c: &Value) -> Result<()> {
+    let apply = apply(args, c)?;
+    let dir = fs::File::open(path(c, "directory")?)?;
+    dir.try_lock()?;
+    let mut out = vec![];
+    let mut errors = 0;
+    let accounts = c["accounts"].as_array().context("accounts")?;
+    ensure!(!accounts.is_empty(), "no accounts");
+    for account in accounts {
+        match remote::block(scan(c, account, apply)) {
+            Ok(messages) => out.extend(messages),
+            Err(_) => errors += 1,
+        }
+    }
+    if errors == 0 && out.is_empty() {
+        println!("No unread emails.")
+    } else if apply {
+        println!("{}", out.join("\n"))
+    } else {
+        println!("DRY_RUN messages={}", out.len())
+    }
+    ensure!(errors == 0, "{errors} incomplete mailbox checks");
+    Ok(())
+}
+fn properties(html: &str, c: &Value, id: &str, date: &str) -> Result<Vec<Vec<Value>>> {
+    let attr = regex::Regex::new(r#"(?is)<a\b[^>]*?\bhref\s*=\s*["']([^"']+)["']"#)?;
+    let mut links = vec![];
+    for m in attr.captures_iter(html) {
+        let href = html_escape::decode_html_entities(&m[1]).to_string();
+        if !href.contains(field(c, "link_marker")?) {
+            continue;
+        }
+        let url = reqwest::Url::parse(&href)?;
+        ensure!(
+            url.scheme() == "https"
+                && url.host_str() == Some(field(c, "link_host")?)
+                && url.username().is_empty()
+                && url.password().is_none(),
+            "unexpected link"
+        );
+        links.push(href)
+    }
+    let text = regex::Regex::new(r"(?s)<[^>]*>")?.replace_all(html, "\n");
+    let text = html_escape::decode_html_entities(&text)
+        .lines()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join("\n");
+    let category = regex::Regex::new(r"(?m)^(土地|戸建|マンション|その他)$")?;
+    let mut items = category.find_iter(&text).peekable();
+    let mut rows = vec![];
+    while let Some(m) = items.next() {
+        let end = items.peek().map_or(text.len(), |m| m.start());
+        let block = &text[m.end()..end];
+        let (name, rest) = block.split_once("媒介価格：").context("missing price")?;
+        let (price, rest) = rest
+            .split_once("入札締切日：")
+            .context("missing deadline")?;
+        let (deadline, address) = rest.split_once("所在地：").context("missing address")?;
+        let address = address
+            .split("お送りしている")
+            .next()
+            .unwrap_or("")
+            .split_whitespace()
+            .collect::<String>();
+        let yen = price
+            .chars()
+            .filter(char::is_ascii_digit)
+            .collect::<String>()
+            .parse::<u64>()?;
+        let amount = (yen as f64 / 10000.).round_ties_even() as u64;
+        let name = name.split_whitespace().collect::<Vec<_>>().join(" ");
+        let deadline = deadline
+            .split('【')
+            .next()
+            .unwrap_or("")
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ");
+        ensure!(
+            !address.is_empty() && !name.is_empty() && !deadline.is_empty(),
+            "incomplete row"
+        );
+        let link = links
+            .get(rows.len())
+            .cloned()
+            .unwrap_or_else(|| format!("{id}:{}:{name}:{address}:{amount}", rows.len() + 1));
+        rows.push(vec![
+            json!(date),
+            json!(address),
+            json!(amount),
+            json!(""),
+            json!(""),
+            json!(format!("{} / {}", field(c, "label")?, m.as_str())),
+            json!(format!("{name} / 入札締切: {deadline}")),
+            json!(""),
+            json!(link),
+        ]);
+    }
+    ensure!(
+        !rows.is_empty() && (links.is_empty() || links.len() == rows.len()),
+        "listing count mismatch"
+    );
+    Ok(rows)
+}
+fn normalize(link: &str) -> String {
+    link.split("?utm_")
+        .next()
+        .unwrap_or("")
+        .trim_end_matches('/')
+        .to_string()
+}
+async fn listings(c: &Value, apply: bool) -> Result<()> {
+    let p = path(c, "appended")?;
+    let last = path(c, "last_checked")?;
+    let dir = p.parent().context("directory")?;
+    let lock = fs::File::open(dir)?;
+    lock.try_lock()?;
+    let t = now(c)?;
+    let since = if last.try_exists()? {
+        parse_time(fs::read_to_string(&last)?.trim())?
+    } else {
+        parse_time(field(c, "since")?)?
+    };
+    let mut ids = seen(&p)?;
+    let mail = Mail::open(&c["account"]).await?;
+    let token = std::env::var("AW_V2_SHEETS_TOKEN")?;
+    let sheet = github::valid(field(c, "sheet")?)?;
+    let endpoint = |key: &str, post: bool| -> Result<reqwest::Url> {
+        let mut url = reqwest::Url::parse(&format!(
+            "https://sheets.googleapis.com/v4/spreadsheets/{sheet}/values"
+        ))?;
+        let suffix = if post { ":append" } else { "" };
+        url.path_segments_mut()
+            .unwrap()
+            .push(&format!("{}{suffix}", field(c, key)?));
+        Ok(url)
+    };
+    let values = fetch(mail.http.get(endpoint("links", false)?).bearer_auth(&token)).await?;
+    ensure!(values["range"].is_string(), "missing sheet range");
+    let mut links = BTreeSet::new();
+    if let Some(raw) = values.get("values") {
+        for row in raw.as_array().context("sheet values")? {
+            if let Some(link) = row[0].as_str() {
+                links.insert(normalize(link));
+            }
+        }
+    }
+    let count = links.len();
+    let mut rows = vec![];
+    let mut parsed = 0;
+    let query = format!("{} after:{}", field(c, "query")?, since.timestamp() - 1);
+    let mut messages = mail.list(&query).await?;
+    messages.reverse();
+    for id in messages {
+        let msg = mail.message(&id).await?;
+        let stamp = field(&msg, "internalDate")?.parse::<i64>()?;
+        if stamp <= since.timestamp_millis()
+            || stamp > t.timestamp_millis()
+            || !header(&msg, "Subject")
+                .unwrap_or_default()
+                .contains(field(c, "subject")?)
+        {
+            continue;
+        }
+        let html = body(&msg["payload"], true, 0)?.context("missing html")?;
+        for row in properties(&html, c, &id, &t.format("%Y/%m/%d").to_string())? {
+            parsed += 1;
+            let unique = normalize(row[8].as_str().context("link")?);
+            if ids.insert(unique.clone()) && links.insert(unique) {
+                rows.push(row)
+            }
+        }
+    }
+    if !apply {
+        println!("DRY_RUN parsed={parsed} new={}", rows.len());
+        return Ok(());
+    }
+    let marker = dir.join(".append-pending");
+    ensure!(!marker.try_exists()?, "pending append needs reconciliation");
+    if !rows.is_empty() {
+        let mut file = fs::OpenOptions::new()
+            .create_new(true)
+            .write(true)
+            .mode(0o600)
+            .open(&marker)?;
+        file.write_all(format!("{:x}", Sha256::digest(serde_json::to_vec(&rows)?)).as_bytes())?;
+        file.sync_all()?;
+        lock.sync_all()?;
+        let ack = fetch(
+            mail.http
+                .post(endpoint("range", true)?)
+                .bearer_auth(&token)
+                .query(&[
+                    ("valueInputOption", "RAW"),
+                    ("insertDataOption", "INSERT_ROWS"),
+                ])
+                .json(&json!({"values":rows})),
+        )
+        .await?;
+        ensure!(
+            ack["spreadsheetId"] == sheet && ack["updates"]["updatedRows"] == rows.len(),
+            "unconfirmed append"
+        );
+        save(&p, &ids)?;
+        fs::remove_file(marker)?;
+    }
+    atomic(&last, t.to_rfc3339().as_bytes())?;
+    println!(
+        "既存リンク数: {count}\n解析物件数: {parsed}\nNEW: {}件\n追記完了: {}件",
+        rows.len(),
+        rows.len()
+    );
+    Ok(())
+}
+pub fn append(args: &[String], c: &Value) -> Result<()> {
+    remote::block(listings(c, apply(args, c)?))
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn mail_fields() -> Result<()> {
+        let v = json!({"payload":{"headers":[{"name":"FROM","value":"old"},{"name":"From","value":"new"}],"parts":[{"mimeType":"text/plain","body":{"data":"b2s"}}]}});
+        assert_eq!(header(&v, "from"), Some("new"));
+        assert_eq!(body(&v["payload"], false, 0)?.as_deref(), Some("ok"));
+        Ok(())
+    }
+    #[test]
+    fn receipt_is_exclusive() -> Result<()> {
+        let t = tempfile::tempdir()?;
+        reserve(t.path(), "id")?;
+        assert!(reserve(t.path(), "id").is_err());
+        Ok(())
+    }
+    #[test]
+    fn listing_rows() -> Result<()> {
+        let c = json!({"link_marker":"?key=","link_host":"example.org","label":"demo"});
+        let input = r#"土地<br>Example<br>媒介価格：15,000円<br>入札締切日：Friday<br>所在地：example<br><a href="https://example.org/?key=1"></a>"#;
+        let r = properties(input, &c, "id", "day")?;
+        assert_eq!(r[0][2], 2);
+        assert!(
+            properties(
+                &input.replace("example.org", "example.net"),
+                &c,
+                "id",
+                "day"
+            )
+            .is_err()
+        );
+        Ok(())
+    }
+}

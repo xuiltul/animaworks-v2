@@ -33,7 +33,36 @@ fn private(path: &Path, max: u64) -> Result<Vec<u8>> {
     Ok(bytes)
 }
 
-fn resolve(dir: &Path, id: &str) -> Result<Option<(String, String)>> {
+struct Route {
+    tool: String,
+    pin: String,
+    apply: bool,
+    refs: Vec<(String, String)>,
+}
+fn key_allowed(tool: &str, key: &str) -> bool {
+    match key {
+        "AMP_KEY" | "AMP_SECRET" => tool == "amplitude",
+        "AW_V2_USAGE_TOKEN" | "AW_V2_USAGE_HEADERS" => {
+            matches!(tool, "amplitude" | "backend" | "usage" | "monthly")
+        }
+        "AW_V2_FLOW_HEADERS" => tool == "patrol",
+        "AW_V2_FORUM_TOKEN" => tool == "forum",
+        "AW_V2_RELEASE_SECRET" => tool == "release",
+        "BRAVE_API_KEY" => tool == "crawl",
+        "BEEPER_ACCESS_TOKEN" => tool == "beeper",
+        "AW_V2_SHEETS_TOKEN" => matches!(tool, "sheet" | "mail-sheet" | "monthly"),
+        "AW_V2_CHATWORK_TOKEN" => matches!(tool, "tracker" | "newer" | "gmail-watch"),
+        _ => {
+            matches!(tool, "mail-sheet" | "gmail-watch")
+                && key.strip_prefix("AW_V2_GMAIL_").is_some_and(|s| {
+                    !s.is_empty()
+                        && s.bytes()
+                            .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == b'_')
+                })
+        }
+    }
+}
+fn resolve(dir: &Path, id: &str) -> Result<Option<Route>> {
     let allow = dir.join("native.allow");
     let file = dir.join("native").join(format!("{id}.json"));
     let mut selected = None;
@@ -82,13 +111,41 @@ fn resolve(dir: &Path, id: &str) -> Result<Option<(String, String)>> {
     );
     let tool = v["tool"].as_str().context("tool")?;
     ensure!(crate::data::valid(tool), "invalid tool name");
-    Ok(Some((pin, tool.into())))
+    let apply = v["args"].as_array().unwrap().iter().any(|a| a == "--apply");
+    let mut refs = vec![];
+    if let Some(map) = v.get("refs") {
+        for (k, x) in map.as_object().context("expected reference map")? {
+            let r = x.as_str().context("reference")?;
+            ensure!(
+                key_allowed(tool, k)
+                    && r.split('/').count() == 2
+                    && r.split('/').all(|s| !s.is_empty()
+                        && s != "."
+                        && s != ".."
+                        && !s.chars().any(char::is_control)),
+                "invalid job reference"
+            );
+            refs.push((k.clone(), r.to_string()))
+        }
+    }
+    Ok(Some(Route {
+        pin,
+        tool: tool.into(),
+        apply,
+        refs,
+    }))
 }
 
 pub fn command(root: &Path, p: &Profile, j: &Job) -> Result<Option<Command>> {
     let dir = root.join("run/cron-v2");
     let id = commands::digest(&p.name, j);
-    let Some((pin, tool)) = resolve(&dir, &id)? else {
+    let Some(Route {
+        pin,
+        tool,
+        apply,
+        refs,
+    }) = resolve(&dir, &id)?
+    else {
         return Ok(None);
     };
     crate::policy::command(p, &format!("aw-job {tool}"))?;
@@ -100,7 +157,38 @@ pub fn command(root: &Path, p: &Profile, j: &Job) -> Result<Option<Command>> {
             && (m.uid() == 0 || m.uid() == unsafe { libc::geteuid() }),
         "unsafe tool executable"
     );
-    let mut cmd = Command::new(bin);
+    if matches!(tool.as_str(), "gmail-watch" | "mail-sheet") {
+        crate::policy::external(p, "gmail", "unread", false)?;
+        if tool == "mail-sheet" {
+            crate::policy::external(
+                p,
+                "google_sheets",
+                if apply { "append" } else { "read" },
+                apply,
+            )?;
+        } else if apply {
+            crate::policy::external(p, "chatwork", "send", true)?;
+        }
+    }
+    let mut cmd = if refs.is_empty() {
+        Command::new(&bin)
+    } else {
+        let vault = std::env::var("AW_V2_VAULT").context("missing vault")?;
+        ensure!(crate::data::valid(&vault), "invalid vault");
+        let home = std::env::var_os("HOME").context("home")?;
+        let mut wrapper = Command::new(Path::new(&home).join(".local/bin/opsa"));
+        wrapper.args(["run", "--"]).arg(&bin);
+        wrapper
+    };
+    cmd.env_clear();
+    for k in ["HOME", "PATH", "LANG", "TMPDIR", "USER"] {
+        if let Some(v) = std::env::var_os(k) {
+            cmd.env(k, v);
+        }
+    }
+    for (key, r) in refs {
+        cmd.env(key, format!("op://{}/{r}", std::env::var("AW_V2_VAULT")?));
+    }
     cmd.arg("--bound")
         .arg(dir.join("native").join(format!("{id}.json")))
         .arg(pin);
@@ -110,6 +198,13 @@ pub fn command(root: &Path, p: &Profile, j: &Job) -> Result<Option<Command>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn reference_scope() {
+        assert!(key_allowed("gmail-watch", "AW_V2_GMAIL_WORK"));
+        assert!(!key_allowed("gmail-watch", "PATH"));
+        assert!(!key_allowed("ledger", "AW_V2_CHATWORK_TOKEN"));
+        assert!(!key_allowed("gmail-watch", "AW_V2_GMAIL_x="));
+    }
     #[test]
     fn approval_is_bound_to_exact_job_and_config() -> Result<()> {
         let tmp = tempfile::tempdir()?;
@@ -137,7 +232,7 @@ mod tests {
             &dir.join("native.allow"),
             &format!("{id} {:x}", Sha256::digest(&data)),
         )?;
-        assert_eq!(resolve(&dir, &id)?.unwrap().1, "freshness");
+        assert_eq!(resolve(&dir, &id)?.unwrap().tool, "freshness");
         put(&f, "{}")?;
         assert!(resolve(&dir, &id).is_err());
         fs::remove_file(f)?;

@@ -53,11 +53,10 @@ pub async fn run(root: &Path, p: &Profile, j: &Job) -> Result<(i32, String, Stri
         Some(native) => Command::from(native),
         None => {
             let mut shell = Command::new("/bin/sh");
-            shell.arg("-c").arg(&j.command);
+            shell.env_clear().arg("-c").arg(&j.command);
             shell
         }
     };
-    c.env_clear();
     for k in ["PATH", "HOME", "LANG", "USER", "TMPDIR"] {
         if let Some(v) = std::env::var_os(k) {
             c.env(k, v);
