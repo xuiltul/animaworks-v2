@@ -108,6 +108,17 @@ fn authorize(p: &Profile, svc: &str, r: &Route, i: &Input) -> Result<bool> {
                 && i.title.len() <= 256,
             "invalid write"
         );
+        if svc == "chatwork" {
+            // Only the checked parent may supply a reply address. Otherwise a
+            // send could bypass a denied reply or duplicate a verified one.
+            ensure!(
+                !i.body.split('[').skip(1).any(|tag| {
+                    tag.get(..2).is_some_and(|s| s.eq_ignore_ascii_case("rp"))
+                        && tag[2..].starts_with(char::is_whitespace)
+                }),
+                "use the reply action with a source message"
+            );
+        }
         match i.action.as_str() {
             "reply" => ensure!(digits(&i.source), "missing parent"),
             "create-issue" | "create-pr" => ensure!(!i.title.trim().is_empty(), "missing title"),
@@ -522,6 +533,17 @@ mod tests {
         assert!(authorize(&p, "chatwork", &r, &i).is_err());
         policy(json!(["chatwork_send"]), json!([]))?;
         assert!(authorize(&p, "chatwork", &r, &i)?);
+        r.actions.push("send".into());
+        for action in ["send", "reply"] {
+            i.action = action.into();
+            i.body = "[info]ordinary text[/info]".into();
+            assert!(authorize(&p, "chatwork", &r, &i)?);
+            for tag in ["[rp aid=7 to=123-42]", "text\n[RP\taid=7 to=123-42]"] {
+                i.body = tag.into();
+                assert!(authorize(&p, "chatwork", &r, &i).is_err());
+            }
+        }
+        i = input();
         i.target = "999".into();
         assert!(authorize(&p, "chatwork", &r, &i).is_err());
         i.target = "123".into();
