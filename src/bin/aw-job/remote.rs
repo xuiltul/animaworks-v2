@@ -250,12 +250,25 @@ fn summarize(data: &Value, win: &str) -> Result<String> {
     out.extend(failed.into_iter().take(80));
     Ok(out.join("\n"))
 }
-pub fn compose(_: &[String], cfg: &Value) -> Result<()> {
+pub fn compose(args: &[String], cfg: &Value) -> Result<()> {
+    ensure!(args.is_empty(), "unexpected arguments");
+    if compose_window(cfg).is_err() {
+        println!("KARTE_COMPOSE_ERROR window=- rc=read");
+        anyhow::bail!("compose check incomplete");
+    }
+    Ok(())
+}
+fn compose_window(cfg: &Value) -> Result<()> {
     let cursor = path(cfg, "cursor")?;
     let now = now(cfg)?;
     let end = now.timestamp();
     let start = if cursor.try_exists()? {
-        fs::read_to_string(&cursor)?.trim().parse::<i64>()?
+        let value = fs::read_to_string(&cursor)?;
+        if value.trim().is_empty() {
+            end - 1800
+        } else {
+            value.trim().parse::<i64>()?
+        }
     } else {
         end - 1800
     }
@@ -271,10 +284,10 @@ pub fn compose(_: &[String], cfg: &Value) -> Result<()> {
     let data = if let Some(v) = fixture(cfg)? {
         v
     } else {
-        let mut cmd = Command::new("aws");
-        cmd.env("AWS_PROFILE", field(cfg, "profile")?)
-            .env("AWS_REGION", field(cfg, "region")?)
-            .args([
+        ensure!(cfg.get("as_of").is_none(), "live clock required");
+        block(cloud::aws(
+            cfg,
+            &[
                 "logs",
                 "filter-log-events",
                 "--log-group-name",
@@ -285,19 +298,39 @@ pub fn compose(_: &[String], cfg: &Value) -> Result<()> {
                 &(start * 1000).to_string(),
                 "--end-time",
                 &(end * 1000).to_string(),
-                "--output",
-                "json",
-            ]);
-        block(call(cmd))?
+            ],
+        ))?
     };
     let summary = summarize(&data, &win)?;
     atomic(&cursor, format!("{end}\n").as_bytes())?;
+    ensure!(
+        fs::read_to_string(&cursor)? == format!("{end}\n"),
+        "cursor verification failed"
+    );
     println!("{summary}");
     Ok(())
 }
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn compose_cursor_advances_only_on_valid_observation() -> Result<()> {
+        let tmp = tempfile::tempdir()?;
+        let cursor = tmp.path().join("cursor");
+        let source = tmp.path().join("source");
+        let cfg = json!({"cursor":cursor,"fixture":source,"as_of":"2026-01-01T12:00:00+09:00"});
+        fs::write(&cursor, "1")?;
+        fs::write(&source, b"{}")?;
+        assert!(compose_window(&cfg).is_err());
+        assert_eq!(fs::read_to_string(&cursor)?, "1");
+        fs::write(&source, br#"{"events":[]}"#)?;
+        compose_window(&cfg)?;
+        assert_eq!(
+            fs::read_to_string(&cursor)?.trim(),
+            now(&cfg)?.timestamp().to_string()
+        );
+        Ok(())
+    }
     #[test]
     fn no_cell_content() -> Result<()> {
         let dir = tempfile::tempdir()?;

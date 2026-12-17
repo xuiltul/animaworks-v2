@@ -4,7 +4,13 @@ use super::*;
 use chrono::Duration;
 use sha2::{Digest, Sha256};
 pub(super) async fn aws(cfg: &Value, args: &[&str]) -> Result<Value> {
-    let mut cmd = tokio::process::Command::new("aws");
+    // Prefer the standalone macOS installation over a package-manager interpreter.
+    let program = if cfg!(target_os = "macos") && Path::new("/usr/local/bin/aws").is_file() {
+        "/usr/local/bin/aws"
+    } else {
+        "aws"
+    };
+    let mut cmd = tokio::process::Command::new(program);
     cmd.args(args).args([
         "--profile",
         field(cfg, "profile")?,
