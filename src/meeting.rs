@@ -195,8 +195,7 @@ impl Meetings {
     }
     pub fn join(&self, name: &str, access: &Access) -> Result<mpsc::Receiver<Action>, StatusCode> {
         let mut l = self.0.lock().unwrap();
-        if access.end <= Instant::now()
-            || !l.sessions.get(&access.id).is_some_and(|g| g.name == name)
+        if access.end <= Instant::now() || l.sessions.get(&access.id).is_none_or(|g| g.name != name)
         {
             return Err(StatusCode::FORBIDDEN);
         }

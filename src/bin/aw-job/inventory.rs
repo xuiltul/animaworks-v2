@@ -136,6 +136,7 @@ fn manifest(out: &mut Value, p: &Path) -> Result<()> {
     Ok(())
 }
 fn packages(cfg: &Value, home: &Path, out: &mut Value) -> Result<()> {
+    let linux = cfg["platform"] == "linux";
     let mut other = vec![];
     for (kind, locks) in [("roots", false), ("locks", true)] {
         let mut stack = dirs(cfg, kind)?;
@@ -150,6 +151,12 @@ fn packages(cfg: &Value, home: &Path, out: &mut Value) -> Result<()> {
             for entry in entries(&p) {
                 let s = name(&entry);
                 if entry.is_dir() {
+                    if linux
+                        && (entry == home.join(".local/share/docker")
+                            || entry == home.join(".local/share/containers"))
+                    {
+                        continue;
+                    }
                     if matches!(
                         s,
                         "node_modules"
@@ -170,13 +177,19 @@ fn packages(cfg: &Value, home: &Path, out: &mut Value) -> Result<()> {
                             | "tmp"
                             | "Caskroom"
                     ) || locks
-                        && (matches!(s, "vendor" | "Pods" | "build" | "dist" | ".gradle")
+                        && (!linux && matches!(s, "vendor" | "Pods" | "build" | "dist" | ".gradle")
                             || s.starts_with(".venv"))
                     {
                         continue;
                     }
                     stack.push(entry)
                 } else if locks && entry.is_file() {
+                    if linux && s != "package-lock.json" {
+                        if matches!(s, "pnpm-lock.yaml" | "yarn.lock" | "bun.lock" | "bun.lockb") {
+                            other.push(entry.display().to_string())
+                        }
+                        continue;
+                    }
                     if matches!(
                         s,
                         "package-lock.json"
@@ -231,7 +244,11 @@ fn packages(cfg: &Value, home: &Path, out: &mut Value) -> Result<()> {
         .collect::<BTreeSet<_>>()
         .len();
     out["python"]["env_count"] = json!(count);
-    out["other_lockfiles"] = json!(other);
+    if linux {
+        out["npm"]["other_lockfiles"] = json!(other)
+    } else {
+        out["other_lockfiles"] = json!(other);
+    }
     Ok(())
 }
 fn read(bin: &str, args: &[&str]) -> String {
@@ -416,13 +433,65 @@ fn collect(cfg: &Value, home: &Path, out: &mut Value) -> Result<()> {
     Ok(())
 }
 pub fn run(args: &[String], cfg: &Value) -> Result<()> {
-    ensure!(args.is_empty(), "unexpected arguments");
+    ensure!(
+        args.is_empty() || args == ["--compare"],
+        "unexpected arguments"
+    );
     let t = now(cfg)?;
     let dir = path(cfg, "output")?;
     let home = path(cfg, "home")?;
     let mut out = json!({"generated_at":t.to_rfc3339(),"python":{"packages":{},"locked":{}},"pth_files":[],"nuget":{"packages":{}},"npm":{"packages":{}},"composer":{"packages":{}},"applications":{},"editor_extensions":{},"chrome_extensions":{},"secrets":{}});
-    collect(cfg, &home, &mut out)?;
+    let is_linux = cfg["platform"] == "linux";
+    if is_linux {
+        linux(&home, &mut out)?;
+    } else {
+        collect(cfg, &home, &mut out)?;
+    }
     packages(cfg, &home, &mut out)?;
+    if is_linux {
+        for key in [
+            "nuget",
+            "composer",
+            "applications",
+            "chrome_extensions",
+            "secrets",
+        ] {
+            out.as_object_mut().unwrap().remove(key);
+        }
+        out["python"].as_object_mut().unwrap().remove("locked");
+        for row in out["pth_files"].as_array_mut().unwrap() {
+            let site = row["sitecustomize"] == true;
+            row.as_object_mut().unwrap().retain(|k, _| {
+                if site {
+                    matches!(k.as_str(), "path" | "sha256" | "sitecustomize")
+                } else {
+                    k != "sitecustomize"
+                }
+            });
+        }
+    }
+    if !args.is_empty() {
+        let old = audit::load(&dir.join("latest.json"))?;
+        for (k, v) in out.as_object().unwrap() {
+            if k == "generated_at" {
+                continue;
+            }
+            let size = |v: &Value| {
+                v.as_object()
+                    .map(|m| m.len())
+                    .or_else(|| v.as_array().map(|a| a.len()))
+                    .unwrap_or(0)
+            };
+            println!(
+                "{} equal={} old={} new={}",
+                k,
+                old[k] == *v,
+                size(&old[k]),
+                size(v)
+            );
+        }
+        return Ok(());
+    }
     fs::DirBuilder::new()
         .recursive(true)
         .mode(0o700)
@@ -469,5 +538,186 @@ fn parse_metadata_without_running_packages() -> Result<()> {
         out["npm"]["packages"]["a"]["2"][0],
         json!(tmp.path().join("package-lock.json"))
     );
+    Ok(())
+}
+
+fn linux(home: &Path, out: &mut Value) -> Result<()> {
+    let hostname = read("uname", &["-n"]);
+    let kernel = read("uname", &["-r"]);
+    ensure!(
+        !hostname.is_empty() && !kernel.is_empty(),
+        "host data unavailable"
+    );
+    out["host"] = json!(hostname);
+    out["kernel"] = json!({"uname":kernel,"signature":fs::read_to_string("/proc/version_signature").unwrap_or_default().trim()});
+    let packages = read("dpkg-query", &["-W", "-f", "${Package}\t${Version}\n"]);
+    ensure!(!packages.is_empty(), "missing package inventory");
+    for row in packages.lines() {
+        if let Some((pkg, version)) = row.split_once('\t') {
+            out["dpkg"][pkg] = json!(version)
+        }
+    }
+    for bin in [
+        "claude",
+        "codex",
+        "grok",
+        "cursor-agent",
+        "gemini",
+        "agy",
+        "gh",
+        "node",
+        "npm",
+        "bun",
+        "uv",
+        "google-chrome",
+        "docker",
+        "op",
+        "git",
+        "ssh",
+        "rclone",
+    ] {
+        let flag = if bin == "ssh" { "-V" } else { "--version" };
+        out["tools"][bin] = json!(read(bin, &[flag]).lines().next());
+    }
+    // Record the installed distribution without invoking a Python interpreter.
+    out["tools"]["python3"] = out["dpkg"]["python3"].clone();
+    for d in [
+        ".vscode-server/extensions",
+        ".vscode/extensions",
+        ".cursor/extensions",
+        ".cursor-server/extensions",
+        ".windsurf/extensions",
+    ] {
+        let p = home.join(d);
+        if p.is_dir() {
+            out["editor_extensions"][d] = json!(names(&p))
+        }
+    }
+    let images = read(
+        "docker",
+        &[
+            "--context",
+            "rootless",
+            "images",
+            "--digests",
+            "--format",
+            "{{json .}}",
+        ],
+    );
+    let mut rows = vec![];
+    for row in images.lines() {
+        let v: Value = serde_json::from_str(row)?;
+        let mut item = json!({});
+        for key in ["Repository", "Tag", "Digest", "ID", "CreatedAt"] {
+            item[key] = v[key].clone()
+        }
+        rows.push(item);
+    }
+    out["docker_images_rootless"] = json!(rows);
+    let mut units = fs::read_dir(home.join(".config/systemd/user"))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|x| x.path().is_file())
+        .map(|x| x.file_name().to_string_lossy().into_owned())
+        .collect::<Vec<_>>();
+    units.sort();
+    let mut bins = fs::read_dir(home.join(".local/bin"))?
+        .flatten()
+        .map(|x| x.file_name().to_string_lossy().into_owned())
+        .collect::<Vec<_>>();
+    bins.sort();
+    let keys = read(
+        "ssh-keygen",
+        &[
+            "-lf",
+            home.join(".ssh/authorized_keys").to_str().context("path")?,
+        ],
+    );
+    out["persistence"] = json!({"systemd_user_units":units,"local_bin":bins,"crontab_sha256":hash(read("crontab",&["-l"]).as_bytes()),"shell_rc_sha256":{},"authorized_keys":keys.lines().collect::<Vec<_>>()});
+    for name in [".bashrc", ".profile", ".bash_profile"] {
+        let p = home.join(name);
+        if p.is_file() && !p.is_symlink() {
+            out["persistence"]["shell_rc_sha256"][name] = json!(hash(&fs::read(p)?))
+        }
+    }
+    let listen = read("ss", &["-H", "-lntu"]);
+    ensure!(!listen.is_empty(), "listener inventory unavailable");
+    out["listening"] = json!(listen.lines().collect::<Vec<_>>());
+    let mut owned = BTreeSet::new();
+    for f in entries(Path::new("/var/lib/dpkg/info")) {
+        if name(&f).ends_with(".list") {
+            for line in fs::read_to_string(f)
+                .unwrap_or_default()
+                .lines()
+                .filter(|s| s.starts_with("/usr/local/"))
+            {
+                owned.insert(PathBuf::from(line));
+            }
+        }
+    }
+    out["local_exec_unowned"] = json!({});
+    for dir in ["/usr/local/bin", "/usr/local/sbin"] {
+        for p in entries(Path::new(dir)) {
+            if p.is_file() && !owned.contains(&p) && p.metadata()?.mode() & 0o111 != 0 {
+                let mut h = Sha256::new();
+                std::io::copy(&mut fs::File::open(&p)?, &mut h)?;
+                out["local_exec_unowned"][p.to_string_lossy().as_ref()] =
+                    json!(format!("{:x}", h.finalize()));
+            }
+        }
+    }
+    for d in ["/etc/opt/chrome/policies", "/etc/chromium/policies"] {
+        out["chrome_policies_dir"][d] = json!(Path::new(d).exists())
+    }
+    out["browser_extensions"] = json!({});
+    for p in entries(&home.join(".config/google-chrome")) {
+        for e in entries(&p.join("Extensions"))
+            .into_iter()
+            .filter(|e| e.is_dir())
+        {
+            out["browser_extensions"][name(&p)][name(&e)] = json!(
+                entries(&e)
+                    .iter()
+                    .filter(|v| v.is_dir())
+                    .map(|v| name(v))
+                    .collect::<Vec<_>>()
+            );
+        }
+    }
+    let mut gems = vec![];
+    for dir in [
+        PathBuf::from("/var/lib/gems"),
+        PathBuf::from("/usr/share/rubygems-integration"),
+        home.join(".local/share/gem/ruby"),
+        home.join(".gem/ruby"),
+    ] {
+        for d in entries(&dir) {
+            let specs = d.join("specifications");
+            for f in entries(&specs) {
+                if name(&f).ends_with(".gemspec") {
+                    gems.push(format!("{}:{}", specs.display(), name(&f)))
+                }
+            }
+        }
+    }
+    gems.sort();
+    out["gems"] = json!(gems);
+    out["not_collected"] = json!([
+        "root の docker イメージ（/srv/compose）",
+        "root の crontab",
+        "auditd の規則",
+        "nft",
+        "/etc/sudoers.d"
+    ]);
+    let global = read("npm", &["ls", "-g", "--depth=0", "--json"]);
+    out["npm"]["global"] = json!({});
+    if let Ok(v) = serde_json::from_str::<Value>(&global)
+        && let Some(deps) = v["dependencies"].as_object()
+    {
+        for (k, m) in deps {
+            out["npm"]["global"][k] = m["version"].clone()
+        }
+    }
     Ok(())
 }
