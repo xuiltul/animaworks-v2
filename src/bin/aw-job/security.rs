@@ -42,7 +42,9 @@ fn inspector_summary(rows: &[Value]) -> Vec<String> {
         let r = &v["resources"][0];
         let details = &r["details"];
         let img = &details["awsEcrContainerImage"];
-        if img.is_object() || r["type"] == "AWS_ECR_CONTAINER_IMAGE" {
+        if details.get("awsEcrContainerImage").is_some()
+            || text(&r["type"]).eq_ignore_ascii_case("AWS_ECR_CONTAINER_IMAGE")
+        {
             match img["inUseCount"]
                 .as_i64()
                 .or_else(|| text(&img["inUseCount"]).parse().ok())
@@ -59,6 +61,11 @@ fn inspector_summary(rows: &[Value]) -> Vec<String> {
             .as_str()
             .or_else(|| details["awsEc2Instance"]["instanceId"].as_str())
             .unwrap_or_else(|| short(text(&r["id"])));
+        let id = if id.is_empty() {
+            "リソース不明"
+        } else {
+            id.strip_prefix("repository/").unwrap_or(id)
+        };
         let entry = resources.entry(id.into()).or_default();
         entry.total[i] += 1;
         let fix = text(&v["fixAvailable"]);
@@ -66,45 +73,88 @@ fn inspector_summary(rows: &[Value]) -> Vec<String> {
             entry.fixed[i] += 1
         }
         let data = &v["packageVulnerabilityDetails"];
+        static CVE: std::sync::LazyLock<Regex> =
+            std::sync::LazyLock::new(|| Regex::new(r"CVE-\d{4}-\d+").unwrap());
+        let cve = data["vulnerabilityId"]
+            .as_str()
+            .or_else(|| v["vulnerabilityId"].as_str())
+            .or_else(|| {
+                ["title", "findingArn"]
+                    .into_iter()
+                    .find_map(|k| CVE.find(text(&v[k])).map(|m| m.as_str()))
+            })
+            .unwrap_or_default();
         let fallback = [json!({"name":v["packageName"]})];
         for pkg in data["vulnerablePackages"]
             .as_array()
             .filter(|a| !a.is_empty())
             .map_or(&fallback[..], Vec::as_slice)
         {
-            let name = pkg["name"].as_str().unwrap_or("?");
+            let name = pkg["name"]
+                .as_str()
+                .unwrap_or("パッケージ不明")
+                .trim()
+                .to_lowercase()
+                .replace('_', "-");
             let target = text(&pkg["fixedInVersion"]);
             if fix == "YES" || fix == "PARTIAL" && !target.is_empty() {
                 let key = format!(
                     "{} {name} {}",
-                    text(&pkg["packageManager"]),
+                    match text(&pkg["packageManager"]) {
+                        "" => "種類不明",
+                        "OS" => "OS",
+                        _ => "言語",
+                    },
                     text(&pkg["version"])
                 );
                 entry.versions.entry(key).or_default().insert(format!(
                     "{} {}",
                     if target.is_empty() { "?" } else { target },
-                    text(&data["vulnerabilityId"])
+                    cve
                 ));
             } else {
-                *entry.unfixed.entry(name.into()).or_default() += 1
+                *entry.unfixed.entry(name).or_default() += 1
             }
         }
     }
     let mut lines = vec![];
     let mut sorted = resources.into_iter().collect::<Vec<_>>();
     sorted.sort_by_key(|(_, v)| std::cmp::Reverse(v.total));
+    let cap = (0..=5)
+        .rev()
+        .find(|limit| {
+            sorted
+                .iter()
+                .map(|(_, v)| {
+                    v.versions.len().min(*limit)
+                        + usize::from(v.versions.len() > *limit)
+                        + usize::from(!v.unfixed.is_empty())
+                })
+                .sum::<usize>()
+                <= 30
+        })
+        .unwrap_or(0);
+    let mut remaining = 30;
     for (name, v) in sorted {
         lines.push(format!(
             "{name} CRITICAL {} HIGH {} 修正版あり {} / {}",
             v.total[0], v.total[1], v.fixed[0], v.fixed[1]
         ));
-        for (k, versions) in v.versions {
+        let total = v.versions.len();
+        let take = cap.min(total).min(remaining);
+        remaining -= take;
+        for (k, versions) in v.versions.into_iter().take(take) {
             lines.push(format!(
                 "  {k} → {}",
                 versions.into_iter().collect::<Vec<_>>().join(", ")
             ))
         }
-        if !v.unfixed.is_empty() {
+        if total > take && remaining > 0 {
+            lines.push(format!("  修正版あり ほか {} パッケージ", total - take));
+            remaining -= 1;
+        }
+        if !v.unfixed.is_empty() && remaining > 0 {
+            remaining -= 1;
             lines.push(format!("  修正版なし {:?}", v.unfixed))
         }
     }
@@ -134,13 +184,18 @@ pub fn inspector(args: &[String], cfg: &Value) -> Result<()> {
         .await)
     })?;
     println!("SEC_WATCH_DIGEST AWS Inspector ACTIVE CRITICAL/HIGH");
+    let mut incomplete = false;
     for (p, r) in profiles.iter().zip(rows) {
         let name = field(p, "name")?;
         match r.and_then(|v| Ok(inspector_summary(list(&v, "findings")?))) {
             Ok(lines) => println!("- {name} {}", lines.join("\n  ")),
-            Err(_) => println!("- {name} 取得失敗"),
+            Err(_) => {
+                incomplete = true;
+                println!("- {name} 取得失敗");
+            }
         }
     }
+    ensure!(!incomplete, "incomplete Inspector snapshot");
     Ok(())
 }
 fn rank(v: &Value) -> usize {
@@ -396,4 +451,19 @@ fn hidden_is_not_fixed() -> Result<()> {
     let row = json!({"severity":"CRITICAL","resources":[{"details":{"awsEcrContainerImage":{"inUseCount":0}}}]});
     assert_eq!(inspector_summary(&[row]), ["該当なし"]);
     Ok(())
+}
+#[test]
+fn active_image_and_partial_fixes() {
+    let row = json!({"status":"ACTIVE","severity":"HIGH","fixAvailable":"PARTIAL","resources":[{"details":{"awsEcrContainerImage":{"repositoryName":"sample","inUseCount":1}}}],"title":"CVE-2026-1234","packageVulnerabilityDetails":{"vulnerablePackages":[{"name":"Example_Pkg","fixedInVersion":"2"},{"name":"unfixed"}]}});
+    let unknown = json!({"severity":"HIGH","resources":[{"type":"AWS_ECR_CONTAINER_IMAGE"}]});
+    let out = inspector_summary(&[row, unknown]).join("\n");
+    for marker in [
+        "HIGH 1",
+        "example-pkg",
+        "unfixed",
+        "CVE-2026-1234",
+        "使用状況不明 1",
+    ] {
+        assert!(out.contains(marker));
+    }
 }

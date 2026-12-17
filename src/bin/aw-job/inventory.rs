@@ -5,11 +5,14 @@ use std::collections::BTreeSet;
 use std::os::unix::fs::DirBuilderExt;
 
 fn entries(dir: &Path) -> Vec<PathBuf> {
+    directory(dir, false)
+}
+fn directory(dir: &Path, include_links: bool) -> Vec<PathBuf> {
     let mut paths = fs::read_dir(dir)
         .into_iter()
         .flatten()
         .flatten()
-        .filter(|e| e.file_type().is_ok_and(|v| !v.is_symlink()))
+        .filter(|e| include_links || e.file_type().is_ok_and(|v| !v.is_symlink()))
         .map(|e| e.path())
         .collect::<Vec<_>>();
     paths.sort();
@@ -51,12 +54,14 @@ fn normalize(s: &str) -> String {
     N.replace_all(s, "-").to_ascii_lowercase()
 }
 fn site(out: &mut Value, p: &Path, env: &str) -> Result<()> {
-    let pattern = Regex::new(r"^(.+?)-(\d[^-]*)\.dist-info$")?;
-    let exec = Regex::new(r"(?m)^\s*import\s|exec\(")?;
+    static PATTERN: std::sync::LazyLock<Regex> =
+        std::sync::LazyLock::new(|| Regex::new(r"^(.+?)-(\d[^-]*)\.dist-info$").unwrap());
+    static EXEC: std::sync::LazyLock<Regex> =
+        std::sync::LazyLock::new(|| Regex::new(r"(?m)^\s*import\s|exec\(").unwrap());
     for entry in entries(p) {
         let file = name(&entry);
         if entry.is_dir()
-            && let Some(c) = pattern.captures(file)
+            && let Some(c) = PATTERN.captures(file)
         {
             add(
                 &mut out["python"]["packages"],
@@ -68,14 +73,14 @@ fn site(out: &mut Value, p: &Path, env: &str) -> Result<()> {
             && entry.is_file()
             && let Ok(bytes) = fs::read(&entry)
         {
-            let info = json!({"path":entry,"sha256":hash(&bytes),"mtime":entry.metadata()?.mtime(),"executes_code":exec.is_match(&String::from_utf8_lossy(&bytes[..bytes.len().min(4000)])),"sitecustomize":file=="sitecustomize.py"});
+            let info = json!({"path":entry,"sha256":hash(&bytes),"mtime":entry.metadata()?.mtime(),"executes_code":EXEC.is_match(&String::from_utf8_lossy(&bytes).chars().take(4000).collect::<String>()),"sitecustomize":file=="sitecustomize.py"});
             out["pth_files"].as_array_mut().context("pth")?.push(info)
         }
     }
     Ok(())
 }
 fn manifest(out: &mut Value, p: &Path) -> Result<()> {
-    manifest_for(out, p, false)
+    manifest_for(out, p, true)
 }
 fn manifest_for(out: &mut Value, p: &Path, multiplicity: bool) -> Result<()> {
     let text = fs::read_to_string(p)?;
@@ -116,7 +121,8 @@ fn manifest_for(out: &mut Value, p: &Path, multiplicity: bool) -> Result<()> {
             }
         }
         "pnpm-lock.yaml" => {
-            let re = Regex::new(r#"(?m)^  ['"]?/?(@?[^\s'"]+?)@(\d[^\s'":(]*)"#)?;
+            let re =
+                Regex::new(r"(?m)^  \x27?/?((?:@[^/@\s\x27]+/)?[^/@\s\x27]+)[@/](\d[^:(\s\x27]*)")?;
             for c in re.captures_iter(&text) {
                 add(&mut out["npm"]["packages"], &c[1], &c[2], &place)
             }
@@ -162,9 +168,16 @@ fn packages(cfg: &Value, home: &Path, out: &mut Value) -> Result<()> {
                 site(out, &p, &p.to_string_lossy())?;
                 continue;
             }
-            for entry in entries(&p) {
+            for item in fs::read_dir(&p).into_iter().flatten().flatten() {
+                let Ok(ty) = item.file_type() else {
+                    continue;
+                };
+                if ty.is_symlink() || !locks && !ty.is_dir() {
+                    continue;
+                }
+                let entry = item.path();
                 let s = name(&entry);
-                if entry.is_dir() {
+                if ty.is_dir() {
                     if linux
                         && (entry == home.join(".local/share/docker")
                             || entry == home.join(".local/share/containers"))
@@ -197,7 +210,7 @@ fn packages(cfg: &Value, home: &Path, out: &mut Value) -> Result<()> {
                         continue;
                     }
                     stack.push(entry)
-                } else if locks && entry.is_file() {
+                } else if locks && ty.is_file() {
                     if linux && s != "package-lock.json" {
                         if matches!(s, "pnpm-lock.yaml" | "yarn.lock" | "bun.lock" | "bun.lockb") {
                             other.push(entry.display().to_string())
@@ -338,7 +351,7 @@ fn collect(cfg: &Value, home: &Path, out: &mut Value) -> Result<()> {
         out["tools"][bin] = json!(read(bin, &[flag.as_str().unwrap()]).lines().next())
     }
     for base in dirs(cfg, "apps")? {
-        for p in entries(&base)
+        for p in directory(&base, true)
             .into_iter()
             .filter(|f| name(f).ends_with(".app"))
         {
@@ -353,8 +366,7 @@ fn collect(cfg: &Value, home: &Path, out: &mut Value) -> Result<()> {
                 ],
             );
             let v: Value = serde_json::from_str(&info).unwrap_or_default();
-            out["applications"][p.to_string_lossy().as_ref()] =
-                json!({"id":v["CFBundleIdentifier"],"version":v["CFBundleShortVersionString"]})
+            out["applications"][p.to_string_lossy().as_ref()] = json!({"id":v["CFBundleIdentifier"].as_str().unwrap_or(""),"version":v["CFBundleShortVersionString"].as_str().unwrap_or("")})
         }
     }
     for p in dirs(cfg, "editors")? {
@@ -371,11 +383,13 @@ fn collect(cfg: &Value, home: &Path, out: &mut Value) -> Result<()> {
     let mut images = vec![];
     for line in read("docker", &["images", "--digests", "--format", "{{json .}}"]).lines() {
         if let Ok(v) = serde_json::from_str::<Value>(line) {
-            images.push(
-                ["Repository", "Tag", "Digest", "ID"]
-                    .map(|k| v[k].as_str().unwrap_or("").to_owned())
-                    .join(" "),
-            )
+            images.push(format!(
+                "{}:{} {} {}",
+                v["Repository"].as_str().unwrap_or(""),
+                v["Tag"].as_str().unwrap_or(""),
+                v["Digest"].as_str().unwrap_or(""),
+                v["ID"].as_str().unwrap_or("")
+            ))
         }
     }
     images.sort();
@@ -397,7 +411,34 @@ fn collect(cfg: &Value, home: &Path, out: &mut Value) -> Result<()> {
             }
         }
     }
-    out["persistence"]["local_bin"] = json!(names(&home.join(".local/bin")));
+    out["persistence"]["local_bin"] = json!(
+        directory(&home.join(".local/bin"), true)
+            .iter()
+            .map(|p| name(p))
+            .collect::<Vec<_>>()
+    );
+    out["persistence"]["authorized_keys"] = json!(
+        read(
+            "/usr/bin/ssh-keygen",
+            &["-lf", &home.join(".ssh/authorized_keys").to_string_lossy()]
+        )
+        .lines()
+        .collect::<Vec<_>>()
+    );
+    for profile in [
+        ".zshrc",
+        ".zprofile",
+        ".zshenv",
+        ".zlogin",
+        ".bashrc",
+        ".bash_profile",
+        ".profile",
+    ] {
+        let p = home.join(profile);
+        if !p.is_symlink() && p.is_file() {
+            out["persistence"]["shell_rc_sha256"][profile] = json!(hash(&fs::read(p)?));
+        }
+    }
     let cron = read("crontab", &["-l"]);
     if !cron.is_empty() {
         out["persistence"]["crontab_sha256"] = json!(hash(cron.as_bytes()))
@@ -408,7 +449,7 @@ fn collect(cfg: &Value, home: &Path, out: &mut Value) -> Result<()> {
         }
     }
     out["home_top"] = json!(
-        entries(home)
+        directory(home, true)
             .iter()
             .filter(|p| p.is_dir() && name(p).starts_with('.'))
             .map(|p| name(p))
@@ -446,7 +487,7 @@ fn collect(cfg: &Value, home: &Path, out: &mut Value) -> Result<()> {
     );
     out["not_collected"] = json!([
         "credential contents",
-        "shell profiles",
+        "linked shell profiles",
         "other users",
         "virtual machine contents",
         "Python interpreter version"
@@ -480,6 +521,8 @@ pub fn run(args: &[String], cfg: &Value) -> Result<()> {
             out.as_object_mut().unwrap().remove(key);
         }
         out["python"].as_object_mut().unwrap().remove("locked");
+    }
+    {
         for row in out["pth_files"].as_array_mut().unwrap() {
             let site = row["sitecustomize"] == true;
             row.as_object_mut().unwrap().retain(|k, _| {
@@ -553,6 +596,11 @@ pub fn run(args: &[String], cfg: &Value) -> Result<()> {
     let data = serde_json::to_vec(&out)?;
     atomic(&dir.join(format!("{}.json", t.date_naive())), &data)?;
     atomic(&dir.join("latest.json"), &data)?;
+    ensure!(
+        fs::read(dir.join("latest.json"))? == data
+            && fs::read(dir.join(format!("{}.json", t.date_naive())))? == data,
+        "inventory readback mismatch"
+    );
     for p in entries(&dir) {
         if p.is_file()
             && name(&p).len() == 15
