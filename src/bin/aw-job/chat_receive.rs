@@ -51,6 +51,16 @@ fn select(db: &Connection, c: &Value, unanswered: bool, last: i64) -> Result<(i6
     let links = Regex::new(r"#!rid(\d+)-")?;
     let quote = Regex::new(r"\[qtmeta[^\]]*\]\s*([^\n]+)")?;
     let tag = Regex::new(r"\[To:\d+\][^\n]*\n?")?;
+    let mut excluded = BTreeSet::new();
+    if unanswered && c.get("excluded_headers").is_some() {
+        let file = path(c, "excluded_headers")?;
+        ensure!(!file.is_symlink(), "unsafe exclusions");
+        excluded.extend(
+            fs::read_to_string(file)?
+                .lines()
+                .map(|s| s.trim().to_string()),
+        );
+    }
     let mut q=db.prepare("WITH recent AS (
  SELECT m.*,r.name AS room FROM messages m LEFT JOIN rooms r USING(room_id)
  WHERE m.account_id!=?1 AND ((m.body LIKE ?2 AND m.body NOT LIKE '%[toall]%') OR r.type='direct')
@@ -91,6 +101,12 @@ fn select(db: &Connection, c: &Value, unanswered: bool, last: i64) -> Result<(i6
             continue;
         }
         if unanswered {
+            if excluded.contains(&format!("{timestamp} [{label}]")) {
+                continue;
+            }
+            // Preserve IDs produced by the legacy non-greedy header parser.
+            // Check exclusions on the full room name before truncation.
+            let label = label.split_once(']').map_or(label.as_str(), |p| p.0);
             let clean = tag.replace_all(body.trim(), "");
             let clean = clean.trim();
             let mut short = clean
@@ -202,6 +218,9 @@ pub fn run(args: &[String], c: &Value) -> Result<()> {
         &now(c)?.format("%Y-%m-%d %H:%M:%S").to_string(),
     )?;
     if !apply {
+        let saved: Vec<Value> = serde_json::from_slice(&fs::read(path(c, "current")?)?)?;
+        let matching = items.iter().filter(|item| saved.contains(item)).count();
+        println!("same_records={matching}/{}", saved.len());
         println!(
             "current={} previous={} new={} resolved={}",
             all.len(),
@@ -235,7 +254,7 @@ pub fn run(args: &[String], c: &Value) -> Result<()> {
 fn inbound_filters_and_tags() -> Result<()> {
     let db = Connection::open_in_memory()?;
     db.execute_batch("CREATE TABLE rooms(room_id TEXT,name TEXT,type TEXT);CREATE TABLE messages(room_id TEXT,message_id TEXT,account_id TEXT,account_name TEXT,body TEXT,send_time INTEGER,send_time_jst TEXT);
- INSERT INTO rooms VALUES ('1','first','group'),('2','second','direct'),('3','reserved','group');
+ INSERT INTO rooms VALUES ('1','first','group'),('2','[second] via chat','direct'),('3','reserved','group');
  INSERT INTO messages VALUES ('1','1','8','user','[To:7] hi',1,'one'),('1','2','7','self','reply',2,'two'),('2','3','8','user','question',3,'three'),('3','4','8','user','[To:7] other',4,'four'),('1','5','8','user','[To:7] [dtext:task_added] #!rid3-1',5,'five');")?;
     let c = json!({"account":"7","exclude":["3"],"excluded_names":"reserved","mirrors":true});
     let (next, mentions) = select(&db, &c, false, 0)?;
@@ -243,6 +262,7 @@ fn inbound_filters_and_tags() -> Result<()> {
     assert!(select(&db, &c, false, next)?.1.is_empty());
     let items = select(&db, &c, true, 0)?.1;
     assert_eq!(items.len(), 1);
+    assert_eq!(items[0]["message_id"], "three_[second");
     let (mut first, count) = reconcile(&[], &items, "a")?;
     assert_eq!(count, 1);
     first[0]["status"] = json!("handled");
