@@ -337,13 +337,48 @@ pub fn refill(args: &[String], cfg: &Value) -> Result<()> {
     let mut rows = st.query([field(cfg, "agent")?])?;
     let mut active = 0;
     let mut candidates = vec![];
+    let mut app_busy = 0;
+    let mut waiting = vec![];
+    let app = cfg["app_pattern"]
+        .as_str()
+        .map(regex::Regex::new)
+        .transpose()?;
     let pattern = regex::Regex::new("(?i)Colima|16GB|検証枠|列[ABC]空き|CoreSimulator|専用AVD")?;
     while let Some(r) = rows.next()? {
+        let key = r.get::<_, String>(0)?;
+        let entry: Value = serde_json::from_str(&r.get::<_, String>(1)?)?;
+        let prefix = |k: &str| {
+            cfg[k]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .any(|p| key.starts_with(p))
+        };
+        let is_app = app.as_ref().is_some_and(|re| {
+            !prefix("except_prefix")
+                && (prefix("app_prefix")
+                    || re.is_match(
+                        &entry["original_instruction"]
+                            .as_str()
+                            .unwrap_or_default()
+                            .chars()
+                            .take(320)
+                            .collect::<String>(),
+                    ))
+        });
         if r.get::<_, bool>(2)? {
+            if is_app {
+                app_busy += 1
+            }
+
             active += 1;
             continue;
         }
-        let v: Value = serde_json::from_str(&r.get::<_, String>(1)?)?;
+        let v = entry;
+        if is_app && v["status"] == "pending" && waiting.len() < 30 {
+            waiting.push(key)
+        }
         let w = &v["meta"]["waiting_for"];
         if v["status"] == "pending"
             && w["kind"] == "external"
@@ -357,6 +392,25 @@ pub fn refill(args: &[String], cfg: &Value) -> Result<()> {
     drop(rows);
     drop(st);
     drop(db);
+    let minute = chrono::Timelike::minute(&t);
+    if !waiting.is_empty() && (minute == 0 || app_busy == 0 && minute.is_multiple_of(15)) {
+        let (_, gb) = remote::block(capacity(cfg))?;
+        let msg = format!(
+            "{} {app_busy} 空き枠 {} 容量GiB {gb} 待ち {} {} 他の候補",
+            field(cfg, "app_title")?,
+            (8i32 - active).max(0),
+            waiting.join(" "),
+            field(cfg, "app_action")?
+        );
+        println!(
+            "{}",
+            std::iter::once(msg)
+                .chain(candidates)
+                .collect::<Vec<_>>()
+                .join(" ")
+        );
+        return Ok(());
+    }
     if active < 8 && !candidates.is_empty() {
         let (src, n) = remote::block(capacity(cfg))?;
         if n >= 16 {
@@ -368,17 +422,23 @@ pub fn refill(args: &[String], cfg: &Value) -> Result<()> {
                 host = Value::Null
             }
             println!(
-                "Colima default {src} available GiB {n} 空き枠 {} 再確認候補（開始許可ではない） {} ホスト観測 {} {} {}",
+                "Colima default {src} available GiB {n} 空き枠 {} 再確認候補（開始許可ではない） {} {} {} {} {}",
                 8 - active,
                 candidates.join(" "),
-                host["ios"],
-                host["android"],
-                host["adb"]
+                cfg["host_label"].as_str().unwrap_or("ホスト観測"),
+                host["ios"].as_str().unwrap_or("不明"),
+                host["android"].as_str().unwrap_or("不明"),
+                host["adb"].as_str().unwrap_or("未確認")
             );
             return Ok(());
         }
         if chrono::Timelike::minute(&t) < 5 {
-            println!("メモリ不足または読取失敗 {src} {n}");
+            println!(
+                "{} {src} {n}",
+                cfg["low_label"]
+                    .as_str()
+                    .unwrap_or("メモリ不足または読取失敗")
+            );
             return Ok(());
         }
     }
