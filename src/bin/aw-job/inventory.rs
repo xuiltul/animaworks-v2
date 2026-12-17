@@ -75,6 +75,9 @@ fn site(out: &mut Value, p: &Path, env: &str) -> Result<()> {
     Ok(())
 }
 fn manifest(out: &mut Value, p: &Path) -> Result<()> {
+    manifest_for(out, p, false)
+}
+fn manifest_for(out: &mut Value, p: &Path, multiplicity: bool) -> Result<()> {
     let text = fs::read_to_string(p)?;
     let place = p.to_string_lossy();
     match name(p) {
@@ -84,7 +87,18 @@ fn manifest(out: &mut Value, p: &Path) -> Result<()> {
                 if let Some((_, key)) = k.rsplit_once("node_modules/")
                     && let Some(ver) = meta["version"].as_str()
                 {
-                    add(&mut out["npm"]["packages"], key, ver, &place)
+                    if multiplicity && !ver.is_empty() {
+                        let locations = &mut out["npm"]["packages"][key][ver];
+                        if locations.is_null() {
+                            *locations = json!([])
+                        }
+                        locations
+                            .as_array_mut()
+                            .context("lockfile")?
+                            .push(json!(place))
+                    } else {
+                        add(&mut out["npm"]["packages"], key, ver, &place)
+                    }
                 }
             }
         }
@@ -199,7 +213,14 @@ fn packages(cfg: &Value, home: &Path, out: &mut Value) -> Result<()> {
                             | "poetry.lock"
                     ) || s.ends_with(".csproj")
                     {
-                        if manifest(out, &entry).is_err() {
+                        if (if linux {
+                            manifest_for(out, &entry, true)
+                        } else {
+                            manifest(out, &entry)
+                        })
+                        .is_err()
+                            && !linux
+                        {
                             other.push(format!("{} (読めない)", entry.display()))
                         }
                     } else if matches!(
@@ -471,7 +492,40 @@ pub fn run(args: &[String], cfg: &Value) -> Result<()> {
         }
     }
     if !args.is_empty() {
-        let old = audit::load(&dir.join("latest.json"))?;
+        let mut old = audit::load(&dir.join("latest.json"))?;
+        if is_linux {
+            for data in [&mut out, &mut old] {
+                for family in ["python", "npm"] {
+                    for versions in data[family]["packages"]
+                        .as_object_mut()
+                        .context("packages")?
+                        .values_mut()
+                    {
+                        for locations in versions.as_object_mut().context("versions")?.values_mut()
+                        {
+                            locations
+                                .as_array_mut()
+                                .context("locations")?
+                                .sort_by(|a, b| a.as_str().cmp(&b.as_str()));
+                        }
+                    }
+                }
+                data["npm"]["other_lockfiles"]
+                    .as_array_mut()
+                    .context("lockfiles")?
+                    .sort_by(|a, b| a.as_str().cmp(&b.as_str()));
+                data["pth_files"]
+                    .as_array_mut()
+                    .context("pth")?
+                    .sort_by(|a, b| a["path"].as_str().cmp(&b["path"].as_str()));
+            }
+            for (name, v) in out["tools"].as_object().context("tools")? {
+                if old["tools"][name] != *v {
+                    println!("version mismatch {name}")
+                }
+            }
+        }
+
         for (k, v) in out.as_object().unwrap() {
             if k == "generated_at" {
                 continue;
@@ -580,7 +634,12 @@ fn linux(home: &Path, out: &mut Value) -> Result<()> {
         out["tools"][bin] = json!(read(bin, &[flag]).lines().next());
     }
     // Record the installed distribution without invoking a Python interpreter.
-    out["tools"]["python3"] = out["dpkg"]["python3"].clone();
+    out["tools"]["python3"] = json!(fs::canonicalize("/usr/bin/python3").ok().and_then(|p| {
+        let key = format!("{}-minimal", name(&p));
+        let raw = out["dpkg"][key].as_str()?.split('-').next()?;
+        Some(format!("Python {raw}"))
+    }));
+
     for d in [
         ".vscode-server/extensions",
         ".vscode/extensions",
@@ -658,8 +717,12 @@ fn linux(home: &Path, out: &mut Value) -> Result<()> {
     }
     out["local_exec_unowned"] = json!({});
     for dir in ["/usr/local/bin", "/usr/local/sbin"] {
-        for p in entries(Path::new(dir)) {
-            if p.is_file() && !owned.contains(&p) && p.metadata()?.mode() & 0o111 != 0 {
+        for entry in fs::read_dir(dir).into_iter().flatten() {
+            let p = entry?.path();
+            if p.is_file()
+                && !owned.contains(&p)
+                && (!p.is_symlink() || p.metadata()?.mode() & 0o111 != 0)
+            {
                 let mut h = Sha256::new();
                 let mut file = match fs::File::open(&p) {
                     Ok(f) => f,
