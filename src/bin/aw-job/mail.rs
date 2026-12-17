@@ -57,6 +57,7 @@ fn key(account: &Value) -> Result<&str> {
     ensure!(
         k.len() <= 64
             && !k.to_ascii_uppercase().ends_with("_REFRESH")
+            && !k.to_ascii_uppercase().ends_with("_OAUTH")
             && k.bytes().all(|v| v.is_ascii_alphanumeric() || v == b'_'),
         "account key"
     );

@@ -113,3 +113,7 @@ tidy は animas、devices、avds、tabs、trees、fd、log、owners を設定す
 Gmail と Sheets では、既存のアクセストークン用変数の代わりにその名前の末尾へ _REFRESH を付けた変数と、AW_V2_GOOGLE_CLIENT_ID、AW_V2_GOOGLE_CLIENT_SECRET を opsa 経由で渡せる。両方式を併用した場合は処理を中断する。アクセストークンはメモリ上で使い、その都度 Google の固定エンドポイントへ更新を要求する。Gmail は各受信箱のアドレスを照合して最大4件を並列に処理する。アカウントキーは大文字変換後も一意にし、末尾の _REFRESH は使わない。
 
 temperature の --check-slack は Bot 認証と通知先の参加状態を照合する。本文送信や状態更新は行わない。過熱通知の一方で受領確認に失敗しても、もう一方は試行する。未確認の記録を自動削除せず、再送前に両方の受領状況を確認する。
+
+アカウントごとにクライアントが異なる場合は、アクセストークン変数に _OAUTH を付け、client_id、client_secret、refresh_token を持つ JSON を1つの非表示フィールドから注入できる。複数方式の同時指定は禁止する。アカウントキーの末尾に _OAUTH は使えない。
+
+月次エクスポートの --apply には google_sheets の読み取りに加えて google_sheets_add_tabs を明示的に許可する。既存タブへの追記は google_sheets_append で別に判定する。2つの新規タブの名前と ID を応答と照合し、片方だけ存在する場合や受領を確認できない場合には失敗として扱う。

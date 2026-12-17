@@ -790,6 +790,7 @@ fn gated_key(service: &str, action: &str) -> Option<&'static str> {
         ("gmail", "draft-update") => Some("gmail_draft-update"),
         ("gmail", "send") => Some("gmail_send"),
         ("google_sheets", "append") => Some("google_sheets_append"),
+        ("google_sheets", "add_tabs") => Some("google_sheets_add_tabs"),
         ("slack", "send") => Some("slack_send"),
         ("slack", "channel_post") => Some("slack_channel_post"),
         ("slack", "channel_update") => Some("slack_channel_update"),
@@ -1214,6 +1215,17 @@ mod tests {
         assert!(external(&p, "slack", "send", true).is_err());
         assert!(external(&p, "github", "create-issue", true).is_err());
         external(&p, "github", "issues", false)?;
+        assert!(external(&p, "google_sheets", "add_tabs", true).is_err());
+        assert!(external(&p, "zoom", "notes", false).is_err());
+        let mut policy: serde_json::Value =
+            serde_json::from_slice(&fs::read(d.join("permissions.json"))?)?;
+        policy["external_tools"]["allow"] = serde_json::json!(["google_sheets_add_tabs", "zoom"]);
+        fs::write(d.join("permissions.json"), policy.to_string())?;
+        external(&p, "google_sheets", "add_tabs", true)?;
+        assert!(external(&p, "google_sheets", "append", true).is_err());
+        external(&p, "zoom", "notes", false)?;
+        assert!(external(&p, "zoom", "write", true).is_err());
+
         assert!(file(&p, &d.join("permissions.json"), false).is_err());
         std::fs::write(d.join("permissions.json"), "broken")?;
         assert!(command(&p, "printf ok").is_err());

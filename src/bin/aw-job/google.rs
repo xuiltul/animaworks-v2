@@ -15,29 +15,45 @@ fn access(response: &Value) -> Result<String> {
 pub(super) async fn token(name: &str) -> Result<String> {
     let direct = std::env::var(name).ok();
     let refresh = std::env::var(format!("{name}_REFRESH")).ok();
-    match (direct, refresh) {
-        (Some(t), None) if !t.trim().is_empty() => Ok(t),
-        (None, Some(rt)) if !rt.trim().is_empty() => {
+    let bundle = std::env::var(format!("{name}_OAUTH")).ok();
+    match (direct, refresh, bundle) {
+        (Some(t), None, None) if !t.trim().is_empty() => Ok(t),
+        (None, Some(rt), None) if !rt.trim().is_empty() => {
             let id = std::env::var("AW_V2_GOOGLE_CLIENT_ID")?;
             let secret = std::env::var("AW_V2_GOOGLE_CLIENT_SECRET")?;
-            let response = remote::fetch(
-                remote::client()?
-                    .post("https://oauth2.googleapis.com/token")
-                    .form(&[
-                        ("client_id", id.as_str()),
-                        ("client_secret", secret.as_str()),
-                        ("grant_type", "refresh_token"),
-                        ("refresh_token", rt.as_str()),
-                    ]),
+            exchange(&id, &secret, &rt).await
+        }
+        (None, None, Some(raw)) => {
+            let v: Value = serde_json::from_str(&raw)
+                .map_err(|_| anyhow::anyhow!("invalid Google credential bundle"))?;
+            exchange(
+                field(&v, "client_id")?,
+                field(&v, "client_secret")?,
+                field(&v, "refresh_token")?,
             )
-            .await?;
-            access(&response)
+            .await
         }
         _ => anyhow::bail!("expected one Google credential source"),
     }
 }
 
+async fn exchange(id: &str, secret: &str, refresh: &str) -> Result<String> {
+    let response = remote::fetch(
+        remote::client()?
+            .post("https://oauth2.googleapis.com/token")
+            .form(&[
+                ("client_id", id),
+                ("client_secret", secret),
+                ("grant_type", "refresh_token"),
+                ("refresh_token", refresh),
+            ]),
+    )
+    .await?;
+    access(&response)
+}
+
 #[test]
+
 fn validate_access_grants() {
     assert_eq!(
         access(&json!({"token_type":"bearer","expires_in":60,"access_token":"demo"})).unwrap(),

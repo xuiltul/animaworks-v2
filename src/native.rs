@@ -55,7 +55,7 @@ fn key_allowed(tool: &str, key: &str) -> bool {
         "AW_V2_GOOGLE_CLIENT_ID" | "AW_V2_GOOGLE_CLIENT_SECRET" => {
             matches!(tool, "sheet" | "mail-sheet" | "monthly" | "gmail-watch")
         }
-        "AW_V2_SHEETS_TOKEN" | "AW_V2_SHEETS_TOKEN_REFRESH" => {
+        "AW_V2_SHEETS_TOKEN" | "AW_V2_SHEETS_TOKEN_REFRESH" | "AW_V2_SHEETS_TOKEN_OAUTH" => {
             matches!(tool, "sheet" | "mail-sheet" | "monthly")
         }
         "AW_V2_CHATWORK_TOKEN" => {
@@ -166,7 +166,19 @@ pub fn command(root: &Path, p: &Profile, j: &Job) -> Result<Option<Command>> {
             && (m.uid() == 0 || m.uid() == unsafe { libc::geteuid() }),
         "unsafe tool executable"
     );
-    if tool == "chat-watch" {
+    if tool == "sheet" || (tool == "monthly" && apply) || tool == "mail-sheet" {
+        crate::policy::external(p, "google_sheets", "read", false)?;
+    }
+    if tool == "monthly" && apply {
+        crate::policy::external(p, "google_sheets", "add_tabs", true)?;
+    }
+    if matches!(
+        tool.as_str(),
+        "comments" | "reviews" | "promises" | "releases" | "events"
+    ) {
+        crate::policy::external(p, "github", "issues", false)?;
+    }
+    if matches!(tool.as_str(), "chat-watch" | "tracker" | "newer") {
         crate::policy::external(p, "chatwork", "messages", false)?;
     }
     if tool == "zoom-notes" {
@@ -178,13 +190,8 @@ pub fn command(root: &Path, p: &Profile, j: &Job) -> Result<Option<Command>> {
     }
     if matches!(tool.as_str(), "gmail-watch" | "mail-sheet") {
         crate::policy::external(p, "gmail", "unread", false)?;
-        if tool == "mail-sheet" {
-            crate::policy::external(
-                p,
-                "google_sheets",
-                if apply { "append" } else { "read" },
-                apply,
-            )?;
+        if tool == "mail-sheet" && apply {
+            crate::policy::external(p, "google_sheets", "append", true)?;
         } else if apply {
             crate::policy::external(p, "chatwork", "send", true)?;
         }

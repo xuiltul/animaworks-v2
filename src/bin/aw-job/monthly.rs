@@ -130,12 +130,13 @@ async fn export(cfg: &Value, month: &str, apply: bool) -> Result<String> {
     }
     let payload = batch(&tabs, &rows, taken)?;
     if apply {
-        fetch(
+        let receipt = fetch(
             http.post(format!("{endpoint}:batchUpdate"))
                 .bearer_auth(token)
                 .json(&payload),
         )
         .await?;
+        validate_receipt(&payload, &receipt)?;
     }
     Ok(format!(
         "USAGE_SHEET_OK {}{month} monthly={} daily={}",
@@ -143,6 +144,26 @@ async fn export(cfg: &Value, month: &str, apply: bool) -> Result<String> {
         rows[0].len(),
         rows[1].len()
     ))
+}
+fn validate_receipt(payload: &Value, receipt: &Value) -> Result<()> {
+    let requests = payload["requests"].as_array().context("batch")?;
+    let replies = receipt["replies"].as_array().context("unconfirmed batch")?;
+    ensure!(
+        requests.len() == 4 && replies.len() == requests.len(),
+        "incomplete batch"
+    );
+    for i in [0, 2] {
+        let expected = &requests[i]["addSheet"]["properties"];
+        let actual = &replies[i]["addSheet"]["properties"];
+        ensure!(
+            expected["sheetId"].is_u64()
+                && expected["title"].is_string()
+                && actual["sheetId"] == expected["sheetId"]
+                && actual["title"] == expected["title"],
+            "tab mismatch"
+        );
+    }
+    Ok(())
 }
 pub fn run(args: &[String], cfg: &Value) -> Result<()> {
     let apply = args == ["--apply"];
@@ -163,7 +184,10 @@ pub fn run(args: &[String], cfg: &Value) -> Result<()> {
         .to_string();
     match remote::block(export(cfg, &month, apply)) {
         Ok(msg) => println!("{msg}"),
-        Err(_) => println!("USAGE_SHEET_ALERT {month} 取得または書き込みの確認が必要です"),
+        Err(_) => {
+            println!("USAGE_SHEET_ALERT {month} 取得または書き込みの確認が必要です");
+            anyhow::bail!("monthly export incomplete")
+        }
     }
     Ok(())
 }
@@ -174,6 +198,10 @@ fn literal_csv_and_unique_ids() -> Result<()> {
     assert_eq!(r[0][0], "日付");
     let data = batch(&["A".into(), "B".into()], &[r.clone(), r], vec![1, 3])?;
     let req = &data["requests"];
+    let mut reply = json!({"replies":[req[0],{},req[2],{}]});
+    validate_receipt(&data, &reply)?;
+    reply["replies"][2]["addSheet"]["properties"]["title"] = json!("wrong");
+    assert!(validate_receipt(&data, &reply).is_err());
     assert_eq!(req[0]["addSheet"]["properties"]["sheetId"], 2);
     assert_eq!(req[2]["addSheet"]["properties"]["sheetId"], 4);
     assert_eq!(
