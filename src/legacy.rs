@@ -24,6 +24,7 @@ fn inbox(root: &Path, name: &str) -> std::path::PathBuf {
     root.join("shared/inbox").join(name)
 }
 pub fn scan(a: &App, name: &str) -> Result<()> {
+    let mut incoming = vec![];
     let dir = inbox(&a.root, name);
     if dir.is_dir() {
         ensure!(dir.canonicalize()? == dir, "inbox symlink");
@@ -65,6 +66,17 @@ pub fn scan(a: &App, name: &str) -> Result<()> {
                 continue;
             }
             let thread = hash(v["thread_id"].as_str().unwrap_or(id));
+            if let Some(sent) = v["ts"]
+                .as_str()
+                .or_else(|| v["timestamp"].as_str())
+                .and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok())
+            {
+                incoming.push((
+                    sender.to_string(),
+                    format!("thread:{}", v["thread_id"].as_str().unwrap_or(id)),
+                    sent.timestamp_millis(),
+                ));
+            }
             let e = Event {
                 id: format!("inbox:{name}:{id}:{}", hash(&raw)),
                 name: name.into(),
@@ -80,7 +92,8 @@ pub fn scan(a: &App, name: &str) -> Result<()> {
     if !a.root.join("shared/taskboard.sqlite3").exists() {
         return Ok(());
     }
-    let db = board(&a.root)?;
+    let mut db = board(&a.root)?;
+    wake_due(&mut db, name, &incoming)?;
     let mut q=db.prepare("SELECT task_id,input_json,entry_json FROM tasks WHERE anima=? AND ready=1 AND archived=0 AND current_attempt IS NULL AND input_json IS NOT NULL AND NOT EXISTS(SELECT 1 FROM task_claim_control WHERE anima=tasks.anima AND paused=1)")?;
     for row in q.query_map([name], |r| {
         Ok((
@@ -109,6 +122,69 @@ pub fn scan(a: &App, name: &str) -> Result<()> {
         };
         queue::add(&a.db.lock().unwrap(), &e)?;
     }
+    Ok(())
+}
+fn wake_due(db: &mut Connection, name: &str, incoming: &[(String, String, i64)]) -> Result<()> {
+    let now = chrono::Local::now();
+    let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    let mut q=tx.prepare("SELECT w.task_id,w.kind,w.ref_task_id,w.until,w.created_at,t.entry_json,t.input_json IS NOT NULL,json_extract(r.entry_json,'$.status') FROM task_waits w JOIN tasks t ON t.anima=w.anima AND t.task_id=w.task_id LEFT JOIN tasks r ON r.anima=w.ref_anima AND r.task_id=w.ref_task_id WHERE w.anima=? AND t.current_attempt IS NULL AND json_extract(t.entry_json,'$.status')='pending'")?;
+    let mut rows = q.query([name])?;
+    while let Some(row) = rows.next()? {
+        let id: String = row.get(0)?;
+        let kind: String = row.get(1)?;
+        let reference = row.get::<_, Option<String>>(2)?.unwrap_or_default();
+        let until: Option<String> = row.get(3)?;
+        let created: String = row.get(4)?;
+        let due = match kind.as_str() {
+            "time" | "external" => until
+                .as_deref()
+                .and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok())
+                .is_some_and(|t| t <= now),
+            "task" => matches!(
+                row.get::<_, Option<String>>(7)?.as_deref(),
+                Some("done" | "cancelled")
+            ),
+            "message" => chrono::DateTime::parse_from_rfc3339(&created).is_ok_and(|t| {
+                incoming.iter().any(|(from, thread, ts)| {
+                    *ts >= t.timestamp_millis() && (&reference == from || &reference == thread)
+                })
+            }),
+            _ => false,
+        };
+        if !due {
+            continue;
+        }
+        let mut v: Value = serde_json::from_str(&row.get::<_, String>(5)?)?;
+        let runnable: bool = row.get(6)?;
+        v["meta"]
+            .as_object_mut()
+            .context("wait metadata")?
+            .remove("waiting_for");
+        if kind == "external" {
+            v["meta"]["job_result"] = json!(reference.trim_start_matches("job:"))
+        }
+        v["updated_at"] = json!(now.to_rfc3339());
+        tx.execute("UPDATE tasks SET ready=?,entry_json=?,archived=CASE WHEN ? THEN 0 ELSE archived END WHERE anima=? AND task_id=? AND current_attempt IS NULL",params![runnable,v.to_string(),runnable,name,id])?;
+        if !runnable {
+            tx.execute(
+                "INSERT OR IGNORE INTO task_wakeups VALUES(?,?,?,?,?,NULL)",
+                params![
+                    name,
+                    id,
+                    format!("wait-{id}-{kind}-{created}"),
+                    "wait_satisfied",
+                    now.to_rfc3339()
+                ],
+            )?;
+        }
+        tx.execute(
+            "DELETE FROM task_waits WHERE anima=? AND task_id=?",
+            params![name, id],
+        )?;
+    }
+    drop(rows);
+    drop(q);
+    tx.commit()?;
     Ok(())
 }
 fn eligible(db: &Connection, name: &str, v: &Value) -> Result<bool> {
@@ -262,4 +338,64 @@ pub fn prerequisites(a: &App, e: &Event) -> Result<Value> {
         }
     }
     Ok(Value::Array(completed))
+}
+
+#[test]
+fn waits_only_wake_after_matching_evidence() -> Result<()> {
+    let mut db = Connection::open_in_memory()?;
+    db.execute_batch(include_str!("../tests/fixtures/taskboard.sql"))?;
+    for (name, kind, input) in [
+        ("due", "time", Some("{}")),
+        ("note", "message", None),
+        ("later", "time", Some("{}")),
+    ] {
+        db.execute(
+            "INSERT INTO tasks(anima,task_id,entry_json,input_json) VALUES('runner',?,?,?)",
+            params![
+                name,
+                r#"{"status":"pending","meta":{"waiting_for":{},"other":1}}"#,
+                input
+            ],
+        )?;
+        let date = if name == "later" {
+            "2099-01-01T00:00:00Z"
+        } else {
+            "2020-01-01T00:00:00Z"
+        };
+        db.execute(
+            "INSERT INTO task_waits VALUES('runner',?,?,NULL,'owner',?,'2020-01-01T00:00:00Z')",
+            params![name, kind, date],
+        )?;
+    }
+    wake_due(&mut db, "runner", &[("owner".into(), "thread:a".into(), 0)])?;
+    assert_eq!(
+        db.query_row("SELECT count(*) FROM task_waits", [], |r| r
+            .get::<_, i64>(0))?,
+        2
+    );
+    assert_eq!(
+        db.query_row("SELECT task_id FROM tasks WHERE ready=1", [], |r| r
+            .get::<_, String>(0))?,
+        "due"
+    );
+    for _ in 0..2 {
+        wake_due(
+            &mut db,
+            "runner",
+            &[(
+                "owner".into(),
+                "thread:a".into(),
+                chrono::Local::now().timestamp_millis(),
+            )],
+        )?
+    }
+    assert_eq!(
+        db.query_row(
+            "SELECT count(*) FROM task_wakeups WHERE reason='wait_satisfied'",
+            [],
+            |r| r.get::<_, i64>(0)
+        )?,
+        1
+    );
+    Ok(())
 }

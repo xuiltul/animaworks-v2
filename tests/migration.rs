@@ -113,3 +113,56 @@ fn native_dispatch_executes_once_without_original_shell() -> anyhow::Result<()> 
     assert!(!exec()?.status.success());
     Ok(())
 }
+
+#[test]
+fn stdio_task_access_is_bound_to_the_launching_profile() -> anyhow::Result<()> {
+    use serde_json::json;
+    use std::{io::Write, process::Stdio};
+    let t = tempfile::tempdir()?;
+    let root = t.path().canonicalize()?;
+    let dir = root.join("animas/runner");
+    fs::create_dir_all(&dir)?;
+    fs::write(dir.join("status.json"), r#"{"model":"test"}"#)?;
+    fs::create_dir(root.join("shared"))?;
+    let db = Connection::open(root.join("shared/taskboard.sqlite3"))?;
+    db.execute_batch(include_str!("fixtures/taskboard.sql"))?;
+    db.execute_batch(
+        r#"INSERT INTO tasks(anima,task_id,entry_json) VALUES
+ ('runner','one','{"task_id":"one","status":"pending","summary":"ready"}'),
+ ('another','two','{"task_id":"two","status":"pending","summary":"other"}')"#,
+    )?;
+    let mut cmd = Command::new(BIN)
+        .arg("mcp")
+        .arg(&dir)
+        .arg("read")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()?;
+    let mut input = cmd.stdin.take().unwrap();
+    for v in [
+        json!({"id":1,"method":"initialize"}),
+        json!({"method":"notifications/initialized"}),
+        json!({"id":2,"method":"tools/list"}),
+        json!({"id":3,"method":"tools/call","params":{"name":"list_tasks","arguments":{}}}),
+        json!({"id":4,"method":"tools/call","params":{"name":"update_task","arguments":{"task_id":"one","summary":"bad","status":"pending"}}}),
+    ] {
+        writeln!(input, "{v}")?
+    }
+    drop(input);
+    let out = cmd.wait_with_output()?;
+    assert!(out.status.success());
+    let msgs = out
+        .stdout
+        .split(|b| *b == b'\n')
+        .filter(|row| !row.is_empty())
+        .map(serde_json::from_slice::<Value>)
+        .collect::<Result<Vec<_>, _>>()?;
+    assert_eq!(msgs.len(), 4);
+    assert_eq!(msgs[1]["result"]["tools"].as_array().unwrap().len(), 2);
+    let page: Value =
+        serde_json::from_str(msgs[2]["result"]["content"][0]["text"].as_str().unwrap())?;
+    assert_eq!(page["tasks"].as_array().unwrap().len(), 1);
+    assert_eq!(page["tasks"][0]["summary"], "ready");
+    assert_eq!(msgs[3]["result"]["isError"], true);
+    Ok(())
+}

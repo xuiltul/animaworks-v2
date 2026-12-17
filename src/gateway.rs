@@ -151,10 +151,16 @@ pub async fn complete(
         .timeout(Duration::from_secs(120))
         .build()?;
     let mut messages = vec![json!({"role":"user","content":prompt})];
-    let tools = json!([
+    let mut tools = json!([
     {"type":"function","function":{"name":"create_file","description":"Create one new text file in this working directory. Existing files cannot be overwritten.","parameters":{"type":"object","properties":{"name":{"type":"string"},"content":{"type":"string"}},"required":["name","content"],"additionalProperties":false}}},
     {"type":"function","function":{"name":"read_file","description":"Read up to 64000 bytes of a UTF-8 file in this working directory. Continue with the byte offset returned at the end.","parameters":{"type":"object","properties":{"name":{"type":"string"},"offset":{"type":"integer","minimum":0}},"required":["name"],"additionalProperties":false}}}
     ]);
+    let mode = crate::agent::mode();
+    if let Some(m) = &mode {
+        for d in crate::agent::tools(m) {
+            tools.as_array_mut().unwrap().push(json!({"type":"function","function":{"name":d["name"],"description":d["description"],"parameters":d["inputSchema"]}}));
+        }
+    }
     let mut actions = 0;
     for _ in 0..6 {
         let mut req = client
@@ -181,7 +187,20 @@ pub async fn complete(
             messages.push(msg.clone());
             for call in calls {
                 crate::policy::check_work(p, work)?;
-                let result = match tool(work, call) {
+                let name = call["function"]["name"].as_str().unwrap_or_default();
+                let response = if let Some(mode) = &mode
+                    && !matches!(name, "read_file" | "create_file")
+                {
+                    let args: Value = serde_json::from_str(
+                        call["function"]["arguments"]
+                            .as_str()
+                            .context("arguments")?,
+                    )?;
+                    crate::agent::call(&p.dir, mode, name, &args).map(|r| r.to_string())
+                } else {
+                    tool(work, call)
+                };
+                let result = match response {
                     Ok(s) => {
                         actions += 1;
                         s

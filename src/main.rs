@@ -1,4 +1,5 @@
 mod admin;
+mod agent;
 mod attachments;
 mod bridge;
 mod client;
@@ -489,6 +490,9 @@ async fn shutdown() {
     tokio::select! {_=term.recv()=>{},_=tokio::signal::ctrl_c()=>{}}
 }
 fn main() -> Result<()> {
+    if std::env::args().nth(1).as_deref() == Some("mcp") {
+        return agent::serve();
+    }
     if std::env::args().nth(1).as_deref() == Some("bridge") {
         return bridge::main();
     }
