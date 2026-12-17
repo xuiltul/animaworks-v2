@@ -819,6 +819,7 @@ pub fn external(p: &Profile, service: &str, action: &str, _write: bool) -> Resul
                 (service, action),
                 ("github", "issues")
                     | ("slack", "channels")
+                    | ("meeting", "join" | "board" | "chat" | "leave")
                     | ("chatwork", "me")
                     | ("chatwork", "messages")
                     | ("gmail", "unread")

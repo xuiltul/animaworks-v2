@@ -70,6 +70,47 @@ const { chromium } = require("playwright-core"),
         ]),
       ).url,
       origin = new URL(url).origin;
+    // Isolated context with no owner cookie. No actual meeting or outbound message.
+    fs.writeFileSync(p + "/permissions.json", JSON.stringify({
+      commands: {}, external_tools: {allow: ["meeting"]},
+    }));
+    const vm = await browser.newContext();
+    const page = await vm.newPage();
+    await page.goto(origin + "/api/system/health");
+    const privatePost = (path, data) => JSON.parse(cp.execFileSync("curl", [
+      "-fsS", "--max-time", "5", "--unix-socket", state + "/api.sock",
+      "-H", "Content-Type: application/json", "-d", JSON.stringify(data),
+      "http://localhost/api/" + path,
+    ]));
+    const { ticket } = privatePost("meeting/example/ticket", {});
+    assert.deepStrictEqual(await page.evaluate(async ticket => {
+      const profile = "/api/voice/meeting-profile/example";
+      const get = async path => (await fetch(path)).status;
+      const login = async () => (await fetch("/_meeting", {
+        method: "POST", headers: {"X-AW-Meeting":ticket},
+      })).status;
+      return [await get(profile), await login(), await login(), await get(profile),
+        await get("/api/animas"),await get("/api/voice/meeting-profile/other")];
+    },ticket),[401,204,401,200,403,403]);
+    await page.evaluate(() => new Promise((resolve,reject) => {
+      const ws = new WebSocket("ws://" + location.host + "/ws/voice/example?mode=meeting");
+      window.meeting = ws;
+      ws.onerror = () => reject(Error("upgrade"));
+      ws.onmessage = event => {
+        const frame = JSON.parse(event.data);
+        if (frame.state === "ready") resolve(true);
+        if (frame.id) {
+          ws.send(JSON.stringify({type:frame.type+"_result",id:frame.id,ok:true,leaving:true}));
+          if (frame.type === "meeting_leave") ws.send(JSON.stringify({type:"meeting_left"}));
+        }
+      };
+    }));
+    assert(privatePost("internal/voice/meeting-board",{anima:"example",text:"test"}).ok);
+    assert(privatePost("internal/voice/meeting-leave",{anima:"example"}).leaving);
+    await page.waitForFunction(() => window.meeting.readyState === 3, null, {timeout:3000});
+    assert.strictEqual(await page.evaluate(async () => (await fetch("/meeting.html")).status),401);
+    await vm.close();
+    fs.unlinkSync(p + "/permissions.json");
     const c = await browser.newContext({ locale: "ja-JP" }),
       pg = await c.newPage();
     pg.on("pageerror", (e) => errors.push(e.message.slice(0, 120)));

@@ -4,7 +4,11 @@
 //! answered through the normal chat queue, and returned as a WAV produced by
 //! macOS `say`.  No Python process is involved.
 
-use crate::Shared;
+use crate::{
+    Shared,
+    meeting::{Access, Action, Meetings},
+};
+use axum::{Extension, response::IntoResponse};
 use axum::{
     Json, Router,
     extract::{
@@ -110,9 +114,22 @@ pub async fn meeting_profile(
 pub async fn ws(
     State(a): State<Shared>,
     Path(name): Path<String>,
+    Extension(meetings): Extension<Meetings>,
+    access: Option<Extension<Access>>,
     upgrade: WebSocketUpgrade,
 ) -> Response {
-    upgrade.on_upgrade(move |socket| connection(a, name, socket))
+    let grant = if let Some(Extension(access)) = access {
+        if crate::meeting::allowed(&a, &name, "join").is_err() {
+            return StatusCode::FORBIDDEN.into_response();
+        }
+        match meetings.join(&name, &access) {
+            Ok(rx) => Some((access, rx)),
+            Err(e) => return e.into_response(),
+        }
+    } else {
+        None
+    };
+    upgrade.on_upgrade(move |socket| connection(a, name, socket, meetings, grant))
 }
 
 enum OutMsg {
@@ -152,7 +169,13 @@ fn push_audio(buffer: &mut Vec<u8>, data: &[u8]) {
     buffer.extend_from_slice(data);
 }
 
-async fn connection(a: Shared, name: String, socket: WebSocket) {
+async fn connection(
+    a: Shared,
+    name: String,
+    socket: WebSocket,
+    meetings: Meetings,
+    mut grant: Option<(Access, mpsc::Receiver<Action>)>,
+) {
     let (mut sink, mut stream) = socket.split();
     if !valid_name(&name) || !a.people.contains_key(&name) {
         let _ = sink
@@ -174,10 +197,23 @@ async fn connection(a: Shared, name: String, socket: WebSocket) {
     let mut task: Option<JoinHandle<()>> = None;
     let mut audio = Vec::new();
     let mut probe = false;
+    let meeting = grant.is_some();
+    let mut pending: Option<Action> = None;
+    let deadline = grant
+        .as_ref()
+        .map(|g| tokio::time::Instant::from_std(g.0.end));
 
     loop {
         tokio::select! {
+            _=async{tokio::time::sleep_until(deadline.unwrap()).await},if meeting=>break,
+            action=async{grant.as_mut().unwrap().1.recv().await},if meeting && pending.as_ref().is_none_or(|x|x.reply.is_closed())=>{
+                let Some(action)=action else{break};
+                if action.reply.is_closed(){continue}
+                if !send_json(&mut sink,action.msg.clone()).await{break}
+                pending=Some(action);
+            }
             frame = stream.next() => {
+
                 let Some(frame) = frame else { break };
                 match frame {
                     Ok(Message::Binary(bytes)) => push_audio(&mut audio, bytes.as_ref()),
@@ -185,7 +221,19 @@ async fn connection(a: Shared, name: String, socket: WebSocket) {
                         let text = text.to_string();
                         let Ok(value) = serde_json::from_str::<Value>(&text) else { continue };
                         match value["type"].as_str() {
+                            Some("meeting_left") if meeting=>{
+                                meetings.revoke(&grant.as_ref().unwrap().0);
+                                let _=sink.send(Message::Close(None)).await;
+                                break
+                            }
+                            Some("meeting_leave_result"|"meeting_chat_result"|"meeting_board_result") if meeting=>{
+                                if let Some(action)=pending.as_ref() && value["id"]==action.msg["id"] &&
+                                    value["type"]==format!("{}_result",action.msg["type"].as_str().unwrap()) {
+                                     let _=pending.take().unwrap().reply.send(value);
+                                }
+                            }
                             Some("speech_end") => {
+
                                 let data = std::mem::take(&mut audio);
                                 if probe {
                                     probe = false;
@@ -193,11 +241,11 @@ async fn connection(a: Shared, name: String, socket: WebSocket) {
                                         if !send_json(&mut sink, json!({"type": "barge_verdict", "interrupt": false})).await { break }
                                     } else {
                                         let (a, name, tx) = (a.clone(), name.clone(), tx.clone());
-                                        task = Some(spawn_probe(a, name, data, generation, tx));
+                                        task = Some(spawn_probe(a, name, data, generation, tx,meeting));
                                     }
                                 } else if task.is_none() && !data.is_empty() {
                                     let (a, name, tx) = (a.clone(), name.clone(), tx.clone());
-                                    task = Some(spawn_turn(a, name, data, generation, tx));
+                                    task = Some(spawn_turn(a, name, data, generation, tx,meeting));
                                 }
                             }
                             Some("interrupt") => {
@@ -257,9 +305,10 @@ fn spawn_turn(
     audio: Vec<u8>,
     generation: u64,
     tx: mpsc::UnboundedSender<Out>,
+    meeting: bool,
 ) -> JoinHandle<()> {
     tokio::spawn(async move {
-        process_turn(&a, &name, audio, generation, &tx).await;
+        process_turn(&a, &name, audio, generation, &tx, meeting).await;
         let _ = tx.send(Out {
             generation,
             msg: OutMsg::Done,
@@ -273,6 +322,7 @@ fn spawn_probe(
     audio: Vec<u8>,
     generation: u64,
     tx: mpsc::UnboundedSender<Out>,
+    meeting: bool,
 ) -> JoinHandle<()> {
     tokio::spawn(async move {
         let text = transcribe(&a, &audio).await.unwrap_or_default();
@@ -286,7 +336,7 @@ fn spawn_probe(
                 generation,
                 msg: OutMsg::Json(json!({"type": "barge_verdict", "interrupt": true})),
             });
-            respond(&a, &name, text, generation, &tx).await;
+            respond(&a, &name, text, generation, &tx, meeting).await;
         }
         let _ = tx.send(Out {
             generation,
@@ -301,6 +351,7 @@ async fn process_turn(
     audio: Vec<u8>,
     generation: u64,
     tx: &mpsc::UnboundedSender<Out>,
+    meeting: bool,
 ) {
     let text = match transcribe(a, &audio).await {
         Ok(text) if text.trim().is_empty() => return,
@@ -313,15 +364,31 @@ async fn process_turn(
             return;
         }
     };
-    respond(a, name, text, generation, tx).await;
+    respond(a, name, text, generation, tx, meeting).await;
 }
 
+async fn meeting_reply(a: &Shared, name: &str, text: &str) -> crate::Api {
+    let p = a.current(name)?;
+    crate::meeting::allowed(a, name, "join")?;
+    if crate::read_only() {
+        return Err(StatusCode::FORBIDDEN);
+    }
+    let model = p
+        .model
+        .strip_prefix("openai/")
+        .ok_or(StatusCode::SERVICE_UNAVAILABLE)?;
+    let (reply, _) = crate::gateway::complete(&p, "meeting", &p.dir, model, text)
+        .await
+        .map_err(|_| StatusCode::BAD_GATEWAY)?;
+    Ok(Json(json!({"response":reply})))
+}
 async fn respond(
     a: &Shared,
     name: &str,
     text: String,
     generation: u64,
     tx: &mpsc::UnboundedSender<Out>,
+    meeting: bool,
 ) {
     let send = |msg: OutMsg| {
         let _ = tx.send(Out { generation, msg });
@@ -331,16 +398,20 @@ async fn respond(
     ));
     send(OutMsg::Json(json!({"type": "response_start"})));
 
-    let result = crate::submit(
-        State(a.clone()),
-        Path((name.to_owned(), "chat".into())),
-        Json(crate::Input {
-            message: text,
-            thread_id: "voice".into(),
-            request_id: None,
-        }),
-    )
-    .await;
+    let result = if meeting {
+        meeting_reply(a, name, &text).await
+    } else {
+        crate::submit(
+            State(a.clone()),
+            Path((name.to_owned(), "chat".into())),
+            Json(crate::Input {
+                message: text,
+                thread_id: "voice".into(),
+                request_id: None,
+            }),
+        )
+        .await
+    };
 
     match result {
         Ok(Json(value)) => {

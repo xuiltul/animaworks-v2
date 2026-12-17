@@ -12,6 +12,7 @@ mod heartbeat;
 mod internal;
 mod inventory;
 mod legacy;
+mod meeting;
 mod native;
 mod policy;
 mod preflight;

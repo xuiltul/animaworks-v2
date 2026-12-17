@@ -164,6 +164,9 @@ pub async fn complete(
             tools.as_array_mut().unwrap().push(json!({"type":"function","function":{"name":d["name"],"description":d["description"],"parameters":d["inputSchema"]}}));
         }
     }
+    if kind == "meeting" {
+        tools = json!([]);
+    }
     let mut actions = 0;
     for _ in 0..6 {
         let mut req = client
@@ -185,6 +188,7 @@ pub async fn complete(
         let choice = &v["choices"][0];
         let msg = &choice["message"];
         if choice["finish_reason"] == "tool_calls" {
+            ensure!(kind != "meeting", "meeting tools disabled");
             let calls = msg["tool_calls"].as_array().context("bad calls")?;
             ensure!(!calls.is_empty() && calls.len() <= 8, "invalid tool count");
             messages.push(msg.clone());

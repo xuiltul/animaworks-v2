@@ -17,6 +17,7 @@ use std::{convert::Infallible, time::Instant};
 
 #[derive(Clone)]
 struct Browser {
+    meetings: meeting::Meetings,
     host: String,
     tickets: Arc<Mutex<BTreeMap<String, Instant>>>,
     sessions: Arc<Mutex<BTreeMap<String, Instant>>>,
@@ -30,7 +31,7 @@ impl Browser {
         format!("http://{}/_login#{}", self.host, key)
     }
 }
-async fn guard(State(b): State<Browser>, req: Request, next: Next) -> Response {
+async fn guard(State(b): State<Browser>, mut req: Request, next: Next) -> Response {
     let h = req.headers();
     let origin = format!("http://{}", b.host);
     if h.get("host").and_then(|v| v.to_str().ok()) != Some(&b.host)
@@ -76,23 +77,41 @@ fetch("/_login",{method:"POST",headers:{"X-AW-Ticket":ticket}}).then(r=>{if(r.ok
         )
             .into_response();
     }
+    if path == "/_meeting" && req.method() == Method::POST {
+        return b.meetings.login(&req);
+    }
+    let meeting_id = h
+        .get(header::COOKIE)
+        .and_then(|s| s.to_str().ok())
+        .and_then(|s| {
+            s.split(';')
+                .find_map(|s| s.trim().strip_prefix("aw_meeting="))
+        })
+        .map(str::to_owned);
     let session = h
         .get(header::COOKIE)
         .and_then(|s| s.to_str().ok())
         .and_then(|s| s.split(';').find_map(|s| s.trim().strip_prefix("aw_v2=")))
-        .unwrap_or_default();
-    if b.sessions
+        .unwrap_or_default()
+        .to_owned();
+    if let Some(id) = meeting_id {
+        if let Err(status) = b.meetings.authorize(&mut req, &id) {
+            return status.into_response();
+        }
+    } else if b
+        .sessions
         .lock()
         .unwrap()
-        .get(session)
+        .get(&session)
         .is_none_or(|t| t.elapsed().as_secs() >= 3600)
     {
         return StatusCode::UNAUTHORIZED.into_response();
     }
-    if path == "/api/auth/logout" && req.method() == Method::POST {
-        b.sessions.lock().unwrap().remove(session);
+    if req.uri().path() == "/api/auth/logout" && req.method() == Method::POST {
+        b.sessions.lock().unwrap().remove(&session);
         return Json(json!({"ok":true})).into_response();
     }
+    let path = req.uri().path();
     if read_only()
         && ((!matches!(*req.method(), Method::GET | Method::HEAD)
             && !matches!(path, "/api/chat/ui-state" | "/api/system/frontend-logs"))
@@ -397,7 +416,10 @@ async fn ws(State(a): State<Shared>, upgrade: WebSocketUpgrade) -> Response {
  })
 }
 pub fn routers(a: Shared, port: u16, private: Router) -> (Router, Router) {
+    let meetings = meeting::Meetings::default();
+    let private = meetings.private(a.clone(), private);
     let b = Browser {
+        meetings: meetings.clone(),
         host: format!("127.0.0.1:{port}"),
         tickets: Default::default(),
         sessions: Default::default(),
@@ -439,6 +461,7 @@ pub fn routers(a: Shared, port: u16, private: Router) -> (Router, Router) {
         .merge(settings::routes())
         .merge(control::routes())
         .fallback(fallback)
+        .layer(axum::Extension(meetings))
         .with_state(a.clone())
         .layer(middleware::from_fn_with_state(b, guard));
     (browser, private)
