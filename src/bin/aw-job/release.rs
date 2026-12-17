@@ -18,6 +18,25 @@ fn valid_sha(sha: &str) -> bool {
             .bytes()
             .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
+fn signing_key(cfg: &Value) -> Result<Ed25519KeyPair> {
+    let public = fs::read_to_string(path(cfg, "public_key")?)?;
+    let der = STANDARD.decode(
+        public
+            .lines()
+            .filter(|s| !s.starts_with("-----"))
+            .collect::<String>(),
+    )?;
+    ensure!(
+        der.len() == 44 && der.starts_with(&[48, 42, 48, 5, 6, 3, 43, 101, 112, 3, 33, 0]),
+        "expected Ed25519"
+    );
+    let password = std::env::var("AW_V2_RELEASE_SECRET")?;
+    ensure!(password.trim().len() >= 48, "signing material unavailable");
+    let seed = ring::digest::digest(&ring::digest::SHA256, password.trim().as_bytes());
+    let key = Ed25519KeyPair::from_seed_and_public_key(seed.as_ref(), &der[12..])
+        .map_err(|_| anyhow::anyhow!("key mismatch"))?;
+    Ok(key)
+}
 fn ticket(
     cfg: &Value,
     stage: &str,
@@ -35,22 +54,7 @@ fn ticket(
     );
     let repo = github::repo(cfg)?;
     let stamp = t.timestamp();
-    let public = fs::read_to_string(path(cfg, "public_key")?)?;
-    let der = STANDARD.decode(
-        public
-            .lines()
-            .filter(|s| !s.starts_with("-----"))
-            .collect::<String>(),
-    )?;
-    ensure!(
-        der.len() == 44 && der.starts_with(&[48, 42, 48, 5, 6, 3, 43, 101, 112, 3, 33, 0]),
-        "expected Ed25519"
-    );
-    let password = std::env::var("AW_V2_RELEASE_SECRET")?;
-    ensure!(password.trim().len() >= 48, "signing material unavailable");
-    let seed = ring::digest::digest(&ring::digest::SHA256, password.trim().as_bytes());
-    let key = Ed25519KeyPair::from_seed_and_public_key(seed.as_ref(), &der[12..])
-        .map_err(|_| anyhow::anyhow!("key mismatch"))?;
+    let key = signing_key(cfg)?;
     let msg = format!("{repo}:production:v1:{stage}:{branch}:{sha}:{stamp}:{parent}");
     let sig = key.sign(msg.as_bytes());
     ring::signature::UnparsedPublicKey::new(&ring::signature::ED25519, key.public_key().as_ref())
@@ -518,6 +522,18 @@ fn tick(cfg: &Value, apply: bool) -> Result<()> {
     dispatch(cfg, "apply", &mut state, &p, apply)
 }
 pub fn run(args: &[String], cfg: &Value) -> Result<()> {
+    if args == ["--check-identity"] {
+        ensure!(api("user")?["login"] == field(cfg, "actor")?, "wrong actor");
+        let repo = github::repo(cfg)?;
+        let project = api(&format!("repos/{repo}"))?;
+        ensure!(
+            project["full_name"] == repo && project["permissions"]["push"] == true,
+            "release role unavailable"
+        );
+        signing_key(cfg)?;
+        println!("RELEASE_IDENTITY_OK");
+        return Ok(());
+    }
     let apply = args == ["tick", "--apply"];
     ensure!(apply || args == ["tick"], "expected tick");
     ensure!(

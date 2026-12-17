@@ -42,7 +42,7 @@ struct Route {
 }
 fn key_allowed(tool: &str, key: &str) -> bool {
     match key {
-        "GH_TOKEN" => matches!(tool, "events" | "reviews" | "apply-watch"),
+        "GH_TOKEN" => matches!(tool, "events" | "reviews" | "apply-watch" | "release"),
         "AMP_KEY" | "AMP_SECRET" => tool == "amplitude",
         "AW_V2_USAGE_TOKEN" | "AW_V2_USAGE_HEADERS" => {
             matches!(tool, "amplitude" | "backend" | "usage" | "monthly")
@@ -156,6 +156,7 @@ fn resolve(dir: &Path, id: &str) -> Result<Option<Route>> {
                 | "reviews"
                 | "promises"
                 | "releases"
+                | "release"
                 | "events"
                 | "handoff"
                 | "inbox"
@@ -225,6 +226,10 @@ pub fn command(root: &Path, p: &Profile, j: &Job) -> Result<Option<Command>> {
     }
     if tool == "monthly" && apply {
         crate::policy::external(p, "google_sheets", "add_tabs", true)?;
+    }
+    if tool == "release" && apply {
+        crate::policy::command(p, "gh workflow run terraform-apply.yml")?;
+        crate::policy::command(p, "gh workflow run one-click-release.yml")?;
     }
     if github_read {
         crate::policy::external(p, "github", "issues", false)?;

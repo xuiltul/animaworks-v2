@@ -36,6 +36,7 @@ pub(super) fn migrated(cfg: &Value, repo: &str) -> Result<String> {
     let data = api(&format!("repos/{repo}/contents/{key}?ref={sha}"))?;
     let mut child = tokio::process::Command::new("git");
     child
+        .env_remove("GH_TOKEN")
         .args(["hash-object", "--"])
         .arg(path(cfg, "public_key")?);
     let oid = remote::block(host::probe(child, 10))?;

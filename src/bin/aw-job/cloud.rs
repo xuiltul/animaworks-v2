@@ -11,7 +11,7 @@ pub(super) async fn aws(cfg: &Value, args: &[&str]) -> Result<Value> {
         "aws"
     };
     let mut cmd = tokio::process::Command::new(program);
-    cmd.args(args).args([
+    cmd.env_remove("GH_TOKEN").args(args).args([
         "--profile",
         field(cfg, "profile")?,
         "--region",
