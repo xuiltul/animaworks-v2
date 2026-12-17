@@ -263,7 +263,7 @@ const PR: &str = r#"query($owner:String!,$name:String!,$after:String){repository
  commits(last:1){nodes{commit{committedDate statusCheckRollup{contexts(first:100){nodes{__typename
  ... on CheckRun{name conclusion status startedAt completedAt}
  ... on StatusContext{context state createdAt}}}}}}}
- reviews(last:30){nodes{author{__typename login} state submittedAt commit{oid} body}}
+ reviews(last:30){nodes{id author{__typename login} state submittedAt commit{oid} body}}
  comments(last:30){nodes{id databaseId author{__typename login} createdAt body}}
  timelineItems(last:40,itemTypes:[LABELED_EVENT,UNLABELED_EVENT,READY_FOR_REVIEW_EVENT,CONVERT_TO_DRAFT_EVENT,REOPENED_EVENT,HEAD_REF_FORCE_PUSHED_EVENT]){nodes{__typename
  ... on LabeledEvent{createdAt label{name} actor{__typename login}}
@@ -363,6 +363,12 @@ fn thread(cfg: &Value, refname: &str, p: &Value, t: Time, out: &mut Findings) ->
     }
     Ok(())
 }
+fn pr_key(id: &str, owner: &str, sha: &str, reason: &str) -> String {
+    format!(
+        "pr:{id}:{owner}:{sha}:{}",
+        reason.chars().take(12).collect::<String>()
+    )
+}
 fn pull(cfg: &Value, p: &Value, base: &str, id: &str, t: Time, out: &mut Findings) -> Result<()> {
     thread(cfg, id, p, t, out)?;
     let draft = p["isDraft"] == true;
@@ -370,7 +376,7 @@ fn pull(cfg: &Value, p: &Value, base: &str, id: &str, t: Time, out: &mut Finding
     let lead = field(cfg, "lead")?;
     let external = field(cfg, "external")?;
     let events = nodes(&p["timelineItems"]).collect::<Vec<_>>();
-    let comments = nodes(&p["comments"])
+    let mut comments = nodes(&p["comments"])
         .chain(nodes(&p["reviews"]))
         .filter_map(|v| {
             Some((
@@ -380,6 +386,7 @@ fn pull(cfg: &Value, p: &Value, base: &str, id: &str, t: Time, out: &mut Finding
         })
         .filter(|(_, v)| !bot(cfg, &v["author"]))
         .collect::<Vec<_>>();
+    comments.sort_by_key(|x| x.0);
     let last = comments
         .iter()
         .filter(|(_, v)| v["author"]["login"] == external)
@@ -407,7 +414,11 @@ fn pull(cfg: &Value, p: &Value, base: &str, id: &str, t: Time, out: &mut Finding
             || t.date_naive() == day && t.format("%H").to_string().as_str() >= "21"
         {
             out.add(
-                format!("external:{id}:{}", r["id"]),
+                format!(
+                    "{}:{id}:{}",
+                    cfg["external_key"].as_str().unwrap_or("external"),
+                    s(&r["id"])
+                ),
                 lead,
                 id,
                 format!("外部への依頼 {}件 返答期限超過", requests.len()),
@@ -440,10 +451,22 @@ fn pull(cfg: &Value, p: &Value, base: &str, id: &str, t: Time, out: &mut Finding
     let Some(mut head) = time(&commit["committedDate"]) else {
         return Ok(());
     };
-    let mut checks = BTreeMap::new();
+    let mut checks = BTreeMap::<String, &Value>::new();
+    let light = draft && !nodes(&p["labels"]).any(|x| x["name"] == "ci-full");
+    let feature = Regex::new(r"^Feature Tests \(\d+\.\d+\.\d+\)$")?;
+    let stamp = |v: &Value| {
+        time(&v["completedAt"])
+            .or_else(|| time(&v["startedAt"]))
+            .or_else(|| time(&v["createdAt"]))
+    };
     for c in nodes(&commit["statusCheckRollup"]["contexts"]) {
-        let k = c["name"].as_str().unwrap_or_else(|| s(&c["context"]));
-        if draft && values(&cfg["ignored"]).any(|v| v == k) {
+        let k = c["name"]
+            .as_str()
+            .map(str::to_owned)
+            .unwrap_or_else(|| format!("status:{}", s(&c["context"])));
+        if light && (values(&cfg["ignored"]).any(|v| v == &k) || feature.is_match(&k))
+            || checks.get(&k).is_some_and(|prev| stamp(prev) > stamp(c))
+        {
             continue;
         }
         checks.insert(k, c);
@@ -453,7 +476,8 @@ fn pull(cfg: &Value, p: &Value, base: &str, id: &str, t: Time, out: &mut Finding
     let mut action = false;
     let mut done = head;
     let mut start = None;
-    for c in checks.into_values() {
+    let mut failures = vec![];
+    for (name, c) in checks {
         if let Some(d) = time(&c["startedAt"]) {
             start = Some(start.map_or(d, |v: Time| v.min(d)))
         }
@@ -467,7 +491,10 @@ fn pull(cfg: &Value, p: &Value, base: &str, id: &str, t: Time, out: &mut Finding
             continue;
         }
         match c["conclusion"].as_str().unwrap_or_else(|| s(&c["state"])) {
-            "FAILURE" | "ERROR" | "TIMED_OUT" | "CANCELLED" | "STARTUP_FAILURE" => failed = true,
+            "FAILURE" | "ERROR" | "TIMED_OUT" | "CANCELLED" | "STARTUP_FAILURE" => {
+                failed = true;
+                failures.push(name)
+            }
             "PENDING" | "EXPECTED" => pending = true,
             "ACTION_REQUIRED" => action = true,
             _ => (),
@@ -475,9 +502,13 @@ fn pull(cfg: &Value, p: &Value, base: &str, id: &str, t: Time, out: &mut Finding
     }
     head = head.max(start.unwrap_or(head));
     let mut ready = None;
+    let mut label_activity = None;
     for ev in events {
         if let Some(at) = time(&ev["createdAt"]) {
             match s(&ev["__typename"]) {
+                "LabeledEvent" | "UnlabeledEvent" if !bot(cfg, &ev["actor"]) => {
+                    label_activity = label_activity.max(Some(at))
+                }
                 "HeadRefForcePushedEvent" | "ReopenedEvent" => head = head.max(at),
                 "ReadyForReviewEvent" => ready = ready.max(Some(at)),
                 _ => (),
@@ -502,13 +533,19 @@ fn pull(cfg: &Value, p: &Value, base: &str, id: &str, t: Time, out: &mut Finding
     }
     let mut review = None;
     let mut verified = None;
-    for r in nodes(&p["reviews"]).filter(|v| {
-        v["author"]["login"] == cfg["reviewer"]
-            && v["commit"]["oid"] == p["headRefOid"]
-            && v["submittedAt"].is_string()
-    }) {
+    let mut on_head = nodes(&p["reviews"])
+        .filter(|v| {
+            v["author"]["login"] == cfg["reviewer"]
+                && v["commit"]["oid"] == p["headRefOid"]
+                && v["submittedAt"].is_string()
+        })
+        .collect::<Vec<_>>();
+    on_head.sort_by_key(|r| time(&r["submittedAt"]));
+    for r in on_head {
         let msg = s(&r["body"]).chars().take(300).collect::<String>();
-        if signature(cfg, &msg) == cfg["verify"].as_str()
+        if msg.contains(&format!("（{}）", field(cfg, "review")?)) {
+            review = Some(r)
+        } else if msg.contains(&format!("（{}）", field(cfg, "verify")?))
             || msg.contains("Test Evidence")
             || msg.contains("実機検証")
         {
@@ -538,6 +575,17 @@ fn pull(cfg: &Value, p: &Value, base: &str, id: &str, t: Time, out: &mut Finding
                     .any(|w| l.contains(w))
         })
     });
+    let provisional = format!("{reviewer} 仮承認のあと検証待ち");
+    let changes_reason = if verified.is_some_and(|v| v["state"] == "CHANGES_REQUESTED") {
+        format!("{} FAIL", field(cfg, "verify")?)
+    } else {
+        format!("{reviewer} の指摘")
+    };
+    let conditional = format!("{reviewer} の条件つき COMMENTED（作者の修正待ち）");
+    let ci_red = format!(
+        "CI 赤（{}）",
+        failures.into_iter().take(3).collect::<Vec<_>>().join("・")
+    );
     let (owner, reason) = if !own {
         if draft
             || pending
@@ -549,27 +597,41 @@ fn pull(cfg: &Value, p: &Value, base: &str, id: &str, t: Time, out: &mut Finding
         {
             return Ok(());
         }
-        (reviewer, "レビュー待ち")
+        (
+            reviewer,
+            if ci_only {
+                "条件つき COMMENTED のあと CI 緑"
+            } else {
+                "人の PR・CI 緑・レビュー無し"
+            },
+        )
     } else if action {
-        (lead, "CI 要操作")
+        (lead, "CI が action_required")
     } else if p["mergeable"] == "CONFLICTING" {
-        (lead, "競合")
+        (lead, "コンフリクト（main の取り込み）")
+    } else if failed {
+        (author, ci_red.as_str())
     } else if pending {
         return Ok(());
-    } else if failed {
-        (author, "CI 失敗")
     } else if changes {
-        (author, "修正待ち")
+        (author, changes_reason.as_str())
     } else if !approved {
-        if comment.is_some_and(|v| v.contains("仮承認")) {
-            (field(cfg, "verify")?, "検証待ち")
+        if comment.is_some_and(|v| v.chars().take(200).collect::<String>().contains("仮承認")) {
+            (field(cfg, "verify")?, provisional.as_str())
         } else if comment.is_some() && !ci_only {
-            (author, "条件つきレビュー")
+            (author, conditional.as_str())
         } else {
-            (reviewer, "レビュー待ち")
+            (
+                reviewer,
+                if ci_only {
+                    "条件つき COMMENTED のあと CI 緑"
+                } else {
+                    "CI 緑・レビュー無し"
+                },
+            )
         }
     } else if draft && p["baseRefName"] == base {
-        (lead, "下書き解除待ち")
+        (lead, "レビューと検証がそろった draft（ready の判断）")
     } else if !draft
         && nodes(&p["reviews"])
             .rev()
@@ -584,24 +646,45 @@ fn pull(cfg: &Value, p: &Value, base: &str, id: &str, t: Time, out: &mut Finding
     } else {
         return Ok(());
     };
-    let mut since = done.max(head);
+    let mut since = if p["mergeable"] == "CONFLICTING" && !action {
+        head
+    } else {
+        done.max(head)
+    };
+    if own && !failed && !action && p["mergeable"] != "CONFLICTING" {
+        let latest = if changes {
+            verified
+                .filter(|v| v["state"] == "CHANGES_REQUESTED")
+                .or(review)
+        } else if approved {
+            verified.filter(|v| v["state"] == "APPROVED").or(review)
+        } else {
+            review
+        };
+        if let Some(at) = latest.and_then(|v| time(&v["submittedAt"])) {
+            since = if ci_only { since.max(at) } else { at };
+        }
+    }
     let stop = Regex::new("止めます|止めて|止める|保留|待って|マージしない|hold")?;
+    let origin = since;
     for (at, v) in comments {
-        if at < head {
+        if at <= origin {
             continue;
         }
         let body = s(&v["body"]);
         if agent(cfg, &v["author"]) && body.contains(&format!("@{}", field(cfg, "owner")?))
-            || !agent(cfg, &v["author"]) && stop.is_match(body)
+            || v["author"]["login"] == cfg["owner"]
+                && stop.is_match(&body.chars().take(400).collect::<String>())
         {
             return Ok(());
         }
         since = since.max(at)
     }
+    since = since.max(label_activity.unwrap_or(since));
     let sha = field(p, "headRefOid")?.chars().take(8).collect::<String>();
     out.stalled(
         cfg,
-        format!("pr:{id}:{owner}:{sha}:{reason}"),
+        pr_key(id, owner, &sha, reason),
         owner,
         id,
         reason,
@@ -715,13 +798,17 @@ pub fn run(args: &[String], cfg: &Value) -> Result<()> {
         let prev = &state["items"][&key];
         let first = time(&prev["first"]).unwrap_or(t);
         let elapsed = hours(cfg, first, t);
-        let stage = if elapsed >= 20. {
-            3
-        } else if elapsed >= 10. {
-            2
-        } else {
-            1
-        };
+        let stage = prev["stage"]
+            .as_u64()
+            .unwrap_or(1)
+            .clamp(1, 3)
+            .max(if elapsed >= 20. {
+                3
+            } else if elapsed >= 10. {
+                2
+            } else {
+                1
+            });
         let target = match stage {
             1 => "本人",
             2 => field(cfg, "lead")?,
@@ -773,4 +860,12 @@ fn weekend_and_overnight() {
         4.
     );
     assert_eq!(interval(&c, t("2026-01-13T02:00:00+09:00"), 30), 60);
+}
+
+#[test]
+fn legacy_reason_prefix_counts_characters() {
+    assert_eq!(
+        pr_key("p", "a", "123", "12345678901緑続き"),
+        "pr:p:a:123:12345678901緑"
+    );
 }

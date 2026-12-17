@@ -148,7 +148,14 @@ fn resolve(dir: &Path, id: &str) -> Result<Option<Route>> {
         tool: tool.into(),
         github_read: matches!(
             tool,
-            "comments" | "reviews" | "promises" | "releases" | "events"
+            "comments"
+                | "reviews"
+                | "promises"
+                | "releases"
+                | "events"
+                | "handoff"
+                | "inbox"
+                | "apply-watch"
         ) || (tool == "flow" && v["args"][0] != "slots"),
         apply,
         refs,
