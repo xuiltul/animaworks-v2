@@ -248,6 +248,15 @@ fn month_message(dir: &Path, month: &str) -> Result<String> {
             .context("report counts")?;
         counts.push(value)
     }
+    // The report adds a reminder which is not part of the monthly finding totals.
+    let reminders = text
+        .lines()
+        .filter(|line| *line == "- **前月の監査**: 前月の監査が未承認")
+        .count();
+    ensure!(reminders <= 1, "duplicate approval reminder");
+    counts[1] = counts[1]
+        .checked_sub(reminders)
+        .context("invalid reminder count")?;
     let urgent = text
         .split_once("### 要対応")
         .and_then(|v| v.1.split_once("### 要確認"))
@@ -265,14 +274,23 @@ fn month_message(dir: &Path, month: &str) -> Result<String> {
             counts[0], counts[1], counts[2]
         ),
     ];
+    lines.push(if urgent.is_empty() {
+        "要対応: なし".into()
+    } else {
+        "要対応:".into()
+    });
     for (i, (source, message)) in urgent.iter().take(5).enumerate() {
         lines.push(format!(
             "{}. [{source}] {}",
             i + 1,
-            message.chars().take(120).collect::<String>()
+            if message.chars().count() > 120 {
+                format!("{}...", message.chars().take(117).collect::<String>())
+            } else {
+                message.to_string()
+            }
         ))
     }
-    lines.push(format!("レポート {}", p.display()));
+    lines.push(format!("レポート: {}", p.display()));
     Ok(lines.join("\n"))
 }
 pub fn monthly(args: &[String], cfg: &Value) -> Result<()> {
@@ -300,5 +318,12 @@ fn newest_report_version() -> Result<()> {
         )?
     }
     assert!(month_message(tmp.path(), "2026-01")?.contains("detail 10"));
+    let latest = tmp.path().join("202601_月次セキュリティ監査_v10.md");
+    let text = fs::read_to_string(&latest)?.replace("| 要確認 | 0 |", "| 要確認 | 1 |");
+    fs::write(
+        &latest,
+        format!("{text}- **前月の監査**: 前月の監査が未承認\n"),
+    )?;
+    assert!(month_message(tmp.path(), "2026-01")?.contains("要確認 0"));
     Ok(())
 }
