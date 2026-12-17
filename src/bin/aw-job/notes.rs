@@ -154,31 +154,48 @@ struct Api {
     access: String,
 }
 impl Api {
-    async fn get(&self, url: reqwest::Url) -> Result<Value> {
-        remote::fetch(self.client.get(url).bearer_auth(&self.access)).await
+    // Retry only the same GET with the already-issued bearer, never token rotation.
+    async fn read(&self, url: &reqwest::Url) -> Result<reqwest::Response> {
+        for delay in [0, 500, 2000] {
+            if delay > 0 {
+                tokio::time::sleep(std::time::Duration::from_millis(delay)).await
+            }
+            let reply = self
+                .client
+                .get(url.clone())
+                .bearer_auth(&self.access)
+                .send()
+                .await;
+            match reply {
+                Ok(r) if delay == 2000 || !matches!(r.status().as_u16(), 502..=504) => {
+                    return Ok(r);
+                }
+                Err(e) if !(e.is_connect() || e.is_timeout()) => {
+                    anyhow::bail!("note connection failed")
+                }
+                _ => (),
+            }
+        }
+        anyhow::bail!("note connection failed")
     }
-    // Retry only a rejected transcript expansion. Never retry auth, rate or
-    // transport failures, and never persist provider messages or identifiers.
+    async fn get(&self, url: reqwest::Url) -> Result<Value> {
+        let r = self.read(&url).await?;
+        ensure!(
+            r.status().is_success(),
+            "provider HTTP {}",
+            r.status().as_u16()
+        );
+        Ok(serde_json::from_slice(&remote::body(r).await?)?)
+    }
+    // Only a rejected transcript expansion is retried without the query.
     async fn content(&self, mut url: reqwest::Url) -> Result<(Value, Option<i64>)> {
-        let resp = self
-            .client
-            .get(url.clone())
-            .bearer_auth(&self.access)
-            .send()
-            .await
-            .map_err(|_| anyhow::anyhow!("note connection failed"))?;
+        let resp = self.read(&url).await?;
         let status = resp.status().as_u16();
         if status == 400 {
             let body = remote::body(resp).await?;
             let code = provider_code(&body);
             url.set_query(None);
-            let plain = self
-                .client
-                .get(url)
-                .bearer_auth(&self.access)
-                .send()
-                .await
-                .map_err(|_| anyhow::anyhow!("note connection failed"))?;
+            let plain = self.read(&url).await?;
             let other = plain.status().as_u16();
             let raw = remote::body(plain).await?;
             if matches!(other, 400 | 404) {
@@ -375,13 +392,7 @@ impl Api {
             .push(field(file, "file_id")?)
             .push("content");
         url.query_pairs_mut().append_pair("format", "markdown");
-        let response = self
-            .client
-            .get(url)
-            .bearer_auth(&self.access)
-            .send()
-            .await
-            .map_err(|_| anyhow::anyhow!("canvas read failed"))?;
+        let response = self.read(&url).await?;
         let status = response.status().as_u16();
         let raw = remote::body(response).await?;
         let (mut doc, mut meta) = canvas_result(status, &raw, file);
@@ -393,12 +404,7 @@ impl Api {
                 .path_segments_mut()
                 .unwrap()
                 .push(field(file, "file_id")?);
-            let response = self
-                .client
-                .get(details)
-                .bearer_auth(&self.access)
-                .send()
-                .await;
+            let response = self.read(&details).await;
             if let Ok(r) = response {
                 meta["metadata_http"] = json!(r.status().as_u16());
                 if r.status().as_u16() == 200 {
@@ -835,4 +841,55 @@ fn verified_canvas_alias_requires_independent_file_identity() {
     }
     detail["file_link"] = json!("https://notzoom.us/doc/alias");
     assert!(verified_metadata(raw, &file, &detail, &mut json!({})).is_null());
+}
+#[tokio::test]
+async fn retry_the_same_listing_page_only_for_gateway_errors() -> Result<()> {
+    use axum::{
+        Json, Router,
+        http::{HeaderMap, StatusCode, Uri},
+        routing::get,
+    };
+    use std::sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    };
+    let count = Arc::new(AtomicUsize::new(0));
+    let calls = count.clone();
+    let app = Router::new().route(
+        "/children",
+        get(move |uri: Uri, h: HeaderMap| async move {
+            assert_eq!(h["authorization"], "Bearer fixture");
+            assert_eq!(uri.query(), Some("next_page_token=example"));
+            let status = match calls.fetch_add(1, Ordering::SeqCst) {
+                0 => StatusCode::GATEWAY_TIMEOUT,
+                1 => StatusCode::OK,
+                2 => StatusCode::TOO_MANY_REQUESTS,
+                _ => StatusCode::UNAUTHORIZED,
+            };
+            (status, Json(json!({"files":[]})))
+        }),
+    );
+    let sock = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+    let url = reqwest::Url::parse(&format!(
+        "http://{}/children?next_page_token=example",
+        sock.local_addr()?
+    ))?;
+    let task = tokio::spawn(async move { axum::serve(sock, app).await.unwrap() });
+    let api = Api {
+        client: remote::client()?,
+        access: "fixture".into(),
+    };
+    assert_eq!(api.get(url.clone()).await?["files"], json!([]));
+    assert_eq!(count.load(Ordering::SeqCst), 2);
+    assert!(
+        api.get(url.clone())
+            .await
+            .unwrap_err()
+            .to_string()
+            .contains("429")
+    );
+    assert!(api.get(url).await.unwrap_err().to_string().contains("401"));
+    assert_eq!(count.load(Ordering::SeqCst), 4);
+    task.abort();
+    Ok(())
 }
