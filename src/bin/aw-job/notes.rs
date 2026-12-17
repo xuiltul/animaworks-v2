@@ -130,6 +130,20 @@ fn index(base: &Path, map: &mut BTreeMap<String, PathBuf>, depth: u8) -> Result<
     }
     Ok(())
 }
+fn provider_code(body: &[u8]) -> i64 {
+    serde_json::from_slice::<Value>(body)
+        .ok()
+        .and_then(|v| v["code"].as_i64())
+        .unwrap_or(-1)
+}
+fn has_body(v: &Value) -> bool {
+    ["manual_note_content", "generated_note_content"]
+        .iter()
+        .any(|k| !val(v, k).trim().is_empty())
+        || v["transcript"]["items"]
+            .as_array()
+            .is_some_and(|rows| rows.iter().any(|r| !val(r, "text").trim().is_empty()))
+}
 struct Api {
     client: reqwest::Client,
     access: String,
@@ -137,6 +151,45 @@ struct Api {
 impl Api {
     async fn get(&self, url: reqwest::Url) -> Result<Value> {
         remote::fetch(self.client.get(url).bearer_auth(&self.access)).await
+    }
+    // Retry only a rejected transcript expansion. Never retry auth, rate or
+    // transport failures, and never persist provider messages or identifiers.
+    async fn content(&self, mut url: reqwest::Url) -> Result<(Value, Option<i64>)> {
+        let resp = self
+            .client
+            .get(url.clone())
+            .bearer_auth(&self.access)
+            .send()
+            .await
+            .map_err(|_| anyhow::anyhow!("note connection failed"))?;
+        let status = resp.status().as_u16();
+        if status == 400 {
+            let body = remote::body(resp).await?;
+            let code = provider_code(&body);
+            url.set_query(None);
+            let plain = self
+                .client
+                .get(url)
+                .bearer_auth(&self.access)
+                .send()
+                .await
+                .map_err(|_| anyhow::anyhow!("note connection failed"))?;
+            let other = plain.status().as_u16();
+            let raw = remote::body(plain).await?;
+            if matches!(other, 400 | 404) {
+                return Ok((Value::Null, Some(code)));
+            }
+            ensure!(other == 200, "provider HTTP {other}");
+            return Ok((serde_json::from_slice(&raw)?, Some(code)));
+        }
+        if status == 404 {
+            return Ok((Value::Null, None));
+        }
+        ensure!(status == 200, "provider HTTP {status}");
+        let raw = remote::body(resp).await?;
+        let v: Value = serde_json::from_slice(&raw)?;
+        ensure!(v.is_object(), "invalid content");
+        Ok((v, None))
     }
     async fn files(&self) -> Result<Vec<Value>> {
         let mut data = vec![];
@@ -218,7 +271,8 @@ async fn sync(c: &Value, apply: bool, renew: bool) -> Result<()> {
         if previous["skip"] == true {
             continue;
         }
-        if previous["mtime"] == modified
+        if previous["error"].is_null()
+            && previous["mtime"] == modified
             && previous["sig"].is_array()
             && (current.is_some() || previous["path"].is_null())
             && t - created > chrono::Duration::days(3)
@@ -228,46 +282,45 @@ async fn sync(c: &Value, apply: bool, renew: bool) -> Result<()> {
         let mut url = reqwest::Url::parse("https://api.zoom.us/v2/my_notes/notes")?;
         url.path_segments_mut().unwrap().push(id).push("content");
         url.query_pairs_mut().append_pair("include", "transcript");
-        let content = match api.get(url).await {
-            Ok(v) => v,
-            Err(e)
-                if matches!(
-                    e.to_string().as_str(),
-                    "provider HTTP 400" | "provider HTTP 404"
-                ) =>
-            {
-                deferred += 1;
-                // Do not turn a provider failure into a permanent skip.
-                if apply && previous["error"] != e.to_string() {
-                    let mut item = if previous.is_object() {
-                        previous.clone()
-                    } else {
-                        json!({})
-                    };
-                    item["error"] = json!(e.to_string());
-                    ledger[id] = item;
-                    atomic(&state, &serde_json::to_vec(&ledger)?)?;
-                }
+        let (content, code) = api.content(url).await.context("note content")?;
+        if !has_body(&content) {
+            if !content.is_null() && code.is_none() && previous["error"].is_null() {
+                ensure!(content.get("note_name").is_some(), "missing note");
                 continue;
             }
-            Err(e) => return Err(e.context("note content")),
-        };
-
-        ensure!(
-            content.is_object()
-                && [
-                    "note_name",
-                    "transcript",
-                    "generated_note_content",
-                    "manual_note_content"
-                ]
-                .iter()
-                .any(|k| content.get(k).is_some()),
-            "missing note"
-        );
+            deferred += 1;
+            let kind = match val(file, "file_type") {
+                k @ ("doc" | "note" | "my_notes" | "my_note" | "document" | "sheet"
+                | "data_table" | "whiteboard" | "canvas") => k,
+                _ => "other",
+            };
+            let reason = if code.is_some() {
+                "provider HTTP 400"
+            } else if content.is_null() {
+                "provider HTTP 404"
+            } else {
+                "empty note"
+            };
+            let mut item = if previous.is_object() {
+                previous.clone()
+            } else {
+                json!({})
+            };
+            item["error"] = json!(reason);
+            item["provider_code"] = json!(code);
+            item["kind"] = json!(kind);
+            item["plain_empty"] = json!(!content.is_null());
+            if apply && &item != previous {
+                ledger[id] = item;
+                atomic(&state, &serde_json::to_vec(&ledger)?)?;
+            }
+            continue;
+        }
         received += 1;
         let sig = signature(&content);
-        if sig[1] == 0 && sig[2] == 0 && sig[3] == 0 {
+        // An unexpanded response must never replace an existing transcript.
+        if code.is_some() && current.is_some() {
+            deferred += 1;
             continue;
         }
         let doc = render(file, &content, id, t)?;
@@ -276,6 +329,7 @@ async fn sync(c: &Value, apply: bool, renew: bool) -> Result<()> {
             <sha2::Sha256 as sha2::Digest>::digest(content.to_string())
         );
         if previous["mtime"] == modified
+            && previous["error"].is_null()
             && current.is_some()
             && (previous["hash"] == fingerprint
                 || previous["hash"].is_null() && previous["sig"] == sig)
@@ -313,12 +367,13 @@ async fn sync(c: &Value, apply: bool, renew: bool) -> Result<()> {
                 )
             }
             atomic(&dest, doc.as_bytes())?;
+            ensure!(fs::read(&dest)? == doc.as_bytes(), "saved note mismatch");
             if let Some(old) = current
                 && old != &dest
             {
                 fs::remove_file(old)?
             }
-            ledger[id] = json!({"mtime":modified,"sig":sig,"path":dest,"created":file["created_time"],"hash":fingerprint,"saved_hash":format!("{:x}",<sha2::Sha256 as sha2::Digest>::digest(&doc))});
+            ledger[id] = json!({"mtime":modified,"sig":sig,"path":dest,"created":file["created_time"],"hash":fingerprint,"transcript_fallback":code,"saved_hash":format!("{:x}",<sha2::Sha256 as sha2::Digest>::digest(&doc))});
             atomic(&state, &serde_json::to_vec(&ledger)?)?;
         }
         changed += 1;
@@ -333,7 +388,7 @@ async fn sync(c: &Value, apply: bool, renew: bool) -> Result<()> {
     println!(
         "Canvas 上のファイル {} 件を検出\n新規/更新 {changed} 件 / 変更なし {} 件",
         files.len(),
-        files.len() - changed
+        files.len() - changed - deferred
     );
     Ok(())
 }
@@ -360,5 +415,64 @@ fn notes_format() -> Result<()> {
     let text = render(&f, &v, "sample", now(&json!({}))?)?;
     assert!(text.contains("date: 2025-01-02") && text.contains("**a**: xy\n\n**b**: z"));
     assert_eq!(label(val(&v, "note_name"))?, "1234");
+    Ok(())
+}
+#[test]
+fn note_metadata_is_not_content() {
+    assert!(!has_body(
+        &json!({"note_name":"a","transcript":{"items":[{"text":" "}]}})
+    ));
+    assert!(has_body(&json!({"manual_note_content":"x"})));
+    assert!(has_body(&json!({"transcript":{"items":[{"text":"y"}]}})));
+    assert_eq!(
+        provider_code(br#"{"code":123,"message":"not logged"}"#),
+        123
+    );
+    assert_eq!(provider_code(b"bad"), -1);
+}
+
+#[tokio::test]
+async fn retry_only_rejected_expansion() -> Result<()> {
+    use axum::{
+        Json, Router,
+        http::{StatusCode, Uri},
+        routing::get,
+    };
+    let app = Router::new()
+        .route(
+            "/content",
+            get(|uri: Uri| async move {
+                if uri.query() == Some("include=transcript") {
+                    return (StatusCode::BAD_REQUEST, Json(json!({"code":777})));
+                }
+                assert!(uri.query().is_none());
+                (
+                    StatusCode::OK,
+                    Json(json!({"generated_note_content":"body"})),
+                )
+            }),
+        )
+        .route("/private", get(|| async { StatusCode::FORBIDDEN }))
+        .route(
+            "/missing",
+            get(|| async { (StatusCode::BAD_REQUEST, Json(json!({"code":123}))) }),
+        );
+    let sock = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+    let addr = sock.local_addr()?;
+    let task = tokio::spawn(async move { axum::serve(sock, app).await.unwrap() });
+    let api = Api {
+        client: remote::client()?,
+        access: "fixture".into(),
+    };
+    let url = |p: &str| reqwest::Url::parse(&format!("http://{addr}/{p}?include=transcript"));
+    let (doc, code) = api.content(url("content")?).await?;
+    assert!(has_body(&doc));
+    assert_eq!(code, Some(777));
+    assert_eq!(
+        api.content(url("missing")?).await?,
+        (Value::Null, Some(123))
+    );
+    assert!(api.content(url("private")?).await.is_err());
+    task.abort();
     Ok(())
 }

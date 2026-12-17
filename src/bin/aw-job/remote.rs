@@ -31,7 +31,7 @@ pub(super) async fn fetch(req: reqwest::RequestBuilder) -> Result<Value> {
     Ok(serde_json::from_slice(&bytes(req).await?)?)
 }
 pub(super) async fn bytes(req: reqwest::RequestBuilder) -> Result<Vec<u8>> {
-    let mut response = req
+    let response = req
         .send()
         .await
         .map_err(|_| anyhow::anyhow!("connection failed"))?;
@@ -40,6 +40,9 @@ pub(super) async fn bytes(req: reqwest::RequestBuilder) -> Result<Vec<u8>> {
         "provider HTTP {}",
         response.status().as_u16()
     );
+    body(response).await
+}
+pub(super) async fn body(mut response: reqwest::Response) -> Result<Vec<u8>> {
     let mut body = vec![];
     while let Some(chunk) = response
         .chunk()
