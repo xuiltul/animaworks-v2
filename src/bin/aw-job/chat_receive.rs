@@ -4,6 +4,47 @@ use regex::Regex;
 use rusqlite::{Connection, OpenFlags, params};
 use std::collections::BTreeSet;
 
+fn exclusive(file: &Path) -> Result<fs::File> {
+    let f = fs::OpenOptions::new()
+        .create(true)
+        .mode(0o600)
+        .append(true)
+        .custom_flags(libc::O_NOFOLLOW)
+        .open(file)?;
+    ensure!(f.metadata()?.is_file(), "lock file");
+    f.try_lock()?;
+    Ok(f)
+}
+
+// Only work sharing the same account and cache waits for its writer.
+// A failed sync never publishes freshness or advances a reader.
+async fn cache_lock(dir: &Path, account: &str) -> Result<(fs::File, PathBuf)> {
+    ensure!(
+        !account.is_empty() && account.bytes().all(|b| b.is_ascii_digit()),
+        "account"
+    );
+    let path = dir.join(format!(".aw-chat-{account}.lock"));
+    let f = fs::OpenOptions::new()
+        .create(true)
+        .mode(0o600)
+        .append(true)
+        .custom_flags(libc::O_NOFOLLOW)
+        .open(path)?;
+    ensure!(f.metadata()?.is_file(), "lock file");
+    tokio::time::timeout(std::time::Duration::from_secs(80), async {
+        loop {
+            match f.try_lock() {
+                Ok(()) => return Ok::<_, std::io::Error>(()),
+                Err(std::fs::TryLockError::WouldBlock) => {
+                    tokio::time::sleep(std::time::Duration::from_millis(100)).await
+                }
+                Err(std::fs::TryLockError::Error(e)) => return Err(e),
+            }
+        }
+    })
+    .await??;
+    Ok((f, dir.join(format!(".aw-chat-{account}.synced"))))
+}
 async fn sync(db: &mut Connection, account: &str, token: &str) -> Result<()> {
     let key = std::env::var(token)?;
     let http = remote::client()?;
@@ -13,7 +54,22 @@ async fn sync(db: &mut Connection, account: &str, token: &str) -> Result<()> {
     };
     let me = remote::fetch(request("me")).await?;
     ensure!(remote::id(&me["account_id"])? == account, "wrong account");
+    let db_file = Path::new(db.path().context("cache path")?).to_owned();
+    let (_writer, stamp) = cache_lock(db_file.parent().context("directory")?, account).await?;
+    if stamp.try_exists()? {
+        ensure!(!stamp.is_symlink(), "invalid stamp");
+        if stamp
+            .metadata()?
+            .modified()?
+            .elapsed()
+            .is_ok_and(|d| d.as_secs() < 45)
+            && fs::read_to_string(&stamp)? == db_file.to_string_lossy()
+        {
+            return Ok(());
+        }
+    }
     let mut value = remote::fetch(request("rooms")).await?;
+
     let rooms = value.as_array_mut().context("rooms")?;
     rooms.sort_by_key(|r| std::cmp::Reverse(r["last_update_time"].as_i64().unwrap_or_default()));
     let mut items = vec![];
@@ -37,7 +93,7 @@ async fn sync(db: &mut Connection, account: &str, token: &str) -> Result<()> {
             [room],
         )?;
     }
-    Ok(())
+    atomic(&stamp, db_file.as_os_str().as_encoded_bytes())
 }
 fn select(db: &Connection, c: &Value, unanswered: bool, last: i64) -> Result<(i64, Vec<Value>)> {
     let target = remote::id(&c["account"])?;
@@ -177,8 +233,11 @@ pub fn run(args: &[String], c: &Value) -> Result<()> {
     ensure!(file.is_file() && !file.is_symlink(), "cache");
     let output = path(c, if unanswered { "tagged" } else { "cursor" })?;
     ensure!(!output.is_symlink(), "state");
-    let lock = fs::File::open(output.parent().context("directory")?)?;
-    lock.try_lock()?;
+    let _lock = if apply {
+        Some(exclusive(&output.with_extension("aw-lock"))?)
+    } else {
+        None
+    };
     let mut db = Connection::open_with_flags(
         &file,
         if apply {
@@ -302,8 +361,11 @@ fn collect_streams(
     let state = path(c, "checkpoint")?;
     ensure!(!state.is_symlink(), "checkpoint");
     let folder = state.parent().context("state directory")?;
-    let lock = fs::File::open(folder)?;
-    lock.try_lock()?;
+    let _lock = if apply {
+        Some(exclusive(&state.with_extension("aw-lock"))?)
+    } else {
+        None
+    };
     let streams = c["streams"].as_array().context("streams")?;
     ensure!(streams.len() == 4, "four streams");
     let mut initial = [0i64; 4];
@@ -453,5 +515,26 @@ fn combined_failure_and_retry() -> Result<()> {
     assert!(String::from_utf8(second)?.ends_with("combined alerts: 0\n"));
     fs::write(root.join("1"), "1")?;
     assert!(collect_streams(&c, true, &mut vec![], |_, _, _| Ok(())).is_err());
+    Ok(())
+}
+
+#[tokio::test]
+async fn shared_cache_lock_is_account_scoped() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let (a, stamp) = cache_lock(dir.path(), "1").await?;
+    let (_other, b) = cache_lock(dir.path(), "2").await?;
+    assert_ne!(stamp, b);
+    assert!(!stamp.exists());
+    assert!(
+        tokio::time::timeout(
+            std::time::Duration::from_millis(10),
+            cache_lock(dir.path(), "1")
+        )
+        .await
+        .is_err()
+    );
+    drop(a);
+    let _again = cache_lock(dir.path(), "1").await?;
+    assert!(cache_lock(dir.path(), "../a").await.is_err());
     Ok(())
 }
