@@ -11,6 +11,7 @@ use std::{
 mod amplitude;
 mod apply_watch;
 mod approvals;
+mod artifact;
 mod audit;
 mod backend;
 mod baseline;
@@ -128,6 +129,7 @@ fn now(cfg: &Value) -> Result<DateTime<FixedOffset>> {
 type Tool = fn(&[String], &Value) -> Result<()>;
 const TOOLS: &[(&str, Tool)] = &[
     ("baseline", baseline::run),
+    ("artifact-evidence", artifact::run),
     ("cron-evidence", evidence::run),
     ("containment", approvals::watch),
     ("delegates", approvals::delegates),

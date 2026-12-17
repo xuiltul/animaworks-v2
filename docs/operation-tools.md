@@ -59,7 +59,7 @@ GitHub は gh、クラウド監視は aws、ホストの観測は ssh、colima�
 |inbox|organization, author, recipient, team, decision, hints, ledger, output|未回答の問い合わせを台帳や既読状態と照合。本文を複製せず参照リンクを保存|
 |apply-watch|organization, project, assignee, title, errors, marker, public_key, key_path|申請の残り時間を確認。移行済みのリリースで公開鍵の一致を確認した場合に旧監視の終了を記録|
 |sim-idle|state, log, simlog, skip|最終利用、開発ツール、人の操作を確認。--apply がある場合のみ3時間以上未使用のシミュレーターを終了。強制終了はしない|
-|monthly|base_url, sheet, groups, titles|前月のCSVを集計。--apply がある場合のみ月次と日別の2タブをまとめて追加。片方だけあるときは停止。値は文字列として保存|
+|monthly|base_url, sheet, groups, titles|前月のCSVを集計。--apply がある場合のみ月次と日別の2タブをまとめて追加。片方だけあるときは停止。両方ある場合は全セルを元データと照合し、差異があれば上書きせず停止。値は文字列として保存|
 
 forum と monthly の読み取りにはそれぞれ AW_V2_FORUM_TOKEN と AW_V2_USAGE_TOKEN を使う。monthly の書き込みには AW_V2_SHEETS_TOKEN も必要。既定でも外部への読み取りが発生する。既存の認証ファイルは読み込まない。既存の報告文に含まれる氏名やコメント本文を省くため、担当者は必要に応じて元サービスを参照する。
 
@@ -127,3 +127,9 @@ zoom-notes の --renew --check は認証更新と読み取り試験を行う。�
 ### 定刻の実行記録を確認する
 
 cron-evidence は profile に対象のプロファイルディレクトリ、slot にタイムゾーン付きの予定日時、tool に対象の aw-job サブコマンドを指定する。対象日の activity_log を読み、予定から10分間に終了した該当コマンドの件数と終了コード0の件数を返す。業務は起動しない。1件のみ、かつ終了コード0の場合だけ検査が成功する。外部の受領と成果物は別途確認する。
+
+### 保存結果の照合
+
+`aw-job artifact-evidence CONFIG` は定刻実行後のファイルだけを読み取る。設定には `slot`（タイムゾーン付きの実行予定日時）、`tool`、`settings`（対象ツールの設定）を渡す。log-counts は対象分の集計が1件であること、inventory は当日版と最新版の一致、backend は集計時間帯・保存済みの3集計・状態・サマリー、crawl は収集日時と取得結果、securityhub は全プロファイルの更新日時と監視状態を調べる。後続実行で状態が変わる前に照合する。出力に業務本文は含めない。実行の重複や通知先での受領は別途確認する。
+
+`aw-job zoom-notes CONFIG --verify-saved` は対象文書のID、保存ファイル全体と本文のハッシュ、本文の長さを照合する。認証更新や外部通信は行わない。

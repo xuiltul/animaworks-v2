@@ -71,12 +71,30 @@ fn batch(tabs: &[String; 2], rows: &[Rows; 2], mut taken: Vec<u64>) -> Result<Va
     }
     Ok(json!({"requests":requests}))
 }
+fn existing_tabs(existing: &Value, tabs: &[String; 2]) -> Result<(Vec<u64>, bool)> {
+    let mut taken = vec![];
+    let mut seen = [false; 2];
+    for sh in existing["sheets"].as_array().context("sheets")? {
+        let p = &sh["properties"];
+        let id = p["sheetId"].as_u64().context("id")?;
+        ensure!(!taken.contains(&id), "duplicate sheet id");
+        taken.push(id);
+        let name = field(p, "title")?;
+        if let Some(i) = tabs.iter().position(|s| s == name) {
+            ensure!(!seen[i], "duplicate monthly tab");
+            seen[i] = true;
+        }
+    }
+    ensure!(seen[0] == seen[1], "partial report exists");
+    Ok((taken, seen[0]))
+}
 async fn export(cfg: &Value, month: &str, apply: bool) -> Result<String> {
     let id = github::valid(field(cfg, "sheet")?)?;
     let endpoint = format!("https://sheets.googleapis.com/v4/spreadsheets/{id}");
     let tabs = [format!("{month} 月次"), format!("{month} 日別")];
     let http = remote::client()?;
     let mut taken = vec![];
+    let mut exists = false;
     let token = if apply {
         google::token("AW_V2_SHEETS_TOKEN").await?
     } else {
@@ -89,18 +107,7 @@ async fn export(cfg: &Value, month: &str, apply: bool) -> Result<String> {
                 .bearer_auth(&token),
         )
         .await?;
-        let mut seen = 0;
-        for sh in existing["sheets"].as_array().context("sheets")? {
-            let p = &sh["properties"];
-            taken.push(p["sheetId"].as_u64().context("id")?);
-            if tabs.iter().any(|s| p["title"] == *s) {
-                seen += 1
-            }
-        }
-        if seen == 2 {
-            return Ok(format!("USAGE_SHEET_SKIP {month} already written"));
-        }
-        ensure!(seen == 0, "partial report exists")
+        (taken, exists) = existing_tabs(&existing, &tabs)?;
     }
     let base = field(cfg, "base_url")?.trim_end_matches('/');
     let url = reqwest::Url::parse(base)?;
@@ -128,8 +135,8 @@ async fn export(cfg: &Value, month: &str, apply: bool) -> Result<String> {
         rows[0].extend(a);
         rows[1].extend(b)
     }
-    let payload = batch(&tabs, &rows, taken)?;
-    if apply {
+    if apply && !exists {
+        let payload = batch(&tabs, &rows, taken)?;
         let receipt = fetch(
             http.post(format!("{endpoint}:batchUpdate"))
                 .bearer_auth(&token)
@@ -137,6 +144,8 @@ async fn export(cfg: &Value, month: &str, apply: bool) -> Result<String> {
         )
         .await?;
         validate_receipt(&payload, &receipt)?;
+    }
+    if apply {
         // Never retry a write when the provider response is ambiguous.
         let saved = fetch(
             http.get(format!("{endpoint}/values:batchGet"))
@@ -148,6 +157,13 @@ async fn export(cfg: &Value, month: &str, apply: bool) -> Result<String> {
         )
         .await?;
         verify_saved(&rows, &saved)?;
+        if exists {
+            return Ok(format!(
+                "USAGE_SHEET_SKIP {month} already written and verified monthly={} daily={}",
+                rows[0].len(),
+                rows[1].len()
+            ));
+        }
     }
     Ok(format!(
         "USAGE_SHEET_OK {}{month} monthly={} daily={}",
@@ -256,5 +272,26 @@ fn sheet_readback_requires_every_cell() -> Result<()> {
     verify_saved(&rows, &data)?;
     data["valueRanges"][0]["values"][0][0] = json!("other");
     assert!(verify_saved(&rows, &data).is_err());
+    Ok(())
+}
+#[test]
+fn both_distinct_tabs_are_required_for_readonly_reconciliation() -> Result<()> {
+    let tabs = ["Monthly".into(), "Daily".into()];
+    let mut data = json!({"sheets":[{"properties":{"title":"Archive","sheetId":0}}]});
+    assert!(!existing_tabs(&data, &tabs)?.1);
+    data["sheets"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"properties":{"title":"Monthly","sheetId":1}}));
+    assert!(existing_tabs(&data, &tabs).is_err());
+    data["sheets"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"properties":{"title":"Monthly","sheetId":2}}));
+    assert!(existing_tabs(&data, &tabs).is_err());
+    data["sheets"][2]["properties"]["title"] = json!("Daily");
+    assert!(existing_tabs(&data, &tabs)?.1);
+    data["sheets"][2]["properties"]["sheetId"] = json!(1);
+    assert!(existing_tabs(&data, &tabs).is_err());
     Ok(())
 }
