@@ -147,7 +147,7 @@ pub fn sheet(_: &[String], cfg: &Value) -> Result<()> {
             "values",
             field(cfg, "range")?,
         ]);
-        let key = std::env::var("AW_V2_SHEETS_TOKEN").context("Sheets authentication missing")?;
+        let key = block(google::token("AW_V2_SHEETS_TOKEN"))?;
         block(fetch(client()?.get(url).bearer_auth(key)))?
     };
     if data.is_object() && data.get("values").is_none() {

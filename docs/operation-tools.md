@@ -107,3 +107,9 @@ tidy は animas、devices、avds、tabs、trees、fd、log、owners を設定す
 - temperature はセンサーの欠測、通信途絶、しきい値超過を区別する。--dry-run は通知や履歴更新を行わない。--apply では送信先ごとに受領を記録し、過熱時には Chatwork の送信者も照合する。
 - settlement は --dry-run で保存済みの清算値と再計算した結果を照合する。通常時刻の --cron で公開データを取得して監視状態を更新する。発注機能は持たない。
 - chat-watch は同期済みの Chatwork キャッシュを読み取り専用で開く。databases に SQLite ファイルの絶対パス、rooms に対象ルーム、account に自分のアカウント、cursor に読み取り位置を指定する。mode が direct なら宛先と返信を、room なら自分と削除済みを除く全投稿を対象にする。room の初回は最新位置から開始する。--dry-run は件数と位置の変化のみを表示する。--apply は label と対象本文を標準出力へ書き出すため、出力先を保護し、既存の同期処理とカーソルの所有者を確認する。
+
+### Google の認証更新と通知経路の確認
+
+Gmail と Sheets では、既存のアクセストークン用変数の代わりにその名前の末尾へ _REFRESH を付けた変数と、AW_V2_GOOGLE_CLIENT_ID、AW_V2_GOOGLE_CLIENT_SECRET を opsa 経由で渡せる。両方式を併用した場合は処理を中断する。アクセストークンはメモリ上で使い、その都度 Google の固定エンドポイントへ更新を要求する。Gmail は各受信箱のアドレスを照合して最大4件を並列に処理する。アカウントキーは大文字変換後も一意にし、末尾の _REFRESH は使わない。
+
+temperature の --check-slack は Bot 認証と通知先の参加状態を照合する。本文送信や状態更新は行わない。過熱通知の一方で受領確認に失敗しても、もう一方は試行する。未確認の記録を自動削除せず、再送前に両方の受領状況を確認する。

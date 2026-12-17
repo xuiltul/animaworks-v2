@@ -23,6 +23,7 @@ mod events;
 mod flow;
 mod forum;
 mod github;
+mod google;
 mod guard;
 mod handoff;
 mod host;

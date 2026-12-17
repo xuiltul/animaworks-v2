@@ -78,7 +78,7 @@ async fn export(cfg: &Value, month: &str, apply: bool) -> Result<String> {
     let http = remote::client()?;
     let mut taken = vec![];
     let token = if apply {
-        std::env::var("AW_V2_SHEETS_TOKEN")?
+        google::token("AW_V2_SHEETS_TOKEN").await?
     } else {
         String::new()
     };

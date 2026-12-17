@@ -55,7 +55,9 @@ fn ignored(c: &Value, key: &str, text: &str) -> Result<bool> {
 fn key(account: &Value) -> Result<&str> {
     let k = field(account, "key")?;
     ensure!(
-        k.len() <= 64 && k.bytes().all(|v| v.is_ascii_alphanumeric() || v == b'_'),
+        k.len() <= 64
+            && !k.to_ascii_uppercase().ends_with("_REFRESH")
+            && k.bytes().all(|v| v.is_ascii_alphanumeric() || v == b'_'),
         "account key"
     );
     Ok(k)
@@ -68,10 +70,11 @@ impl Mail {
     async fn open(account: &Value) -> Result<Self> {
         let mail = Self {
             http: remote::client()?,
-            token: std::env::var(format!(
+            token: google::token(&format!(
                 "AW_V2_GMAIL_{}",
                 key(account)?.to_ascii_uppercase()
-            ))?,
+            ))
+            .await?,
         };
         let profile = mail.get("profile", &[]).await?;
         ensure!(
@@ -278,8 +281,25 @@ pub fn unread(args: &[String], c: &Value) -> Result<()> {
     let mut errors = 0;
     let accounts = c["accounts"].as_array().context("accounts")?;
     ensure!(!accounts.is_empty(), "no accounts");
+    let mut unique = BTreeSet::new();
     for account in accounts {
-        match remote::block(scan(c, account, apply)) {
+        ensure!(
+            unique.insert(key(account)?.to_ascii_uppercase()),
+            "duplicate account key"
+        );
+    }
+    // Poll independent mailboxes concurrently while preserving configured output order.
+    let results = remote::block(async {
+        use futures_util::StreamExt;
+        Ok(
+            futures_util::stream::iter(accounts.iter().map(|account| scan(c, account, apply)))
+                .buffered(4)
+                .collect::<Vec<_>>()
+                .await,
+        )
+    })?;
+    for result in results {
+        match result {
             Ok(messages) => out.extend(messages),
             Err(_) => errors += 1,
         }
@@ -397,7 +417,7 @@ async fn listings(c: &Value, apply: bool) -> Result<()> {
     };
     let mut ids = seen(&p)?;
     let mail = Mail::open(&c["account"]).await?;
-    let token = std::env::var("AW_V2_SHEETS_TOKEN")?;
+    let token = google::token("AW_V2_SHEETS_TOKEN").await?;
     let sheet = github::valid(field(c, "sheet")?)?;
     let endpoint = |key: &str, post: bool| -> Result<reqwest::Url> {
         let mut url = reqwest::Url::parse(&format!(

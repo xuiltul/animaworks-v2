@@ -95,6 +95,49 @@ fn evaluate(
     }
     Ok(batch)
 }
+async fn slack_ready(c: &Value) -> Result<()> {
+    let http = remote::client()?;
+    let token = std::env::var("AW_V2_SLACK_TOKEN")?;
+    let auth = remote::fetch(
+        http.post("https://slack.com/api/auth.test")
+            .bearer_auth(&token),
+    )
+    .await?;
+    ensure!(
+        auth["ok"] == true && auth["bot_id"].is_string(),
+        "slack identity"
+    );
+    let channel = field(c, "channel")?;
+    let info = remote::fetch(
+        http.get("https://slack.com/api/conversations.info")
+            .query(&[("channel", channel)])
+            .bearer_auth(&token),
+    )
+    .await?;
+    validate_channel(&info, channel)
+}
+
+fn validate_channel(info: &Value, id: &str) -> Result<()> {
+    let ch = &info["channel"];
+    ensure!(
+        info["ok"] == true
+            && ch["id"] == id
+            && ch["is_member"] == true
+            && ch["is_archived"] == false,
+        "slack destination unavailable"
+    );
+    Ok(())
+}
+
+#[test]
+fn verify_notification_target() {
+    let mut v = json!({"ok":true,"channel":{"id":"C","is_member":true,"is_archived":false}});
+    assert!(validate_channel(&v, "C").is_ok());
+    assert!(validate_channel(&v, "D").is_err());
+    v["channel"]["is_archived"] = json!(true);
+    assert!(validate_channel(&v, "C").is_err());
+}
+
 async fn notify(c: &Value, kind: &str, body: &str, channel: &str) -> Result<String> {
     let http = remote::client()?;
     if channel == "slack" {
@@ -126,7 +169,13 @@ async fn notify(c: &Value, kind: &str, body: &str, channel: &str) -> Result<Stri
     remote::id(&v["message_id"])
 }
 pub fn run(args: &[String], c: &Value) -> Result<()> {
+    if args == ["--check-slack"] {
+        remote::block(slack_ready(c))?;
+        println!("slack_bot=true active_channel=true member=true");
+        return Ok(());
+    }
     let apply = args == ["--apply"];
+
     ensure!(
         apply || args.is_empty() || args == ["--dry-run"],
         "unexpected arguments"
@@ -158,6 +207,7 @@ pub fn run(args: &[String], c: &Value) -> Result<()> {
     if !apply {
         return Ok(());
     }
+    let mut incomplete = false;
     for kind in ["overheat", "health"] {
         let set = if kind == "overheat" {
             &batch.hot
@@ -176,17 +226,28 @@ pub fn run(args: &[String], c: &Value) -> Result<()> {
         .replace('[', "［")
         .replace(']', "］")
         .replace('<', "＜");
+        let mut delivered = true;
         for channel in ["slack", "chatwork"] {
             if kind == "health" && channel == "chatwork" {
                 continue;
             }
             let slot = &mut state["delivery"][kind][channel];
-            ensure!(slot.is_null(), "unreconciled delivery");
+            if !slot.is_null() {
+                delivered = false;
+                continue;
+            }
             *slot = json!({"status":"uncertain","at":t.to_rfc3339()});
             atomic(&state_file, &serde_json::to_vec(&state)?)?;
-            let receipt = remote::block(notify(c, kind, &message, channel))?;
+            let Ok(receipt) = remote::block(notify(c, kind, &message, channel)) else {
+                delivered = false;
+                continue;
+            };
             state["delivery"][kind][channel] = json!({"status":"accepted","receipt":receipt});
             atomic(&state_file, &serde_json::to_vec(&state)?)?;
+        }
+        if !delivered {
+            incomplete = true;
+            continue;
         }
         for k in set.keys() {
             state[kind][k] = json!(t.to_rfc3339())
@@ -196,7 +257,9 @@ pub fn run(args: &[String], c: &Value) -> Result<()> {
         state["meta"]["last_notify_kind"] = json!(kind);
         atomic(&state_file, &serde_json::to_vec(&state)?)?;
     }
-    atomic(&state_file, &serde_json::to_vec(&state)?)
+    atomic(&state_file, &serde_json::to_vec(&state)?)?;
+    ensure!(!incomplete, "unreconciled delivery");
+    Ok(())
 }
 #[test]
 fn threshold_and_recovery() -> Result<()> {

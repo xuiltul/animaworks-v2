@@ -52,7 +52,12 @@ fn key_allowed(tool: &str, key: &str) -> bool {
         "BEEPER_ACCESS_TOKEN" => tool == "beeper",
         "AW_V2_ZOOM_ACCESS" => tool == "zoom-notes",
         "AW_V2_SLACK_TOKEN" => tool == "temperature",
-        "AW_V2_SHEETS_TOKEN" => matches!(tool, "sheet" | "mail-sheet" | "monthly"),
+        "AW_V2_GOOGLE_CLIENT_ID" | "AW_V2_GOOGLE_CLIENT_SECRET" => {
+            matches!(tool, "sheet" | "mail-sheet" | "monthly" | "gmail-watch")
+        }
+        "AW_V2_SHEETS_TOKEN" | "AW_V2_SHEETS_TOKEN_REFRESH" => {
+            matches!(tool, "sheet" | "mail-sheet" | "monthly")
+        }
         "AW_V2_CHATWORK_TOKEN" => {
             matches!(tool, "tracker" | "newer" | "gmail-watch" | "temperature")
         }
@@ -216,6 +221,10 @@ mod tests {
     fn reference_scope() {
         assert!(key_allowed("gmail-watch", "AW_V2_GMAIL_WORK"));
         assert!(!key_allowed("gmail-watch", "PATH"));
+        assert!(key_allowed("gmail-watch", "AW_V2_GOOGLE_CLIENT_SECRET"));
+        assert!(!key_allowed("gmail-watch", "AW_V2_SHEETS_TOKEN_REFRESH"));
+        assert!(!key_allowed("temperature", "AW_V2_GOOGLE_CLIENT_SECRET"));
+
         assert!(!key_allowed("ledger", "AW_V2_CHATWORK_TOKEN"));
         assert!(!key_allowed("gmail-watch", "AW_V2_GMAIL_x="));
     }
