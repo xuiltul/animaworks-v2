@@ -94,17 +94,22 @@ pub(super) async fn sync_recent(
         }
         tokio::time::sleep(std::time::Duration::from_millis(300)).await;
     }
+    let updated = remote::chat_timestamp();
     let tx = db.transaction()?;
     for r in rooms {
-        tx.execute("INSERT OR REPLACE INTO rooms(room_id,name,type,updated_at) VALUES(?,?,?,datetime('now'))",params![remote::id(&r["room_id"])?,field(r,"name")?,field(r,"type")?])?;
+        tx.execute(
+            "INSERT OR REPLACE INTO rooms(room_id,name,type,updated_at) VALUES(?,?,?,?)",
+            params![
+                remote::id(&r["room_id"])?,
+                field(r, "name")?,
+                field(r, "type")?,
+                updated
+            ],
+        )?;
     }
     tx.commit()?;
     for (room, rows) in items {
         remote::cache_messages(db, &room, &rows, "0")?;
-        db.execute(
-            "INSERT OR REPLACE INTO sync_state(room_id,last_synced) VALUES(?,datetime('now'))",
-            [room],
-        )?;
     }
     atomic(&stamp, db_file.as_os_str().as_encoded_bytes())
 }

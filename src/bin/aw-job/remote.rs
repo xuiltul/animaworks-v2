@@ -172,6 +172,11 @@ pub(super) fn id(value: &Value) -> Result<String> {
     );
     Ok(raw)
 }
+pub(super) fn chat_timestamp() -> String {
+    Utc::now()
+        .with_timezone(&jst())
+        .to_rfc3339_opts(chrono::SecondsFormat::Micros, false)
+}
 pub(super) fn cache_messages(
     db: &mut Connection,
     room: &str,
@@ -185,6 +190,12 @@ pub(super) fn cache_messages(
             .context("invalid time")?
             .with_timezone(&jst());
         tx.execute("INSERT OR REPLACE INTO messages(room_id,message_id,account_id,account_name,body,send_time,send_time_jst) VALUES (?,?,?,?,?,?,?)",params![room,id(&row["message_id"])?,id(&row["account"]["account_id"])?,row["account"]["name"].as_str().unwrap_or(""),row["body"].as_str().context("missing body")?,ts,date.format("%Y-%m-%d %H:%M:%S").to_string()])?;
+    }
+    if tx.table_exists(None, "sync_state")? {
+        tx.execute(
+            "INSERT OR REPLACE INTO sync_state(room_id,last_synced) VALUES(?,?)",
+            params![room, chat_timestamp()],
+        )?;
     }
     let total=tx.query_row("SELECT count(*) FROM messages WHERE room_id=? AND CAST(message_id AS INTEGER)>CAST(? AS INTEGER)",[room,last],|r|r.get(0))?;
     tx.commit()?;
@@ -384,8 +395,18 @@ mod tests {
         let mut c = Connection::open_in_memory()?;
         c.execute_batch("CREATE TABLE messages(room_id TEXT,message_id TEXT,account_id TEXT,account_name TEXT,body TEXT,send_time INTEGER,send_time_jst TEXT,PRIMARY KEY(room_id,message_id))")?;
         let row = json!({"message_id":"21","account":{"account_id":1},"send_time":1,"body":"test"});
+        c.execute_batch("CREATE TABLE sync_state(room_id TEXT PRIMARY KEY,last_synced TEXT)")?;
         assert!(cache_messages(&mut c, "1", &json!([row, {}]), "20").is_err());
+        assert_eq!(
+            c.query_row("SELECT count(*) FROM sync_state", [], |r| r
+                .get::<_, u64>(0))?,
+            0
+        );
         assert_eq!(cache_messages(&mut c, "1", &json!([]), "20")?, 0);
+        let stamp = c.query_row("SELECT last_synced FROM sync_state", [], |r| {
+            r.get::<_, String>(0)
+        })?;
+        assert_eq!(DateTime::parse_from_rfc3339(&stamp)?.offset(), &jst());
         assert_eq!(cache_messages(&mut c, "1", &json!([row, row]), "20")?, 1);
         Ok(())
     }

@@ -26,10 +26,6 @@ async fn sync(db: &mut Connection, selected: &BTreeSet<String>, account: &str) -
     }
     for (room, rows) in items {
         cache_messages(db, room, &rows, "0")?;
-        db.execute(
-            "INSERT OR REPLACE INTO sync_state(room_id,last_synced) VALUES(?,datetime('now'))",
-            [room],
-        )?;
     }
     Ok(())
 }
