@@ -14,7 +14,7 @@ use std::{
     process::Command,
 };
 
-fn private(path: &Path, max: u64) -> Result<Vec<u8>> {
+pub(crate) fn private(path: &Path, max: u64) -> Result<Vec<u8>> {
     let f = fs::OpenOptions::new()
         .read(true)
         .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)

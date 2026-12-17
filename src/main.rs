@@ -9,10 +9,12 @@ mod data;
 mod gateway;
 mod harness;
 mod heartbeat;
+mod internal;
 mod inventory;
 mod legacy;
 mod native;
 mod policy;
+mod preflight;
 mod queue;
 mod reconcile;
 mod report;
@@ -364,8 +366,15 @@ async fn perform(a: &App, e: &Event) -> Result<(String, usize)> {
     } else {
         e.message.clone()
     };
+    let kind = if e.kind == "board"
+        && serde_json::from_str::<Value>(&e.message)?["read_only_recheck"] == true
+    {
+        "recheck"
+    } else {
+        &e.kind
+    };
     let token = legacy::begin(a, e)?;
-    let result = harness::execute(p, &dir, &e.kind, &prompt, &context).await;
+    let result = harness::execute(p, &dir, kind, &prompt, &context).await;
     let accepted = legacy::finish(
         a,
         e,

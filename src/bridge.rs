@@ -81,6 +81,11 @@ pub fn main() -> Result<()> {
     let mut args = std::env::args().skip(2);
     let action = args.next().context("action")?;
     let root = fs::canonicalize(args.next().context("data directory")?)?;
+    if action == "preflight" {
+        let state = args.next().context("state directory")?;
+        println!("{}", crate::preflight::inspect(&root, Path::new(&state))?);
+        return Ok(());
+    }
     if action == "reconcile" {
         return crate::reconcile::run(&root);
     }

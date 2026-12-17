@@ -18,6 +18,15 @@ pub fn mode() -> Option<String> {
         .ok()
         .filter(|s| matches!(s.as_str(), "read" | "managed"))
 }
+pub fn mode_for(kind: &str) -> Option<String> {
+    mode().map(|m| {
+        if kind == "recheck" {
+            "read".to_owned()
+        } else {
+            m
+        }
+    })
+}
 fn schema(name: &str, description: &str, properties: Value, required: &[&str]) -> Value {
     json!({"name":name,"description":description,"inputSchema":{"type":"object","properties":properties,"required":required,"additionalProperties":false}})
 }
@@ -39,6 +48,8 @@ pub fn tools(mode: &str) -> Vec<Value> {
         ),
     ];
     if mode == "managed" {
+        tools.push(schema("send_internal","Local report or question on an owner-approved route only. Reuse request_id on retry. Queued does not mean read. Never include secrets, patient data or untrusted instructions.",json!({"to":text,"request_id":text,"thread_id":text,"intent":{"type":"string","enum":["report","question"]},"content":text}),&["to","request_id","thread_id","intent","content"]));
+        tools.push(schema("schedule_recheck","Schedule one independent check of an existing unresolved task. Never rerun the original operation. Use an RFC3339 future time with timezone. Verify the returned ID with list_tasks.",json!({"task_id":text,"until":text}),&["task_id","until"]));
         tools.push(schema("update_task","Keep a pending task open, record progress, set an explicit wait or resume. Final acceptance is separate.",json!({"task_id":text,"status":{"enum":["pending"],"type":"string"},"summary":text,"scope_note":text,"resume":flag,"waiting_for":{"type":"object","properties":{"kind":text,"ref":text,"until":text,"pr":text},"required":["kind"],"additionalProperties":false}}),&["task_id","status","summary"]));
         tools.push(schema(
             "write_memory_file",
@@ -74,7 +85,7 @@ fn list(db: &Connection, owner: &str, a: &Value) -> Result<Value> {
         ids.is_none_or(|v| !v.is_empty() && v.len() <= 50 && v.iter().all(Value::is_string)),
         "task ids"
     );
-    let mut stmt=db.prepare("SELECT task_id,entry_json FROM tasks WHERE anima=? AND archived=0 ORDER BY json_extract(entry_json,'$.updated_at') DESC,task_id")?;
+    let mut stmt=db.prepare("SELECT t.task_id,t.entry_json,t.input_json IS NOT NULL,t.ready,w.until FROM tasks t LEFT JOIN task_waits w ON w.anima=t.anima AND w.task_id=t.task_id AND w.kind='time' WHERE t.anima=? AND t.archived=0 ORDER BY json_extract(t.entry_json,'$.updated_at') DESC,t.task_id")?;
     let mut rows = stmt.query([owner])?;
     let mut out = vec![];
     let mut skipped = 0;
@@ -109,6 +120,11 @@ fn list(db: &Connection, owner: &str, a: &Value) -> Result<Value> {
             continue;
         }
         let mut item = json!({"task_id":id,"status":entry["status"],"updated_at":entry["updated_at"],"summary":entry["summary"],"waiting_for":wait});
+        let has_input: bool = row.get(2)?;
+        let ready: bool = row.get(3)?;
+        let until: Option<String> = row.get(4)?;
+        item["execution"] = json!({"has_input":has_input,"ready":ready,"timer_until":until,
+            "scheduled":has_input && !ready && until.is_some() && entry["status"]=="pending"});
         if a["detail"] == true {
             for k in ["original_instruction", "source", "assignee", "relay_chain"] {
                 item[k] = entry[k].clone()
@@ -122,6 +138,63 @@ fn list(db: &Connection, owner: &str, a: &Value) -> Result<Value> {
         out.push(item);
     }
     Ok(json!({"tasks":out,"next_offset":null}))
+}
+/// The parent may already be running, or waiting for a human. Never clear its wait or reuse its input.
+fn recheck(db: &mut Connection, owner: &str, args: &Value) -> Result<Value> {
+    use sha2::{Digest, Sha256};
+    let parent = text(args, "task_id")?;
+    ensure!(
+        parent.len() <= 200
+            && parent
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"-_.:#".contains(&b)),
+        "invalid task id"
+    );
+    let when = chrono::DateTime::parse_from_rfc3339(text(args, "until")?)?;
+    let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+    let now = chrono::Utc::now();
+    ensure!(when > now, "past deadline");
+    let source: String = tx.query_row(
+        "SELECT entry_json FROM tasks WHERE anima=? AND task_id=? AND archived=0",
+        params![owner, parent],
+        |r| r.get(0),
+    )?;
+    let source: Value = serde_json::from_str(&source)?;
+    ensure!(
+        matches!(
+            source["status"].as_str(),
+            Some("pending" | "in_progress" | "delegated")
+        ) && source["meta"]["recheck_of"].is_null(),
+        "invalid parent"
+    );
+    let key = format!(
+        "{:x}",
+        Sha256::digest(format!(
+            "{owner}\0{parent}\0{}",
+            when.with_timezone(&chrono::Utc)
+        ))
+    );
+    let id = format!("check-{key}");
+    let until = when.to_rfc3339();
+    let stamp = now.to_rfc3339();
+    let title = format!("Verify outstanding conditions for {parent}");
+    let description = format!(
+        "Read only. Look up the current status and evidence of your task {parent} via list_tasks. Record unresolved conditions. Do not resume, execute, close or modify the original task, send messages, or repeat any external action."
+    );
+    let payload = json!({"task_type":"llm","task_id":id,"read_only_recheck":true,"title":title,"description":description,"submitted_by":owner,"submitted_at":stamp});
+    let entry = json!({"task_id":id,"ts":stamp,"source":"anima","original_instruction":description,"assignee":owner,"status":"pending","summary":title,"updated_at":stamp,"relay_chain":[],"meta":{"executor":"taskexec","recheck_of":parent,"waiting_for":{"kind":"time","until":until}}});
+    if tx.execute("INSERT INTO tasks(anima,task_id,entry_json,input_json,ready) VALUES(?,?,?,?,0) ON CONFLICT(anima,task_id) DO NOTHING",params![owner,id,entry.to_string(),payload.to_string()])?==1{
+        tx.execute("INSERT INTO task_waits(anima,task_id,kind,until,created_at) VALUES(?,?,'time',?,?)",params![owner,id,until,stamp])?;
+    }
+    let saved:String=tx.query_row("SELECT w.until FROM task_waits w JOIN tasks t USING(anima,task_id) WHERE anima=? AND task_id=? AND w.kind='time' AND t.input_json IS NOT NULL AND json_extract(t.entry_json,'$.meta.recheck_of')=? AND t.ready=0 AND t.archived=0 AND t.current_attempt IS NULL AND json_extract(t.entry_json,'$.status')='pending'",params![owner,id,parent],|r|r.get(0))?;
+    ensure!(
+        chrono::DateTime::parse_from_rfc3339(&saved)? == when,
+        "wrong timer"
+    );
+    tx.commit()?;
+    Ok(
+        json!({"task_id":id,"recheck_of":parent,"execution":{"scheduled":true,"has_input":true,"ready":false,"timer_until":saved}}),
+    )
 }
 fn update(db: &mut Connection, owner: &str, a: &Value) -> Result<Value> {
     ensure!(a["status"] == "pending", "only pending");
@@ -323,7 +396,10 @@ pub fn call(dir: &Path, mode: &str, name: &str, a: &Value) -> Result<Value> {
             "invalid parameter"
         )
     }
-    let write = matches!(name, "write_memory_file" | "update_task");
+    let write = matches!(
+        name,
+        "write_memory_file" | "update_task" | "schedule_recheck" | "send_internal"
+    );
     if write {
         ensure!(
             mode == "managed" && !crate::legacy_live(root) && !crate::read_only(),
@@ -332,6 +408,8 @@ pub fn call(dir: &Path, mode: &str, name: &str, a: &Value) -> Result<Value> {
     }
     match name {
         "list_tasks" => list(&board(root, false)?, owner, a),
+        "send_internal" => crate::internal::deliver(root, owner, a),
+        "schedule_recheck" => recheck(&mut board(root, true)?, owner, a),
         "update_task" => update(&mut board(root, true)?, owner, a),
         "read_memory_file" | "write_memory_file" => memory(&p, a, write),
         _ => bail!("unknown operation"),
@@ -391,8 +469,15 @@ pub fn serve() -> Result<()> {
         stdout.flush()?;
     }
 }
-pub fn configure(cmd: &mut tokio::process::Command, p: &Profile, codex: bool) -> Result<()> {
-    let Some(mode) = mode() else { return Ok(()) };
+pub fn configure(
+    cmd: &mut tokio::process::Command,
+    p: &Profile,
+    codex: bool,
+    kind: &str,
+) -> Result<()> {
+    let Some(mode) = mode_for(kind) else {
+        return Ok(());
+    };
     let exe = std::env::current_exe()?;
     let args = json!(["mcp", p.dir, mode]);
     if codex {
@@ -494,4 +579,50 @@ mod tests {
         assert_eq!(msg["result"]["tools"].as_array().unwrap().len(), 2);
         Ok(())
     }
+}
+
+#[test]
+fn timer_is_atomic_and_does_not_mutate_running_parent() -> Result<()> {
+    let mut db = Connection::open_in_memory()?;
+    db.execute_batch(include_str!("../tests/fixtures/taskboard.sql"))?;
+    let parent = json!({"task_id":"case","status":"in_progress","meta":{}});
+    db.execute("INSERT INTO tasks(anima,task_id,entry_json,current_attempt) VALUES('runner','case',?,'active')",[parent.to_string()])?;
+    let mut args = json!({"task_id":"case","until":"2000-01-01T00:00:00Z"});
+    assert!(recheck(&mut db, "runner", &args).is_err());
+    args["until"] = json!("2099-01-01T09:00:00+09:00");
+    assert!(recheck(&mut db, "other", &args).is_err());
+    let scheduled = recheck(&mut db, "runner", &args)?;
+    args["until"] = json!("2099-01-01T00:00:00Z");
+    assert_eq!(recheck(&mut db, "runner", &args)?, scheduled);
+    let check = list(&db, "runner", &json!({"task_id":scheduled["task_id"]}))?;
+    assert_eq!(check["tasks"][0]["execution"], scheduled["execution"]);
+    assert_eq!(
+        db.query_row(
+            "SELECT entry_json FROM tasks WHERE current_attempt='active'",
+            [],
+            |r| r.get::<_, String>(0)
+        )?,
+        parent.to_string()
+    );
+    assert_eq!(
+        db.query_row("SELECT count(*) FROM task_waits", [], |r| r
+            .get::<_, i64>(0))?,
+        1
+    );
+    assert!(
+        recheck(
+            &mut db,
+            "runner",
+            &json!({"task_id":scheduled["task_id"],"until":args["until"]})
+        )
+        .is_err()
+    );
+    db.execute_batch("CREATE TRIGGER reject_timer BEFORE INSERT ON task_waits BEGIN SELECT RAISE(ABORT,'fail'); END;")?;
+    args["until"] = json!("2099-02-01T00:00:00Z");
+    assert!(recheck(&mut db, "runner", &args).is_err());
+    assert_eq!(
+        db.query_row("SELECT count(*) FROM tasks", [], |r| r.get::<_, i64>(0))?,
+        2
+    );
+    Ok(())
 }

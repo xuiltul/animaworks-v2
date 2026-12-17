@@ -155,7 +155,10 @@ pub async fn complete(
     {"type":"function","function":{"name":"create_file","description":"Create one new text file in this working directory. Existing files cannot be overwritten.","parameters":{"type":"object","properties":{"name":{"type":"string"},"content":{"type":"string"}},"required":["name","content"],"additionalProperties":false}}},
     {"type":"function","function":{"name":"read_file","description":"Read up to 64000 bytes of a UTF-8 file in this working directory. Continue with the byte offset returned at the end.","parameters":{"type":"object","properties":{"name":{"type":"string"},"offset":{"type":"integer","minimum":0}},"required":["name"],"additionalProperties":false}}}
     ]);
-    let mode = crate::agent::mode();
+    if kind == "recheck" {
+        tools.as_array_mut().unwrap().remove(0);
+    }
+    let mode = crate::agent::mode_for(kind);
     if let Some(m) = &mode {
         for d in crate::agent::tools(m) {
             tools.as_array_mut().unwrap().push(json!({"type":"function","function":{"name":d["name"],"description":d["description"],"parameters":d["inputSchema"]}}));
@@ -188,6 +191,10 @@ pub async fn complete(
             for call in calls {
                 crate::policy::check_work(p, work)?;
                 let name = call["function"]["name"].as_str().unwrap_or_default();
+                ensure!(
+                    kind != "recheck" || name != "create_file",
+                    "read-only recheck"
+                );
                 let response = if let Some(mode) = &mode
                     && !matches!(name, "read_file" | "create_file")
                 {
