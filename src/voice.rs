@@ -375,7 +375,9 @@ fn spawn_probe(
     meeting: bool,
 ) -> JoinHandle<()> {
     tokio::spawn(async move {
-        let text = transcribe(&a, &audio).await.unwrap_or_default();
+        let text = transcribe(&a, &audio, meeting.then_some(name.as_str()))
+            .await
+            .unwrap_or_default();
         if text.trim().is_empty() {
             let _ = tx.send(Out {
                 generation,
@@ -403,7 +405,7 @@ async fn process_turn(
     tx: &mpsc::UnboundedSender<Out>,
     meeting: bool,
 ) {
-    let text = match transcribe(a, &audio).await {
+    let text = match transcribe(a, &audio, meeting.then_some(name)).await {
         Ok(text) if text.trim().is_empty() => return,
         Ok(text) => text,
         Err(message) => {
@@ -555,7 +557,21 @@ fn temp_path(a: &Shared, extension: &str) -> PathBuf {
     dir.join(format!("{}.{}", Uuid::new_v4(), extension))
 }
 
-async fn transcribe(a: &Shared, audio: &[u8]) -> Result<String, String> {
+fn phonetic_hint(profile: &Value) -> Option<String> {
+    let word = profile["phonetic_hint"].as_str()?;
+    ((2..=16).contains(&word.chars().count())
+        && word.chars().all(|c| matches!(c, 'ァ'..='ヺ' | 'ー')))
+    .then(|| format!("{word}さん、お願いします。"))
+}
+
+#[test]
+fn prompt_only_accepts_public_katakana() {
+    assert!(phonetic_hint(&json!({"phonetic_hint":"--file"})).is_none());
+    assert!(phonetic_hint(&json!({"phonetic_hint":"ア\nイ"})).is_none());
+    assert!(phonetic_hint(&json!({"phonetic_hint":"アルファ"})).is_some());
+}
+
+async fn transcribe(a: &Shared, audio: &[u8], meeting: Option<&str>) -> Result<String, String> {
     let bin = env::var("AW_V2_WHISPER_BIN")
         .ok()
         .filter(|s| !s.trim().is_empty())
@@ -570,7 +586,23 @@ async fn transcribe(a: &Shared, audio: &[u8]) -> Result<String, String> {
     tokio::fs::write(&path, wav_bytes(audio))
         .await
         .map_err(|e| format!("audio temp write failed: {e}"))?;
-    whisper_output(&bin, &model, &path, audio.len()).await
+    let hint = meeting.and_then(|name| {
+        let p = a.current(name).ok()?;
+        let raw = crate::data::read(&p.dir, "meeting.json").ok()?;
+        let v: Value = serde_json::from_str(&raw).ok()?;
+        let hint = phonetic_hint(&v)?;
+        addressed(
+            &meeting_profile_json(name, &v),
+            v["phonetic_hint"].as_str()?,
+        )
+        .then_some(hint)
+    });
+    let text = whisper_output(&bin, &model, &path, audio.len(), hint.as_deref()).await?;
+    // Whisper can echo its initial prompt on silence.
+    if hint.as_deref() == Some(text.trim()) {
+        return Ok(String::new());
+    }
+    Ok(text)
 }
 
 async fn whisper_output(
@@ -578,6 +610,7 @@ async fn whisper_output(
     model: &str,
     path: &std::path::Path,
     pcm_bytes: usize,
+    hint: Option<&str>,
 ) -> Result<String, String> {
     let mut cmd = Command::new(bin);
     cmd.env_clear()
@@ -590,6 +623,9 @@ async fn whisper_output(
         .arg("-nt")
         .kill_on_drop(true)
         .stdin(std::process::Stdio::null());
+    if let Some(hint) = hint {
+        cmd.args(["--prompt", hint]);
+    }
     // Whisper consumes 50 encoder frames per second. Leave room for silence
     // on short segments and use the full context on long utterances.
     if env::var("AW_V2_WHISPER_SHORT").as_deref() == Ok("1")
@@ -798,7 +834,7 @@ mod tests {
         fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
         let wav = dir.join("input.wav");
         fs::write(&wav, wav_bytes(&[0, 1, 0, 1])).unwrap();
-        let text = whisper_output(script.to_str().unwrap(), "model.bin", &wav, 4)
+        let text = whisper_output(script.to_str().unwrap(), "model.bin", &wav, 4, None)
             .await
             .unwrap();
         assert_eq!(text, "こんにちは");
