@@ -661,7 +661,15 @@ fn linux(home: &Path, out: &mut Value) -> Result<()> {
         for p in entries(Path::new(dir)) {
             if p.is_file() && !owned.contains(&p) && p.metadata()?.mode() & 0o111 != 0 {
                 let mut h = Sha256::new();
-                std::io::copy(&mut fs::File::open(&p)?, &mut h)?;
+                let mut file = match fs::File::open(&p) {
+                    Ok(f) => f,
+                    Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => {
+                        out["local_exec_unowned"][p.to_string_lossy().as_ref()] = json!("");
+                        continue;
+                    }
+                    Err(e) => return Err(e.into()),
+                };
+                std::io::copy(&mut file, &mut h)?;
                 out["local_exec_unowned"][p.to_string_lossy().as_ref()] =
                     json!(format!("{:x}", h.finalize()));
             }

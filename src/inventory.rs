@@ -15,7 +15,21 @@ fn classify(command: &str) -> &'static str {
                 .iter()
                 .all(|a| !a.contains([';', '|', '&', '>', '<', '`', '$', '\n']))
     };
-    if direct(&words)
+    let env_wrapper = words.len() >= 8
+        && words[0] == "/usr/bin/env"
+        && words[1].split_once('=').is_some_and(|(k, v)| {
+            k == "BEEPER_ACCESS_TOKEN"
+                && v.starts_with("op://")
+                && v.bytes()
+                    .all(|c| c.is_ascii_alphanumeric() || b"_/:.-".contains(&c))
+        })
+        && words[2].ends_with("/opsa")
+        && words[3] == "run"
+        && words[4] == "--"
+        && direct(&words[5..])
+        && words[6] == "beeper";
+    if env_wrapper
+        || direct(&words)
         || words.first().is_some_and(|v| v.ends_with("/opsa"))
             && words.get(1).is_some_and(|v| v == "run")
             && words.get(2).is_some_and(|v| v.starts_with("--env-file="))
@@ -75,7 +89,21 @@ pub fn inspect(root: &Path) -> Result<Value> {
             jobs.push(json!({"route":route,"owner":p.name,"number":i+1,"class":class,"approved":approved.lines().any(|s|s==digest),"valid_schedule":j.timer().is_ok()}));
         }
     }
-    Ok(json!({"counts":counts,"total":jobs.len(),"jobs":jobs}))
+    let mut coverage = BTreeMap::new();
+    for row in &jobs {
+        if row["class"] == "model-review" {
+            continue;
+        }
+        let key = match row["route"].as_str() {
+            Some("disabled") => "disabled",
+            Some("denied" | "blocked") => "blocked",
+            Some("native") => "bound",
+            Some("original") if row["class"] == "aw-job" => "direct",
+            _ => "remaining",
+        };
+        *coverage.entry(key).or_insert(0usize) += 1;
+    }
+    Ok(json!({"counts":counts,"total":jobs.len(),"commands":coverage,"jobs":jobs}))
 }
 
 #[cfg(test)]
@@ -90,6 +118,18 @@ mod tests {
         assert_eq!(classify("'/a b/run.py' --help"), "python-or-v1");
         assert_eq!(classify("bash check.sh"), "shell-review");
         assert_eq!(classify("printf hello"), "review");
+        assert_eq!(
+            classify(
+                "/usr/bin/env BEEPER_ACCESS_TOKEN=op://v/i/f /opt/opsa run -- /opt/libexec/aw-job beeper cfg"
+            ),
+            "aw-job"
+        );
+        assert_ne!(
+            classify(
+                "/usr/bin/env BEEPER_ACCESS_TOKEN=op://v/i/f /opt/opsa run -- /opt/libexec/aw-job beeper cfg && true"
+            ),
+            "aw-job"
+        );
         assert_eq!(
             classify("/opt/opsa run --env-file=/a -- /opt/libexec/aw-job mail-sheet cfg --apply"),
             "aw-job"
