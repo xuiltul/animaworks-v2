@@ -199,6 +199,36 @@ async fn latest(c: &Value, series: &str) -> Result<Value> {
     row["source_url"] = json!(url.as_str());
     Ok(row)
 }
+fn yen(n: i64) -> String {
+    let raw = n.unsigned_abs().to_string();
+    let mut out = if n < 0 { "-".to_owned() } else { String::new() };
+    for (i, c) in raw.chars().enumerate() {
+        if i != 0 && (raw.len() - i).is_multiple_of(3) {
+            out.push(',')
+        }
+        out.push(c)
+    }
+    out
+}
+fn notification(status: &Value, current: usize, at: NaiveDate, title: &str) -> Result<String> {
+    let price = field(status, "price_jpy_per_g")?.parse::<f64>()?;
+    let line = field(status, "shortfall_line_jpy_per_g")?;
+    let distance = status["distance_pct"].as_f64().context("distance")?;
+    let excess = yen(status["excess_jpy"].as_i64().context("excess")?);
+    let mtm = yen(status["mtm_jpy"].as_i64().context("mtm")?);
+    let summary = format!(
+        "清算値 {price:.1}円/g（{at}付 JPX）、不足ライン {line}円/g、距離 {distance:.2}%、余裕額 {excess}円、含み損益 {mtm}円"
+    );
+    Ok(match current {
+        3 => format!("【即時】{title}が不足ラインを割った。{summary}。代表の入金判断が要る。"),
+        1 | 2 => format!(
+            "【緊急度 {}】{title}が{}に入った。{summary}。",
+            if current == 2 { "高" } else { "中" },
+            LEVELS[current]
+        ),
+        _ => anyhow::bail!("invalid escalation"),
+    })
+}
 pub fn run(args: &[String], c: &Value) -> Result<()> {
     let apply = args == ["--cron"];
     ensure!(
@@ -209,7 +239,11 @@ pub fn run(args: &[String], c: &Value) -> Result<()> {
         !apply || c.get("fixture").is_none() && c.get("as_of").is_none(),
         "live only"
     );
+    let broker = c["broker"].as_str().unwrap_or("取引先");
+    let screen = c["screen"].as_str().unwrap_or("取引");
+    let title = format!("{broker} 銀建玉");
     let dir = path(c, "directory")?;
+
     let lock = fs::File::open(&dir)?;
     lock.try_lock()?;
     let t = now(c)?;
@@ -277,6 +311,7 @@ pub fn run(args: &[String], c: &Value) -> Result<()> {
         .iter()
         .filter(|v| v["series"] == series)
         .max_by_key(|v| v["as_of"].as_str());
+    let fallback = format!("{screen}画面（JPX未取得）");
     let (at, rate, fetched, source) = match latest {
         Some(v) => (
             date(field(v, "as_of")?)?,
@@ -288,19 +323,28 @@ pub fn run(args: &[String], c: &Value) -> Result<()> {
             taken.date_naive(),
             &snap["price_jpy_per_g"],
             field(snap, "taken_at")?,
-            "snapshot",
+            fallback.as_str(),
         ),
     };
     ensure!(at <= today, "future price");
     let stale = latest.is_none() || at < expected;
     let mut required = fixed(&snap["required_margin_jpy"])?;
-    let mut note = "snapshot".to_string();
+    let snapshot_required = required;
+    let mut note = format!("{screen}画面の値（{broker}の証拠金表で未確認）");
     terms.sort_by_key(|v| v["period_start"].as_str().unwrap_or("").to_string());
     for v in terms.iter().rev() {
         if date(field(v, "period_start")?)? <= today {
             if date(field(v, "period_end")?)? >= taken.date_naive() {
                 required = fixed(&v["margin_per_lot_jpy"])? * units(&instr["lots"])?;
-                note = format!("{}〜{}", field(v, "period_start")?, field(v, "period_end")?);
+                let range = format!("{}〜{}", field(v, "period_start")?, field(v, "period_end")?);
+                note = if required == snapshot_required {
+                    format!("{screen}画面と{broker}の証拠金表（{range}）が一致")
+                } else {
+                    format!(
+                        "{broker}の証拠金表（{range}）で再計算。{screen}画面は {} 円",
+                        yen(i64::try_from(snapshot_required / UNIT)?)
+                    )
+                };
             }
             break;
         }
@@ -308,10 +352,20 @@ pub fn run(args: &[String], c: &Value) -> Result<()> {
     let mut status = compute(&position, snap, rate, required)?;
     let age = (t - taken).num_days();
     for(k,v)in json!({"generated_at":t.to_rfc3339(),"price_source":source,"price_as_of":at.to_string(),"price_fetched_at":fetched,"price_stale":stale,"required_margin_note":note,"snapshot_taken_at":snap["taken_at"],"snapshot_age_days":age,"snapshot_stale":age>=7,"spot_reference_jpy_per_g":null,"problems":problems}).as_object().unwrap(){status[k]=v.clone()}
+    status["formula"] = json!({"mtm":"(price - entry) * grams","received_margin":"cash + mtm","excess":"received_margin - required","shortfall_line":"entry - (cash - required) / grams"});
+    status["generated_note"] = json!("aw-job settlement の生成物。手で直さない");
     let target = dir.join("status.json");
     if !apply {
         let old = audit::load(&target)?;
         let fields = [
+            "price_source",
+            "formula",
+            "distance_yen_per_g",
+            "required_margin_note",
+            "snapshot_taken_at",
+            "snapshot_stale",
+            "spot_reference_jpy_per_g",
+            "problems",
             "price_as_of",
             "price_stale",
             "price_jpy_per_g",
@@ -336,7 +390,7 @@ pub fn run(args: &[String], c: &Value) -> Result<()> {
     let mut alerts = vec![];
     if today > end {
         if state["expiry_notified"].is_null() {
-            alerts.push("納会日経過、決済結果を確認".to_string());
+            alerts.push(format!("【緊急度 中】{title}の納会日を過ぎた。決済結果の画面かメールをもらえれば監視を閉じる。"));
             state["expiry_notified"] = json!(today.to_string())
         }
     } else {
@@ -347,20 +401,20 @@ pub fn run(args: &[String], c: &Value) -> Result<()> {
         };
         let current = rank(&status["level"])?;
         if current > prior || current == 3 && state["notified_as_of"] != at.to_string() {
-            alerts.push(format!(
-                "銀建玉 {} {at} 距離 {}% 余裕額 {}円",
-                LEVELS[current], status["distance_pct"], status["excess_jpy"]
-            ))
+            alerts.push(notification(&status, current, at, &title)?)
         }
         state["notified_level"] = status["level"].clone();
         state["notified_as_of"] = json!(at.to_string());
         if stale && t.hour() >= 20 && state["stale_notified_for"] != expected.to_string() {
-            alerts.push(format!("清算値の更新未確認 {expected}"));
+            alerts.push(format!("【緊急度 低】{title}の価格が古い。{expected}付の清算値がまだ取れない。最新は {at}付。"));
             state["stale_notified_for"] = json!(expected.to_string())
         }
     }
     if !problems.is_empty() && t.hour() >= 20 && state["problem_notified_on"] != today.to_string() {
-        alerts.push(problems.join(" / "));
+        alerts.push(format!(
+            "【緊急度 低】{title}の取得で問題あり: {}",
+            problems.join(" / ")
+        ));
         state["problem_notified_on"] = json!(today.to_string())
     }
     atomic(&target, &serde_json::to_vec_pretty(&status)?)?;
@@ -376,6 +430,20 @@ pub fn run(args: &[String], c: &Value) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn escalation_message() -> Result<()> {
+        let status = json!({"price_jpy_per_g":"99","shortfall_line_jpy_per_g":"100.00","distance_pct":-1.0,"excess_jpy":-10000,"mtm_jpy":-3210000});
+        let at = date("2026-01-01")?;
+        let alert = notification(&status, 3, at, "example")?;
+        assert!(
+            alert.starts_with("【即時】")
+                && alert.contains("余裕額 -10,000円、含み損益 -3,210,000円")
+        );
+        assert!(notification(&status, 2, at, "example")?.starts_with("【緊急度 高】"));
+        assert!(notification(&status, 1, at, "example")?.starts_with("【緊急度 中】"));
+        assert!(notification(&status, 0, at, "example").is_err());
+        Ok(())
+    }
     #[test]
     fn exact_boundaries() -> Result<()> {
         let p = json!({"instrument":{"side":"buy","grams_per_lot":10,"lots":1,"entry_jpy_per_g":"1.10"},"thresholds":{"critical_distance_pct":10,"approach_distance_pct":20}});
