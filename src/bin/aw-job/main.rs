@@ -8,9 +8,11 @@ use std::{
     io::Write,
     path::{Path, PathBuf},
 };
+mod amplitude;
 mod apply_watch;
 mod approvals;
 mod audit;
+mod backend;
 mod baseline;
 mod cloud;
 mod crawl;
@@ -21,6 +23,7 @@ mod flow;
 mod forum;
 mod github;
 mod guard;
+mod handoff;
 mod host;
 mod inbox;
 mod inventory;
@@ -130,6 +133,9 @@ const TOOLS: &[(&str, Tool)] = &[
     ("securityhub", security::hub),
     ("inspector", security::inspector),
     ("audit-month", audit::monthly),
+    ("handoff", handoff::run),
+    ("amplitude", amplitude::run),
+    ("backend", backend::run),
     ("tracker", tracker::run),
     ("canary", cloud::canary),
     ("patrol", cloud::patrol),
