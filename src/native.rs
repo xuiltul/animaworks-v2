@@ -58,6 +58,7 @@ fn key_allowed(tool: &str, key: &str) -> bool {
         "AW_V2_SHEETS_TOKEN" | "AW_V2_SHEETS_TOKEN_REFRESH" | "AW_V2_SHEETS_TOKEN_OAUTH" => {
             matches!(tool, "sheet" | "mail-sheet" | "monthly")
         }
+        "AW_V2_CHATWORK_OWNER" | "AW_V2_CHATWORK_SELF" => tool == "chat-combined",
         "AW_V2_CHATWORK_TOKEN" => {
             matches!(
                 tool,
@@ -183,7 +184,7 @@ pub fn command(root: &Path, p: &Profile, j: &Job) -> Result<Option<Command>> {
     }
     if matches!(
         tool.as_str(),
-        "chat-watch" | "tracker" | "chat-receive" | "newer"
+        "chat-combined" | "chat-watch" | "tracker" | "chat-receive" | "newer"
     ) {
         crate::policy::external(p, "chatwork", "messages", false)?;
     }

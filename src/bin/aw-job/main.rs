@@ -159,6 +159,7 @@ const TOOLS: &[(&str, Tool)] = &[
     ("backend", backend::run),
     ("chat-watch", chat_watch::run),
     ("chat-receive", chat_receive::run),
+    ("chat-combined", chat_receive::combined),
     ("tracker", tracker::run),
     ("canary", cloud::canary),
     ("patrol", cloud::patrol),

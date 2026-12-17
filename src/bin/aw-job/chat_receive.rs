@@ -4,8 +4,8 @@ use regex::Regex;
 use rusqlite::{Connection, OpenFlags, params};
 use std::collections::BTreeSet;
 
-async fn sync(db: &mut Connection, account: &str) -> Result<()> {
-    let key = std::env::var("AW_V2_CHATWORK_TOKEN")?;
+async fn sync(db: &mut Connection, account: &str, token: &str) -> Result<()> {
+    let key = std::env::var(token)?;
     let http = remote::client()?;
     let request = |path: &str| {
         http.get(format!("https://api.chatwork.com/v2/{path}"))
@@ -63,7 +63,7 @@ fn select(db: &Connection, c: &Value, unanswered: bool, last: i64) -> Result<(i6
     }
     let mut q=db.prepare("WITH recent AS (
  SELECT m.*,r.name AS room FROM messages m LEFT JOIN rooms r USING(room_id)
- WHERE m.account_id!=?1 AND ((m.body LIKE ?2 AND m.body NOT LIKE '%[toall]%') OR r.type='direct')
+ WHERE CAST(m.message_id AS INTEGER)>?5 AND m.account_id!=?1 AND ((m.body LIKE ?2 AND m.body NOT LIKE '%[toall]%') OR r.type='direct')
  ORDER BY m.send_time DESC,m.rowid DESC LIMIT ?3)
  SELECT room_id,message_id,account_name,body,send_time_jst,coalesce(room,room_id) FROM recent
  WHERE NOT ?4 OR NOT EXISTS(SELECT 1 FROM messages a WHERE a.room_id=recent.room_id AND a.account_id=?1 AND a.send_time>recent.send_time)
@@ -71,8 +71,9 @@ fn select(db: &Connection, c: &Value, unanswered: bool, last: i64) -> Result<(i6
     let mut rows = q.query(params![
         target,
         format!("%[To:{target}]%"),
-        if unanswered { 200 } else { 30 },
-        unanswered
+        if unanswered { 200 } else { -1 },
+        unanswered,
+        last
     ])?;
     let mut out = Vec::new();
     let mut cursor = last;
@@ -192,7 +193,11 @@ pub fn run(args: &[String], c: &Value) -> Result<()> {
         fs::read_to_string(&output)?.trim().parse::<i64>()?
     };
     if apply {
-        remote::block(sync(&mut db, &remote::id(&c["account"])?))?
+        remote::block(sync(
+            &mut db,
+            &remote::id(&c["account"])?,
+            "AW_V2_CHATWORK_TOKEN",
+        ))?
     }
     let (next, items) = select(&db, c, unanswered, last)?;
     if !unanswered {
@@ -270,5 +275,183 @@ fn inbound_filters_and_tags() -> Result<()> {
     assert_eq!(count, 0);
     assert_eq!(second, first);
     assert!(reconcile(&second, &[], "b")?.0.is_empty());
+    Ok(())
+}
+
+pub fn combined(args: &[String], c: &Value) -> Result<()> {
+    let apply = args == ["--apply"];
+    ensure!(apply || args == ["--dry-run"], "mode");
+    collect_streams(c, apply, &mut std::io::stdout(), |owner, user, accounts| {
+        remote::block(async {
+            tokio::try_join!(
+                sync(owner, &accounts[0], "AW_V2_CHATWORK_OWNER"),
+                sync(user, &accounts[1], "AW_V2_CHATWORK_SELF")
+            )?;
+            Ok(())
+        })?;
+
+        Ok(())
+    })
+}
+fn collect_streams(
+    c: &Value,
+    apply: bool,
+    sink: &mut dyn Write,
+    refresh: impl FnOnce(&mut Connection, &mut Connection, &[String]) -> Result<()>,
+) -> Result<()> {
+    let state = path(c, "checkpoint")?;
+    ensure!(!state.is_symlink(), "checkpoint");
+    let folder = state.parent().context("state directory")?;
+    let lock = fs::File::open(folder)?;
+    lock.try_lock()?;
+    let streams = c["streams"].as_array().context("streams")?;
+    ensure!(streams.len() == 4, "four streams");
+    let mut initial = [0i64; 4];
+    for (i, s) in streams.iter().enumerate() {
+        ensure!(
+            s["mode"] == ["mentions", "mentions", "direct", "room"][i],
+            "stream order"
+        );
+        let cursor = path(s, "cursor")?;
+        ensure!(
+            cursor != state && cursor.parent() == Some(folder) && !cursor.is_symlink(),
+            "cursor"
+        );
+        initial[i] = fs::read_to_string(cursor)?.trim().parse()?;
+        ensure!(initial[i] >= 0, "cursor");
+        for k in ["heading", "label", "counter"] {
+            ensure!(!field(s, k)?.contains(['\r', '\n']), "label")
+        }
+    }
+    let accounts = streams
+        .iter()
+        .map(|s| remote::id(&s["account"]))
+        .collect::<Result<Vec<_>>>()?;
+    ensure!(
+        accounts[0] != accounts[1] && accounts[2..].iter().all(|x| x == &accounts[1]),
+        "identity"
+    );
+    let last = if state.try_exists()? {
+        let v: Value = serde_json::from_slice(&fs::read(&state)?)?;
+        ensure!(
+            v["accounts"] == json!(accounts) && v["initial"] == json!(initial),
+            "checkpoint identity"
+        );
+        let positions: [i64; 4] = serde_json::from_value(v["positions"].clone())?;
+        ensure!(
+            positions.iter().zip(initial).all(|(x, y)| *x >= y),
+            "legacy writer advanced"
+        );
+        positions
+    } else {
+        initial
+    };
+    let open = |s: &Value| -> Result<Connection> {
+        let file = path(s, "database")?;
+        ensure!(file.is_file() && !file.is_symlink(), "cache");
+        Ok(Connection::open_with_flags(
+            file,
+            if apply {
+                OpenFlags::SQLITE_OPEN_READ_WRITE
+            } else {
+                OpenFlags::SQLITE_OPEN_READ_ONLY
+            },
+        )?)
+    };
+    let mut owner = open(&streams[0])?;
+    let mut user = open(&streams[1])?;
+    if apply {
+        refresh(&mut owner, &mut user, &accounts)?;
+    }
+    let mut next = last;
+    let mut lines = Vec::new();
+    let mut counts = [0usize; 4];
+    let mut counters = vec![];
+    for (i, s) in streams.iter().enumerate() {
+        let items = if i < 2 {
+            let (n, items) = select(if i == 0 { &owner } else { &user }, s, false, last[i])?;
+            next[i] = n;
+            items
+                .into_iter()
+                .map(|x| x.as_str().map(str::to_owned).context("text"))
+                .collect::<Result<Vec<_>>>()?
+        } else {
+            let (n, items) = super::chat_watch::scan(s, Some(last[i]))?;
+            next[i] = n.context("cursor")?;
+            items
+        };
+        counts[i] = items.len();
+        counters.push(format!("{}={}", field(s, "counter")?, items.len()));
+        lines.push(format!("=== {} ===", field(s, "heading")?));
+        lines.push(format!("{}: {}", field(s, "label")?, items.len()));
+        lines.extend(items);
+    }
+    if !apply {
+        println!("counts={counts:?} advance={}", next != last);
+        return Ok(());
+    }
+    let total = counts.iter().sum::<usize>();
+    for line in lines {
+        writeln!(sink, "{line}")?
+    }
+    let detail = if total > 0 {
+        format!(" ({})", counters.join(" "))
+    } else {
+        String::new()
+    };
+    writeln!(sink, "New Chatwork combined alerts: {total}{detail}")?;
+    sink.flush()?;
+    atomic(
+        &state,
+        &serde_json::to_vec(&json!({"accounts":accounts,"initial":initial,"positions":next}))?,
+    )
+}
+
+#[test]
+fn combined_failure_and_retry() -> Result<()> {
+    struct FailWrite;
+    impl Write for FailWrite {
+        fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
+            Err(std::io::ErrorKind::BrokenPipe.into())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+    let dir = tempfile::tempdir()?;
+    let root = dir.path();
+    let file = root.join("messages");
+    let state = root.join("checkpoint");
+    let db = Connection::open(&file)?;
+    db.execute_batch("CREATE TABLE rooms(room_id TEXT,name TEXT,type TEXT);CREATE TABLE messages(room_id TEXT,message_id TEXT,account_id TEXT,account_name TEXT,body TEXT,send_time INTEGER,send_time_jst TEXT);
+    INSERT INTO rooms VALUES('1','room','group');")?;
+    for n in 1..=35 {
+        db.execute(
+            "INSERT INTO messages VALUES('1',?1,'9','sender','[To:7] example',?1,'time')",
+            [n],
+        )?;
+    }
+    let mut streams = vec![];
+    for (i, mode) in ["mentions", "mentions", "direct", "room"]
+        .iter()
+        .enumerate()
+    {
+        let cursor = root.join(i.to_string());
+        fs::write(&cursor, "0")?;
+        streams.push(json!({"cursor":cursor,"mode":mode,"account":if i==0{"8"}else{"7"},"label":mode,"heading":mode,"counter":mode,"database":file,"databases":[file],"rooms":["1"],"exclude":[],"excluded_names":"excluded"}));
+    }
+    let c = json!({"streams":streams,"checkpoint":state});
+    let mut out = vec![];
+    assert!(collect_streams(&c, true, &mut out, |_, _, _| anyhow::bail!("partial")).is_err());
+    assert!(out.is_empty() && !state.exists());
+    assert!(collect_streams(&c, true, &mut FailWrite, |_, _, _| Ok(())).is_err());
+    assert!(!state.exists());
+    collect_streams(&c, true, &mut out, |_, _, _| Ok(()))?;
+    assert!(String::from_utf8(out)?.contains("combined alerts: 105 "));
+    let mut second = vec![];
+    collect_streams(&c, true, &mut second, |_, _, _| Ok(()))?;
+    assert!(String::from_utf8(second)?.ends_with("combined alerts: 0\n"));
+    fs::write(root.join("1"), "1")?;
+    assert!(collect_streams(&c, true, &mut vec![], |_, _, _| Ok(())).is_err());
     Ok(())
 }

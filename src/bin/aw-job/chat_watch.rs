@@ -11,7 +11,7 @@ struct Message {
     body: String,
 }
 
-fn scan(c: &Value, last: Option<i64>) -> Result<(Option<i64>, Vec<String>)> {
+pub(super) fn scan(c: &Value, last: Option<i64>) -> Result<(Option<i64>, Vec<String>)> {
     let direct = match field(c, "mode")? {
         "direct" => true,
         "room" => false,
