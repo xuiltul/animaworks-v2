@@ -175,6 +175,21 @@ async fn collect(c: &Value, b: Time) -> Result<Data> {
 fn count(q: &Data, k: &str, col: &str) -> Result<u64> {
     rows(q, k).iter().map(|r| number(&r[col])).sum()
 }
+// The grouped sum can be absent for a bucket without a parsed exception
+// class. Keep its entire count. Only a named phone exception can be pending.
+fn exception_count(row: &Value) -> Result<u64> {
+    let n = number(&row["n"])?;
+    let pending = if row["exc"] == "ZoomPhoneOperationException" {
+        number(&row["recording_pending"])?
+    } else {
+        ensure!(
+            row["recording_pending"].is_null() || number(&row["recording_pending"])? == 0,
+            "unexpected pending count"
+        );
+        0
+    };
+    n.checked_sub(pending).context("pending")
+}
 fn harm(q: &Data, c: &Value) -> Result<Value> {
     let mut totals = BTreeMap::<String, u64>::new();
     let mut zoom = 0;
@@ -241,9 +256,7 @@ fn harm(q: &Data, c: &Value) -> Result<Value> {
     let mut seen = 0;
     for r in rows(q, "exc") {
         if r["exc"] == "ZoomPhoneOperationException" {
-            seen += number(&r["n"])?
-                .checked_sub(number(&r["recording_pending"])?)
-                .context("pending")?
+            seen += exception_count(r)?
         }
     }
     if seen.max(zoom) > 0 {
@@ -400,11 +413,7 @@ fn judge(
             "timing"
         );
     }
-    let exc = |k| -> Result<u64> {
-        n(k)?
-            .checked_sub(sum(k, "recording_pending")?)
-            .context("pending")
-    };
+    let exc = |k| rows(q, k).iter().map(exception_count).sum::<Result<u64>>();
     let x = &rules["exceptions_surge"];
     flag(
         "exceptions_surge",
@@ -1094,6 +1103,25 @@ fn opaque_task_identifiers_remain_distinct_across_pages() -> Result<()> {
         json!(1.5),
     ] {
         assert!(row_key(&bad).is_err())
+    }
+    Ok(())
+}
+#[test]
+fn sparse_exceptions_count_without_hiding_missing_evidence() -> Result<()> {
+    assert_eq!(exception_count(&json!({"n":"2"}))?, 2);
+    assert_eq!(
+        exception_count(
+            &json!({"n":"4","exc":"ZoomPhoneOperationException","recording_pending":"3"})
+        )?,
+        1
+    );
+    for bad in [
+        json!({"n":"2","exc":"ZoomPhoneOperationException"}),
+        json!({"n":"1","exc":"ZoomPhoneOperationException","recording_pending":"2"}),
+        json!({"n":"1","recording_pending":"1"}),
+        json!({"exc":"other"}),
+    ] {
+        assert!(exception_count(&bad).is_err())
     }
     Ok(())
 }
