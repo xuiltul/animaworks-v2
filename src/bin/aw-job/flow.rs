@@ -46,6 +46,19 @@ fn stage(mins: i64, manual: bool) -> i64 {
         _ => 2 + (mins - 60) / if manual { 1440 } else { 180 },
     }
 }
+fn merge_workflow(
+    rows: &mut BTreeMap<String, Value>,
+    id: &str,
+    data: &Value,
+    tracked: bool,
+) -> Result<()> {
+    rows.extend(latest(data)?);
+    ensure!(
+        !tracked || rows.contains_key(id),
+        "missing tracked workflow"
+    );
+    Ok(())
+}
 fn check(cfg: &Value, repo: &str, old: &Value) -> Result<(Value, Vec<String>)> {
     let prefix = format!("repos/{}/{repo}/actions", field(cfg, "organization")?);
     let mut rows = latest(&api(&format!("{prefix}/runs?branch=main&per_page=100"))?)?;
@@ -58,10 +71,14 @@ fn check(cfg: &Value, repo: &str, old: &Value) -> Result<(Value, Vec<String>)> {
     ) {
         if !rows.contains_key(id) {
             let id = valid(id)?;
-            rows.extend(latest(&api(&format!(
-                "{prefix}/workflows/{id}/runs?branch=main&per_page=15"
-            ))?)?);
-            ensure!(rows.contains_key(id), "missing workflow")
+            merge_workflow(
+                &mut rows,
+                id,
+                &api(&format!(
+                    "{prefix}/workflows/{id}/runs?branch=main&per_page=15"
+                ))?,
+                old["red"].get(id).is_some(),
+            )?;
         }
     }
     let t = now(cfg)?;
@@ -315,8 +332,9 @@ fn daily(cfg: &Value, state: &Path, b: Board) -> Result<()> {
             .flat_map(|x| x.values().map(|v| v["id"].to_string()))
             .collect::<Vec<_>>();
         let mut s = format!(
-            "{repo} 監視時刻 {} main失敗run {ids:?}",
-            ci[repo]["checked"]
+            "{repo} 監視時刻 {} main失敗run [{}]",
+            ci[repo]["checked"].as_str().unwrap_or("未取得"),
+            ids.join(", ")
         );
         match api(&format!(
             "repos/{full}/pulls?state=all&sort=created&direction=desc&per_page=100"
@@ -327,7 +345,10 @@ fn daily(cfg: &Value, state: &Path, b: Board) -> Result<()> {
                         && field(&p["head"], "ref")?.starts_with(&branch)
                         && p["user"]["login"] != team
                     {
-                        s += &format!(" 別名義 #{}", p["number"])
+                        s += &format!(
+                            " 作成数の外数・{branch}ブランチ別名義（要照合） #{}",
+                            p["number"]
+                        )
                     }
                 }
             }
@@ -416,4 +437,13 @@ fn priority_and_reminders() {
     assert_eq!(choose(b), ["high", "low", "normal"]);
     assert_eq!(stage(240, false), 3);
     assert_eq!(stage(240, true), 2)
+}
+
+#[test]
+fn missing_optional_workflow_preserves_other_results_but_tracked_failure_requires_evidence() {
+    let mut rows = BTreeMap::from([("other".into(), json!({"id":7}))]);
+    let data = json!({"workflow_runs":[{"head_branch":"main","event":"push","conclusion":null}]});
+    assert!(merge_workflow(&mut rows, "123", &data, false).is_ok());
+    assert!(merge_workflow(&mut rows, "123", &data, true).is_err());
+    assert_eq!(rows["other"]["id"], 7);
 }
