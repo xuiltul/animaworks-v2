@@ -270,6 +270,69 @@ fn canvas_id(link: &str) -> Option<String> {
             .all(|b| b.is_ascii_alphanumeric() || b"-_".contains(&b)))
     .then(|| id.to_owned())
 }
+fn official_document_url(link: &str) -> Option<reqwest::Url> {
+    let mut url = reqwest::Url::parse(link).ok()?;
+    let host = url.host_str()?;
+    if url.scheme() != "https"
+        || url.port().is_some()
+        || !url.username().is_empty()
+        || url.password().is_some()
+        || !(host.ends_with(".zoom.us")
+            || host.ends_with(".zoom.com")
+            || host == "zoom.us"
+            || host == "zoom.com")
+        || url.path().trim_matches('/').is_empty()
+    {
+        return None;
+    }
+    url.set_fragment(None);
+    Some(url)
+}
+fn verified_metadata(raw: &[u8], file: &Value, info: &Value, meta: &mut Value) -> Value {
+    let data: Value = serde_json::from_slice(raw).unwrap_or(Value::Null);
+    let id = val(file, "file_id");
+    let body = val(&data, "file_content");
+    let link = val(&data, "file_link");
+    let content_url = official_document_url(link);
+    let detail_url = official_document_url(val(info, "file_link"));
+    let listed_url = official_document_url(val(file, "file_link"));
+    let id_matches = !id.is_empty() && info["file_id"] == id;
+    let same_link = content_url.is_some() && content_url == detail_url;
+    let same_name = !val(file, "file_name").trim().is_empty()
+        && info["file_name"] == file["file_name"]
+        && data["file_name"] == file["file_name"];
+    let listed_id = canvas_id(val(file, "file_link"));
+    let returned_id = canvas_id(link);
+    let path_matches = content_url.as_ref().is_some_and(|url| {
+        url.path_segments()
+            .is_some_and(|mut parts| parts.any(|part| part == id))
+    });
+    let identical_path = content_url
+        .as_ref()
+        .zip(listed_url.as_ref())
+        .is_some_and(|(a, b)| a.path() == b.path());
+    meta["metadata_id_match"] = json!(id_matches);
+    meta["metadata_link_match"] = json!(same_link);
+    meta["metadata_name_match"] = json!(same_name);
+    meta["path_has_id"] = json!(path_matches);
+    meta["same_path"] = json!(identical_path);
+    meta["listed_doc_id"] = json!(listed_id.as_deref().map(|s| s == id));
+    meta["content_doc_id"] = json!(returned_id.as_deref().map(|s| s == id));
+    if body.trim().is_empty()
+        || !id_matches
+        || !same_name
+        || info.get("file_type").is_some_and(|v| v != "doc")
+        || !(same_link || path_matches && identical_path)
+    {
+        return Value::Null;
+    }
+    meta["body_bytes"] = json!(body.len());
+    meta["body_sha256"] = json!(format!(
+        "{:x}",
+        <sha2::Sha256 as sha2::Digest>::digest(body)
+    ));
+    json!({"note_name":file["file_name"],"note_url":link,"canvas_markdown":body})
+}
 fn canvas_result(status: u16, raw: &[u8], file: &Value) -> (Value, Value) {
     let v: Value = serde_json::from_slice(raw).unwrap_or(Value::Null);
     let mut meta = json!({"http":status,"code":v["code"].as_i64()});
@@ -320,7 +383,32 @@ impl Api {
             .await
             .map_err(|_| anyhow::anyhow!("canvas read failed"))?;
         let status = response.status().as_u16();
-        Ok(canvas_result(status, &remote::body(response).await?, file))
+        let raw = remote::body(response).await?;
+        let (mut doc, mut meta) = canvas_result(status, &raw, file);
+        // Some browser links are aliases. Resolve the pinned file through the same API,
+        // never by following a link supplied in the response.
+        if status == 200 && doc.is_null() && meta["empty"] == false && meta["name_match"] == true {
+            let mut details = reqwest::Url::parse("https://api.zoom.us/v2/docs/files")?;
+            details
+                .path_segments_mut()
+                .unwrap()
+                .push(field(file, "file_id")?);
+            let response = self
+                .client
+                .get(details)
+                .bearer_auth(&self.access)
+                .send()
+                .await;
+            if let Ok(r) = response {
+                meta["metadata_http"] = json!(r.status().as_u16());
+                if r.status().as_u16() == 200 {
+                    let info: Value =
+                        serde_json::from_slice(&remote::body(r).await?).unwrap_or_default();
+                    doc = verified_metadata(&raw, file, &info, &mut meta);
+                }
+            }
+        }
+        Ok((doc, meta))
     }
 }
 
@@ -637,4 +725,26 @@ fn canvas_link_variants_require_matching_document_and_title() {
     data["file_link"] = json!("https://docs.zoom.us/doc/key");
     data["file_name"] = json!("other");
     assert!(read(&data).0.is_null());
+}
+#[test]
+fn verified_canvas_alias_requires_independent_file_identity() {
+    let file =
+        json!({"file_id":"key","file_name":"title","file_link":"https://docs.zoom.us/doc/key"});
+    let raw=br#"{"file_name":"title","file_content":"secret body","file_link":"https://docs.zoom.us/doc/alias"}"#;
+    let mut detail = json!({"file_id":"key","file_name":"title","file_type":"doc","file_link":"https://docs.zoom.us/doc/alias"});
+    let mut meta = json!({});
+    assert!(has_body(&verified_metadata(raw, &file, &detail, &mut meta)));
+    assert!(!meta.to_string().contains("secret body"));
+    for (k, v) in [
+        ("file_id", "unrelated"),
+        ("file_name", "other"),
+        ("file_type", "folder"),
+        ("file_link", "https://docs.zoom.us/doc/unrelated"),
+    ] {
+        let mut other = detail.clone();
+        other[k] = json!(v);
+        assert!(verified_metadata(raw, &file, &other, &mut json!({})).is_null());
+    }
+    detail["file_link"] = json!("https://notzoom.us/doc/alias");
+    assert!(verified_metadata(raw, &file, &detail, &mut json!({})).is_null());
 }
