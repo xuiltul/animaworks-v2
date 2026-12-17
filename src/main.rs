@@ -366,12 +366,16 @@ async fn perform(a: &App, e: &Event) -> Result<(String, usize)> {
     };
     let token = legacy::begin(a, e)?;
     let result = harness::execute(p, &dir, &e.kind, &prompt, &context).await;
-    legacy::finish(
+    let accepted = legacy::finish(
         a,
         e,
         token,
         result.as_ref().ok().map(|(reply, _)| reply.as_str()),
     )?;
+    if !accepted && let Ok((mut reply, n)) = result {
+        reply.push_str("\n[needs_review]");
+        return Ok((reply, n));
+    }
     result
 }
 async fn worker(a: Shared) -> Result<()> {

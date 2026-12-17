@@ -161,6 +161,9 @@ pub fn command(root: &Path, p: &Profile, j: &Job) -> Result<Option<Command>> {
             && (m.uid() == 0 || m.uid() == unsafe { libc::geteuid() }),
         "unsafe tool executable"
     );
+    if tool == "zoom-notes" {
+        crate::policy::external(p, "zoom", "notes", false)?;
+    }
     if tool == "temperature" && apply {
         crate::policy::external(p, "slack", "send", true)?;
         crate::policy::external(p, "chatwork", "send", true)?;

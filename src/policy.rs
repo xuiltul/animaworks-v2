@@ -820,6 +820,7 @@ pub fn external(p: &Profile, service: &str, action: &str, _write: bool) -> Resul
                     | ("slack", "channels")
                     | ("chatwork", "me")
                     | ("gmail", "unread")
+                    | ("zoom", "notes")
                     | ("google_sheets", "read")
                     | ("discord", "guilds")
                     | ("google_calendar", "list")

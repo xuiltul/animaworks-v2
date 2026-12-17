@@ -249,11 +249,70 @@ pub fn begin(a: &App, e: &Event) -> Result<Option<String>> {
     tx.commit()?;
     Ok(Some(token))
 }
-pub fn finish(a: &App, e: &Event, token: Option<String>, reply: Option<&str>) -> Result<()> {
+/// Managed tasks may auto-complete only for a caller-specified, exact local result.
+fn verified_output(dir: &Path, payload: &Value) -> bool {
+    let Some(files) = payload["expected_sha256"].as_object() else {
+        return false;
+    };
+    (1..=16).contains(&files.len())
+        && files.iter().all(|(name, expected)| {
+            if name.is_empty()
+                || name.contains('/')
+                || name.starts_with('.')
+                || name.chars().any(char::is_control)
+            {
+                return false;
+            }
+            let check = || -> Result<bool> {
+                use std::io::{Read, Take};
+                use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
+                ensure!(dir.canonicalize()? == dir, "workspace moved");
+                let file = fs::OpenOptions::new()
+                    .read(true)
+                    .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
+                    .open(dir.join(name))?;
+                let m = file.metadata()?;
+                ensure!(
+                    m.is_file() && m.nlink() == 1 && m.len() <= 16 * 1024 * 1024,
+                    "invalid evidence"
+                );
+                let mut input: Take<_> = file.take(m.len() + 1);
+                let mut digest = Sha256::new();
+                let n = std::io::copy(&mut input, &mut digest)?;
+                Ok(n == m.len() && expected == &format!("{:x}", digest.finalize()))
+            };
+            check().unwrap_or(false)
+        })
+}
+
+#[test]
+fn managed_evidence_requires_every_expected_file() {
+    let dir = std::env::temp_dir()
+        .canonicalize()
+        .unwrap()
+        .join(format!("aw-proof-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    fs::write(dir.join("result"), b"ok").unwrap();
+    let hash = format!("{:x}", Sha256::digest(b"ok"));
+    let verify = |map: Value| verified_output(&dir, &json!({"expected_sha256":map}));
+    assert!(verify(json!({"result":hash})));
+    assert!(!verify(json!({})));
+    assert!(!verify(json!({"result":"wrong"})));
+    assert!(!verify(json!({"result":hash,"missing":hash})));
+    assert!(!verify(json!({"./result":hash})));
+    std::os::unix::fs::symlink("result", dir.join("alias")).unwrap();
+    assert!(!verify(json!({"alias":hash})));
+    fs::remove_dir_all(dir).unwrap();
+}
+
+pub fn finish(a: &App, e: &Event, token: Option<String>, reply: Option<&str>) -> Result<bool> {
     if e.kind == "inbox" && reply.is_some() {
-        return check_inbox(a, e, true);
+        check_inbox(a, e, true)?;
+        return Ok(true);
     }
-    let Some(token) = token else { return Ok(()) };
+    let Some(token) = token else {
+        return Ok(e.kind != "board");
+    };
     let mut db = board(&a.root)?;
     let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let (name, id, mut entry): (String, String, String) = tx
@@ -266,7 +325,12 @@ pub fn finish(a: &App, e: &Event, token: Option<String>, reply: Option<&str>) ->
         .context("attempt no longer current")?;
     let ts = chrono::Local::now().to_rfc3339();
     let mut value: Value = serde_json::from_str(&entry)?;
-    let done = reply.is_some_and(|s| s.lines().last() == Some("TASK_DONE"));
+    let evidence = crate::agent::mode().as_deref() != Some("managed")
+        || verified_output(
+            &a.state.join("work").join(&e.name).join(&e.thread),
+            &serde_json::from_str(&e.message)?,
+        );
+    let done = evidence && reply.is_some_and(|s| s.lines().last() == Some("TASK_DONE"));
     let (status, reason) = if value["status"] == "cancelled" {
         ("cancelled", "cancelled")
     } else if done {
@@ -324,7 +388,7 @@ pub fn finish(a: &App, e: &Event, token: Option<String>, reply: Option<&str>) ->
         tx.execute("DELETE FROM task_waits WHERE kind='task' AND ref_anima=? AND ref_task_id=? AND (anima,task_id) IN (SELECT anima,task_id FROM tasks WHERE ready=1)",params![name,id])?;
     }
     tx.commit()?;
-    Ok(())
+    Ok(status == "done")
 }
 
 pub fn prerequisites(a: &App, e: &Event) -> Result<Value> {
