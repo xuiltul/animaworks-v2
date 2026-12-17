@@ -70,50 +70,71 @@ fn backup(cfg: &Value, t: i64) -> Result<Vec<String>> {
         .ok()
         .and_then(|v| v.trim().parse::<i64>().ok());
     let mut lines = vec![];
-    for (p, label, limit) in [
-        (restic.join("last-backup.json"), "restic", 12),
-        (restic.join("last-check.json"), "restic check", 0),
-        (restic.join("last-forget.json"), "restic forget/prune", 0),
-        (image.join("last-fullimage.json"), "全体イメージ", 960),
-    ] {
-        let v = audit::load(&p)?;
-        let epoch = v["epoch"].as_i64().unwrap_or_default();
+    let fmt = |e| at(e, "%FT%T%z");
+    let field = |v: &Value| match v {
+        Value::String(s) => s.clone(),
+        Value::Null => "None".into(),
+        x => x.to_string(),
+    };
+    let load = |p: PathBuf, alerts: &mut Vec<String>| -> Result<Option<Value>> {
         if !p.try_exists()? {
-            if limit > 0 && !(limit == 960 && running.is_some()) {
-                lines.push(format!("BACKUP_ALERT {label} 記録なし"))
+            return Ok(None);
+        }
+        match audit::load(&p) {
+            Ok(v) => Ok(Some(v)),
+            Err(_) => {
+                alerts.push(format!(
+                    "BACKUP_ALERT 状態ファイルが読めない {}",
+                    p.display()
+                ));
+                Ok(None)
             }
-        } else if v["status"] == "fail" {
+        }
+    };
+    let stamp = |v: &Value| {
+        v["time"]
+            .as_str()
+            .filter(|s| !s.is_empty())
+            .map(str::to_string)
+            .unwrap_or_else(|| fmt(v["epoch"].as_i64().unwrap_or_default()))
+    };
+    match load(restic.join("last-backup.json"),&mut lines)? {
+        None=>lines.push("BACKUP_ALERT restic: 状態ファイルがない（一度も成功していない）".into()),
+        Some(v) if v["status"]=="fail"=>lines.push(format!("BACKUP_ALERT restic: 最後のバックアップが失敗（rc={}・{}）。tail -50 ~/log/restic-mac.log",field(&v["rc"]),field(&v["time"]))),
+        Some(v) if t-v["epoch"].as_i64().unwrap_or_default()>43200=>lines.push(format!("BACKUP_ALERT restic: 最後の記録が {}（基準 12時間より古い）。tail -50 ~/log/restic-mac.log",stamp(&v))),
+        _=>{}
+    }
+    for (file, what) in [
+        ("last-check.json", "月1の検査（restic check）"),
+        ("last-forget.json", "週1の世代整理（forget/prune）"),
+    ] {
+        if let Some(v) = load(restic.join(file), &mut lines)?
+            && v["status"] == "fail"
+        {
             lines.push(format!(
-                "BACKUP_ALERT {label} 失敗 rc={} {}",
-                v["rc"],
-                at(epoch, "%FT%T%z")
-            ))
-        } else if limit > 0 && t - epoch > limit * 3600 {
-            lines.push(format!(
-                "BACKUP_ALERT {label} {limit}時間超過 {}",
-                at(epoch, "%FT%T%z")
+                "BACKUP_ALERT restic: {what}が失敗（rc={}・{}）。tail -80 ~/log/restic-mac.log",
+                field(&v["rc"]),
+                field(&v["time"])
             ))
         }
     }
+    match load(image.join("last-fullimage.json"),&mut lines)?{
+        None if running.is_none() && t>chrono::DateTime::parse_from_rfc3339("2026-11-03T00:00:00Z")?.timestamp()=>lines.push("BACKUP_ALERT 全体イメージ: まだ一度も S3 へ送れていない。tail -50 ~/log/fullimage-mac.log".into()),
+        Some(v) if v["status"]=="fail"=>lines.push(format!("BACKUP_ALERT 全体イメージ: 最後の同期が失敗（rc={}・{}・{}）。tail -50 ~/log/fullimage-mac.log",field(&v["rc"]),field(&v["note"]),field(&v["time"]))),
+        Some(v) if t-v["epoch"].as_i64().unwrap_or_default()>40*86400=>lines.push(format!("BACKUP_ALERT 全体イメージ: 最後の同期が {}（基準 40日より古い）",stamp(&v))),
+        _=>{}
+    }
     if let Some(start) = running
+        && start != 0
         && t - start > 108000
     {
-        lines.push(format!(
-            "BACKUP_ALERT 全体イメージ 同期30時間超過 {}",
-            at(start, "%FT%T%z")
-        ))
+        lines.push(format!("BACKUP_ALERT 全体イメージ: 同期が {} から続いている（基準 30時間より長い。その間 Time Machine は止まっている）",fmt(start)))
     }
-    let p = image.join("tm-status.json");
-    if !p.try_exists()? {
-        lines.push("BACKUP_ALERT timemachine 記録なし".into())
-    } else {
-        let v = audit::load(&p)?;
+    if let Some(v) = load(image.join("tm-status.json"), &mut lines)? {
         let last = v["last_ok_epoch"].as_i64().unwrap_or_default();
         if t - last > 21600 {
-            lines.push(format!(
-                "BACKUP_ALERT timemachine 読み取り6時間超過 {}",
-                at(last, "%FT%T%z")
-            ))
+            let host = cfg["backup_host"].as_str().unwrap_or("NAS");
+            lines.push(format!("BACKUP_ALERT timemachine: {host} 上の Time Machine の記録を最後に読めたのが {}（基準 6時間より古い・{}）。{host} に届くか確認",fmt(last),field(&v["note"])));
         }
         let snap = v["last_snapshot_epoch"].as_i64().unwrap_or_default();
         if snap == 0 {
@@ -128,6 +149,8 @@ fn backup(cfg: &Value, t: i64) -> Result<Vec<String>> {
                 "BACKUP_ALERT timemachine: 最後の完了が {stamp}（基準 30時間より古い）。間隔は1日"
             ));
         }
+    } else {
+        lines.push("BACKUP_ALERT timemachine: 見張りの状態ファイルがない（cron の fullimage-mac.sh tm-watch が動いていない）".into())
     }
     Ok(lines)
 }
@@ -150,11 +173,31 @@ fn disk(s: &str) -> bool {
     }
     let v = rows[1].split_whitespace().collect::<Vec<_>>();
     v.len() >= 6
+        && v[3].bytes().all(|b| b.is_ascii_digit())
+        && v[4]
+            .trim_end_matches('%')
+            .bytes()
+            .all(|b| b.is_ascii_digit())
         && v[3].parse::<u64>().is_ok_and(|x| x >= 60 * 1024 * 1024)
         && v[4]
             .strip_suffix('%')
             .and_then(|s| s.parse::<u64>().ok())
             .is_some_and(|n| n < 80)
+}
+async fn disk_probe(mut cmd: Command) -> Result<(bool, String, String)> {
+    let output = tokio::time::timeout(
+        Duration::from_secs(45),
+        cmd.env_remove("AW_V2_RELEASE_SECRET")
+            .kill_on_drop(true)
+            .stdin(std::process::Stdio::null())
+            .output(),
+    )
+    .await??;
+    Ok((
+        output.status.success() && output.stderr.is_empty(),
+        String::from_utf8(output.stdout)?,
+        String::from_utf8(output.stderr)?,
+    ))
 }
 pub fn routine(args: &[String], cfg: &Value) -> Result<()> {
     ensure!(args.len() == 1, "expected mode");
@@ -203,8 +246,10 @@ pub fn routine(args: &[String], cfg: &Value) -> Result<()> {
             ]);
             let mut docker = Command::new(path(cfg, "docker")?);
             docker.args(["system", "df"]);
-            match remote::block(async { tokio::try_join!(probe(ssh, 45), probe(docker, 45)) }) {
-                Ok((s, d)) if disk(&s) && d.contains("Images") && d.contains("Build Cache") => {
+            match remote::block(async { tokio::try_join!(disk_probe(ssh), disk_probe(docker)) }) {
+                Ok(((true, s, _), (true, d, _)))
+                    if disk(&s) && d.contains("Images") && d.contains("Build Cache") =>
+                {
                     append(
                         cfg,
                         path(cfg, "log")?,
@@ -215,6 +260,9 @@ pub fn routine(args: &[String], cfg: &Value) -> Result<()> {
                         ),
                     )?
                 }
+                Ok(((_, s, se), (_, d, de))) => println!(
+                    "COLIMA_CHECK: 容量が閾値に達したか測定が不確実。手順書に従い再測定・判断する。\n{s} {se} {d} {de}"
+                ),
                 _ => println!(
                     "COLIMA_CHECK: 容量が閾値に達したか測定が不確実。手順書に従い再測定・判断する。"
                 ),
