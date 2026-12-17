@@ -166,6 +166,30 @@ fn claim(db: &Connection, name: &str, key: &str, fp: &str) -> Result<Option<Valu
         json!({"status":if row.1.is_some(){"verified"}else{"uncertain"},"id":row.1,"duplicate":true}),
     ))
 }
+#[derive(Debug, Clone, Copy)]
+enum Failure {
+    Credential,
+    Transport,
+    Throttled,
+    Rejected,
+    Invalid,
+}
+impl std::fmt::Display for Failure {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "external {self:?}")
+    }
+}
+impl std::error::Error for Failure {}
+fn status(err: &anyhow::Error) -> StatusCode {
+    match err.downcast_ref::<Failure>() {
+        Some(Failure::Credential) => StatusCode::SERVICE_UNAVAILABLE,
+        Some(Failure::Transport) => StatusCode::GATEWAY_TIMEOUT,
+        Some(Failure::Throttled) => StatusCode::TOO_MANY_REQUESTS,
+        Some(Failure::Rejected) => StatusCode::FAILED_DEPENDENCY,
+        Some(Failure::Invalid) => StatusCode::BAD_GATEWAY,
+        None => StatusCode::FORBIDDEN,
+    }
+}
 struct Provider {
     client: reqwest::Client,
     url: String,
@@ -187,20 +211,43 @@ impl Provider {
         }
     }
     async fn call(&self, req: reqwest::RequestBuilder) -> Result<Value> {
-        let mut r = req.send().await.map_err(|_| anyhow::anyhow!("transport"))?;
-        ensure!(r.status().is_success(), "provider rejected");
+        let mut r = req.send().await.map_err(|_| Failure::Transport)?;
+        if !r.status().is_success() {
+            return Err(match r.status() {
+                StatusCode::TOO_MANY_REQUESTS => Failure::Throttled,
+                StatusCode::BAD_GATEWAY
+                | StatusCode::SERVICE_UNAVAILABLE
+                | StatusCode::GATEWAY_TIMEOUT => Failure::Transport,
+                _ => Failure::Rejected,
+            }
+            .into());
+        }
+
         if r.status() == StatusCode::NO_CONTENT {
             return Ok(json!([]));
         }
         let mut b = vec![];
-        while let Some(part) = r.chunk().await? {
-            ensure!(b.len() + part.len() <= 8 << 20, "oversize");
+        while let Some(part) = r.chunk().await.map_err(|_| Failure::Transport)? {
+            if b.len() + part.len() > 8 << 20 {
+                return Err(Failure::Invalid.into());
+            }
             b.extend_from_slice(&part)
         }
-        Ok(serde_json::from_slice(&b)?)
+        Ok(serde_json::from_slice(&b).map_err(|_| Failure::Invalid)?)
     }
     async fn get(&self, path: &str) -> Result<Value> {
-        self.call(self.request(path, false)).await
+        let result = self.call(self.request(path, false)).await;
+        if matches!(
+            result
+                .as_ref()
+                .err()
+                .and_then(|e| e.downcast_ref::<Failure>()),
+            Some(Failure::Transport)
+        ) {
+            tokio::time::sleep(Duration::from_millis(250)).await;
+            return self.call(self.request(path, false)).await;
+        }
+        result
     }
     async fn actor(&self) -> Result<String> {
         if self.github {
@@ -340,11 +387,14 @@ async fn run(a: Shared, name: &str, svc: &str, i: &Input) -> Result<Value> {
         .kill_on_drop(true)
         .stdin(std::process::Stdio::null())
         .stderr(std::process::Stdio::null());
-    let out = tokio::time::timeout(Duration::from_secs(20), cmd.output()).await??;
-    ensure!(
-        out.status.success() && !out.stdout.is_empty(),
-        "credential unavailable"
-    );
+    let out = tokio::time::timeout(Duration::from_secs(20), cmd.output())
+        .await
+        .context(Failure::Credential)?
+        .context(Failure::Credential)?;
+    if !out.status.success() || out.stdout.is_empty() {
+        return Err(Failure::Credential.into());
+    }
+
     let github = svc == "github";
     let api = Provider {
         client: reqwest::Client::builder()
@@ -360,7 +410,7 @@ async fn run(a: Shared, name: &str, svc: &str, i: &Input) -> Result<Value> {
         }
         .into(),
         github,
-        key: String::from_utf8(out.stdout)?,
+        key: String::from_utf8(out.stdout).context(Failure::Credential)?,
     };
     ensure!(api.actor().await? == r.actor, "credential mismatch");
     let (again, current) = load()?;
@@ -395,7 +445,7 @@ pub async fn handle(
     run(a, &name, &svc, &i)
         .await
         .map(Json)
-        .map_err(|_| StatusCode::FORBIDDEN)
+        .map_err(|e| status(&e))
 }
 
 #[cfg(test)]
@@ -515,6 +565,58 @@ mod tests {
         i.target = "org/project".into();
         assert_eq!(api.write(&i, "1").await?, "8");
         assert!(api.write(&i, "2").await.is_err());
+        task.abort();
+        Ok(())
+    }
+    #[tokio::test]
+    async fn transient_read_retries_but_posts_are_never_replayed() -> Result<()> {
+        let reads = Arc::new(AtomicUsize::new(0));
+        let attempts = reads.clone();
+        let writes = Arc::new(AtomicUsize::new(0));
+        let posts = writes.clone();
+        let app = Router::new()
+            .route(
+                "/test",
+                get(move || async move {
+                    if attempts.fetch_add(1, Ordering::Relaxed) == 0 {
+                        (StatusCode::SERVICE_UNAVAILABLE, "")
+                    } else {
+                        (StatusCode::OK, "[]")
+                    }
+                })
+                .post(move || async move {
+                    posts.fetch_add(1, Ordering::Relaxed);
+                    StatusCode::BAD_GATEWAY
+                }),
+            )
+            .route("/limit", get(|| async { StatusCode::TOO_MANY_REQUESTS }))
+            .route(
+                "/denied",
+                get(|| async { (StatusCode::FORBIDDEN, "private detail") }),
+            );
+        let sock = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+        let api = Provider {
+            url: format!("http://{}", sock.local_addr()?),
+            client: reqwest::Client::builder().no_proxy().build()?,
+            github: false,
+            key: "test".into(),
+        };
+        let task = tokio::spawn(async move { axum::serve(sock, app).await.unwrap() });
+        assert_eq!(api.get("/test").await?, json!([]));
+        assert_eq!(reads.load(Ordering::Relaxed), 2);
+        assert_eq!(
+            status(&api.call(api.request("/test", true)).await.unwrap_err()),
+            StatusCode::GATEWAY_TIMEOUT
+        );
+        assert_eq!(writes.load(Ordering::Relaxed), 1);
+        assert_eq!(
+            status(&api.get("/limit").await.unwrap_err()),
+            StatusCode::TOO_MANY_REQUESTS
+        );
+        let e = api.get("/denied").await.unwrap_err();
+        assert_eq!(status(&e), StatusCode::FAILED_DEPENDENCY);
+        assert!(!e.to_string().contains("private detail"));
+        assert_eq!(status(&anyhow::anyhow!("local")), StatusCode::FORBIDDEN);
         task.abort();
         Ok(())
     }
