@@ -31,11 +31,14 @@ mod inventory;
 mod local;
 mod mail;
 mod monthly;
+mod notes;
 mod release;
 mod remote;
 mod reviews;
 mod security;
+mod settlement;
 mod simulator;
+mod temperature;
 mod tidy;
 mod tracker;
 mod usage;
@@ -127,6 +130,9 @@ const TOOLS: &[(&str, Tool)] = &[
     ("beeper", host_jobs::beeper),
     ("gmail-watch", mail::unread),
     ("mail-sheet", mail::append),
+    ("zoom-notes", notes::run),
+    ("temperature", temperature::run),
+    ("settlement", settlement::run),
     ("log-counts", guard::counts),
     ("sim-idle", simulator::run),
     ("inbox", inbox::run),

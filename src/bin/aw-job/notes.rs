@@ -1,0 +1,312 @@
+use super::*;
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    io::Read,
+};
+
+fn label(s: &str) -> Result<String> {
+    let title = regex::Regex::new(r"\s*\(GMT[^)]*\)")?
+        .replace_all(s.trim_start_matches("[自分用メモ]"), "");
+    let title = regex::Regex::new(r"(\d{1,2}):(\d{2})\b")?.replace_all(&title, "$1$2");
+    let title = title.replace(
+        [
+            '/',
+            char::from(92),
+            ':',
+            '*',
+            '?',
+            '"',
+            '<',
+            '>',
+            '|',
+            '[',
+            ']',
+            '#',
+            '^',
+        ],
+        " ",
+    );
+    let title = title.split_whitespace().collect::<Vec<_>>().join(" ");
+    let mut out = String::new();
+    for ch in title.chars().filter(|c| !c.is_control()).take(80) {
+        if out.len() + ch.len_utf8() > 166 {
+            break;
+        }
+        out.push(ch)
+    }
+    if out.is_empty() {
+        out = "無題".into()
+    }
+    Ok(out)
+}
+fn val<'a>(v: &'a Value, k: &str) -> &'a str {
+    v[k].as_str().unwrap_or_default()
+}
+fn signature(v: &Value) -> Value {
+    json!([
+        val(v, "note_name"),
+        val(v, "manual_note_content").chars().count(),
+        val(v, "generated_note_content").chars().count(),
+        v["transcript"]["items"].as_array().map_or(0, Vec::len)
+    ])
+}
+fn render(file: &Value, v: &Value, id: &str, now: DateTime<FixedOffset>) -> Result<String> {
+    let day = parse_time(field(file, "created_time")?)?.with_timezone(&jst());
+    let title = field(v, "note_name")
+        .or_else(|_| field(file, "file_name"))
+        .unwrap_or(id);
+    let link = field(v, "note_url").unwrap_or(val(file, "file_link"));
+    let modified = field(file, "modified_time")?;
+    ensure!(
+        ![id, link, modified]
+            .iter()
+            .any(|v| v.chars().any(char::is_control)),
+        "invalid frontmatter"
+    );
+    let mut doc = format!(
+        "---\ndate: {}\ntags: [会議録, Zoom]\nzoom_note_id: {id}\nzoom_url: {}\nzoom_modified: {modified}\nfetched: {}\n---\n\n# {title}\n",
+        day.format("%F"),
+        serde_json::to_string(link)?,
+        now.format("%FT%T%:z")
+    );
+    for (key, heading) in [
+        ("manual_note_content", "手入力メモ"),
+        ("generated_note_content", "AI生成サマリ"),
+    ] {
+        if let Ok(text) = field(v, key) {
+            doc.push_str(&format!("\n## {heading}\n\n{text}\n"))
+        }
+    }
+    if let Some(items) = v["transcript"]["items"]
+        .as_array()
+        .filter(|v| !v.is_empty())
+    {
+        doc.push_str("\n## 文字起こし");
+        let mut prev = None;
+        for item in items {
+            let who = &item["speaker_id"];
+            if prev != Some(who) {
+                doc.push_str(&format!(
+                    "\n\n**{}**: ",
+                    who.as_str().map_or_else(|| who.to_string(), str::to_owned)
+                ));
+                prev = Some(who)
+            }
+            doc.push_str(val(item, "text"))
+        }
+        doc.push('\n');
+    }
+    Ok(doc)
+}
+fn index(base: &Path, map: &mut BTreeMap<String, PathBuf>, depth: u8) -> Result<()> {
+    ensure!(depth <= 32, "directory depth");
+    for f in fs::read_dir(base)? {
+        let f = f?;
+        let ty = f.file_type()?;
+        let p = f.path();
+        if ty.is_dir() {
+            index(&p, map, depth + 1)?
+        }
+        if !ty.is_file() || p.extension().is_none_or(|x| x != "md") {
+            continue;
+        }
+        let mut head = vec![];
+        fs::File::open(&p)?.take(2048).read_to_end(&mut head)?;
+        let text = String::from_utf8_lossy(&head);
+        if text.lines().next() != Some("---") {
+            continue;
+        }
+        if let Some(id) = text
+            .lines()
+            .skip(1)
+            .take_while(|l| *l != "---")
+            .find_map(|s| s.strip_prefix("zoom_note_id: "))
+        {
+            ensure!(
+                map.insert(id.trim().into(), p).is_none(),
+                "duplicate note identity"
+            )
+        }
+    }
+    Ok(())
+}
+struct Api {
+    client: reqwest::Client,
+    access: String,
+}
+impl Api {
+    async fn get(&self, url: reqwest::Url) -> Result<Value> {
+        remote::fetch(self.client.get(url).bearer_auth(&self.access)).await
+    }
+    async fn files(&self) -> Result<Vec<Value>> {
+        let mut data = vec![];
+        let mut seen = BTreeSet::new();
+        let mut folders = vec![("root".to_string(), 0)];
+        while let Some((id, depth)) = folders.pop() {
+            ensure!(depth <= 8, "folder depth");
+            let mut page = String::new();
+            let mut pages = BTreeSet::new();
+            loop {
+                ensure!(
+                    pages.len() < 500 && pages.insert(page.clone()),
+                    "folder pagination"
+                );
+                let mut url = reqwest::Url::parse("https://api.zoom.us/v2/docs/files")?;
+                url.path_segments_mut().unwrap().push(&id).push("children");
+                url.query_pairs_mut().append_pair("page_size", "30");
+                if !page.is_empty() {
+                    url.query_pairs_mut().append_pair("next_page_token", &page);
+                }
+                let reply = self.get(url).await?;
+                for file in reply["files"].as_array().context("missing list")? {
+                    let fid = field(file, "file_id")?;
+                    ensure!(
+                        fid.len() <= 64
+                            && fid
+                                .bytes()
+                                .all(|b| b.is_ascii_alphanumeric() || b"-_".contains(&b))
+                            && seen.insert(fid.to_owned()),
+                        "invalid note identity"
+                    );
+                    if file["file_type"] == "folder" {
+                        folders.push((fid.to_string(), depth + 1))
+                    } else {
+                        data.push(file.clone())
+                    }
+                }
+                page = val(&reply, "next_page_token").to_owned();
+                if page.is_empty() {
+                    break;
+                }
+            }
+        }
+        Ok(data)
+    }
+}
+
+async fn sync(c: &Value, apply: bool) -> Result<()> {
+    let state = path(c, "state")?;
+    let base = path(c, "root")?.canonicalize()?;
+    let out = path(c, "directory")?.canonicalize()?;
+    ensure!(out.starts_with(&base), "outside vault");
+    let lock = fs::File::open(&out)?;
+    lock.try_lock()?;
+    let t = now(c)?;
+    let api = Api {
+        client: remote::client()?,
+        access: std::env::var("AW_V2_ZOOM_ACCESS")?,
+    };
+    let files = api.files().await?;
+    let mut ledger = audit::load(&state)?;
+    ensure!(ledger.is_object(), "invalid state");
+    let mut paths = BTreeMap::new();
+    index(&base, &mut paths, 0)?;
+    let mut changed = 0;
+    for file in &files {
+        let id = field(file, "file_id")?;
+        let modified = field(file, "modified_time")?;
+        let created = parse_time(field(file, "created_time")?)?.with_timezone(&jst());
+        let previous = &ledger[id];
+        let current = paths.get(id);
+        if previous["skip"] == true {
+            continue;
+        }
+        if previous["mtime"] == modified
+            && previous["sig"].is_array()
+            && current.is_some()
+            && t - created > chrono::Duration::days(3)
+        {
+            continue;
+        }
+        let mut url = reqwest::Url::parse("https://api.zoom.us/v2/my_notes/notes")?;
+        url.path_segments_mut().unwrap().push(id).push("content");
+        url.query_pairs_mut().append_pair("include", "transcript");
+        let content = api.get(url).await?;
+        ensure!(
+            content.is_object()
+                && [
+                    "note_name",
+                    "transcript",
+                    "generated_note_content",
+                    "manual_note_content"
+                ]
+                .iter()
+                .any(|k| content.get(k).is_some()),
+            "missing note"
+        );
+        let sig = signature(&content);
+        if sig[1] == 0 && sig[2] == 0 && sig[3] == 0 {
+            continue;
+        }
+        let doc = render(file, &content, id, t)?;
+        let fingerprint = format!(
+            "{:x}",
+            <sha2::Sha256 as sha2::Digest>::digest(content.to_string())
+        );
+        if previous["mtime"] == modified && current.is_some() && previous["hash"] == fingerprint {
+            continue;
+        }
+        let title = label(
+            field(&content, "note_name")
+                .or_else(|_| field(file, "file_name"))
+                .unwrap_or(id),
+        )?;
+        let stem = format!("{}_{title}", created.format("%Y%m%d"));
+        let mut dest = out.join(format!("{stem}.md"));
+        if let Some(existing) = current.filter(|x| x.parent() != Some(&out)) {
+            dest = existing.clone()
+        }
+        if dest.try_exists()? && Some(&dest) != current {
+            dest = out.join(format!("{stem}__{id}.md"))
+        }
+        ensure!(
+            !dest.is_symlink() && (!dest.try_exists()? || Some(&dest) == current),
+            "destination conflict"
+        );
+        if apply {
+            if let Some(old) = current {
+                let hash = previous["saved_hash"]
+                    .as_str()
+                    .context("unverified local note requires review")?;
+                ensure!(
+                    format!(
+                        "{:x}",
+                        <sha2::Sha256 as sha2::Digest>::digest(fs::read(old)?)
+                    ) == hash,
+                    "local edit requires review"
+                )
+            }
+            atomic(&dest, doc.as_bytes())?;
+            if let Some(old) = current
+                && old != &dest
+            {
+                fs::remove_file(old)?
+            }
+            ledger[id] = json!({"mtime":modified,"sig":sig,"path":dest,"created":file["created_time"],"hash":fingerprint,"saved_hash":format!("{:x}",<sha2::Sha256 as sha2::Digest>::digest(&doc))});
+            atomic(&state, &serde_json::to_vec(&ledger)?)?;
+        }
+        changed += 1;
+    }
+    println!(
+        "Canvas 上のファイル {} 件を検出\n新規/更新 {changed} 件 / 変更なし {} 件",
+        files.len(),
+        files.len() - changed
+    );
+    Ok(())
+}
+pub fn run(args: &[String], c: &Value) -> Result<()> {
+    ensure!(
+        args.is_empty() || args == ["--apply"] || args == ["--dry-run"],
+        "bad arguments"
+    );
+    remote::block(sync(c, args == ["--apply"]))
+}
+#[test]
+fn notes_format() -> Result<()> {
+    let v = json!({"note_name":"[自分用メモ] 12:34 (GMT+9)","transcript":{"items":[{"speaker_id":"a","text":"x"},{"speaker_id":"a","text":"y"},{"speaker_id":"b","text":"z"}]}});
+    let f = json!({"created_time":"2025-01-01T23:30:00Z","modified_time":"2025-01-02T00:00:00Z"});
+    let text = render(&f, &v, "sample", now(&json!({}))?)?;
+    assert!(text.contains("date: 2025-01-02") && text.contains("**a**: xy\n\n**b**: z"));
+    assert_eq!(label(val(&v, "note_name"))?, "1234");
+    Ok(())
+}

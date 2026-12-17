@@ -50,8 +50,12 @@ fn key_allowed(tool: &str, key: &str) -> bool {
         "AW_V2_RELEASE_SECRET" => tool == "release",
         "BRAVE_API_KEY" => tool == "crawl",
         "BEEPER_ACCESS_TOKEN" => tool == "beeper",
+        "AW_V2_ZOOM_ACCESS" => tool == "zoom-notes",
+        "AW_V2_SLACK_TOKEN" => tool == "temperature",
         "AW_V2_SHEETS_TOKEN" => matches!(tool, "sheet" | "mail-sheet" | "monthly"),
-        "AW_V2_CHATWORK_TOKEN" => matches!(tool, "tracker" | "newer" | "gmail-watch"),
+        "AW_V2_CHATWORK_TOKEN" => {
+            matches!(tool, "tracker" | "newer" | "gmail-watch" | "temperature")
+        }
         _ => {
             matches!(tool, "mail-sheet" | "gmail-watch")
                 && key.strip_prefix("AW_V2_GMAIL_").is_some_and(|s| {
@@ -157,6 +161,10 @@ pub fn command(root: &Path, p: &Profile, j: &Job) -> Result<Option<Command>> {
             && (m.uid() == 0 || m.uid() == unsafe { libc::geteuid() }),
         "unsafe tool executable"
     );
+    if tool == "temperature" && apply {
+        crate::policy::external(p, "slack", "send", true)?;
+        crate::policy::external(p, "chatwork", "send", true)?;
+    }
     if matches!(tool.as_str(), "gmail-watch" | "mail-sheet") {
         crate::policy::external(p, "gmail", "unread", false)?;
         if tool == "mail-sheet" {
