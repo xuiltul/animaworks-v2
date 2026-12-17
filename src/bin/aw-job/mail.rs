@@ -96,27 +96,18 @@ impl Mail {
         .await
     }
     async fn list(&self, q: &str) -> Result<Vec<String>> {
-        let mut ids = vec![];
-        let mut cursor = String::new();
-        for _ in 0..20 {
-            let mut params = vec![("q", q), ("maxResults", "50")];
-            if !cursor.is_empty() {
-                params.push(("pageToken", &cursor))
-            }
-            let page = self.get("messages", &params).await?;
-            if let Some(rows) = page["messages"].as_array() {
-                for row in rows {
-                    ids.push(github::valid(field(row, "id")?)?.to_string())
-                }
-            } else {
-                ensure!(page["resultSizeEstimate"] == 0, "missing page")
-            }
-            match page["nextPageToken"].as_str() {
-                Some(next) if !next.is_empty() => cursor = next.to_owned(),
-                _ => return Ok(ids),
-            }
+        let page = self
+            .get("messages", &[("q", q), ("maxResults", "50")])
+            .await?;
+        if let Some(rows) = page["messages"].as_array() {
+            ensure!(rows.len() <= 50, "unexpected mailbox window");
+            return rows
+                .iter()
+                .map(|row| Ok(github::valid(field(row, "id")?)?.to_string()))
+                .collect();
         }
-        anyhow::bail!("mailbox pagination limit")
+        ensure!(page["resultSizeEstimate"] == 0, "missing page");
+        Ok(vec![])
     }
     async fn message(&self, id: &str) -> Result<Value> {
         let msg = self
@@ -240,13 +231,13 @@ async fn scan(c: &Value, account: &Value, apply: bool) -> Result<Vec<String>> {
                             )
                             .await?,
                         );
-                        who = "Chatwork転送済み";
+                        who = "電話代行メール → Chatwork転送済み";
                     }
                 }
             }
             out.push(format!(
                 "[{}] {who}\n  件名: {subject}\n  日時: {}",
-                key(account)?,
+                account["label"].as_str().unwrap_or(key(account)?),
                 header(&msg, "Date").unwrap_or_default()
             ))
         }

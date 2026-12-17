@@ -37,6 +37,7 @@ mod notes;
 mod release;
 mod remote;
 mod reviews;
+mod rotation;
 mod security;
 mod settlement;
 mod simulator;

@@ -207,6 +207,9 @@ pub fn run(args: &[String], c: &Value) -> Result<()> {
     if !apply {
         return Ok(());
     }
+    state["meta"]["last_run"] = json!(t.to_rfc3339());
+    state["meta"]["last_threshold"] = c["threshold"].clone();
+    state["meta"]["last_collected_at"] = data["collected_at"].clone();
     let mut incomplete = false;
     for kind in ["overheat", "health"] {
         let set = if kind == "overheat" {

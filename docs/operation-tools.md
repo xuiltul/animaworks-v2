@@ -103,7 +103,7 @@ tidy は animas、devices、avds、tabs、trees、fd、log、owners を設定す
 
 認証が必要なジョブは、承認する JSON の refs に、環境変数名をキー、保管庫内の項目名とフィールド ID をスラッシュでつないだ文字列を値として置く。実行サービスに AW_V2_VAULT を指定し、専用の opsa run で対象プロセスだけに注入する。メール用は AW_V2_GMAIL_ にアカウントキーの大文字を続ける。転送は AW_V2_CHATWORK_TOKEN、表の追記は AW_V2_SHEETS_TOKEN、未読監視は BEEPER_ACCESS_TOKEN を使う。環境変数名はツールごとに制限する。実際の保管庫名や参照、宛先、資格情報を公開設定に含めない。
 
-- zoom-notes は AW_V2_ZOOM_ACCESS でノートを取得する。root 以下の移動済みファイルも照合する。--apply 時に保存時のハッシュを確認できない既存ファイルは上書きしない。更新用トークンは消費しない。
+- zoom-notes は AW_V2_ZOOM_ACCESS でノートを取得する。root 以下の移動済みファイルも照合する。--apply 時に保存時のハッシュを確認できない既存ファイルは上書きしない。標準の --dry-run は更新用トークンを消費しない。
 - temperature はセンサーの欠測、通信途絶、しきい値超過を区別する。--dry-run は通知や履歴更新を行わない。--apply では送信先ごとに受領を記録し、過熱時には Chatwork の送信者も照合する。
 - settlement は --dry-run で保存済みの清算値と再計算した結果を照合する。通常時刻の --cron で公開データを取得して監視状態を更新する。発注機能は持たない。
 - chat-watch は同期済みの Chatwork キャッシュを読み取り専用で開く。databases に SQLite ファイルの絶対パス、rooms に対象ルーム、account に自分のアカウント、cursor に読み取り位置を指定する。mode が direct なら宛先と返信を、room なら自分と削除済みを除く全投稿を対象にする。room の初回は最新位置から開始する。--dry-run は件数と位置の変化のみを表示する。--apply は label と対象本文を標準出力へ書き出すため、出力先を保護し、既存の同期処理とカーソルの所有者を確認する。
@@ -117,3 +117,9 @@ temperature の --check-slack は Bot 認証と通知先の参加状態を照合
 アカウントごとにクライアントが異なる場合は、アクセストークン変数に _OAUTH を付け、client_id、client_secret、refresh_token を持つ JSON を1つの非表示フィールドから注入できる。複数方式の同時指定は禁止する。アカウントキーの末尾に _OAUTH は使えない。
 
 月次エクスポートの --apply には google_sheets の読み取りに加えて google_sheets_add_tabs を明示的に許可する。既存タブへの追記は google_sheets_append で別に判定する。2つの新規タブの名前と ID を応答と照合し、片方だけ存在する場合や受領を確認できない場合には失敗として扱う。
+
+### Zoom の更新先を切り替える場合
+
+従来の更新処理を停止してから、運用者だけが読み書きできる ~/.local/share/animaworks-v2/job-settings/zoom-rotation.json を作る。vault は保管庫、item は更新専用 API Credential の ID、title はその項目名、client は OAuth アプリの Login 項目 ID、writer は更新権限を持つサービスアカウント項目の ID とする。更新先には他のフィールドを持たせない。参照先は運用者が管理し、モデルが書き換えられる場所に置かない。
+
+zoom-notes の --renew --check は認証更新と読み取り試験を行う。ノートは書き換えないが更新トークンは交代する。--renew --apply は同じ認証更新後に同期する。専用項目の更新確認に失敗したら再実行を止め、保管庫の履歴と認可状態を確認する。旧トークンをコピーし直して再試行しない。

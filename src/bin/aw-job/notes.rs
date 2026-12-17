@@ -184,7 +184,7 @@ impl Api {
     }
 }
 
-async fn sync(c: &Value, apply: bool) -> Result<()> {
+async fn sync(c: &Value, apply: bool, renew: bool) -> Result<()> {
     let state = path(c, "state")?;
     let base = path(c, "root")?.canonicalize()?;
     let out = path(c, "directory")?.canonicalize()?;
@@ -192,16 +192,21 @@ async fn sync(c: &Value, apply: bool) -> Result<()> {
     let lock = fs::File::open(&out)?;
     lock.try_lock()?;
     let t = now(c)?;
-    let api = Api {
-        client: remote::client()?,
-        access: std::env::var("AW_V2_ZOOM_ACCESS")?,
-    };
-    let files = api.files().await?;
     let mut ledger = audit::load(&state)?;
     ensure!(ledger.is_object(), "invalid state");
     let mut paths = BTreeMap::new();
     index(&base, &mut paths, 0)?;
+    let api = Api {
+        client: remote::client()?,
+        access: if renew {
+            rotation::renew().await?
+        } else {
+            std::env::var("AW_V2_ZOOM_ACCESS")?
+        },
+    };
+    let files = api.files().await?;
     let mut changed = 0;
+
     for file in &files {
         let id = field(file, "file_id")?;
         let modified = field(file, "modified_time")?;
@@ -213,7 +218,7 @@ async fn sync(c: &Value, apply: bool) -> Result<()> {
         }
         if previous["mtime"] == modified
             && previous["sig"].is_array()
-            && current.is_some()
+            && (current.is_some() || previous["path"].is_null())
             && t - created > chrono::Duration::days(3)
         {
             continue;
@@ -243,7 +248,11 @@ async fn sync(c: &Value, apply: bool) -> Result<()> {
             "{:x}",
             <sha2::Sha256 as sha2::Digest>::digest(content.to_string())
         );
-        if previous["mtime"] == modified && current.is_some() && previous["hash"] == fingerprint {
+        if previous["mtime"] == modified
+            && current.is_some()
+            && (previous["hash"] == fingerprint
+                || previous["hash"].is_null() && previous["sig"] == sig)
+        {
             continue;
         }
         let title = label(
@@ -296,10 +305,19 @@ async fn sync(c: &Value, apply: bool) -> Result<()> {
 }
 pub fn run(args: &[String], c: &Value) -> Result<()> {
     ensure!(
-        args.is_empty() || args == ["--apply"] || args == ["--dry-run"],
+        args.is_empty()
+            || args == ["--apply"]
+            || args == ["--dry-run"]
+            || args == ["--renew", "--apply"]
+            || args == ["--renew", "--check"],
         "bad arguments"
     );
-    remote::block(sync(c, args == ["--apply"]))
+    let renew = args.first().is_some_and(|x| x == "--renew");
+    ensure!(
+        !renew || c.get("as_of").is_none() && c.get("fixture").is_none(),
+        "live renewal only"
+    );
+    remote::block(sync(c, args.last().is_some_and(|x| x == "--apply"), renew))
 }
 #[test]
 fn notes_format() -> Result<()> {
