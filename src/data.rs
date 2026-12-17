@@ -184,7 +184,16 @@ pub fn jobs(p: &Profile) -> Result<Vec<Job>> {
     }
     let mut out = vec![];
     let source = read(&p.dir, "cron.md")?;
-    for part in format!("\n{source}").split("\n## ").skip(1) {
+    // Legacy files keep examples and retired jobs in HTML comments.
+    let mut visible = String::with_capacity(source.len());
+    let mut rest = source.as_str();
+    while let Some((before, tail)) = rest.split_once("<!--") {
+        visible.push_str(before);
+        let (_, after) = tail.split_once("-->").context("unclosed cron comment")?;
+        rest = after;
+    }
+    visible.push_str(rest);
+    for part in format!("\n{visible}").split("\n## ").skip(1) {
         let mut lines = part.lines();
         let mut j = Job {
             name: lines.next().unwrap_or("").trim().into(),
@@ -228,6 +237,23 @@ pub fn jobs(p: &Profile) -> Result<Vec<Job>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn ignore_commented_jobs() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let mut p: Profile = serde_json::from_value(json!({"model":"test"}))?;
+        p.dir = dir.path().into();
+        let file = p.dir.join("cron.md");
+        fs::write(
+            &file,
+            "<!--\n## Example\nschedule: * * * * *\ntype: command\ntool: example\n-->\n## Live\nschedule: 0 9 * * *\nbody<!-- note -->!\n",
+        )?;
+        let list = jobs(&p)?;
+        assert_eq!(list.len(), 1);
+        assert_eq!(list[0].body, "body!\n");
+        fs::write(file, "<!--\n## Hidden\nschedule: * * * * *")?;
+        assert!(jobs(&p).is_err());
+        Ok(())
+    }
     #[test]
     fn names() {
         for s in ["", "..", "../a", "a/b", "a\0", "a:b"] {
