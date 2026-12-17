@@ -351,11 +351,32 @@ impl Provider {
             "unconfirmed write"
         );
         if field == "number" {
-            ensure!(check["title"] == i.title, "title mismatch")
+            ensure!(check["title"] == i.title, "title mismatch");
+            if i.action == "create-issue" {
+                ensure!(
+                    check.get("pull_request").is_none(),
+                    "unexpected pull request"
+                )
+            }
+        } else {
+            let expected = format!("https://api.github.com{base}/issues/{}", i.number);
+            ensure!(
+                check["issue_url"]
+                    .as_str()
+                    .is_some_and(|url| url.eq_ignore_ascii_case(&expected)),
+                "comment attached to another issue"
+            )
         }
+
         if i.action == "create-pr" {
             ensure!(
-                check["head"]["ref"] == i.head && check["base"]["ref"] == i.base,
+                check["head"]["ref"] == i.head
+                    && check["base"]["ref"] == i.base
+                    && ["head", "base"]
+                        .iter()
+                        .all(|side| check[*side]["repo"]["full_name"]
+                            .as_str()
+                            .is_some_and(|name| name.eq_ignore_ascii_case(&i.target))),
                 "branch mismatch"
             )
         }
@@ -566,7 +587,7 @@ mod tests {
  }).get(||async{Json(json!([{"message_id":"42"}]))}))
  .route("/rooms/123/messages/43",get(||async{Json(json!({"message_id":"43","account":{"account_id":1},"body":"[rp aid=9 to=123-42]\nok"}))}))
  .route("/repos/org/project/issues/5/comments",post(|Json(v):Json<Value>|async move{assert_eq!(v["body"],"ok");Json(json!({"id":8}))}))
- .route("/repos/org/project/issues/comments/8",get(|_:Request|async{Json(json!({"id":8,"body":"ok","user":{"id":1}}))}));
+ .route("/repos/org/project/issues/comments/8",get(|_:Request|async{Json(json!({"id":8,"body":"ok","user":{"id":1},"issue_url":"https://api.github.com/repos/org/project/issues/5"}))}));
         let sock = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
         let url = format!("http://{}", sock.local_addr()?);
         let task = tokio::spawn(async move { axum::serve(sock, app).await.unwrap() });
@@ -660,6 +681,42 @@ mod tests {
             serde_json::from_value::<Input>(json!({"target":"123","action":"reply","actor":"2"}))
                 .is_err()
         );
+        Ok(())
+    }
+    #[tokio::test]
+    async fn creation_checks_the_returned_object_and_parent() -> Result<()> {
+        let app=Router::new()
+ .route("/repos/org/project/issues",post(|Json(v):Json<Value>|async move{
+ assert_eq!(v,json!({"body":"ok","title":"title"}));Json(json!({"number":7}))}))
+ .route("/repos/org/project/issues/7",get(||async{Json(json!({"number":7,"title":"title","body":"ok","user":{"id":1}}))}))
+ .route("/repos/org/project/pulls",post(|Json(v):Json<Value>|async move{
+ assert_eq!(v["base"],"main");Json(json!({"number":9}))}))
+ .route("/repos/org/project/pulls/9",get(||async{Json(json!({"number":9,"title":"title","body":"ok","user":{"id":1},"head":{"ref":"feature","repo":{"full_name":"org/project"}},"base":{"ref":"main","repo":{"full_name":"org/project"}}}))}))
+ .route("/repos/org/project/issues/7/comments",post(||async{Json(json!({"id":3}))}))
+ .route("/repos/org/project/issues/comments/3",get(||async{Json(json!({"id":3,"body":"ok","user":{"id":1},"issue_url":"https://api.github.com/repos/org/project/issues/8"}))}));
+        let sock = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+        let api = Provider {
+            url: format!("http://{}", sock.local_addr()?),
+            client: reqwest::Client::builder().no_proxy().build()?,
+            key: "test".into(),
+            github: true,
+        };
+        let task = tokio::spawn(async move { axum::serve(sock, app).await.unwrap() });
+        let mut i = input();
+        i.target = "org/project".into();
+        i.action = "create-issue".into();
+        i.title = "title".into();
+        assert_eq!(api.write(&i, "1").await?, "7");
+        i.action = "create-pr".into();
+        i.head = "feature".into();
+        i.base = "main".into();
+        assert_eq!(api.write(&i, "1").await?, "9");
+        i.head = "other".into();
+        assert!(api.write(&i, "1").await.is_err());
+        i.action = "comment".into();
+        i.number = 7;
+        assert!(api.write(&i, "1").await.is_err());
+        task.abort();
         Ok(())
     }
 }
