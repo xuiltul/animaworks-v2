@@ -42,7 +42,7 @@ struct Route {
 }
 fn key_allowed(tool: &str, key: &str) -> bool {
     match key {
-        "GH_TOKEN" => matches!(tool, "events" | "reviews"),
+        "GH_TOKEN" => matches!(tool, "events" | "reviews" | "apply-watch"),
         "AMP_KEY" | "AMP_SECRET" => tool == "amplitude",
         "AW_V2_USAGE_TOKEN" | "AW_V2_USAGE_HEADERS" => {
             matches!(tool, "amplitude" | "backend" | "usage" | "monthly")
@@ -280,6 +280,7 @@ mod tests {
     #[test]
     fn reference_scope() {
         assert!(key_allowed("events", "GH_TOKEN"));
+        assert!(key_allowed("apply-watch", "GH_TOKEN"));
         assert!(!key_allowed("flow", "GH_TOKEN"));
         assert!(key_allowed("gmail-watch", "AW_V2_GMAIL_WORK"));
         assert!(!key_allowed("gmail-watch", "PATH"));

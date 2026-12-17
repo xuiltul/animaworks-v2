@@ -97,6 +97,13 @@ pub fn run(args: &[String], cfg: &Value) -> Result<()> {
     let p = path(cfg, "marker")?;
     let repo = github::repo(cfg)?;
     if !p.try_exists()? {
+        let expected = valid(field(cfg, "assignee")?)?;
+        ensure!(
+            github::gh(&["api", "user"])?["login"]
+                .as_str()
+                .is_some_and(|v| v.eq_ignore_ascii_case(expected)),
+            "unexpected approval monitor account"
+        );
         if t.weekday() == Weekday::Tue
             && t.hour() >= 5
             && t.minute() == 0
