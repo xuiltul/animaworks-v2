@@ -106,8 +106,13 @@ fn devices(cfg: &Value, apply: bool) -> Result<()> {
             {
                 continue;
             }
-            host::append(cfg, log.clone(), &format!("delete-sim {id}"))?;
+            host::append(cfg, log.clone(), &format!("pending delete-sim {id}"))?;
             command("/usr/bin/xcrun", &["simctl", "delete", id])?;
+            ensure!(
+                !list()?.iter().any(|v| v["udid"] == id),
+                "simulator removal unconfirmed"
+            );
+            host::append(cfg, log.clone(), &format!("verified delete-sim {id}"))?;
         }
         println!("{msg}")
     }
@@ -137,9 +142,14 @@ fn devices(cfg: &Value, apply: bool) -> Result<()> {
             if !avd_old(&ini, &dir, &running()?)? {
                 continue;
             }
-            host::append(cfg, log.clone(), &format!("delete-avd {name}"))?;
+            host::append(cfg, log.clone(), &format!("pending delete-avd {name}"))?;
             fs::remove_dir_all(&dir)?;
             fs::remove_file(&ini)?;
+            ensure!(
+                !dir.try_exists()? && !ini.try_exists()?,
+                "AVD removal unconfirmed"
+            );
+            host::append(cfg, log.clone(), &format!("verified delete-avd {name}"))?;
         }
         println!("{mode} avd name={name}")
     }
@@ -175,7 +185,8 @@ pub fn run(args: &[String], cfg: &Value) -> Result<()> {
         !apply || (cfg.get("as_of").is_none() && cfg.get("fixture").is_none()),
         "live clock required"
     );
-    if devices(cfg, apply).is_err() {
+    let devices_ok = devices(cfg, apply).is_ok();
+    if !devices_ok {
         println!("TIDY_ALERT device inspection or cleanup incomplete")
     }
     let cutoff = now(cfg)? - Duration::days(1);
@@ -221,6 +232,7 @@ pub fn run(args: &[String], cfg: &Value) -> Result<()> {
     if pct >= 80 {
         println!("TIDY_ALERT disk {pct}%")
     }
+    ensure!(devices_ok, "device inspection or cleanup incomplete");
     Ok(())
 }
 #[test]
