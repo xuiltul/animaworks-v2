@@ -1,0 +1,148 @@
+// Owner-provided configuration stays outside the public source tree.
+use anyhow::{Context, Result, ensure};
+use chrono::{DateTime, FixedOffset, NaiveDateTime, Utc};
+use serde_json::{Value, json};
+use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
+use std::{
+    fs,
+    io::Write,
+    path::{Path, PathBuf},
+};
+mod approvals;
+mod audit;
+mod baseline;
+mod cloud;
+mod digest;
+mod events;
+mod flow;
+mod github;
+mod host;
+mod local;
+mod remote;
+mod reviews;
+mod tracker;
+
+fn field<'a>(cfg: &'a Value, key: &str) -> Result<&'a str> {
+    cfg[key]
+        .as_str()
+        .filter(|s| !s.is_empty())
+        .with_context(|| format!("missing {key}"))
+}
+fn path(cfg: &Value, key: &str) -> Result<PathBuf> {
+    let value = field(cfg, key)?;
+    let p = if let Some(rel) = value.strip_prefix("~/") {
+        PathBuf::from(std::env::var_os("HOME").context("HOME unset")?).join(rel)
+    } else {
+        PathBuf::from(value)
+    };
+    ensure!(p.is_absolute(), "expected absolute path for {key}");
+    Ok(p)
+}
+fn atomic(p: &Path, bytes: &[u8]) -> Result<()> {
+    let parent = p.parent().context("output parent")?;
+    ensure!(!p.is_symlink(), "unexpected symlink");
+    let tmp = parent.join(format!(".aw-{}", uuid::Uuid::new_v4()));
+    let mut output = fs::OpenOptions::new()
+        .create_new(true)
+        .write(true)
+        .mode(0o600)
+        .open(&tmp)?;
+    let result = (|| -> Result<()> {
+        output.write_all(bytes)?;
+        output.sync_all()?;
+        fs::rename(&tmp, p)?;
+        fs::File::open(parent)?.sync_all()?;
+        Ok(())
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(&tmp);
+    }
+    result
+}
+fn jst() -> FixedOffset {
+    FixedOffset::east_opt(9 * 3600).unwrap()
+}
+fn parse_time(raw: &str) -> Result<DateTime<FixedOffset>> {
+    if let Ok(ts) = DateTime::parse_from_rfc3339(raw) {
+        return Ok(ts);
+    }
+    let mut t = raw.to_string();
+    if t.len() >= 16
+        && t.as_bytes()
+            .get(16)
+            .is_none_or(|v| matches!(v, b'+' | b'-' | b'Z'))
+        && t.is_char_boundary(16)
+    {
+        t.insert_str(16, ":00")
+    }
+    if let Ok(ts) = DateTime::parse_from_rfc3339(&t) {
+        return Ok(ts);
+    }
+    NaiveDateTime::parse_from_str(&t, "%Y-%m-%dT%H:%M:%S")?
+        .and_local_timezone(jst())
+        .single()
+        .context("invalid time")
+}
+fn now(cfg: &Value) -> Result<DateTime<FixedOffset>> {
+    match cfg.get("as_of") {
+        Some(v) => {
+            parse_time(v.as_str().context("invalid as_of")?).map(|t| t.with_timezone(&jst()))
+        }
+        None => Ok(Utc::now().with_timezone(&jst())),
+    }
+}
+type Tool = fn(&[String], &Value) -> Result<()>;
+const TOOLS: &[(&str, Tool)] = &[
+    ("baseline", baseline::run),
+    ("containment", approvals::watch),
+    ("delegates", approvals::delegates),
+    ("routine", host::routine),
+    ("refill", host::refill),
+    ("reviews", reviews::run),
+    ("flow", flow::run),
+    ("events", events::run),
+    ("tracker", tracker::run),
+    ("canary", cloud::canary),
+    ("patrol", cloud::patrol),
+    ("promises", github::promises),
+    ("releases", github::releases),
+    ("watch-report", audit::run),
+    ("freshness", local::freshness),
+    ("ledger", local::ledger),
+    ("scratch", local::scratch),
+    ("weekly", digest::weekly),
+    ("comments", remote::comments),
+    ("sheet", remote::sheet),
+    ("newer", remote::newer),
+    ("compose", remote::compose),
+];
+fn main() -> Result<()> {
+    let mut argv = std::env::args().skip(1);
+    let name = argv.next().context("aw-job list | TOOL CONFIG [ARG ...]")?;
+    if name == "list" {
+        for (name, _) in TOOLS {
+            println!("{name}");
+        }
+        return Ok(());
+    }
+    let (_, tool) = TOOLS
+        .iter()
+        .find(|(n, _)| *n == name)
+        .context("unknown tool")?;
+    let file = PathBuf::from(argv.next().context("configuration file required")?);
+    let mut input = fs::OpenOptions::new()
+        .read(true)
+        .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
+        .open(&file)?;
+    let m = input.metadata()?;
+    ensure!(
+        m.is_file()
+            && m.len() <= 1_048_576
+            && m.uid() == unsafe { libc::geteuid() }
+            && m.mode() & 0o077 == 0,
+        "use private configuration (0600)"
+    );
+    let config: Value = serde_json::from_reader(&mut input).context("invalid job configuration")?;
+    ensure!(config.is_object(), "expected configuration object");
+    tool(&argv.collect::<Vec<_>>(), &config)
+}

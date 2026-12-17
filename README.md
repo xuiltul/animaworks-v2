@@ -6,6 +6,7 @@ A small Rust orchestrator for concurrent AI agents. Experimental. Developed on m
 
 - [Python依存をゼロにする移行計画](docs/python-free.md)
 - [起動方法・データ移行・検証手順](docs/operations.md)
+- [Rust の業務ツールと検証手順](docs/operation-tools.md)
 
 ## Local smoke test
 

@@ -1,0 +1,50 @@
+# 業務ツール aw-job
+
+サーバーと同じ Cargo プロジェクトでビルドする。コンテナ版にも同梱する。単独で実行でき、スケジューラーの設定は変更しない。
+
+```sh
+cargo build --locked --release
+target/release/aw-job list
+(
+  set -eu
+  umask 077
+  work=$(mktemp -d)
+  printf '{"directory":"%s"}\n' "$work" >"$work/config.json"
+  target/release/aw-job freshness "$work/config.json"
+  rm "$work/config.json"
+  rmdir "$work"
+)
+```
+
+空のディレクトリでは MONITOR_STALE を出す。コマンドの書式は `aw-job TOOL CONFIG [ARG ...]`。CONFIG は実行者所有で他者に権限のない通常ファイルにする。JSON のパスには絶対パスか `~/` で始まるパスを使う。個人名、業務データ、アカウントや対象の一覧は公開リポジトリに置かない。出力には非公開の識別子や業務内容が含まれる場合がある。
+
+|ツール|設定の主なキー|動作と書き込み|
+|---|---|---|
+|freshness|directory|監視結果の鮮度を判定|
+|baseline|directory, legacy|過去28日を集計し last-summary.json を置換。--dry-run で表示のみ|
+|ledger|ledger, section, table|期限や保留を判定|
+|weekly|research, state, output|週別に集計。output 省略時は標準出力|
+|scratch|profile|作業場所の更新時刻を変更。--dry-run に対応|
+|watch-report|events, cursor, state, title, stale_minutes|差分と監視停止を検知し位置を記録。--daily で位置を変更せず集計|
+|routine|state, services, restic, image, docker, ssh_config, log|services、backup、colima の各モードで点検。通知済み記録やログを更新|
+|refill|database, agent, host, colima, docker, socket, containers|空きメモリと実行枠を照合し候補のみ表示|
+|containment, delegates|gate と directory または profile, seen, errors, prefix, notified|外部の申請ゲートから状態を読み、再通知時刻や連続失敗数を記録。承認権限は不要|
+|canary, patrol|environments または directory, base_url, flow, log_group, profile, region|監視と処理結果の照合。クラウド側の参照権限が必要|
+|compose|cursor, profile, region, log_group|ログの差分を集計|
+|sheet|sheet, range, state|表の内容をハッシュで比較|
+|newer|room, database, cursor|チャットの更新を確認|
+|tracker|mode, database, rooms, exclude, accounts, state|チャットの差分を同期。ローカルのDBと担当記録を更新|
+|comments|repository, author, phrase, prefix, cursor|対象コメントを抽出|
+|promises, releases|organization, project と state, tag_prefix, owner_status または workflow, cursor|対応状況またはリリースの差分を確認|
+|reviews|organization, projects, reviewer, team, draft_gates, signature, hold|レビュー待ちを判定。--latency 7 で直近7日分を集計|
+|events|organization, projects, author, reader, labels, empty, cursor, log, database, agent|全対象の取得後にイベントと位置を記録。本文は保存しない。--dry-run に対応|
+|flow|organization, projects, workflows, state, database, order, agent, team, manual, since, patterns, waits, marker|ci は失敗状態、slots は候補の優先度を記録。daily は集計のみ|
+
+GitHub は gh、クラウド監視は aws、ホストの観測は ssh、colima、docker などを使う。これらの外部プログラムと認証は配布イメージに含まれない。外部プログラム自身の実装と依存は別途確認する。認証を必要とする場合は、対象の処理だけに秘密管理サービスから AW_V2_CHATWORK_TOKEN、AW_V2_SHEETS_TOKEN、AW_V2_FLOW_HEADERS など必要な値を渡す。認証情報を設定ファイルや引数に書かない。
+
+## 切り替え前の確認
+
+- 合成データで成功、取得失敗、再試行、同一入力の再実行を確認する。テスト用の時刻指定や応答データを本番設定に混ぜない。
+- 旧版と出力文や記録項目が異なる場合がある。特に通知の抑制条件とバックアップの既報判定、本文を省く処理は運用側の判定を突き合わせる。
+- 対象ごとに起動経路を一本化し、実行ファイル、引数、設定、外部認証の権限を確認する。コマンドごとに異なる実行枠を並列に動かせる。同じ対象の同じ時刻を二重に実行しない。
+- 本番で送信や更新を伴う確認は通常の実行時刻に限る。終了コードだけで完了扱いにせず、受領先と状態の両方を確認する。

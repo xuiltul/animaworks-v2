@@ -1,0 +1,325 @@
+use super::*;
+use rusqlite::{Connection, params};
+use sha2::{Digest, Sha256};
+use std::{process::Stdio, time::Duration};
+use tokio::process::Command;
+
+pub(super) fn block<T>(task: impl std::future::Future<Output = Result<T>>) -> Result<T> {
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()?
+        .block_on(task)
+}
+pub(super) async fn call(mut cmd: Command) -> Result<Value> {
+    let out = tokio::time::timeout(
+        Duration::from_secs(120),
+        cmd.stdin(Stdio::null()).kill_on_drop(true).output(),
+    )
+    .await??;
+    ensure!(out.status.success(), "provider command failed");
+    Ok(serde_json::from_slice(&out.stdout)?)
+}
+pub(super) fn client() -> Result<reqwest::Client> {
+    Ok(reqwest::Client::builder()
+        .timeout(Duration::from_secs(45))
+        .redirect(reqwest::redirect::Policy::none())
+        .no_proxy()
+        .build()?)
+}
+pub(super) async fn fetch(req: reqwest::RequestBuilder) -> Result<Value> {
+    let mut response = req
+        .send()
+        .await
+        .map_err(|_| anyhow::anyhow!("connection failed"))?;
+    ensure!(
+        response.status().is_success(),
+        "provider HTTP {}",
+        response.status().as_u16()
+    );
+    let mut body = vec![];
+    while let Some(chunk) = response
+        .chunk()
+        .await
+        .map_err(|_| anyhow::anyhow!("read failed"))?
+    {
+        ensure!(body.len() + chunk.len() <= 16 << 20, "response too large");
+        body.extend_from_slice(&chunk);
+    }
+    Ok(serde_json::from_slice(&body)?)
+}
+pub(super) fn fixture(cfg: &Value) -> Result<Option<Value>> {
+    if cfg.get("fixture").is_none() {
+        return Ok(None);
+    }
+    Ok(Some(serde_json::from_slice(&fs::read(path(
+        cfg, "fixture",
+    )?)?)?))
+}
+pub fn comments(_: &[String], cfg: &Value) -> Result<()> {
+    let cursor = fs::read_to_string(path(cfg, "cursor")?)?;
+    let since = cursor
+        .split_once("last_processed_comment_at:")
+        .and_then(|x| x.1.split_whitespace().next())
+        .context("cursor missing")?;
+    parse_time(since)?;
+    let repo = field(cfg, "repository")?;
+    ensure!(
+        regex::Regex::new(r"^[\w.-]+/[\w.-]+$")?.is_match(repo),
+        "invalid repository"
+    );
+    let pages = if let Some(v) = fixture(cfg)? {
+        v
+    } else {
+        let mut cmd = Command::new("gh");
+        cmd.args([
+            "api",
+            "--paginate",
+            "--slurp",
+            &format!("repos/{repo}/issues/comments?since={since}&per_page=100"),
+        ]);
+        block(call(cmd))?
+    };
+    let author = field(cfg, "author")?;
+    let phrase = field(cfg, "phrase")?;
+    let prefix = field(cfg, "prefix")?;
+    let mut rows = vec![];
+    for page in pages.as_array().context("missing pages")? {
+        for row in page.as_array().context("missing comments")? {
+            if row["user"]["login"] == author
+                && field(row, "updated_at")? > since
+                && row["body"].as_str().unwrap_or("").contains(phrase)
+            {
+                rows.push((field(row, "created_at")?, field(row, "html_url")?))
+            }
+        }
+    }
+    rows.sort_by_key(|r| r.0);
+    if rows.is_empty() {
+        println!("{prefix}_NONE")
+    }
+    for (ts, url) in rows {
+        println!("{prefix}_NEW {url} {ts}")
+    }
+    Ok(())
+}
+
+fn sheet_result(data: &Value, state: &Path) -> Result<String> {
+    let values = data["values"].as_array().context("missing values")?;
+    let projection = json!({"range":field(data,"range")?,"values":values});
+    let hash = format!(
+        "{:x}",
+        Sha256::digest(serde_json::to_vec_pretty(&projection)?)
+    );
+    let hash = &hash[..16];
+    let rows = values.len();
+    let old = if state.try_exists()? {
+        fs::read_to_string(state)?
+    } else {
+        String::new()
+    };
+    let old = old.trim();
+    ensure!(
+        old.is_empty() || old.len() == 16 && old.bytes().all(|c| c.is_ascii_hexdigit()),
+        "invalid sheet state"
+    );
+    if hash == old {
+        return Ok(format!(
+            "CONTRACT_SHEET: unchanged (hash={hash} rows={rows})"
+        ));
+    }
+    atomic(state, format!("{hash}\n").as_bytes())?;
+    let prev = if old.is_empty() { "none" } else { old };
+    Ok(format!(
+        "CONTRACT_SHEET: changed (hash={prev}->{hash} rows={rows})"
+    ))
+}
+pub fn sheet(_: &[String], cfg: &Value) -> Result<()> {
+    let mut data = if let Some(v) = fixture(cfg)? {
+        v
+    } else {
+        let mut url = reqwest::Url::parse("https://sheets.googleapis.com/v4/spreadsheets/")?;
+        url.path_segments_mut().unwrap().pop_if_empty().extend([
+            field(cfg, "sheet")?,
+            "values",
+            field(cfg, "range")?,
+        ]);
+        let key = std::env::var("AW_V2_SHEETS_TOKEN").context("Sheets authentication missing")?;
+        block(fetch(client()?.get(url).bearer_auth(key)))?
+    };
+    if data.is_object() && data.get("values").is_none() {
+        data["values"] = json!([])
+    }
+    println!("{}", sheet_result(&data, &path(cfg, "state")?)?);
+    Ok(())
+}
+pub(super) fn id(value: &Value) -> Result<String> {
+    let raw = if let Some(s) = value.as_str() {
+        s.to_string()
+    } else {
+        value.as_u64().context("expected numeric id")?.to_string()
+    };
+    raw.parse::<i64>()?;
+    ensure!(
+        raw.bytes().all(|b| b.is_ascii_digit()),
+        "expected numeric id"
+    );
+    Ok(raw)
+}
+pub(super) fn cache_messages(
+    db: &mut Connection,
+    room: &str,
+    rows: &Value,
+    last: &str,
+) -> Result<u64> {
+    let tx = db.transaction()?;
+    for row in rows.as_array().context("invalid messages")? {
+        let ts = row["send_time"].as_i64().context("missing time")?;
+        let date = DateTime::from_timestamp(ts, 0)
+            .context("invalid time")?
+            .with_timezone(&jst());
+        tx.execute("INSERT OR REPLACE INTO messages(room_id,message_id,account_id,account_name,body,send_time,send_time_jst) VALUES (?,?,?,?,?,?,?)",params![room,id(&row["message_id"])?,id(&row["account"]["account_id"])?,row["account"]["name"].as_str().unwrap_or(""),row["body"].as_str().context("missing body")?,ts,date.format("%Y-%m-%d %H:%M:%S").to_string()])?;
+    }
+    let total=tx.query_row("SELECT count(*) FROM messages WHERE room_id=? AND CAST(message_id AS INTEGER)>CAST(? AS INTEGER)",[room,last],|r|r.get(0))?;
+    tx.commit()?;
+    Ok(total)
+}
+pub fn newer(_: &[String], cfg: &Value) -> Result<()> {
+    let room = id(&cfg["room"])?;
+    let last = id(
+        &serde_json::from_slice::<Value>(&fs::read(path(cfg, "cursor")?)?)?["last_processed_message_id"],
+    )?;
+    let file = path(cfg, "database")?;
+    ensure!(file.is_file() && !file.is_symlink(), "cache missing");
+    let rows = if let Some(v) = fixture(cfg)? {
+        v
+    } else {
+        let key =
+            std::env::var("AW_V2_CHATWORK_TOKEN").context("Chatwork authentication missing")?;
+        block(fetch(
+            client()?
+                .get(format!(
+                    "https://api.chatwork.com/v2/rooms/{room}/messages?force=1"
+                ))
+                .header("X-ChatWorkToken", key),
+        ))?
+    };
+    let mut db = Connection::open_with_flags(file, rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE)?;
+    let n = cache_messages(&mut db, &room, &rows, &last)?;
+    println!("EDU_NEWER: {n} (cursor={last})");
+    Ok(())
+}
+
+fn summarize(data: &Value, win: &str) -> Result<String> {
+    let mut failed = vec![];
+    let mut composed = 0;
+    let ts = regex::Regex::new(r"\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\]")?;
+    let team = regex::Regex::new(r#""team_id"\s*:\s*(\d+)"#)?;
+    let reason = regex::Regex::new(r#""reason"\s*:\s*"([A-Za-z0-9_:.\-]{1,80})""#)?;
+    for row in data["events"].as_array().context("missing events")? {
+        let msg = field(row, "message")?;
+        if msg.contains("karte transfer flow: composed") {
+            composed += 1
+        }
+        if msg.contains("karte transfer flow: failed") {
+            let extract = |pattern: &regex::Regex| {
+                pattern
+                    .captures(msg)
+                    .and_then(|c| c.get(1))
+                    .map_or("?", |m| m.as_str())
+            };
+            failed.push(format!(
+                "  {} team={} reason={}",
+                extract(&ts),
+                extract(&team),
+                extract(&reason)
+            ))
+        }
+    }
+    let kind = if failed.is_empty() { "OK" } else { "ALERT" };
+    let mut out = vec![format!(
+        "KARTE_COMPOSE_{kind} window={win} composed={composed} failed={}",
+        failed.len()
+    )];
+    out.extend(failed.into_iter().take(80));
+    Ok(out.join("\n"))
+}
+pub fn compose(_: &[String], cfg: &Value) -> Result<()> {
+    let cursor = path(cfg, "cursor")?;
+    let now = now(cfg)?;
+    let end = now.timestamp();
+    let start = if cursor.try_exists()? {
+        fs::read_to_string(&cursor)?.trim().parse::<i64>()?
+    } else {
+        end - 1800
+    }
+    .clamp(end - 7200, end - 600);
+    let win = format!(
+        "{}-{}",
+        DateTime::from_timestamp(start, 0)
+            .context("time")?
+            .with_timezone(&jst())
+            .format("%m-%d %H:%M"),
+        now.format("%H:%M")
+    );
+    let data = if let Some(v) = fixture(cfg)? {
+        v
+    } else {
+        let mut cmd = Command::new("aws");
+        cmd.env("AWS_PROFILE", field(cfg, "profile")?)
+            .env("AWS_REGION", field(cfg, "region")?)
+            .args([
+                "logs",
+                "filter-log-events",
+                "--log-group-name",
+                field(cfg, "log_group")?,
+                "--filter-pattern",
+                "\"karte transfer flow\"",
+                "--start-time",
+                &(start * 1000).to_string(),
+                "--end-time",
+                &(end * 1000).to_string(),
+                "--output",
+                "json",
+            ]);
+        block(call(cmd))?
+    };
+    let summary = summarize(&data, &win)?;
+    atomic(&cursor, format!("{end}\n").as_bytes())?;
+    println!("{summary}");
+    Ok(())
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn no_cell_content() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let p = dir.path().join("hash");
+        let v = json!({"range":"A1","values":[["synthetic"]]});
+        assert!(sheet_result(&v, &p)?.contains("changed (hash=none"));
+        assert!(sheet_result(&v, &p)?.contains("unchanged"));
+        assert!(!fs::read_to_string(&p)?.contains("synthetic"));
+        Ok(())
+    }
+    #[test]
+    fn rollback_on_invalid_cache_row() -> Result<()> {
+        let mut c = Connection::open_in_memory()?;
+        c.execute_batch("CREATE TABLE messages(room_id TEXT,message_id TEXT,account_id TEXT,account_name TEXT,body TEXT,send_time INTEGER,send_time_jst TEXT,PRIMARY KEY(room_id,message_id))")?;
+        let row = json!({"message_id":"21","account":{"account_id":1},"send_time":1,"body":"test"});
+        assert!(cache_messages(&mut c, "1", &json!([row, {}]), "20").is_err());
+        assert_eq!(cache_messages(&mut c, "1", &json!([]), "20")?, 0);
+        assert_eq!(cache_messages(&mut c, "1", &json!([row, row]), "20")?, 1);
+        Ok(())
+    }
+    #[test]
+    fn log_minimization() -> Result<()> {
+        let v = json!({"events":[{"message":"karte transfer flow: failed extra \"reason\":\"timeout\""},{"message":"karte transfer flow: composed"}]});
+        let s = summarize(&v, "window")?;
+        assert!(
+            s.contains("composed=1 failed=1")
+                && s.contains("reason=timeout")
+                && !s.contains("extra")
+        );
+        Ok(())
+    }
+}
