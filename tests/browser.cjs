@@ -46,6 +46,7 @@ const { chromium } = require("playwright-core"),
     child = cp.spawn("./target/debug/animaworks-v2", [root, state, "0"], {
       env: {
         PATH: "/usr/bin:/bin",
+        AW_V2_STATIC: process.env.AW_V2_STATIC,
         AW_V2_OPENAI_BASE: "http://127.0.0.1:" + mock.address().port,
         AW_V2_WHISPER_BIN: process.env.AW_V2_WHISPER_BIN,
         AW_V2_WHISPER_MODEL: process.env.AW_V2_WHISPER_MODEL,

@@ -7,8 +7,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - run: docker build -t aw-native .
       - run: bash tests/image.sh aw-native
+      - name: Exercise the packaged server in Chromium
+        run: |
+          mkdir -p target/debug
+          cid=$(docker create aw-native)
+          trap 'docker rm "$cid"' EXIT
+          docker cp "$cid:/usr/local/bin/animaworks-v2" target/debug/
+          docker cp "$cid:/opt/aw/static" "$RUNNER_TEMP/web"
+          npm install --ignore-scripts --prefix "$RUNNER_TEMP/browser" playwright-core@1.60.0
+          export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
+          export AW_V2_STATIC="$RUNNER_TEMP/web"
+          export CHROME="$(command -v google-chrome)"
+          node tests/browser.cjs
