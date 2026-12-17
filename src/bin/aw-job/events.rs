@@ -210,7 +210,13 @@ pub fn run(args: &[String], cfg: &Value) -> Result<()> {
     };
     let empty = field(cfg, "empty")?;
     field(cfg, "author")?;
-    field(cfg, "reader")?;
+    let reader = github::valid(field(cfg, "reader")?)?;
+    ensure!(
+        github::gh(&["api", "user"])?["login"]
+            .as_str()
+            .is_some_and(|login| login.eq_ignore_ascii_case(reader)),
+        "wrong event reader"
+    );
     if hi <= lo {
         println!("{empty}");
         return Ok(());

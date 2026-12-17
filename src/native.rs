@@ -37,10 +37,12 @@ struct Route {
     tool: String,
     pin: String,
     apply: bool,
+    github_read: bool,
     refs: Vec<(String, String)>,
 }
 fn key_allowed(tool: &str, key: &str) -> bool {
     match key {
+        "GH_TOKEN" => matches!(tool, "events" | "reviews"),
         "AMP_KEY" | "AMP_SECRET" => tool == "amplitude",
         "AW_V2_USAGE_TOKEN" | "AW_V2_USAGE_HEADERS" => {
             matches!(tool, "amplitude" | "backend" | "usage" | "monthly")
@@ -144,6 +146,10 @@ fn resolve(dir: &Path, id: &str) -> Result<Option<Route>> {
     Ok(Some(Route {
         pin,
         tool: tool.into(),
+        github_read: matches!(
+            tool,
+            "comments" | "reviews" | "promises" | "releases" | "events"
+        ) || (tool == "flow" && v["args"][0] != "slots"),
         apply,
         refs,
     }))
@@ -188,6 +194,7 @@ pub fn command(root: &Path, p: &Profile, j: &Job) -> Result<Option<Command>> {
         pin,
         tool,
         apply,
+        github_read,
         refs,
     }) = resolve(&dir, &id)?
     else {
@@ -208,10 +215,7 @@ pub fn command(root: &Path, p: &Profile, j: &Job) -> Result<Option<Command>> {
     if tool == "monthly" && apply {
         crate::policy::external(p, "google_sheets", "add_tabs", true)?;
     }
-    if matches!(
-        tool.as_str(),
-        "comments" | "reviews" | "promises" | "releases" | "events"
-    ) {
+    if github_read {
         crate::policy::external(p, "github", "issues", false)?;
     }
     if matches!(
@@ -268,6 +272,8 @@ mod tests {
     use super::*;
     #[test]
     fn reference_scope() {
+        assert!(key_allowed("events", "GH_TOKEN"));
+        assert!(!key_allowed("flow", "GH_TOKEN"));
         assert!(key_allowed("gmail-watch", "AW_V2_GMAIL_WORK"));
         assert!(!key_allowed("gmail-watch", "PATH"));
         assert!(key_allowed("gmail-watch", "AW_V2_GOOGLE_CLIENT_SECRET"));
