@@ -2,7 +2,7 @@
 //!
 //! PCM16 audio is accumulated per connection, transcribed with whisper.cpp,
 //! answered through the normal chat queue, and returned as a WAV produced by
-//! macOS `say`.  No Python process is involved.
+//! macOS `say` or a loopback Irodori server.  The server launches no Python process.
 
 use crate::{
     Shared,
@@ -570,10 +570,15 @@ async fn transcribe(a: &Shared, audio: &[u8]) -> Result<String, String> {
     tokio::fs::write(&path, wav_bytes(audio))
         .await
         .map_err(|e| format!("audio temp write failed: {e}"))?;
-    whisper_output(&bin, &model, &path).await
+    whisper_output(&bin, &model, &path, audio.len()).await
 }
 
-async fn whisper_output(bin: &str, model: &str, path: &std::path::Path) -> Result<String, String> {
+async fn whisper_output(
+    bin: &str,
+    model: &str,
+    path: &std::path::Path,
+    pcm_bytes: usize,
+) -> Result<String, String> {
     let mut cmd = Command::new(bin);
     cmd.env_clear()
         .arg("-m")
@@ -585,6 +590,13 @@ async fn whisper_output(bin: &str, model: &str, path: &std::path::Path) -> Resul
         .arg("-nt")
         .kill_on_drop(true)
         .stdin(std::process::Stdio::null());
+    // Whisper consumes 50 encoder frames per second. Leave room for silence
+    // on short segments and use the full context on long utterances.
+    if env::var("AW_V2_WHISPER_SHORT").as_deref() == Ok("1")
+        && pcm_bytes <= 7 * SAMPLE_RATE as usize * 2
+    {
+        cmd.args(["-ac", "500"]);
+    }
     let output = timeout(STT_TIMEOUT, cmd.output())
         .await
         .map_err(|_| "speech recognition timed out".to_string())?
@@ -604,7 +616,61 @@ async fn whisper_output(bin: &str, model: &str, path: &std::path::Path) -> Resul
     Ok(String::from_utf8_lossy(&output.stdout).trim().to_owned())
 }
 
-async fn synthesize(a: &Shared, _name: &str, text: &str) -> Result<Vec<u8>, String> {
+async fn irodori(port: u16, text: &str, voice: &Value) -> Result<Vec<u8>, String> {
+    let bad = || "local speech synthesis unavailable".to_string();
+    let http = reqwest::Client::builder()
+        .no_proxy()
+        .redirect(reqwest::redirect::Policy::none())
+        .timeout(TTS_TIMEOUT)
+        .build()
+        .map_err(|_| bad())?;
+    let voice_id = voice["voice_id"]
+        .as_str()
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
+    let speed = voice["speed"].as_f64().filter(|s| *s > 0.);
+    let mut response = http
+        .post(format!("http://127.0.0.1:{port}/voice"))
+        .json(&json!({"text":text,"voice_id":voice_id,"speed":speed}))
+        .send()
+        .await
+        .map_err(|_| bad())?;
+    if !response.status().is_success() {
+        return Err(bad());
+    }
+    let mut wav = vec![];
+    while let Some(chunk) = response.chunk().await.map_err(|_| bad())? {
+        if wav.len() + chunk.len() > 16 * 1024 * 1024 {
+            return Err(bad());
+        }
+        wav.extend_from_slice(&chunk);
+    }
+    if wav.len() <= 44 || &wav[..4] != b"RIFF" || &wav[8..12] != b"WAVE" {
+        return Err(bad());
+    }
+    Ok(wav)
+}
+
+async fn synthesize(a: &Shared, name: &str, text: &str) -> Result<Vec<u8>, String> {
+    if let Ok(port) = env::var("AW_V2_IRODORI_PORT") {
+        let port = port
+            .parse::<u16>()
+            .ok()
+            .filter(|n| *n > 0)
+            .ok_or("invalid speech port")?;
+        let profile = a.current(name).map_err(|_| "unknown profile")?;
+        if !profile.enabled {
+            return Err("disabled".into());
+        }
+        let raw = crate::data::read(&profile.dir, "status.json").map_err(|_| "voice config")?;
+        let v: Value = serde_json::from_str(&raw).map_err(|_| "voice config")?;
+        let voice = if v["voice"]["tts_provider"] == "irodori" {
+            &v["voice"]
+        } else {
+            &Value::Null
+        };
+        return irodori(port, text, voice).await;
+    }
     let path = temp_path(a, "wav");
     let _guard = TempFile(path.clone());
     let mut cmd = Command::new("/usr/bin/say");
@@ -694,6 +760,32 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn local_speech_requires_audio() {
+        use axum::{Router, routing::post};
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let app = Router::new().route(
+            "/voice",
+            post(|Json(body): Json<Value>| async move {
+                if body == json!({"text":"hello","voice_id":"test","speed":1.2}) {
+                    wav_bytes(&[1, 2])
+                } else {
+                    b"invalid".to_vec()
+                }
+            }),
+        );
+        let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        assert_eq!(
+            irodori(port, "hello", &json!({"voice_id":"test","speed":1.2}))
+                .await
+                .unwrap(),
+            wav_bytes(&[1, 2])
+        );
+        assert!(irodori(port, "hello", &Value::Null).await.is_err());
+        server.abort()
+    }
+
+    #[tokio::test]
     async fn whisper_cli_is_invoked_with_model_and_wav_file() {
         let dir = std::env::temp_dir().join(Uuid::new_v4().to_string());
         fs::create_dir_all(&dir).unwrap();
@@ -706,7 +798,7 @@ mod tests {
         fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
         let wav = dir.join("input.wav");
         fs::write(&wav, wav_bytes(&[0, 1, 0, 1])).unwrap();
-        let text = whisper_output(script.to_str().unwrap(), "model.bin", &wav)
+        let text = whisper_output(script.to_str().unwrap(), "model.bin", &wav, 4)
             .await
             .unwrap();
         assert_eq!(text, "こんにちは");
