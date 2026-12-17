@@ -552,6 +552,23 @@ fn judge(
     );
     Ok(hits)
 }
+// Task primary keys are opaque strings. Pagination needs exact equality,
+// including for numeric IDs too large to round-trip through a float.
+fn row_key(id: &Value) -> Result<String> {
+    if let Some(value) = id.as_u64() {
+        return Ok(value.to_string());
+    }
+    let key = id.as_str().context("missing row id")?;
+    ensure!(
+        !key.is_empty()
+            && key.len() <= 128
+            && key
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"-_".contains(&b)),
+        "invalid row id"
+    );
+    Ok(key.to_owned())
+}
 struct Database {
     http: reqwest::Client,
     url: reqwest::Url,
@@ -601,7 +618,7 @@ impl Database {
             let expected = number(&v["meta"]["total"])? as usize;
             ensure!(total.get_or_insert(expected) == &expected, "unstable count");
             for row in v["data"].as_array().context("data")? {
-                ensure!(ids.insert(number(&row["id"])?), "duplicate id");
+                ensure!(ids.insert(row_key(&row["id"])?), "duplicate id");
                 all.push(row.clone())
             }
             if all.len() == expected {
@@ -797,11 +814,13 @@ async fn check(c: &Value, b: Time, dry: bool) -> Result<(Vec<&'static str>, Stri
         "duplicate run"
     );
     let wait=db.get(json!({"table":"executor_tasks","columns":["id","status","created_at","updated_at"],"where":{"team_id":number(&c["wait_team"])?},"where_between":{"created_at":period(b-Duration::hours(3),b)}}));
-    let (q, tasks) = tokio::try_join!(collect(c, b), wait)?;
-    let mut hits = judge(&q, c, &rules, b, &mut state)?;
+    let (q, tasks) = tokio::try_join!(async { collect(c, b).await.context("logs") }, async {
+        wait.await.context("wait_query")
+    })?;
+    let mut hits = judge(&q, c, &rules, b, &mut state).context("judgement")?;
     let mut late = 0;
     for row in tasks {
-        late += u64::from(slow(&row)?)
+        late += u64::from(slow(&row).context("wait_timing")?)
     }
     if late >= number(&c["wait_limit"])? {
         hits.push("wait120")
@@ -824,7 +843,7 @@ async fn check(c: &Value, b: Time, dry: bool) -> Result<(Vec<&'static str>, Stri
     if let Some(reason) = document_reason(doc) {
         hits.push(reason)
     }
-    if follow? {
+    if follow.context("device_followup")? {
         hits.push("primary_followup")
     }
     if !dry && weekly(c, &rules["weekly_skip"], b, &mut state, &db).await? {
@@ -958,7 +977,16 @@ pub fn run(args: &[String], c: &Value) -> Result<()> {
                 );
             }
         }
-        Err(_) => {
+        Err(e) => {
+            let stage = match e.to_string().as_str() {
+                "logs" => "logs",
+                "wait_query" => "wait_query",
+                "judgement" => "judgement",
+                "wait_timing" => "wait_timing",
+                "device_followup" => "device_followup",
+                _ => "other",
+            };
+            eprintln!("backend stage={stage}");
             println!("{}", header(c, b, &["incomplete"])?);
             anyhow::bail!("incomplete backend evidence")
         }
@@ -1044,4 +1072,28 @@ mod tests {
             assert_eq!(promotions(&q, &mut state).unwrap().len(), expected);
         }
     }
+}
+#[test]
+fn opaque_task_identifiers_remain_distinct_across_pages() -> Result<()> {
+    let mut seen = BTreeSet::new();
+    for id in [
+        json!("01ARZ3NDEKTSV4RRFFQ69G5FAV"),
+        json!("01ARZ3NDEKTSV4RRFFQ69G5FAW"),
+        json!(9007199254740992u64),
+        json!(9007199254740993u64),
+    ] {
+        assert!(seen.insert(row_key(&id)?));
+        assert!(!seen.insert(row_key(&id)?));
+    }
+    assert!(!seen.insert(row_key(&json!("9007199254740993"))?));
+    for bad in [
+        json!(""),
+        json!(null),
+        json!({}),
+        json!("bad id"),
+        json!(1.5),
+    ] {
+        assert!(row_key(&bad).is_err())
+    }
+    Ok(())
 }
