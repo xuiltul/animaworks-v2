@@ -287,13 +287,27 @@ fn assess(cfg: &Value, t: Time, state: &mut Value, r: &mut Value) -> Result<(Val
         r["chart_completions_30m"].as_u64(),
     ) {
         (Some(a), Some(b)) => {
-            let msg = format!("開始 {a} 件、完了 {b} 件");
             if a >= 3 && b == 0 {
-                warn(&mut alerts, true, "chart_stall", msg)
+                warn(
+                    &mut alerts,
+                    true,
+                    "chart_stall",
+                    format!("カルテ滞留の疑い: 直近30分で生成開始{a}件に対し完了0件"),
+                )
             } else if a >= 8 && b.saturating_mul(4) < a {
-                warn(&mut alerts, true, "chart_throughput_collapse", msg)
+                warn(
+                    &mut alerts,
+                    true,
+                    "chart_throughput_collapse",
+                    format!("カルテ完了率崩壊: 開始{a}件に対し完了{b}件（25%未満）"),
+                )
             } else if a >= 5 && b.saturating_mul(2) < a {
-                warn(&mut alerts, false, "chart_throughput_degraded", msg)
+                warn(
+                    &mut alerts,
+                    false,
+                    "chart_throughput_degraded",
+                    format!("カルテ完了率低下: 開始{a}件に対し完了{b}件（50%未満）"),
+                )
             }
         }
         _ => warn(
@@ -328,7 +342,10 @@ fn assess(cfg: &Value, t: Time, state: &mut Value, r: &mut Value) -> Result<(Val
                         &mut alerts,
                         delta >= 20,
                         &format!("{code}:{name}"),
-                        format!("増加 {delta} 件、現在 {n} 件"),
+                        format!(
+                            "DLQ{}: {name} が5分で+{delta}件（現在{n}件）",
+                            if delta >= 20 { "急増" } else { "増加" }
+                        ),
                     )
                 }
             } else {
@@ -346,7 +363,20 @@ fn assess(cfg: &Value, t: Time, state: &mut Value, r: &mut Value) -> Result<(Val
                 };
                 if n >= 100 {
                     let code = format!("queue_backlog:{name}");
-                    let msg = format!("滞留 {n} 件、連続 {streak} 回");
+                    let msg = if muted {
+                        format!("夜の prewarm（記録だけ）: {name} に{n}件")
+                    } else if streak == 0 {
+                        format!("キュー滞留気味: {name} に{n}件")
+                    } else {
+                        format!(
+                            "キュー滞留{}: {name} に{n}件（連続{streak}/3観測）",
+                            if streak >= 3 {
+                                "継続"
+                            } else {
+                                "気味(継続)"
+                            }
+                        )
+                    };
                     if muted || t.hour() < 2 && name == quiet && streak < 3 {
                         silent.push(json!({"code":code,"message":msg}))
                     } else {
@@ -374,7 +404,20 @@ fn assess(cfg: &Value, t: Time, state: &mut Value, r: &mut Value) -> Result<(Val
         }
     }
     if let Some(n) = r["rds"]["dbload"].as_f64().filter(|n| *n >= 6.) {
-        warn(&mut alerts, n >= 12., "rds_dbload", format!("DBLoad {n}"))
+        warn(
+            &mut alerts,
+            n >= 12.,
+            "rds_dbload",
+            format!(
+                "RDS DBLoad{}: {n:?}（{}）",
+                if n >= 12. { "高騰" } else { "上昇" },
+                if n >= 12. {
+                    "平均アクティブセッション・閾値12.0"
+                } else {
+                    "閾値6.0"
+                }
+            ),
+        )
     }
     let mut active = json!({});
     let mut lines = vec![];
@@ -395,8 +438,16 @@ fn assess(cfg: &Value, t: Time, state: &mut Value, r: &mut Value) -> Result<(Val
         let first = state["active_alerts"][&code].as_str().unwrap_or(&ts);
         active[&code] = json!(first);
         a["first_seen"] = json!(first);
+        let ongoing = if first == ts {
+            String::new()
+        } else {
+            format!(
+                "（初検知 {first} / 継続{}分）",
+                (t - parse_time(first)?).num_minutes()
+            )
+        };
         lines.push(format!(
-            "- [{}] {code} {} 初検知 {first}",
+            "- [{}] {code}: {}{ongoing}",
             field(a, "level")?,
             field(a, "message")?
         ))
@@ -413,19 +464,115 @@ fn assess(cfg: &Value, t: Time, state: &mut Value, r: &mut Value) -> Result<(Val
     let marker = if !lines.is_empty() {
         lines.insert(0, format!("GUARD_ALERT level={level} ts={ts}"));
         lines.push(format!("metrics: {summary}"));
+        if let Ok(dir) = path(cfg, "directory") {
+            lines.push(format!(
+                "raw: {}",
+                dir.join(format!("guard-{}.jsonl", t.format("%F")))
+                    .display()
+            ))
+        }
         json!({"kind":"alert","lines":lines,"ts":ts})
     } else if !recovered.is_empty() {
-        json!({"kind":"recovered","message":format!("GUARD_RECOVERED ts={ts} 解消 {}",recovered.join(", "))})
+        json!({"kind":"recovered","message":format!("GUARD_RECOVERED ts={ts} 解消: {}",recovered.join(", "))})
     } else {
         json!({"kind":"ok","ts":ts})
     };
     Ok((marker, format!("GUARD_TICK {ts} {summary}")))
 }
+fn replay(cfg: &Value, dir: &Path, days: u32) -> Result<()> {
+    use std::io::BufRead;
+    ensure!((1..=90).contains(&days), "days");
+    let mut state = json!({});
+    let mut checked = 0;
+    let mut differs = 0;
+    let mut alerts = 0;
+    let mut samples = 0;
+    let mut skipped = 0;
+    let mut last = None;
+    let today = now(cfg)?.date_naive();
+    let codes = |v: &Value| -> Result<Vec<[String; 4]>> {
+        let mut values = v["alerts"]
+            .as_array()
+            .context("alerts")?
+            .iter()
+            .map(|x| {
+                Ok([
+                    field(x, "code")?.to_owned(),
+                    field(x, "level")?.to_owned(),
+                    field(x, "message")?.to_owned(),
+                    field(x, "first_seen")?.to_owned(),
+                ])
+            })
+            .collect::<Result<Vec<_>>>()?;
+        values.sort();
+        Ok(values)
+    };
+    for ago in (0..days).rev() {
+        let day = today - chrono::Duration::days(i64::from(ago));
+        let file = dir.join(format!("guard-{day}.jsonl"));
+        if !file.try_exists()? {
+            skipped += 1;
+            continue;
+        }
+        ensure!(!file.is_symlink(), "history link");
+        for line in std::io::BufReader::new(fs::File::open(file)?).lines() {
+            let mut v: Value = serde_json::from_str(&line?)?;
+            let t = parse_time(field(&v, "ts")?)?.with_timezone(&jst());
+            ensure!(t.date_naive() == day, "unexpected date");
+            if last.is_some_and(|old| old > t) {
+                skipped += 1;
+                continue;
+            }
+            last = Some(t);
+            let expected = codes(&v)?;
+            alerts += expected.len();
+            // History stores only nonzero depths. Missing samples stay missing.
+            if let Some(depths) = v["queue_depths"].as_object_mut() {
+                if let Some(prev) = state["dlq_depths"].as_object() {
+                    for k in prev.keys() {
+                        depths.entry(k).or_insert(json!(0));
+                    }
+                }
+                if let Some(prev) = state["queue_backlog_counts"].as_object() {
+                    for k in prev.keys() {
+                        depths.entry(k).or_insert(json!(0));
+                    }
+                }
+                depths.entry(field(cfg, "prewarm")?).or_insert(json!(0));
+            }
+            let (signal, tick) = assess(cfg, t, &mut state, &mut v)?;
+            ensure!(tick.starts_with("GUARD_TICK "), "tick");
+            if signal["kind"] == "alert" {
+                samples += 1
+            }
+            checked += 1;
+            if expected != codes(&v)? {
+                differs += 1
+            }
+        }
+    }
+    println!(
+        "samples={checked} expected_alerts={alerts} alert_samples={samples} different={differs} missing_or_reordered={skipped}"
+    );
+    ensure!(checked > 0 && differs == 0 && skipped == 0, "review replay");
+    Ok(())
+}
+
 pub fn run(args: &[String], cfg: &Value) -> Result<()> {
     let dir = path(cfg, "directory")?;
+    if let [flag, days] = args
+        && flag == "--replay"
+    {
+        return replay(cfg, &dir, days.parse()?);
+    }
     let marker = dir.join(".guard-signal-marker.json");
     if args == ["--signal"] {
-        let v = audit::load(&marker)?;
+        let v = if marker.try_exists()? {
+            audit::load(&marker)?
+        } else {
+            println!("GUARD_OK signal: no marker (未検知)");
+            return Ok(());
+        };
         match v["kind"].as_str() {
             Some("alert") => {
                 for line in v["lines"].as_array().context("lines")? {
