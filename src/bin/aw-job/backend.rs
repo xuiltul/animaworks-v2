@@ -294,15 +294,24 @@ fn routing(q: &Data, c: &Value) -> Result<bool> {
     }
     Ok(hit)
 }
-fn fax(q: &Data) -> Result<bool> {
+fn fax(q: &Data) -> Result<(bool, bool)> {
+    let mut incomplete = false;
+    let mut seen = BTreeSet::new();
     for r in rows(q, "fax_chatwork_routes") {
+        let label = field(r, "route_label")?;
         ensure!(
-            !matches!(
-                field(r, "route_label")?,
-                "fax500_caller_unconfirmed" | "route_unknown"
-            ) || number(&r["n"])? == 0,
-            "fax route"
+            seen.insert(label) && r.as_object().is_some_and(|obj| obj.len() == 2),
+            "invalid route"
         );
+        if !matches!(label, "fax500_caller_identified" | "other_route")
+            && !label
+                .strip_prefix("tasks403_")
+                .is_some_and(|s| !s.is_empty() && s.bytes().all(|c| c.is_ascii_digit()))
+            && number(&r["n"])? != 0
+        {
+            incomplete = true;
+        }
+        number(&r["n"])?;
     }
     let mut teams = BTreeMap::new();
     for r in rows(q, "fax_stages") {
@@ -313,7 +322,12 @@ fn fax(q: &Data) -> Result<bool> {
         let slot = &mut teams.entry(field(r, "team_label")?).or_insert([None; 3])[i];
         ensure!(slot.replace(number(&r["n"])?).is_none(), "duplicate stage")
     }
-    Ok(teams.values().any(|v| v[0] != v[1] || v[1] != v[2]))
+    Ok((
+        teams.values().any(|v| {
+            v[0].unwrap_or(0) != v[1].unwrap_or(0) || v[1].unwrap_or(0) != v[2].unwrap_or(0)
+        }),
+        incomplete,
+    ))
 }
 fn promotions(q: &Data, state: &mut Value) -> Result<BTreeMap<u64, Time>> {
     let mut events = vec![];
@@ -374,9 +388,11 @@ fn judge(
         "main",
         routing(q, c)? || h != json!({}) && (state["harm"] != h || state["reported"] != true),
     );
+    state["reported"] = json!(h != json!({}));
     state["harm"] = h;
-    state["reported"] = json!(false);
-    flag("fax_counts", fax(q)?);
+    let (counts, incomplete) = fax(q)?;
+    flag("fax_counts", counts);
+    flag("fax_evidence", incomplete);
     for row in rows(q, "ehr_executor_timing") {
         let time = number(&row["time_bin"])? as i64 * 600;
         ensure!(
@@ -602,6 +618,13 @@ impl Database {
 fn period(a: Time, b: Time) -> Value {
     json!([a.format("%F %T").to_string(), b.format("%F %T").to_string()])
 }
+fn document_reason(result: Result<bool>) -> Option<&'static str> {
+    match result {
+        Ok(false) => None,
+        Ok(true) => Some("document_file_job_failed"),
+        Err(_) => Some("document_file_job_failed_incomplete"),
+    }
+}
 async fn documents(q: &Data, c: &Value, db: &Database) -> Result<bool> {
     let total = count(q, "doc_total", "n")?;
     ensure!(
@@ -766,6 +789,10 @@ async fn check(c: &Value, b: Time, dry: bool) -> Result<(Vec<&'static str>, Stri
     };
     let mut state = audit::load(&p)?;
     ensure!(
+        state.is_object() && (c.get("history").is_none() || state["end"].is_i64()),
+        "missing initial state"
+    );
+    ensure!(
         dry || state["end"].as_i64().is_none_or(|t| t < b.timestamp()),
         "duplicate run"
     );
@@ -790,14 +817,14 @@ async fn check(c: &Value, b: Time, dry: bool) -> Result<(Vec<&'static str>, Stri
     if !urgent.is_empty() {
         hits.push("primary_promoted")
     }
-    let (doc, follow) = tokio::try_join!(
+    let (doc, follow) = tokio::join!(
         documents(&q, c, &db),
         devices(&db, &rules["primary_followup"]["teams"], b, &mut state)
-    )?;
-    if doc {
-        hits.push("document_files")
+    );
+    if let Some(reason) = document_reason(doc) {
+        hits.push(reason)
     }
-    if follow {
+    if follow? {
         hits.push("primary_followup")
     }
     if !dry && weekly(c, &rules["weekly_skip"], b, &mut state, &db).await? {
@@ -814,11 +841,85 @@ async fn check(c: &Value, b: Time, dry: bool) -> Result<(Vec<&'static str>, Stri
         failed
     );
     if !dry {
-        atomic(&p, &serde_json::to_vec(&state)?)?
+        let bytes = serde_json::to_vec(&state)?;
+        if c.get("history").is_some() {
+            let dir = path(c, "history")?.join(b.format("%Y%m%d-%H%M").to_string());
+            fs::create_dir(&dir)?;
+            let report = format!(
+                "{}\n{summary}\nRUN_DIR {}\n",
+                header(c, b, &hits)?,
+                dir.display()
+            );
+            publish(&dir.join("summary.txt"), report.as_bytes(), false)?;
+            let mut results = json!({});
+            // Retain only aggregate fields needed for the next scheduled comparison.
+            for key in ["bedrock", "fax_chatwork_routes", "fax_stages"] {
+                results[key] =
+                    json!({"status":"Complete","rows":q.get(key).context("missing history")?});
+            }
+            let evidence = json!({"window_jst":period(b-Duration::hours(3),b),"results":results,"state":state});
+            let file = dir.join("extra.json");
+            publish(&file, &serde_json::to_vec(&evidence)?, false)?;
+            ensure!(
+                audit::load(&file)? == evidence
+                    && fs::read(dir.join("summary.txt"))? == report.as_bytes(),
+                "history mismatch"
+            );
+        }
+        atomic(&p, &bytes)?;
+        ensure!(fs::read(&p)? == bytes, "backend state mismatch");
     }
     Ok((hits, summary))
 }
+fn header(c: &Value, b: Time, hits: &[&str]) -> Result<String> {
+    let prefix = field(c, "prefix")?;
+    let window = format!(
+        "{}..{}",
+        (b - Duration::hours(3)).format("%FT%R%:z"),
+        b.format("%FT%R%:z")
+    );
+    if hits.is_empty() {
+        Ok(format!("{prefix}_QUIET window={window}"))
+    } else {
+        Ok(format!(
+            "{prefix}_ATTENTION window={window} reasons={}",
+            hits.join(",")
+        ))
+    }
+}
 pub fn run(args: &[String], c: &Value) -> Result<()> {
+    if args == ["--replay-extra"] {
+        let s = audit::load(&path(c, "fixture")?)?;
+        let mut q = Data::new();
+        for (key, data) in s["results"].as_object().context("missing aggregates")? {
+            ensure!(data["status"] == "Complete", "incomplete aggregates");
+            q.insert(
+                key.clone(),
+                data["rows"].as_array().context("rows")?.clone(),
+            );
+        }
+        for k in [
+            "fax_chatwork_routes",
+            "fax_stages",
+            "bedrock",
+            "ehr_executor_timing",
+        ] {
+            ensure!(q.contains_key(k), "missing aggregate");
+        }
+        let hits = judge(
+            &q,
+            c,
+            &audit::load(&path(c, "rules")?)?,
+            now(c)?,
+            &mut c.get("prior").cloned().unwrap_or_else(|| json!({})),
+        )?;
+        println!(
+            "REPLAY_EXTRA aggregates={} hits={}",
+            q.len(),
+            hits.join(",")
+        );
+        return Ok(());
+    }
     if args == ["--check-rules"] {
         let mut state = json!({});
         let rules = audit::load(&path(c, "rules")?)?;
@@ -845,23 +946,20 @@ pub fn run(args: &[String], c: &Value) -> Result<()> {
         "backend [--dry-run]"
     );
     let b = now(c)?.with_second(0).unwrap().with_nanosecond(0).unwrap();
-    let prefix = field(c, "prefix")?;
-    let window = format!(
-        "{}..{}",
-        (b - Duration::hours(3)).format("%FT%R%:z"),
-        b.format("%FT%R%:z")
-    );
     match remote::block(check(c, b, !args.is_empty())) {
         Ok((h, summary)) => {
-            if h.is_empty() {
-                println!("{prefix}_QUIET window={window}")
-            } else {
-                println!("{prefix}_ATTENTION window={window} reasons={}", h.join(","))
+            println!("{}\n{summary}", header(c, b, &h)?);
+            if args.is_empty() && c.get("history").is_some() {
+                println!(
+                    "RUN_DIR {}",
+                    path(c, "history")?
+                        .join(b.format("%Y%m%d-%H%M").to_string())
+                        .display()
+                );
             }
-            println!("{summary}")
         }
         Err(_) => {
-            println!("{prefix}_ATTENTION window={window} reasons=incomplete");
+            println!("{}", header(c, b, &["incomplete"])?);
             anyhow::bail!("incomplete backend evidence")
         }
     }
@@ -870,6 +968,47 @@ pub fn run(args: &[String], c: &Value) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn unresolved_fax_is_an_alert_not_a_delivery_result() -> Result<()> {
+        let mut q = Data::new();
+        q.insert(
+            "fax_chatwork_routes".into(),
+            vec![json!({"route_label":"route_unknown","n":1})],
+        );
+        assert_eq!(fax(&q)?, (false, true));
+        q.insert(
+            "fax_stages".into(),
+            vec![json!({"stage_label":"received","team_label":"1","n":1})],
+        );
+        assert_eq!(fax(&q)?, (true, true));
+        Ok(())
+    }
+    #[test]
+    fn document_threshold_and_incomplete_are_distinct() -> Result<()> {
+        let db = Database {
+            http: remote::client()?,
+            url: reqwest::Url::parse("https://example.org")?,
+            headers: Default::default(),
+        };
+        let cfg = json!({"row_cap":1000,"window_min":5,"team_min":3});
+        let mut q = Data::new();
+        q.insert("doc_total".into(), vec![json!({"n":16})]);
+        q.insert(
+            "doc_files".into(),
+            vec![json!({"n":16,"patient_label":"42","file_label":"0001"})],
+        );
+        assert_eq!(
+            document_reason(remote::block(documents(&q, &cfg, &db))),
+            Some("document_file_job_failed")
+        );
+        q.clear();
+        q.insert("doc_total".into(), vec![json!({"n":1001})]);
+        assert_eq!(
+            document_reason(remote::block(documents(&q, &cfg, &db))),
+            Some("document_file_job_failed_incomplete")
+        );
+        Ok(())
+    }
     #[test]
     fn boundary() {
         let t = parse_time("2025-01-02T00:00:00+09:00").unwrap();
