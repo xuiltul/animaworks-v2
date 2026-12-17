@@ -4,7 +4,9 @@ The private Unix socket carries operator requests. Do not forward it to a VM, a 
 
 ## Meeting bridge
 
-Use an isolated browser context. The controller requests a 60-second, single-use ticket with POST `/api/meeting/{name}/ticket` on the owner socket. Pass the ticket in memory through the authenticated control connection. The browser makes a same-origin POST to `/_meeting` with `X-AW-Meeting`. Never place tickets in URLs, logs, files or process arguments.
+Use an isolated browser context. Run `animaworks-v2 client STATE meeting NAME` with a JSON object of string options on stdin. Set up an owner-only `STATE/meeting-NAME.json` containing the numeric loopback port `port` and absolute path `transport`. The trusted transport must be a small owner-only executable script that starts a fresh Chrome instance with its debugging pipe on stdin and stdout. Keep SSH host verification enabled and map the same loopback port at both ends. Only use a dedicated instance because the launcher closes it after verified departure. Supply any control credentials through the input pipe. The browser control and face helpers must use loopback addresses.
+
+The launcher opens `/_meeting` and passes the options directly in memory. The controller requests a 60-second, single-use ticket with POST `/api/meeting/{name}/ticket` on the owner socket. Pass the ticket in memory through the authenticated control connection. The browser makes a same-origin POST to `/_meeting` with `X-AW-Meeting`. Never place tickets in URLs, logs, files or process arguments.
 
 Check the profile with GET `/api/voice/meeting-profile/{name}` in that context before opening `/meeting.html`. A 401 calls for a fresh scoped login. Do not restart the production tunnel or use the operator login to work around it. Only a permitted active profile can receive a ticket. The session lasts at most one hour. The read-only preview rejects voice upgrades. For an active server, connect to `/ws/voice/{name}?mode=meeting`. The meeting model has no agent tools. A second simultaneous bridge for the same profile is refused.
 

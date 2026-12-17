@@ -77,6 +77,19 @@ fetch("/_login",{method:"POST",headers:{"X-AW-Ticket":ticket}}).then(r=>{if(r.ok
         )
             .into_response();
     }
+    if path == "/_meeting" && req.method() == Method::GET {
+        return (
+            [
+                (header::CACHE_CONTROL, "no-store"),
+                (
+                    header::CONTENT_SECURITY_POLICY,
+                    "frame-ancestors 'none'; base-uri 'none'",
+                ),
+            ],
+            Html(include_str!("meeting-bootstrap.html")),
+        )
+            .into_response();
+    }
     if path == "/_meeting" && req.method() == Method::POST {
         return b.meetings.login(&req);
     }

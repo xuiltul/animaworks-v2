@@ -110,7 +110,16 @@ const { chromium } = require("playwright-core"),
       navigator.mediaDevices.getUserMedia = async () =>
         new AudioContext().createMediaStreamDestination().stream;
     });
-    await page.goto(origin + "/meeting.html?anima=example&control=/fake&board=board&board_via=control");
+    await vm.clearCookies();
+    await page.goto(origin + "/_meeting");
+    assert.strictEqual(await page.evaluate(t => window.startMeeting(t,{anima:"example"}),ticket),false);
+    const launch = privatePost("meeting/example/ticket", {});
+    assert(await page.evaluate(t => window.startMeeting(t,{
+      anima:"example",control:"/fake",board:"board",board_via:"control",control_token:"test-only"
+    }),launch.ticket));
+    assert.strictEqual(page.url(),origin+"/meeting.html");
+    assert(await page.evaluate(() => !window.__awLaunch && !window.startMeeting && !sessionStorage.length));
+    assert.strictEqual(await page.evaluate(async () => (await fetch("/api/animas")).status),403);
     await page.waitForFunction(() => window.calls.includes("state"));
     assert(!await page.evaluate(() => !!window.__meetingVoice?.isConnected));
     await page.evaluate(() => window.joined = true);

@@ -22,6 +22,7 @@ pub async fn run() -> Result<()> {
         Ok(s)
     };
     let request = match cmd.as_str() {
+        "meeting" => return crate::meeting_client::run(&state, text(args.next())?, http).await,
         "web" => {
             let data: Value = http
                 .post(format!("{base}/web/ticket"))

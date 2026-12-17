@@ -14,6 +14,7 @@ mod internal;
 mod inventory;
 mod legacy;
 mod meeting;
+mod meeting_client;
 mod native;
 mod policy;
 mod preflight;

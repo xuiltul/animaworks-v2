@@ -178,7 +178,7 @@ impl Meetings {
                 || static_file
                 || matches!(
                     path,
-                    "/meeting.html" | "/meeting-board.html" | "/v2-marked.js"
+                    "/meeting.html" | "/styles/voice.css" | "/meeting-board.html" | "/v2-marked.js"
                 )
                 || path == format!("/api/voice/meeting-profile/{name}")
                 || path.starts_with(&format!("/api/animas/{name}/assets/"))

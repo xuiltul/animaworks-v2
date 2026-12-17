@@ -44,7 +44,8 @@ import { setVoiceOutputOverride, setVoicePlaybackGate, setVoicePlaybackTap } fro
 import { BustupAnimator } from '../pages/chat/bustup-animator.js';
 import { assetUrl, bustupExpressionCandidates } from '../modules/avatar-resolver.js';
 
-const q = new URLSearchParams(location.search);
+const q = window.__awLaunch || new URLSearchParams(location.search);
+delete window.__awLaunch;
 const anima = q.get('anima') || '';
 const $ = (id) => document.getElementById(id);
 const EXPRESSIONS = new Set(['neutral', 'smile', 'laugh', 'troubled', 'surprised', 'thinking', 'embarrassed']);
