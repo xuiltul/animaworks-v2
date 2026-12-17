@@ -20,6 +20,7 @@ mod crawl;
 mod devices;
 mod digest;
 mod events;
+mod evidence;
 mod flow;
 mod forum;
 mod github;
@@ -118,6 +119,7 @@ fn now(cfg: &Value) -> Result<DateTime<FixedOffset>> {
 type Tool = fn(&[String], &Value) -> Result<()>;
 const TOOLS: &[(&str, Tool)] = &[
     ("baseline", baseline::run),
+    ("cron-evidence", evidence::run),
     ("containment", approvals::watch),
     ("delegates", approvals::delegates),
     ("routine", host::routine),

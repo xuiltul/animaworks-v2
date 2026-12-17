@@ -8,7 +8,24 @@ fn classify(command: &str) -> &'static str {
     let Some(words) = shlex::split(command) else {
         return "review";
     };
+    let direct = |args: &[String]| {
+        args.first().is_some_and(|v| v.ends_with("/libexec/aw-job"))
+            && args.len() >= 3
+            && args
+                .iter()
+                .all(|a| !a.contains([';', '|', '&', '>', '<', '`', '$', '\n']))
+    };
+    if direct(&words)
+        || words.first().is_some_and(|v| v.ends_with("/opsa"))
+            && words.get(1).is_some_and(|v| v == "run")
+            && words.get(2).is_some_and(|v| v.starts_with("--env-file="))
+            && words.get(3).is_some_and(|v| v == "--")
+            && direct(&words[4..])
+    {
+        return "aw-job";
+    }
     let mut script = false;
+
     for word in words {
         let token =
             word.trim_matches(|c: char| matches!(c, ';' | '(' | ')' | '|' | '&' | '"' | '\''));
@@ -73,5 +90,14 @@ mod tests {
         assert_eq!(classify("'/a b/run.py' --help"), "python-or-v1");
         assert_eq!(classify("bash check.sh"), "shell-review");
         assert_eq!(classify("printf hello"), "review");
+        assert_eq!(
+            classify("/opt/opsa run --env-file=/a -- /opt/libexec/aw-job mail-sheet cfg --apply"),
+            "aw-job"
+        );
+        assert_ne!(classify("echo /opt/libexec/aw-job x cfg"), "aw-job");
+        assert_ne!(
+            classify("/opt/libexec/aw-job x cfg && python old.py"),
+            "aw-job"
+        );
     }
 }
