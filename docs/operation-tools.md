@@ -32,8 +32,8 @@ target/release/aw-job list
 |canary, patrol|environments または directory, base_url, flow, log_group, profile, region|監視と処理結果の照合。クラウド側の参照権限が必要|
 |compose|cursor, profile, region, log_group|ログの差分を集計|
 |sheet|sheet, range, state|表の内容をハッシュで比較|
-|newer|room, database, cursor|チャットの更新を確認|
-|tracker|mode, database, rooms, exclude, accounts, state|チャットの差分を同期。ローカルのDBと担当記録を更新|
+|newer|account, room, database, cursor|チャットの更新を確認|
+|tracker|account, mode, database, rooms, exclude, accounts, state|チャットの差分を同期。ローカルのDBと担当記録を更新|
 |comments|repository, author, phrase, prefix, cursor|対象コメントを抽出|
 |promises, releases|organization, project と state, tag_prefix, owner_status または workflow, cursor|対応状況またはリリースの差分を確認|
 |reviews|organization, projects, reviewer, team, draft_gates, signature, hold|レビュー待ちを判定。--latency 7 で直近7日分を集計|

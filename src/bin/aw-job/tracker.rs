@@ -1,5 +1,5 @@
 // The owner registry is the only shared critical section. No message bodies leave this tool.
-use super::remote::{block, cache_messages, client, fetch, id};
+use super::remote::{block, cache_messages, id};
 use super::*;
 use rusqlite::{Connection, OpenFlags};
 use std::collections::{BTreeSet, HashMap};
@@ -14,30 +14,22 @@ impl Row {
         format!("own-{}-{}", self.room, self.mid)
     }
 }
-async fn sync(db: &mut Connection, selected: &BTreeSet<String>) -> Result<()> {
-    let token = std::env::var("AW_V2_CHATWORK_TOKEN").context("Chatwork authentication missing")?;
-    let http = client()?;
-    let get = |path: &str| {
-        http.get(format!("https://api.chatwork.com/v2/{path}"))
-            .header("X-ChatWorkToken", &token)
-    };
-    let rooms = if selected.is_empty() {
-        let mut rooms = fetch(get("rooms")).await?;
-        let values = rooms.as_array_mut().context("invalid room list")?;
-        values
-            .sort_by_key(|v| std::cmp::Reverse(v["last_update_time"].as_i64().unwrap_or_default()));
-        values
-            .iter()
-            .take(30)
-            .map(|v| id(&v["room_id"]))
-            .collect::<Result<Vec<_>>>()?
-    } else {
-        selected.iter().cloned().collect()
-    };
-    for room in rooms {
-        let response = fetch(get(&format!("rooms/{room}/messages?force=1"))).await?;
-        cache_messages(db, &room, &response, "0")?;
+async fn sync(db: &mut Connection, selected: &BTreeSet<String>, account: &str) -> Result<()> {
+    if selected.is_empty() {
+        return chat_receive::sync_recent(db, account, "AW_V2_CHATWORK_TOKEN", 30).await;
+    }
+    let http = remote::verified_chat(account).await?;
+    let mut items = vec![];
+    for room in selected {
+        items.push((room, remote::room_messages(&http, room).await?));
         tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+    }
+    for (room, rows) in items {
+        cache_messages(db, room, &rows, "0")?;
+        db.execute(
+            "INSERT OR REPLACE INTO sync_state(room_id,last_synced) VALUES(?,datetime('now'))",
+            [room],
+        )?;
     }
     Ok(())
 }
@@ -221,7 +213,12 @@ pub fn run(_: &[String], cfg: &Value) -> Result<()> {
         },
     )?;
     if !offline {
-        block(sync(&mut db, &set(cfg, "rooms")?))?
+        let account = remote::cache_account(cfg)?;
+        ensure!(
+            set(cfg, "accounts")?.contains(&account),
+            "untracked account"
+        );
+        block(sync(&mut db, &set(cfg, "rooms")?, &account))?
     }
     let time = now(cfg)?;
     let rows = select(&db, mode, cfg, time.timestamp())?;

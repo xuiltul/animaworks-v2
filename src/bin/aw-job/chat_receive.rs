@@ -46,6 +46,14 @@ async fn cache_lock(dir: &Path, account: &str) -> Result<(fs::File, PathBuf)> {
     Ok((f, dir.join(format!(".aw-chat-{account}.synced"))))
 }
 async fn sync(db: &mut Connection, account: &str, token: &str) -> Result<()> {
+    sync_recent(db, account, token, 50).await
+}
+pub(super) async fn sync_recent(
+    db: &mut Connection,
+    account: &str,
+    token: &str,
+    limit: usize,
+) -> Result<()> {
     let key = std::env::var(token)?;
     let http = remote::client()?;
     let request = |path: &str| {
@@ -56,6 +64,11 @@ async fn sync(db: &mut Connection, account: &str, token: &str) -> Result<()> {
     ensure!(remote::id(&me["account_id"])? == account, "wrong account");
     let db_file = Path::new(db.path().context("cache path")?).to_owned();
     let (_writer, stamp) = cache_lock(db_file.parent().context("directory")?, account).await?;
+    let stamp = if limit == 50 {
+        stamp
+    } else {
+        stamp.with_extension(format!("synced-{limit}"))
+    };
     if stamp.try_exists()? {
         ensure!(!stamp.is_symlink(), "invalid stamp");
         if stamp
@@ -73,7 +86,7 @@ async fn sync(db: &mut Connection, account: &str, token: &str) -> Result<()> {
     let rooms = value.as_array_mut().context("rooms")?;
     rooms.sort_by_key(|r| std::cmp::Reverse(r["last_update_time"].as_i64().unwrap_or_default()));
     let mut items = vec![];
-    for r in rooms.iter().take(50) {
+    for r in rooms.iter().take(limit) {
         let room = remote::id(&r["room_id"])?;
         let bytes = remote::bytes(request(&format!("rooms/{room}/messages?force=1"))).await?;
         if !bytes.is_empty() {

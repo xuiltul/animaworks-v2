@@ -190,6 +190,51 @@ pub(super) fn cache_messages(
     tx.commit()?;
     Ok(total)
 }
+pub(super) fn cache_account(cfg: &Value) -> Result<String> {
+    let account = id(&cfg["account"])?;
+    let file = path(cfg, "database")?;
+    let dir = file.parent().context("cache directory")?;
+    ensure!(
+        !dir.is_symlink() && dir.file_name().and_then(|s| s.to_str()) == Some(account.as_str()),
+        "wrong cache owner"
+    );
+    Ok(account)
+}
+pub(super) async fn verified_chat(account: &str) -> Result<(reqwest::Client, String)> {
+    let key = std::env::var("AW_V2_CHATWORK_TOKEN").context("Chatwork authentication missing")?;
+    let http = client()?;
+    let me = fetch(
+        http.get("https://api.chatwork.com/v2/me")
+            .header("X-ChatWorkToken", &key),
+    )
+    .await?;
+    ensure!(id(&me["account_id"])? == account, "wrong account");
+    Ok((http, key))
+}
+pub(super) async fn room_messages(
+    (http, key): &(reqwest::Client, String),
+    room: &str,
+) -> Result<Value> {
+    let data = bytes(
+        http.get(format!(
+            "https://api.chatwork.com/v2/rooms/{room}/messages?force=1"
+        ))
+        .header("X-ChatWorkToken", key),
+    )
+    .await?;
+    if data.is_empty() {
+        return Ok(json!([]));
+    }
+    Ok(serde_json::from_slice(&data)?)
+}
+#[test]
+fn account_must_match_cache_directory() -> Result<()> {
+    let mut cfg = json!({"database":"/test/42/messages.db","account":"42"});
+    assert_eq!(cache_account(&cfg)?, "42");
+    cfg["account"] = json!("43");
+    assert!(cache_account(&cfg).is_err());
+    Ok(())
+}
 pub fn newer(_: &[String], cfg: &Value) -> Result<()> {
     let room = id(&cfg["room"])?;
     let last = id(
@@ -200,15 +245,8 @@ pub fn newer(_: &[String], cfg: &Value) -> Result<()> {
     let rows = if let Some(v) = fixture(cfg)? {
         v
     } else {
-        let key =
-            std::env::var("AW_V2_CHATWORK_TOKEN").context("Chatwork authentication missing")?;
-        block(fetch(
-            client()?
-                .get(format!(
-                    "https://api.chatwork.com/v2/rooms/{room}/messages?force=1"
-                ))
-                .header("X-ChatWorkToken", key),
-        ))?
+        let account = cache_account(cfg)?;
+        block(async { room_messages(&verified_chat(&account).await?, &room).await })?
     };
     let mut db = Connection::open_with_flags(file, rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE)?;
     let n = cache_messages(&mut db, &room, &rows, &last)?;
