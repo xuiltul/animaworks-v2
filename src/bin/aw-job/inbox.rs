@@ -168,11 +168,102 @@ fn analyze(cfg: &Value, item: &Value, ledger: &[Value]) -> Result<Option<Value>>
         }
     }
     if asks.len() >= 2 && !hints.contains(&"催促") {
-        hints.push("催促")
+        hints.insert(0, "催促")
     }
-    Ok(Some(
-        json!({"key":key,"repo":repo,"number":n,"kind":if pr{"PR"}else{"Issue"},"draft":item["draft"]==true,"url":item["html_url"],"author":item["user"]["login"],"asks":asks.len(),"first_ask_at":asks[0]["t"],"last_ask_at":last["t"],"last_ask":{"id":id,"kind":last["kind"],"url":last["html_url"]},"status":if other{"indirect_reply"}else{"waiting"},"hints":hints,"links":asks.iter().map(|e|&e["html_url"]).collect::<Vec<_>>()}),
-    ))
+    let recipient = field(cfg, "recipient")?;
+    let directed = asks
+        .iter()
+        .any(|e| mentions(e["body"].as_str().unwrap_or(""), recipient));
+    let mut result = json!({
+        "key":key,"repo":repo,"number":n,"kind":if pr{"PR"}else{"Issue"},"draft":item["draft"]==true,
+        "title":item["title"],"url":item["html_url"],"author":item["user"]["login"],
+        "assignees":item["assignees"].as_array().into_iter().flatten().map(|v|&v["login"]).collect::<Vec<_>>(),
+        "labels":item["labels"].as_array().into_iter().flatten().map(|v|&v["name"]).collect::<Vec<_>>(),
+        "asks":asks.len(),"first_ask_at":asks[0]["t"],"last_ask_at":last["t"],
+        "last_ask":{"id":id,"kind":last["kind"],"url":last["html_url"]},
+        "status":if other{cfg["indirect_status"].as_str().unwrap_or("indirect_reply")}else{"waiting"},
+        "hidden":null,"hints":hints,
+    });
+    let flag = cfg["recipient_flag"].as_str().unwrap_or("to_recipient");
+    ensure!(
+        flag.starts_with("to_") && data_key(flag),
+        "invalid recipient flag"
+    );
+    result[flag] = json!(directed);
+    let mut text = format!(
+        "# {key} {}\n- URL: {}\n- 状態: {}\n",
+        field(item, "title")?,
+        field(item, "html_url")?,
+        field(&result, "status")?
+    );
+    text.push_str("\n## 本文（先頭 4000 字）\n");
+    quoted(&mut text, item, 4000);
+    text.push_str("\n## 直前のやりとり\n");
+    let prior = rows
+        .iter()
+        .filter(|e| {
+            let user = e["user"]["login"].as_str().unwrap_or("");
+            e["t"].as_str() < asks[0]["t"].as_str()
+                && !user.ends_with("[bot]")
+                && user != "coderabbitai"
+        })
+        .rev()
+        .take(4)
+        .collect::<Vec<_>>();
+    for e in prior.into_iter().rev() {
+        event(&mut text, e, 1500)?;
+    }
+    text.push_str("\n## 返事待ちの問い合わせ（全文）\n");
+    for e in asks {
+        event(&mut text, e, usize::MAX)?;
+    }
+    if other {
+        text.push_str("\n## その後のコメント\n");
+        for e in rows.iter().filter(|e| {
+            e["user"]["login"] == recipient && e["t"].as_str() > result["first_ask_at"].as_str()
+        }) {
+            event(&mut text, e, 3000)?;
+        }
+    }
+    result["_thread"] = json!(text);
+    Ok(Some(result))
+}
+fn data_key(s: &str) -> bool {
+    s.len() < 80 && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+}
+fn quoted(out: &mut String, v: &Value, limit: usize) {
+    let body = v["body"]
+        .as_str()
+        .unwrap_or("")
+        .chars()
+        .take(limit)
+        .collect::<String>();
+    let fence = "~".repeat(
+        4.max(
+            body.lines()
+                .map(|l| l.trim_start().chars().take_while(|c| *c == '~').count() + 1)
+                .max()
+                .unwrap_or(0),
+        ),
+    );
+    out.push_str(&format!("{fence}text\n{}\n{fence}\n", body.trim_end()))
+}
+fn event(out: &mut String, v: &Value, limit: usize) -> Result<()> {
+    let url = field(v, "html_url")?;
+    ensure!(
+        url.starts_with("https://github.com/") && !url.contains(['\n', '\r']),
+        "invalid link"
+    );
+    let at = parse_time(field(v, "t")?)?.with_timezone(&jst());
+    out.push_str(&format!(
+        "### {} {} {} id={} {url}\n",
+        at.format("%m/%d %H:%M"),
+        v["user"]["login"].as_str().unwrap_or("-"),
+        field(v, "kind")?,
+        v["id"]
+    ));
+    quoted(out, v, limit);
+    Ok(())
 }
 pub fn run(args: &[String], cfg: &Value) -> Result<()> {
     ensure!(args.is_empty(), "unexpected arguments");
@@ -218,18 +309,15 @@ pub fn run(args: &[String], cfg: &Value) -> Result<()> {
     for x in &mut rows {
         let filename = threads.join(format!(
             "{}-{}.md",
-            field(x, "repo")?.replace('/', "-"),
+            field(x, "repo")?.split_once('/').context("repository")?.1,
             x["number"]
         ));
-        let mut text = format!("# {}\n\n", field(x, "key")?);
-        for url in x["links"].as_array().context("links")? {
-            let link = url.as_str().context("link")?;
-            ensure!(
-                link.starts_with("https://github.com/") && !link.contains(['\n', '\r']),
-                "invalid link"
-            );
-            text += &format!("- <{link}>\n")
-        }
+        let text = x
+            .as_object_mut()
+            .context("row")?
+            .remove("_thread")
+            .context("thread")?;
+        let text = text.as_str().context("thread text")?;
         atomic(&filename, text.as_bytes())?;
         x["thread_file"] = json!(filename);
         body += &format!(
@@ -245,7 +333,12 @@ pub fn run(args: &[String], cfg: &Value) -> Result<()> {
     if rows.is_empty() {
         println!("OK")
     } else {
-        println!("対象スレッド {} 本、要確認 {} 件", issues.len(), rows.len())
+        println!(
+            "新着あり。{} の一覧と threads/ を確認してください。対象スレッド {} 本、要確認 {} 件",
+            dir.join("items.md").display(),
+            issues.len(),
+            rows.len()
+        )
     }
     Ok(())
 }
@@ -261,4 +354,11 @@ fn answers_and_defer() -> Result<()> {
     assert!(handled(&ledger, "a", 1, "2026-02-01"));
     assert!(!handled(&ledger, "a", 1, "2026-02-02"));
     Ok(())
+}
+
+#[test]
+fn thread_content_cannot_end_the_fence() {
+    let mut out = String::new();
+    quoted(&mut out, &json!({"body":"a\n~~~~\nb"}), 4000);
+    assert_eq!(out, "~~~~~text\na\n~~~~\nb\n~~~~~\n");
 }
