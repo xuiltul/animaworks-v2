@@ -328,7 +328,8 @@ pub fn run(args: &[String], cfg: &Value) -> Result<()> {
     if audit::load(&path(cfg, "status")?)?["background_worker_pool_size"] != 8 {
         issues.push("pool")
     }
-    let eligible = allowed(apply, busy, gb, path(cfg, "pause")?.try_exists()?);
+    let available = allowed(true, busy, gb, path(cfg, "pause")?.try_exists()?);
+    let eligible = apply && available;
     let need_ios = Regex::new("(?i)iOS|CoreSimulator|simctl|iPad")?.is_match(&text);
     let avd = field(cfg, "avd")?;
     type Probe = fn(&Value, bool) -> Result<String>;
@@ -367,8 +368,9 @@ pub fn run(args: &[String], cfg: &Value) -> Result<()> {
         issues.push("ios-service")
     }
     let mut boot = last["boot_attempt"].as_i64().unwrap_or_default();
-    if eligible && out["android"] == avd && Regex::new("(?i)API ?34")?.is_match(&text) {
-        let mut status = adb(cfg, t - boot >= 1800).unwrap_or_else(|_| "probe-failed".into());
+    if available && out["android"] == avd && Regex::new("(?i)API ?34")?.is_match(&text) {
+        let mut status =
+            adb(cfg, eligible && t - boot >= 1800).unwrap_or_else(|_| "probe-failed".into());
         if status == "launched" {
             boot = t;
             status = "starting".into()

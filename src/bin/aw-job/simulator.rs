@@ -86,6 +86,17 @@ fn activity(text: &str) -> Result<Activity> {
 fn processes() -> Result<Activity> {
     activity(&command("/bin/ps", &["-Ao", "pid=,etime=,args="])?)
 }
+fn latest_use(cfg: &Value, t: DateTime<FixedOffset>) -> Result<i64> {
+    let mut log = fs::File::open(path(cfg, "simlog")?)?;
+    log.seek(SeekFrom::Start(
+        log.metadata()?.len().saturating_sub(4_000_000),
+    ))?;
+    let mut buf = vec![];
+    log.read_to_end(&mut buf)?;
+    let stamp = log_stamp(&String::from_utf8_lossy(&buf), t)?
+        .context("cannot verify simulator activity")?;
+    Ok(stamp)
+}
 pub fn run(args: &[String], cfg: &Value) -> Result<()> {
     let apply = args == ["--apply"];
     ensure!(apply || args.is_empty(), "unexpected arguments");
@@ -116,14 +127,7 @@ pub fn run(args: &[String], cfg: &Value) -> Result<()> {
     let last = audit::load(&p)?["last_tool_seen"]
         .as_f64()
         .unwrap_or_default() as i64;
-    let mut log = fs::File::open(path(cfg, "simlog")?)?;
-    log.seek(SeekFrom::Start(
-        log.metadata()?.len().saturating_sub(4_000_000),
-    ))?;
-    let mut buf = vec![];
-    log.read_to_end(&mut buf)?;
-    let stamp = log_stamp(&String::from_utf8_lossy(&buf), t)?
-        .context("cannot verify simulator activity")?;
+    let stamp = latest_use(cfg, t)?;
     let idle = age.min(t.timestamp() - last.max(stamp));
     if idle < 10800 {
         return Ok(());
@@ -137,6 +141,12 @@ pub fn run(args: &[String], cfg: &Value) -> Result<()> {
         || human()?
         || skip.try_exists()?
         || current.count != a.count
+        || current.app != a.app
+        || latest_use(cfg, now(cfg)?)? > stamp
+        || audit::load(&p)?["last_tool_seen"]
+            .as_f64()
+            .unwrap_or_default() as i64
+            > last
         || current.uptime.is_none_or(|v| v < 10800)
     {
         return Ok(());
