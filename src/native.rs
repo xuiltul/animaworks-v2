@@ -149,6 +149,38 @@ fn resolve(dir: &Path, id: &str) -> Result<Option<Route>> {
     }))
 }
 
+// A single operator-owned choice for adapters launched by an existing
+// scheduler. Individual jobs cannot select another vault.
+fn vault_name(dir: &Path, env: Option<String>) -> Result<String> {
+    let vault = if let Some(v) = env {
+        v
+    } else {
+        let file = dir.join("native.vault");
+        ensure!(file.canonicalize()? == file, "unsafe vault path");
+        String::from_utf8(private(&file, 256)?)?.trim().to_owned()
+    };
+    ensure!(crate::data::valid(&vault), "invalid vault");
+    Ok(vault)
+}
+
+#[test]
+fn vault_fallback_is_private_and_cannot_override_environment() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let d = dir.path().canonicalize()?;
+    assert!(vault_name(&d, None).is_err());
+    let p = d.join("native.vault");
+    use std::os::unix::fs::PermissionsExt;
+    fs::write(&p, "example\n")?;
+    fs::set_permissions(&p, fs::Permissions::from_mode(0o600))?;
+    assert_eq!(vault_name(&d, None)?, "example");
+    fs::write(&p, "example/other")?;
+    assert!(vault_name(&d, None).is_err());
+    assert_eq!(vault_name(&d, Some("fixed".into()))?, "fixed");
+    fs::write(&p, "example")?;
+    fs::set_permissions(&p, fs::Permissions::from_mode(0o644))?;
+    assert!(vault_name(&d, None).is_err());
+    Ok(())
+}
 pub fn command(root: &Path, p: &Profile, j: &Job) -> Result<Option<Command>> {
     let dir = root.join("run/cron-v2");
     let id = commands::digest(&p.name, j);
@@ -203,11 +235,14 @@ pub fn command(root: &Path, p: &Profile, j: &Job) -> Result<Option<Command>> {
             crate::policy::external(p, "chatwork", "send", true)?;
         }
     }
+    let vault = if refs.is_empty() {
+        String::new()
+    } else {
+        vault_name(&dir, std::env::var("AW_V2_VAULT").ok())?
+    };
     let mut cmd = if refs.is_empty() {
         Command::new(&bin)
     } else {
-        let vault = std::env::var("AW_V2_VAULT").context("missing vault")?;
-        ensure!(crate::data::valid(&vault), "invalid vault");
         let home = std::env::var_os("HOME").context("home")?;
         let mut wrapper = Command::new(Path::new(&home).join(".local/bin/opsa"));
         wrapper.args(["run", "--"]).arg(&bin);
@@ -220,7 +255,7 @@ pub fn command(root: &Path, p: &Profile, j: &Job) -> Result<Option<Command>> {
         }
     }
     for (key, r) in refs {
-        cmd.env(key, format!("op://{}/{r}", std::env::var("AW_V2_VAULT")?));
+        cmd.env(key, format!("op://{vault}/{r}"));
     }
     cmd.arg("--bound")
         .arg(dir.join("native").join(format!("{id}.json")))
