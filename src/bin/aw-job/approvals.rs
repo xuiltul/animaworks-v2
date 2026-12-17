@@ -31,18 +31,32 @@ fn update(
     now: f64,
     name: &str,
 ) -> Option<String> {
-    state["checked_at"] = json!(now);
-    let Some(current) = reply["state"]
-        .as_str()
-        .filter(|_| reply.get("error").is_none())
-    else {
-        state["last_error"] = json!("status unavailable");
+    if submit.is_object() && submit["id"].as_str().is_none_or(str::is_empty) {
         if elapsed(&state["error_at"], now) < 3600. {
             return None;
         }
         state["error_at"] = json!(now);
         return Some(format!(
-            "CONTAINMENT_ERROR {name} 申請または状態を確認できません"
+            "CONTAINMENT_ERROR {name} submit.json に id がありません"
+        ));
+    }
+    state["checked_at"] = json!(now);
+
+    let Some(current) = reply["state"]
+        .as_str()
+        .filter(|_| reply.get("error").is_none())
+    else {
+        let error = reply["message"]
+            .as_str()
+            .or_else(|| reply["error"].as_str())
+            .unwrap_or("status unavailable");
+        state["last_error"] = json!(error);
+        if elapsed(&state["error_at"], now) < 3600. {
+            return None;
+        }
+        state["error_at"] = json!(now);
+        return Some(format!(
+            "CONTAINMENT_ERROR {name} ゲートの状態を読めません（{error}）"
         ));
     };
     state["last_error"] = Value::Null;
@@ -147,11 +161,20 @@ fn pending(cfg: &Value, items: &Value, seen: &mut Value) -> Result<Vec<String>> 
             .collect::<Vec<_>>()
             .join(",");
         let flag = field(cfg, "notified")?;
+        let team = match &row["team"] {
+            Value::Null => "None".to_owned(),
+            Value::String(s) => s.clone(),
+            Value::Number(n) => n.to_string(),
+            _ => anyhow::bail!("invalid team"),
+        };
+        let title = row["title"]
+            .as_str()
+            .unwrap_or("")
+            .replace(['\n', '\r'], " ");
         lines.push(format!(
-            "{} {key} account={} team={} kinds={kinds} expires={} {flag}={}",
+            "{} {key} account={} team={team} kinds={kinds} expires={} {flag}={} title={title}",
             field(cfg, "prefix")?,
             field(row, "account")?,
-            row["team"].as_str().unwrap_or("-"),
             expires.format("%m/%d_%H:%M"),
             if row[flag] == true { "yes" } else { "no" }
         ));
@@ -213,4 +236,16 @@ fn throttles_pending_and_errors() {
             t != 12001.
         )
     }
+}
+#[test]
+fn delegated_notice_keeps_team_title_and_throttle() -> Result<()> {
+    let cfg = json!({"prefix":"DELEGATE","notified":"notified"});
+    let rows = json!({"requests":[{"id":"x","account":"a","team":42,"expires_at":2000000000,"title":"request","kinds":["read"]}]});
+    let mut seen = json!({});
+    let first = pending(&cfg, &rows, &mut seen)?;
+    assert!(first[0].contains("team=42 ") && first[0].ends_with("notified=no title=request"));
+    assert!(pending(&cfg, &rows, &mut seen)?.is_empty());
+    pending(&cfg, &json!({"requests":[]}), &mut seen)?;
+    assert_eq!(seen, json!({}));
+    Ok(())
 }
