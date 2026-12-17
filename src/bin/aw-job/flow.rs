@@ -186,6 +186,14 @@ fn choose(mut b: Board) -> Vec<String> {
     }
     ids
 }
+fn priority(heading: &str) -> u8 {
+    match heading.chars().next() {
+        Some('高') => 0,
+        Some('中') => 1,
+        Some('低') => 2,
+        _ => 3,
+    }
+}
 fn board(cfg: &Value, state: &Path, save: bool) -> Result<Board> {
     let agent = field(cfg, "agent")?;
     let repos = cfg["projects"]
@@ -202,12 +210,7 @@ fn board(cfg: &Value, state: &Path, save: bool) -> Result<Board> {
     let mut level = 1u8;
     for line in fs::read_to_string(path(cfg, "order")?)?.lines() {
         if let Some(heading) = line.strip_prefix("## ") {
-            level = match heading {
-                "高" => 0,
-                "中" => 1,
-                "低" => 2,
-                _ => 3,
-            }
+            level = priority(heading);
         }
         if level > 2 || !line.starts_with('|') || line.contains("~~") {
             continue;
@@ -425,6 +428,8 @@ pub fn run(args: &[String], cfg: &Value) -> Result<()> {
 }
 #[test]
 fn priority_and_reminders() {
+    assert_eq!(priority("低（後日）"), 2);
+    assert_eq!(priority("対象外"), 3);
     let b = Board {
         history: vec![1; 4],
         waiting: vec![
