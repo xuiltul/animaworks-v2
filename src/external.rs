@@ -34,6 +34,25 @@ pub struct Input {
     #[serde(default)]
     request_id: String,
 }
+// Existing single-route files stay valid. The caller never chooses an identity.
+fn select_route(bytes: &[u8], input: &Input) -> Result<Route> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Config {
+        One(Route),
+        Many(Vec<Route>),
+    }
+    let routes = match serde_json::from_slice(bytes)? {
+        Config::One(r) => vec![r],
+        Config::Many(routes) => routes,
+    };
+    let mut matches = routes
+        .into_iter()
+        .filter(|r| r.targets.contains(&input.target) && r.actions.contains(&input.action));
+    let route = matches.next().context("no matching route")?;
+    ensure!(matches.next().is_none(), "ambiguous route");
+    Ok(route)
+}
 fn digits(s: &str) -> bool {
     !s.is_empty() && s.len() <= 24 && s.bytes().all(|b| b.is_ascii_digit()) && !s.starts_with('0')
 }
@@ -355,7 +374,7 @@ async fn run(a: Shared, name: &str, svc: &str, i: &Input) -> Result<Value> {
             .map_err(|_| anyhow::anyhow!("unknown profile"))?;
         ensure!(!control::paused(&a, name), "paused");
         let path = a.state.join(format!("external-{name}-{svc}.json"));
-        let r: Route = serde_json::from_slice(&native::private(&path, 65536)?)?;
+        let r = select_route(&native::private(&path, 65536)?, i)?;
         let write = authorize(&p, svc, &r, i)?;
         ensure!(
             !write || (!read_only() && !legacy_live(&a.root)),
@@ -618,6 +637,25 @@ mod tests {
         assert!(!e.to_string().contains("private detail"));
         assert_eq!(status(&anyhow::anyhow!("local")), StatusCode::FORBIDDEN);
         task.abort();
+        Ok(())
+    }
+    #[test]
+    fn target_and_action_must_select_one_identity() -> Result<()> {
+        let a = json!({"actor":"1","targets":["123"],"actions":["messages"],"credential":["vault","first","field"]});
+        let b = json!({"actor":"2","targets":["123","124"],"actions":["reply"],"credential":["vault","second","field"]});
+        let routes = serde_json::to_vec(&json!([a, b]))?;
+        let mut i = input();
+        assert_eq!(select_route(&serde_json::to_vec(&b)?, &i)?.actor, "2");
+        assert_eq!(select_route(&routes, &i)?.actor, "2");
+        assert!(select_route(&serde_json::to_vec(&json!([b, b]))?, &i).is_err());
+        i.action = "messages".into();
+        assert_eq!(select_route(&routes, &i)?.actor, "1");
+        i.target = "124".into();
+        assert!(select_route(&routes, &i).is_err());
+        assert!(
+            serde_json::from_value::<Input>(json!({"target":"123","action":"reply","actor":"2"}))
+                .is_err()
+        );
         Ok(())
     }
 }
