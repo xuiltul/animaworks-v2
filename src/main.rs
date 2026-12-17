@@ -6,6 +6,7 @@ mod client;
 mod commands;
 mod control;
 mod data;
+mod external;
 mod gateway;
 mod harness;
 mod heartbeat;
@@ -538,6 +539,7 @@ async fn server() -> Result<()> {
         Router::new()
             .route("/api/animas", get(list))
             .route("/api/policy/{name}", post(check))
+            .route("/api/external/{name}/{service}", post(external::handle))
             .route("/api/public-probe/{service}", get(services::public))
             .route("/api/probe/{name}/{service}", post(services::probe))
             .route("/api/tasks", get(tasks))

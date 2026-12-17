@@ -1,0 +1,521 @@
+//! Owner socket only. Neither the requested URL nor the sender credential
+//! can be provided by the caller. Claims survive crashes and partial replies.
+use super::*;
+use rusqlite::{OptionalExtension, params};
+use sha2::{Digest, Sha256};
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Route {
+    actor: String,
+    targets: Vec<String>,
+    actions: Vec<String>,
+    credential: [String; 3],
+}
+#[derive(Deserialize, serde::Serialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct Input {
+    action: String,
+    target: String,
+    #[serde(default)]
+    number: u64,
+    #[serde(default)]
+    source: String,
+    #[serde(default)]
+    body: String,
+    #[serde(default)]
+    title: String,
+    #[serde(default)]
+    head: String,
+    #[serde(default)]
+    base: String,
+    #[serde(default)]
+    page: u32,
+    #[serde(default)]
+    request_id: String,
+}
+fn digits(s: &str) -> bool {
+    !s.is_empty() && s.len() <= 24 && s.bytes().all(|b| b.is_ascii_digit()) && !s.starts_with('0')
+}
+fn repo(s: &str) -> bool {
+    let part = |p: &str| {
+        !p.is_empty()
+            && p.len() <= 100
+            && !p.starts_with('.')
+            && p.bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"-_.".contains(&b))
+    };
+    s.split_once('/').is_some_and(|(a, b)| part(a) && part(b))
+}
+fn id(v: &Value) -> Result<String> {
+    let s = v
+        .as_str()
+        .map(String::from)
+        .or_else(|| v.as_u64().map(|n| n.to_string()))
+        .context("id")?;
+    ensure!(digits(&s), "invalid id");
+    Ok(s)
+}
+fn authorize(p: &Profile, svc: &str, r: &Route, i: &Input) -> Result<bool> {
+    ensure!(
+        p.enabled && r.targets.contains(&i.target) && r.actions.contains(&i.action),
+        "unapproved operation"
+    );
+    let (permission, write) = match (svc, i.action.as_str()) {
+        ("chatwork", "messages") => ("messages", false),
+        ("chatwork", "reply" | "send") => ("send", true),
+        ("github", "issues" | "pulls" | "comments" | "runs" | "repo") => ("issues", false),
+        ("github", "comment") => ("comment", true),
+        ("github", "create-issue" | "create-pr") => (i.action.as_str(), true),
+        _ => anyhow::bail!("unknown action"),
+    };
+    ensure!(
+        if svc == "github" {
+            repo(&i.target)
+        } else {
+            digits(&i.target)
+        },
+        "invalid destination"
+    );
+    ensure!(
+        digits(&r.actor) && (1..=1000).contains(&i.page.max(1)),
+        "invalid account or page"
+    );
+    if write {
+        ensure!(
+            data::valid(&i.request_id)
+                && !i.body.trim().is_empty()
+                && i.body.len() <= 32000
+                && i.title.len() <= 256,
+            "invalid write"
+        );
+        match i.action.as_str() {
+            "reply" => ensure!(digits(&i.source), "missing parent"),
+            "create-issue" | "create-pr" => ensure!(!i.title.trim().is_empty(), "missing title"),
+            _ => {}
+        }
+        if i.action == "create-pr" {
+            for branch in [&i.head, &i.base] {
+                ensure!(
+                    !branch.is_empty()
+                        && branch.len() < 256
+                        && !branch.contains("..")
+                        && branch
+                            .bytes()
+                            .all(|x| x.is_ascii_alphanumeric() || b"-_/.".contains(&x)),
+                    "invalid branch"
+                )
+            }
+        }
+    }
+    if matches!(i.action.as_str(), "comments" | "comment") {
+        ensure!(i.number > 0, "issue required")
+    }
+    policy::external(p, svc, permission, write)?;
+    if permission != i.action {
+        policy::external(p, svc, &i.action, write)?
+    }
+    Ok(write)
+}
+fn fingerprint(svc: &str, actor: &str, i: &Input) -> String {
+    let mut key = i.clone();
+    key.request_id.clear();
+    key.page = 0;
+    if svc == "github" {
+        key.target.make_ascii_lowercase()
+    }
+    format!(
+        "{:x}",
+        Sha256::digest(
+            json!([
+                svc,
+                actor,
+                key.action,
+                key.target,
+                match key.action.as_str() {
+                    "reply" => json!([key.source, key.body]),
+                    "comment" => json!([key.number, key.body]),
+                    "create-pr" => json!([key.title, key.body, key.head, key.base]),
+                    "create-issue" => json!([key.title, key.body]),
+                    _ => json!(key.body),
+                }
+            ])
+            .to_string()
+        )
+    )
+}
+fn claim(db: &Connection, name: &str, key: &str, fp: &str) -> Result<Option<Value>> {
+    db.execute_batch("CREATE TABLE IF NOT EXISTS external_receipts(owner TEXT,request TEXT,hash TEXT UNIQUE,remote TEXT,PRIMARY KEY(owner,request))")?;
+    if db.execute(
+        "INSERT OR IGNORE INTO external_receipts(owner,request,hash) VALUES(?,?,?)",
+        params![name, key, fp],
+    )? == 1
+    {
+        return Ok(None);
+    }
+    let row = db
+        .query_row(
+            "SELECT hash,remote FROM external_receipts WHERE owner=? AND request=?",
+            params![name, key],
+            |r| Ok((r.get::<_, String>(0)?, r.get::<_, Option<String>>(1)?)),
+        )
+        .optional()?
+        .context("duplicate write")?;
+    ensure!(row.0 == fp, "request reused");
+    Ok(Some(
+        json!({"status":if row.1.is_some(){"verified"}else{"uncertain"},"id":row.1,"duplicate":true}),
+    ))
+}
+struct Provider {
+    client: reqwest::Client,
+    url: String,
+    github: bool,
+    key: String,
+}
+impl Provider {
+    fn request(&self, path: &str, write: bool) -> reqwest::RequestBuilder {
+        let url = format!("{}{path}", self.url);
+        let req = if write {
+            self.client.post(url)
+        } else {
+            self.client.get(url)
+        };
+        if self.github {
+            req.bearer_auth(&self.key)
+        } else {
+            req.header("X-ChatWorkToken", &self.key)
+        }
+    }
+    async fn call(&self, req: reqwest::RequestBuilder) -> Result<Value> {
+        let mut r = req.send().await.map_err(|_| anyhow::anyhow!("transport"))?;
+        ensure!(r.status().is_success(), "provider rejected");
+        if r.status() == StatusCode::NO_CONTENT {
+            return Ok(json!([]));
+        }
+        let mut b = vec![];
+        while let Some(part) = r.chunk().await? {
+            ensure!(b.len() + part.len() <= 8 << 20, "oversize");
+            b.extend_from_slice(&part)
+        }
+        Ok(serde_json::from_slice(&b)?)
+    }
+    async fn get(&self, path: &str) -> Result<Value> {
+        self.call(self.request(path, false)).await
+    }
+    async fn actor(&self) -> Result<String> {
+        if self.github {
+            id(&self.get("/user").await?["id"])
+        } else {
+            id(&self.get("/me").await?["account_id"])
+        }
+    }
+    async fn read(&self, i: &Input) -> Result<Value> {
+        let n = i.number;
+        let repo = format!("/repos/{}", i.target);
+        let page = format!("?per_page=100&page={}", i.page.max(1));
+        let path = match i.action.as_str() {
+            "messages" => format!("/rooms/{}/messages?force=1", i.target),
+            "repo" => repo,
+            "issues" | "pulls" if n > 0 => format!("{repo}/{}/{n}", i.action),
+            "issues" | "pulls" => format!("{repo}/{}{page}&state=all", i.action),
+            "comments" => format!("{repo}/issues/{n}/comments{page}"),
+            "runs" if n > 0 => format!("{repo}/actions/runs/{n}"),
+            "runs" => format!("{repo}/actions/runs{page}"),
+            _ => anyhow::bail!("unsupported read"),
+        };
+        self.get(&path).await
+    }
+    async fn write(&self, i: &Input, actor: &str) -> Result<String> {
+        if !self.github {
+            let base = format!("/rooms/{}/messages", i.target);
+            let body = if i.action == "reply" {
+                let parent = self.get(&format!("{base}/{}", i.source)).await?;
+                ensure!(id(&parent["message_id"])? == i.source, "wrong parent");
+                let sender = id(&parent["account"]["account_id"])?;
+                format!("[rp aid={sender} to={}-{}]\n{}", i.target, i.source, i.body)
+            } else {
+                i.body.clone()
+            };
+            let result = self
+                .call(self.request(&base, true).form(&[("body", &body)]))
+                .await?;
+            let mid = id(&result["message_id"])?;
+            let check = self.get(&format!("{base}/{mid}")).await?;
+            ensure!(
+                id(&check["message_id"])? == mid
+                    && id(&check["account"]["account_id"])? == actor
+                    && check["body"] == body,
+                "unconfirmed message"
+            );
+            return Ok(mid);
+        }
+        let base = format!("/repos/{}", i.target);
+        let (post, read, body) = match i.action.as_str() {
+            "comment" => (
+                format!("issues/{}/comments", i.number),
+                "issues/comments",
+                json!({"body":i.body}),
+            ),
+            "create-issue" => (
+                "issues".into(),
+                "issues",
+                json!({"body":i.body,"title":i.title}),
+            ),
+            "create-pr" => (
+                "pulls".into(),
+                "pulls",
+                json!({"body":i.body,"title":i.title,"head":i.head,"base":i.base}),
+            ),
+            _ => anyhow::bail!("unsupported write"),
+        };
+        let res = self
+            .call(self.request(&format!("{base}/{post}"), true).json(&body))
+            .await?;
+        let field = if i.action == "comment" {
+            "id"
+        } else {
+            "number"
+        };
+        let rid = id(&res[field])?;
+        let check = self.get(&format!("{base}/{read}/{rid}")).await?;
+        ensure!(
+            id(&check[field])? == rid
+                && id(&check["user"]["id"])? == actor
+                && check["body"] == i.body,
+            "unconfirmed write"
+        );
+        if field == "number" {
+            ensure!(check["title"] == i.title, "title mismatch")
+        }
+        if i.action == "create-pr" {
+            ensure!(
+                check["head"]["ref"] == i.head && check["base"]["ref"] == i.base,
+                "branch mismatch"
+            )
+        }
+        Ok(rid)
+    }
+}
+
+async fn run(a: Shared, name: &str, svc: &str, i: &Input) -> Result<Value> {
+    ensure!(
+        data::valid(name) && matches!(svc, "github" | "chatwork"),
+        "invalid subject"
+    );
+    let load = || -> Result<(Route, bool)> {
+        let p = a
+            .current(name)
+            .map_err(|_| anyhow::anyhow!("unknown profile"))?;
+        ensure!(!control::paused(&a, name), "paused");
+        let path = a.state.join(format!("external-{name}-{svc}.json"));
+        let r: Route = serde_json::from_slice(&native::private(&path, 65536)?)?;
+        let write = authorize(&p, svc, &r, i)?;
+        ensure!(
+            !write || (!read_only() && !legacy_live(&a.root)),
+            "write disabled"
+        );
+        Ok((r, write))
+    };
+    let (r, write) = load()?;
+    ensure!(
+        r.credential.iter().all(|s| data::valid(s)),
+        "invalid reference"
+    );
+    let home = PathBuf::from(std::env::var_os("HOME").context("home")?);
+    let mut cmd = tokio::process::Command::new(home.join(".local/bin/opsa"));
+    cmd.env_clear()
+        .env("HOME", &home)
+        .env(
+            "PATH",
+            format!(
+                "{}/.local/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin",
+                home.display()
+            ),
+        )
+        .args([
+            "read",
+            "--no-newline",
+            &format!("op://{}", r.credential.join("/")),
+        ])
+        .kill_on_drop(true)
+        .stdin(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null());
+    let out = tokio::time::timeout(Duration::from_secs(20), cmd.output()).await??;
+    ensure!(
+        out.status.success() && !out.stdout.is_empty(),
+        "credential unavailable"
+    );
+    let github = svc == "github";
+    let api = Provider {
+        client: reqwest::Client::builder()
+            .user_agent("animaworks-v2")
+            .no_proxy()
+            .redirect(reqwest::redirect::Policy::none())
+            .timeout(Duration::from_secs(20))
+            .build()?,
+        url: if github {
+            "https://api.github.com"
+        } else {
+            "https://api.chatwork.com/v2"
+        }
+        .into(),
+        github,
+        key: String::from_utf8(out.stdout)?,
+    };
+    ensure!(api.actor().await? == r.actor, "credential mismatch");
+    let (again, current) = load()?;
+    ensure!(
+        again.actor == r.actor && again.credential == r.credential && write == current,
+        "changed route"
+    );
+    if !write {
+        return api.read(i).await;
+    }
+    let fp = fingerprint(svc, &r.actor, i);
+    if let Some(receipt) = claim(&a.db.lock().unwrap(), name, &i.request_id, &fp)? {
+        return Ok(receipt);
+    }
+    let Ok(remote) = api.write(i, &r.actor).await else {
+        return Ok(json!({"status":"uncertain"}));
+    };
+    ensure!(
+        a.db.lock().unwrap().execute(
+            "UPDATE external_receipts SET remote=? WHERE hash=? AND remote IS NULL",
+            params![remote, fp]
+        )? == 1,
+        "receipt"
+    );
+    Ok(json!({"status":"verified","id":remote,"duplicate":false}))
+}
+pub async fn handle(
+    State(a): State<Shared>,
+    Path((name, svc)): Path<(String, String)>,
+    Json(i): Json<Input>,
+) -> Api {
+    run(a, &name, &svc, &i)
+        .await
+        .map(Json)
+        .map_err(|_| StatusCode::FORBIDDEN)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::{Form, extract::Request};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    fn input() -> Input {
+        serde_json::from_value(
+            json!({"target":"123","action":"reply","source":"42","body":"ok","request_id":"once"}),
+        )
+        .unwrap()
+    }
+    #[test]
+    fn policy_and_target_both_required() -> Result<()> {
+        let d = tempfile::tempdir()?;
+        let path = d.path().join("animas/alpha");
+        fs::create_dir_all(&path)?;
+        let mut p: Profile = serde_json::from_value(json!({"model":"test"}))?;
+        p.dir = path.clone();
+        p.name = "alpha".into();
+        let mut r: Route = serde_json::from_value(
+            json!({"actor":"1","targets":["123"],"actions":["reply","comment"],"credential":["v","i","f"]}),
+        )?;
+        let mut i = input();
+        let policy = |allow: Value, deny: Value| {
+            fs::write(path.join("permissions.json"),json!({"commands":{},"external_tools":{"allow_all":true,"allow":allow,"deny":deny}}).to_string())
+        };
+        policy(json!([]), json!([]))?;
+        assert!(authorize(&p, "chatwork", &r, &i).is_err());
+        policy(json!(["chatwork_send"]), json!([]))?;
+        assert!(authorize(&p, "chatwork", &r, &i)?);
+        i.target = "999".into();
+        assert!(authorize(&p, "chatwork", &r, &i).is_err());
+        i.target = "123".into();
+        policy(json!(["chatwork_send"]), json!(["chatwork_reply"]))?;
+        assert!(authorize(&p, "chatwork", &r, &i).is_err());
+        i.action = "comment".into();
+        i.target = "org/project".into();
+        i.number = 12;
+        r.targets.push(i.target.clone());
+        assert!(authorize(&p, "github", &r, &i).is_err());
+        policy(json!(["github_comment"]), json!([]))?;
+        assert!(authorize(&p, "github", &r, &i)?);
+        p.enabled = false;
+        assert!(authorize(&p, "github", &r, &i).is_err());
+        for s in ["../bad", "a/b?", "a/b/c", "org/%2e", "a/."] {
+            assert!(!repo(s))
+        }
+        Ok(())
+    }
+    #[test]
+    fn parallel_claim_and_restart() -> Result<()> {
+        let d = tempfile::tempdir()?;
+        let path = d.path().join("receipts");
+        let barrier = Arc::new(std::sync::Barrier::new(4));
+        let joins: Vec<_> = (0..4)
+            .map(|_| {
+                let path = path.clone();
+                let barrier = barrier.clone();
+                std::thread::spawn(move || {
+                    let db = Connection::open(path).unwrap();
+                    barrier.wait();
+                    claim(&db, "alpha", "key", "fp").unwrap()
+                })
+            })
+            .collect();
+        let results: Vec<_> = joins.into_iter().map(|x| x.join().unwrap()).collect();
+        assert_eq!(results.iter().filter(|x| x.is_none()).count(), 1);
+        let db = Connection::open(&path)?;
+        assert_eq!(
+            claim(&db, "alpha", "key", "fp")?.unwrap()["status"],
+            "uncertain"
+        );
+        assert!(claim(&db, "alpha", "other", "fp").is_err());
+        assert!(claim(&db, "alpha", "key", "new").is_err());
+        db.execute("UPDATE external_receipts SET remote='4'", [])?;
+        assert_eq!(claim(&db, "alpha", "key", "fp")?.unwrap()["id"], "4");
+        let mut i = input();
+        let fp = fingerprint("chatwork", "1", &i);
+        i.request_id = "changed".into();
+        i.number = 42;
+        assert_eq!(fp, fingerprint("chatwork", "1", &i));
+        Ok(())
+    }
+    #[tokio::test]
+    async fn verify_recipient_and_receipt() -> Result<()> {
+        let count = Arc::new(AtomicUsize::new(0));
+        let posts = count.clone();
+        let app=Router::new()
+ .route("/me",get(||async{Json(json!({"account_id":1}))}))
+ .route("/rooms/123/messages/42",get(||async{Json(json!({"message_id":"42","account":{"account_id":9}}))}))
+ .route("/rooms/123/messages",post(move|Form(data):Form<BTreeMap<String,String>>|async move{
+ assert_eq!(data["body"],"[rp aid=9 to=123-42]\nok");posts.fetch_add(1,Ordering::Relaxed);Json(json!({"message_id":"43"}))
+ }).get(||async{Json(json!([{"message_id":"42"}]))}))
+ .route("/rooms/123/messages/43",get(||async{Json(json!({"message_id":"43","account":{"account_id":1},"body":"[rp aid=9 to=123-42]\nok"}))}))
+ .route("/repos/org/project/issues/5/comments",post(|Json(v):Json<Value>|async move{assert_eq!(v["body"],"ok");Json(json!({"id":8}))}))
+ .route("/repos/org/project/issues/comments/8",get(|_:Request|async{Json(json!({"id":8,"body":"ok","user":{"id":1}}))}));
+        let sock = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+        let url = format!("http://{}", sock.local_addr()?);
+        let task = tokio::spawn(async move { axum::serve(sock, app).await.unwrap() });
+        let mut api = Provider {
+            url,
+            client: reqwest::Client::builder().no_proxy().build()?,
+            key: "test".into(),
+            github: false,
+        };
+        let mut i = input();
+        assert_eq!(api.actor().await?, "1");
+        assert_eq!(api.write(&i, "1").await?, "43");
+        assert_eq!(count.load(Ordering::Relaxed), 1);
+        i.action = "messages".into();
+        assert_eq!(api.read(&i).await?[0]["message_id"], "42");
+        api.github = true;
+        i.action = "comment".into();
+        i.number = 5;
+        i.target = "org/project".into();
+        assert_eq!(api.write(&i, "1").await?, "8");
+        assert!(api.write(&i, "2").await.is_err());
+        task.abort();
+        Ok(())
+    }
+}

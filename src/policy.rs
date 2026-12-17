@@ -785,6 +785,8 @@ fn gated_key(service: &str, action: &str) -> Option<&'static str> {
         ("chatwork", "send") | ("chatwork", "upload") => Some("chatwork_send"),
         ("discord", "send") => Some("discord_send"),
         ("discord", "channel_post") => Some("discord_channel_post"),
+        ("github", "comment") => Some("github_comment"),
+        ("chatwork", "reply") => Some("chatwork_send"),
         ("github", "create-issue") => Some("github_create-issue"),
         ("github", "create-pr") => Some("github_create-pr"),
         ("gmail", "draft-update") => Some("gmail_draft-update"),
@@ -817,7 +819,7 @@ pub fn external(p: &Profile, service: &str, action: &str, _write: bool) -> Resul
         gated_key(service, action).is_some()
             || matches!(
                 (service, action),
-                ("github", "issues")
+                ("github", "issues" | "pulls" | "comments" | "runs" | "repo")
                     | ("slack", "channels")
                     | ("meeting", "join" | "board" | "chat" | "leave")
                     | ("chatwork", "me")

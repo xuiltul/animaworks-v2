@@ -1,0 +1,19 @@
+# Scoped operator access
+
+The private Unix socket carries operator requests. Do not forward it to a VM, a web client or a model. Keep automation off until the previous scheduler has stopped and both maintainers have approved the handover.
+
+## Meeting bridge
+
+Use an isolated browser context. The controller requests a 60-second, single-use ticket with POST `/api/meeting/{name}/ticket` on the owner socket. Pass the ticket in memory through the authenticated control connection. The browser makes a same-origin POST to `/_meeting` with `X-AW-Meeting`. Never place tickets in URLs, logs, files or process arguments.
+
+Check the profile with GET `/api/voice/meeting-profile/{name}` in that context before opening `/meeting.html`. A 401 calls for a fresh scoped login. Do not restart the production tunnel or use the operator login to work around it. Only a permitted active profile can receive a ticket. The session lasts at most one hour. The read-only preview rejects voice upgrades. For an active server, connect to `/ws/voice/{name}?mode=meeting`. The meeting model has no agent tools. A second simultaneous bridge for the same profile is refused.
+
+POST JSON with `anima` and `text` on the private socket to `/api/internal/voice/meeting-board` or `/api/internal/voice/meeting-chat`. A leave request takes `anima` at `/api/internal/voice/meeting-leave`. The page must acknowledge the matching operation and ID. A leaving acknowledgement alone does not establish departure. Wait for the page to send `meeting_left`, then check disconnection and loss of profile access. A timeout requires investigation before any repeat.
+
+## GitHub and Chatwork
+
+The operator client reads JSON on stdin with `client STATE external PROFILE SERVICE`. No route ships enabled. An operator-managed private file named `external-PROFILE-SERVICE.json` in STATE binds the provider's numeric actor ID as a string, exact target strings, exact actions and a credential reference. Its fields are `actor`, `targets`, `actions` and `credential` (an array with vault, item and field identifiers for opsa). The file must never contain secret values. A route cannot override a profile denial. No arbitrary HTTP path or shell command is accepted.
+
+GitHub targets use the owner/repository form. Reads support repo, issues, pulls, comments and runs with number or page where applicable. Writes support comment with issue number, create-issue with title and create-pr with title, head and base. A comment requires explicit github_comment permission. Chatwork targets are numeric room IDs. The messages action reads the latest messages. Reply requires a source message ID and derives the reply address from that message. Send and reply require chatwork_send permission.
+
+Every write needs body and a stable request_id. The server refuses writes during read-only preview or while the legacy server is live. Check both the provider response and the fetched resource before accepting a receipt. SQLite stores the fingerprint and remote ID. A duplicate request returns its previous receipt. A conflicting request or repeated fingerprint under a different ID is refused. An uncertain outcome requires manual reconciliation against the provider. Never retry by changing the request ID or deleting the claim.

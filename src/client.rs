@@ -51,6 +51,15 @@ pub async fn run() -> Result<()> {
             let service = text(args.next())?;
             http.post(format!("{base}/probe/{owner}/{service}"))
         }
+        "external" => {
+            let owner = text(args.next())?;
+            let service = text(args.next())?;
+            let mut data = String::new();
+            io::stdin().take(65537).read_to_string(&mut data)?;
+            ensure!(data.len() <= 65536, "request too large");
+            http.post(format!("{base}/external/{owner}/{service}"))
+                .json(&serde_json::from_str::<Value>(&data)?)
+        }
         "health" => http.get(format!("{base}/system/health")),
         "animas" | "tasks" | "events" => http.get(format!("{base}/{cmd}")),
         "scheduler" => http.get(format!("{base}/system/scheduler")),
