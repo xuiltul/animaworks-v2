@@ -73,7 +73,9 @@ pub fn inspect(root: &Path, state: &Path) -> Result<Value> {
     }
     db.execute_batch("COMMIT")?;
     for p in profiles.values().filter(|p| p.enabled) {
-        for j in data::jobs(p)? {
+        let definitions = data::jobs(p)?;
+        owners.get_mut(&p.name).unwrap()["clock"] = crate::handover::inspect(p, &definitions)?;
+        for j in definitions {
             jobs += 1;
             if j.next().is_none()
                 || fancy_regex::Regex::new(&j.skip).is_err()

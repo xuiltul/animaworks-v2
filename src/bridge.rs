@@ -264,6 +264,7 @@ impl Dispatch {
             .into_iter()
             .find(|j| commands::digest(&p.name, j) == digest)
             .context("job changed after scheduling")?;
+        crate::handover::check(p, &job.name, minute)?;
         ensure!(job.timer()?.includes(now), "outside scheduled minute");
         let dir = root.join("run/cron-v2");
         fs::create_dir_all(&dir)?;

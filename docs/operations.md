@@ -101,6 +101,8 @@ managed でローカル成果物の自動検収を行うには、タスク作成
 
 `animaworks-v2 bridge preflight DATA STATE` は実行や送信を行わず、現在の担当別の指示読込、実行中の件数、タイマーと実行入力の整合、候補の commands.allow と既存の承認、権限、定義を点検する。STATE は実在する絶対パスで指定する。JSON の not_verified は別の証跡が必要な項目。終了コード0は点検処理の成功だけを表す。旧版の稼働中、未終了の処理がある場合、実行環境・通知先の照合が終わっていない場合には切り替えない。
 
+担当別の `clock` は旧版が最後に登録した名前と時刻式を読み取り、Rust の有効な定義と照合する。`unmatched`、`old_only`、`duplicates`、`rejected` があれば差分を調べる。`running` は旧時計で実行中の件数、`occupied_now` は現在の定刻に旧時計の実行記録と衝突する件数。切替後も旧版が同じ分に開始・再開した定期処理や、終了を確認できない実行中の処理は起動しない。旧版の記録がない場合、登録や完了の証拠にはできない。
+
 - 各実行で AGENTS.md と specialty_prompt.md があれば読み直す。リンク、読取拒否、128 KiB を超えるファイルでは実行を止める。
 - managed の schedule_recheck は自分の未解決の task_id とタイムゾーン付きの未来時刻 until を受け付ける。元案件の入力を再実行せず、独立した確認用の入力とタイマーを一括保存する。同じ時刻と元IDは同じ予約になる。list_tasks の execution で登録を再確認する。対象担当が AW_V2_AUTO に含まれ、AW_V2_LEGACY_WRITES=1 である必要がある。再確認のツール権限は読取に限定。検収は別途行う。
 - managed の send_internal は同一 DATA の有効な担当間のみ。既定拒否。所有者が DATA/run/internal-v2.allow（所有者のみ読書き可能な通常ファイル）に送信者、受信者、report または question を半角空白で区切って1行ずつ許可した場合に限る。受信箱は事前に存在する必要がある。送信側の引数は to、intent、thread_id、request_id、content。同じ送信者と宛先では request_id を再送にも使う。本文変更時は拒否する。queued は受信箱への記録を示す。処理済みへの移動、担当による確認、外部受領とは別に扱う。担当間の経路と情報範囲を検証するまで許可しない。
