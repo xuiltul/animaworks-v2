@@ -400,6 +400,7 @@ pub fn run(args: &[String], cfg: &Value) -> Result<()> {
     ensure!(args.len() == 1, "expected mode");
     let state = path(cfg, "state")?;
     match args[0].as_str() {
+        "drafts" | "cohort" => drafts::run(cfg, &state, &args[0]),
         "ci" => {
             fs::create_dir_all(&state)?;
             ci(cfg, &state)

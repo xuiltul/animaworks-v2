@@ -21,6 +21,7 @@ mod cloud;
 mod crawl;
 mod devices;
 mod digest;
+mod drafts;
 mod events;
 mod evidence;
 mod flow;
