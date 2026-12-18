@@ -182,6 +182,39 @@ async fn search(query: &str) -> Result<Vec<String>> {
         results(&String::from_utf8_lossy(&body))
     }
 }
+// Only classify messages produced by remote::bytes. Never log provider data.
+fn search_failure(e: &anyhow::Error) -> &'static str {
+    match e.to_string().as_str() {
+        "connection failed" | "read failed" | "provider HTTP 502" | "provider HTTP 503"
+        | "provider HTTP 504" => "transient",
+        "provider HTTP 429" => "rate-limited",
+        "provider HTTP 401" | "provider HTTP 403" => "denied",
+        "search unavailable" | "results" => "missing-results",
+        "invalid URL" => "invalid-link",
+        _ => "other",
+    }
+}
+async fn lookup(query: &str) -> Result<Vec<String>> {
+    match search(query).await {
+        Err(e) if search_failure(&e) == "transient" => {
+            tokio::time::sleep(std::time::Duration::from_secs(2)).await;
+            search(query).await
+        }
+        result => result,
+    }
+}
+#[test]
+fn failed_search_never_exposes_query_or_retries_rejections() {
+    for (msg, label) in [
+        ("provider HTTP 503", "transient"),
+        ("provider HTTP 429", "rate-limited"),
+        ("provider HTTP 403", "denied"),
+        ("search unavailable", "missing-results"),
+        ("untrusted provider detail", "other"),
+    ] {
+        assert_eq!(search_failure(&anyhow::anyhow!(msg)), label);
+    }
+}
 async fn news(cfg: &Value, day: NaiveDate) -> Result<(Vec<String>, usize)> {
     let sources = cfg["sources"].as_array().context("sources")?;
     ensure!(!sources.is_empty(), "empty sources");
@@ -213,6 +246,14 @@ async fn news(cfg: &Value, day: NaiveDate) -> Result<(Vec<String>, usize)> {
     Ok((out, failures))
 }
 pub fn run(args: &[String], cfg: &Value) -> Result<()> {
+    if args == ["--check-search"] {
+        let slot = now(cfg)?.format("%H").to_string();
+        let q = field(&cfg["queries"], &slot)?;
+        let rows = remote::block(search(q))
+            .map_err(|e| anyhow::anyhow!("search stage={}", search_failure(&e)))?;
+        println!("SEARCH_CHECK results={}", rows.len());
+        return Ok(());
+    }
     ensure!(args.is_empty(), "unexpected arguments");
     let t = now(cfg)?;
     let slot = t.format("%H").to_string();
@@ -233,9 +274,12 @@ pub fn run(args: &[String], cfg: &Value) -> Result<()> {
     } else {
         let q = field(&cfg["queries"], &slot)?;
         let scope = format!("Web検索1クエリ（「{q}」）、最大3件");
-        match remote::block(search(q)) {
+        match remote::block(lookup(q)) {
             Ok(rows) => (rows, 0, scope),
-            Err(_) => (vec![], 1, scope),
+            Err(e) => {
+                eprintln!("search stage={}", search_failure(&e));
+                (vec![], 1, scope)
+            }
         }
     };
     let text = render(cfg, &t, &scope, &lines, failures)?;
