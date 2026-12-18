@@ -670,6 +670,11 @@ async fn sync(c: &Value, apply: bool, renew: bool) -> Result<()> {
 }
 // This audit must never construct the API client or rotate credentials.
 fn verify_saved(c: &Value) -> Result<usize> {
+    let (body, appended) = verify_origin(c)?;
+    ensure!(appended == 0, "saved file changed");
+    Ok(body)
+}
+fn verify_origin(c: &Value) -> Result<(usize, usize)> {
     use sha2::{Digest, Sha256};
     let pin = field(c, "recover_sha256")?;
     ensure!(
@@ -701,24 +706,31 @@ fn verify_saved(c: &Value) -> Result<usize> {
     index(&root, &mut existing, 0)?;
     ensure!(existing.get(id) == Some(&file), "saved identity mismatch");
     let doc = fs::read_to_string(&file)?;
-    ensure!(
-        format!("{:x}", Sha256::digest(doc.as_bytes())) == field(entry, "saved_hash")?,
-        "saved file changed"
-    );
     let n = meta["body_bytes"]
         .as_u64()
         .and_then(|x| usize::try_from(x).ok())
         .context("missing size")?;
-    let tail = doc.strip_suffix('\n').context("invalid document")?;
-    let offset = tail.len().checked_sub(n).context("invalid length")?;
-    let (head, body) = tail.split_at_checked(offset).context("invalid boundary")?;
+    // The recovered Canvas section terminates the original generated document.
+    // Delimit it by the recorded byte length, even if its text repeats the heading.
+    let marker = "\n## Canvas\n\n";
+    let start = doc.find(marker).context("missing Canvas")? + marker.len();
+    let end = start.checked_add(n).context("invalid length")?;
+    let body = doc.get(start..end).context("invalid body boundary")?;
     ensure!(
-        head.ends_with("\n## Canvas\n\n")
-            && !body.trim().is_empty()
+        !body.trim().is_empty()
             && format!("{:x}", Sha256::digest(body.as_bytes())) == field(meta, "body_sha256")?,
         "saved body mismatch"
     );
-    Ok(n)
+    ensure!(
+        doc.as_bytes().get(end) == Some(&b'\n'),
+        "invalid terminator"
+    );
+    let original = &doc.as_bytes()[..=end];
+    ensure!(
+        format!("{:x}", Sha256::digest(original)) == field(entry, "saved_hash")?,
+        "saved file changed"
+    );
+    Ok((n, doc.len() - original.len()))
 }
 #[test]
 fn saved_document_audit_checks_independent_body_and_identity() -> Result<()> {
@@ -735,6 +747,19 @@ fn saved_document_audit_checks_independent_body_and_identity() -> Result<()> {
     let mut ledger = json!({"sample":{"path":file,"saved_hash":hash(&doc),"canvas":{"http":200,"empty":false,"body_bytes":body.len(),"body_sha256":hash(body)}}});
     fs::write(&state, ledger.to_string())?;
     assert_eq!(verify_saved(&cfg)?, body.len());
+    let extra = "## Local notes\n追加\n";
+    fs::write(&file, format!("{doc}{extra}"))?;
+    assert!(verify_saved(&cfg).is_err());
+    assert_eq!(verify_origin(&cfg)?, (body.len(), extra.len()));
+    for changed in [
+        doc.replacen("---", " --", 1),
+        doc.replace("続き", "変更"),
+        doc.trim_end().to_owned(),
+    ] {
+        fs::write(&file, format!("{changed}{extra}"))?;
+        assert!(verify_origin(&cfg).is_err());
+    }
+    fs::write(&file, &doc)?;
     let duplicate = base.join("copy.md");
     fs::write(&duplicate, &doc)?;
     assert!(verify_saved(&cfg).is_err());
@@ -748,6 +773,14 @@ fn saved_document_audit_checks_independent_body_and_identity() -> Result<()> {
     Ok(())
 }
 pub fn run(args: &[String], c: &Value) -> Result<()> {
+    if args == ["--verify-origin"] {
+        let (n, extra) = verify_origin(c)?;
+        println!(
+            "{}",
+            json!({"identity_verified":true,"original_verified":true,"file_verified":extra==0,"body_verified":true,"body_bytes":n,"appended_bytes":extra})
+        );
+        return Ok(());
+    }
     if args == ["--verify-saved"] {
         let n = verify_saved(c)?;
         println!(

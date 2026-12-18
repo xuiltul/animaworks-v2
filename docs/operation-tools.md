@@ -133,3 +133,5 @@ cron-evidence は profile に対象のプロファイルディレクトリ、slo
 `aw-job artifact-evidence CONFIG` は定刻実行後のファイルだけを読み取る。設定には `slot`（タイムゾーン付きの実行予定日時）、`tool`、`settings`（対象ツールの設定）を渡す。log-counts は対象分の集計が1件であること、inventory は当日版と最新版の一致、backend は集計時間帯・保存済みの3集計・状態・サマリー、crawl は収集日時と取得結果、securityhub は全プロファイルの更新日時と監視状態を調べる。後続実行で状態が変わる前に照合する。出力に業務本文は含めない。実行の重複や通知先での受領は別途確認する。
 
 `aw-job zoom-notes CONFIG --verify-saved` は対象文書のID、保存ファイル全体と本文のハッシュ、本文の長さを照合する。認証更新や外部通信は行わない。
+
+保存後に追記された文書は `aw-job zoom-notes CONFIG --verify-origin` で原文を検査できる。対象IDと本文を照合し、保存時の末尾改行までの全バイトが記録済みのハッシュと一致する場合のみ `original_verified` が真になる。追記があると `appended_bytes` にその長さが入り、`file_verified` は偽になる。追記の内容や出所は判定しない。ファイル全体の一致を要求する `--verify-saved` と更新時の上書き防止は追記があれば引き続き失敗する。どちらの検査も本文を表示せず、保存ファイルと台帳を変更しない。
