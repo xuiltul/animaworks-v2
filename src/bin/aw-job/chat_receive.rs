@@ -416,14 +416,16 @@ fn collect_streams(
         ensure!(v["accounts"] == json!(accounts), "checkpoint identity");
         let baseline: [i64; 4] = serde_json::from_value(v["initial"].clone())?;
         let positions: [i64; 4] = serde_json::from_value(v["positions"].clone())?;
-        // A legacy reader may mirror the whole committed snapshot. Keep
-        // consuming from positions, never from a partial or newer mirror.
+        // Independent monitors can mirror different streams at different times.
+        // Never use the mirror to advance or rewind a committed position.
         ensure!(
             positions
                 .iter()
                 .zip(baseline)
-                .all(|(x, y)| y >= 0 && *x >= y)
-                && (initial == baseline || initial == positions),
+                .zip(initial)
+                .all(|((&pos, base), cursor)| base >= 0
+                    && pos >= base
+                    && (cursor == base || cursor == pos)),
             "inconsistent cursor snapshot"
         );
         positions
@@ -539,6 +541,12 @@ fn combined_failure_and_retry() -> Result<()> {
     let snapshot: Value = serde_json::from_slice(&saved)?;
     fs::write(root.join("1"), "1")?;
     assert!(collect_streams(&c, true, &mut vec![], |_, _, _| Ok(())).is_err());
+    fs::write(root.join("1"), snapshot["positions"][1].to_string())?;
+    let mut single = vec![];
+    collect_streams(&c, true, &mut single, |_, _, _| Ok(()))?;
+    assert!(String::from_utf8(single)?.ends_with("combined alerts: 0\n"));
+    assert_eq!(audit::load(&state)?["positions"], snapshot["positions"]);
+    fs::write(&state, &saved)?;
     for (i, pos) in snapshot["positions"].as_array().unwrap().iter().enumerate() {
         fs::write(root.join(i.to_string()), pos.to_string())?;
     }

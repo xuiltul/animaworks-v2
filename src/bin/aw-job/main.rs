@@ -40,6 +40,7 @@ mod monthly;
 mod notes;
 mod release;
 mod remote;
+mod review_ttl;
 mod reviews;
 mod rotation;
 mod security;
@@ -180,6 +181,7 @@ const TOOLS: &[(&str, Tool)] = &[
     ("freshness", local::freshness),
     ("ledger", local::ledger),
     ("scratch", local::scratch),
+    ("review-ttl", review_ttl::run),
     ("weekly", digest::weekly),
     ("comments", remote::comments),
     ("sheet", remote::sheet),
