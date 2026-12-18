@@ -302,7 +302,20 @@ impl Provider {
         };
         self.get(&path).await
     }
+    #[cfg(test)]
     async fn write(&self, i: &Input, actor: &str) -> Result<String> {
+        self.deliver(i, actor, None, |_| Ok(())).await
+    }
+    async fn deliver(
+        &self,
+        i: &Input,
+        actor: &str,
+        pending: Option<String>,
+        remember: impl FnOnce(&str) -> Result<()>,
+    ) -> Result<String> {
+        if let Some(remote) = &pending {
+            ensure!(digits(remote), "invalid pending receipt");
+        }
         if !self.github {
             let base = format!("/rooms/{}/messages", i.target);
             let body = if i.action == "reply" {
@@ -313,10 +326,16 @@ impl Provider {
             } else {
                 i.body.clone()
             };
-            let result = self
-                .call(self.request(&base, true).form(&[("body", &body)]))
-                .await?;
-            let mid = id(&result["message_id"])?;
+            let mid = if let Some(mid) = pending {
+                mid
+            } else {
+                let result = self
+                    .call(self.request(&base, true).form(&[("body", &body)]))
+                    .await?;
+                let mid = id(&result["message_id"])?;
+                remember(&mid)?;
+                mid
+            };
             let check = self.get(&format!("{base}/{mid}")).await?;
             ensure!(
                 id(&check["message_id"])? == mid
@@ -345,15 +364,21 @@ impl Provider {
             ),
             _ => anyhow::bail!("unsupported write"),
         };
-        let res = self
-            .call(self.request(&format!("{base}/{post}"), true).json(&body))
-            .await?;
         let field = if i.action == "comment" {
             "id"
         } else {
             "number"
         };
-        let rid = id(&res[field])?;
+        let rid = if let Some(rid) = pending {
+            rid
+        } else {
+            let res = self
+                .call(self.request(&format!("{base}/{post}"), true).json(&body))
+                .await?;
+            let rid = id(&res[field])?;
+            remember(&rid)?;
+            rid
+        };
         let check = self.get(&format!("{base}/{read}/{rid}")).await?;
         ensure!(
             id(&check[field])? == rid
@@ -524,21 +549,59 @@ async fn run(a: Shared, name: &str, svc: &str, i: &Input) -> Result<Value> {
     if !write {
         return api.read(i).await;
     }
-    let fp = fingerprint(svc, &r.actor, i);
-    if let Some(receipt) = claim(&a.db.lock().unwrap(), name, &i.request_id, &fp)? {
-        return Ok(receipt);
-    }
-    let Ok(remote) = api.write(i, &r.actor).await else {
-        return Ok(json!({"status":"uncertain"}));
+    deliver_once(&a.db, &api, name, &r.actor, i).await
+}
+
+// Persist only the provider ID between POST and GET. A missing ID is ambiguous
+// after a crash. Neither a missing ID nor a failed readback permits another POST.
+async fn deliver_once(
+    db: &Mutex<Connection>,
+    api: &Provider,
+    name: &str,
+    actor: &str,
+    i: &Input,
+) -> Result<Value> {
+    let svc = if api.github { "github" } else { "chatwork" };
+    let fp = fingerprint(svc, actor, i);
+    let pending = {
+        let conn = db.lock().unwrap();
+        conn.execute_batch("CREATE TABLE IF NOT EXISTS external_pending(hash TEXT PRIMARY KEY, remote TEXT NOT NULL)")?;
+        if let Some(receipt) = claim(&conn, name, &i.request_id, &fp)? {
+            if receipt["status"] == "verified" {
+                return Ok(receipt);
+            }
+            let Some(id) = conn
+                .query_row(
+                    "SELECT remote FROM external_pending WHERE hash=?",
+                    [&fp],
+                    |r| r.get::<_, String>(0),
+                )
+                .optional()?
+            else {
+                return Ok(receipt);
+            };
+            Some(id)
+        } else {
+            None
+        }
     };
-    ensure!(
-        a.db.lock().unwrap().execute(
-            "UPDATE external_receipts SET remote=? WHERE hash=? AND remote IS NULL",
-            params![remote, fp]
-        )? == 1,
-        "receipt"
-    );
-    Ok(json!({"status":"verified","id":remote,"duplicate":false}))
+    let duplicate = pending.is_some();
+    let remember = |remote: &str| -> Result<()> {
+        db.lock().unwrap().execute(
+            "INSERT INTO external_pending(hash,remote) VALUES(?,?)",
+            params![fp, remote],
+        )?;
+        Ok(())
+    };
+    let Ok(remote) = api.deliver(i, actor, pending, remember).await else {
+        return Ok(json!({"status":"uncertain","duplicate":duplicate}));
+    };
+    let mut conn = db.lock().unwrap();
+    let tx = conn.transaction()?;
+    ensure!(tx.execute("UPDATE external_receipts SET remote=? WHERE owner=? AND request=? AND hash=? AND (remote IS NULL OR remote=?)",params![remote,name,i.request_id,fp,remote])?==1,"receipt");
+    tx.execute("DELETE FROM external_pending WHERE hash=?", [fp])?;
+    tx.commit()?;
+    Ok(json!({"status":"verified","id":remote,"duplicate":duplicate}))
 }
 pub async fn handle(
     State(a): State<Shared>,
@@ -787,6 +850,109 @@ mod tests {
         i.number = 7;
         assert!(api.write(&i, "1").await.is_err());
         task.abort();
+        Ok(())
+    }
+    #[tokio::test]
+    async fn recover_remote_ids_after_restart_without_reposting() -> Result<()> {
+        for github in [true, false] {
+            let mut i = input();
+            let (post_path, get_path, receipt, matched) = if github {
+                i.target = "org/project".into();
+                i.action = "comment".into();
+                i.number = 7;
+                (
+                    "/repos/org/project/issues/7/comments",
+                    "/repos/org/project/issues/comments/43",
+                    json!({"id":43}),
+                    json!({"id":43,"body":"ok","user":{"id":1},"issue_url":"https://api.github.com/repos/org/project/issues/7"}),
+                )
+            } else {
+                (
+                    "/rooms/123/messages",
+                    "/rooms/123/messages/43",
+                    json!({"message_id":"43"}),
+                    json!({"message_id":"43","account":{"account_id":1},"body":"[rp aid=9 to=123-42]\nok"}),
+                )
+            };
+            let count = Arc::new(AtomicUsize::new(0));
+            let posts = count.clone();
+            let reads = Arc::new(AtomicUsize::new(0));
+            let gets = reads.clone();
+            let app = Router::new()
+                .route(
+                    "/rooms/123/messages/42",
+                    get(|| async { Json(json!({"message_id":"42","account":{"account_id":9}})) }),
+                )
+                .route(
+                    post_path,
+                    post(move || {
+                        posts.fetch_add(1, Ordering::Relaxed);
+                        let obj = receipt.clone();
+                        async move { Json(obj) }
+                    }),
+                )
+                .route(
+                    get_path,
+                    get(move || {
+                        let mut obj = matched.clone();
+                        let n = gets.fetch_add(1, Ordering::Relaxed);
+                        async move {
+                            if n == 0 {
+                                return (StatusCode::NOT_FOUND, Json(Value::Null));
+                            }
+                            if n == 1 {
+                                obj["body"] = json!("wrong");
+                            }
+                            (StatusCode::OK, Json(obj))
+                        }
+                    }),
+                );
+            let sock = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+            let api = Provider {
+                url: format!("http://{}", sock.local_addr()?),
+                client: reqwest::Client::builder().no_proxy().build()?,
+                key: "test".into(),
+                github,
+            };
+            let task = tokio::spawn(async move { axum::serve(sock, app).await.unwrap() });
+            let tmp = tempfile::tempdir()?;
+            let path = tmp.path().join("db");
+            let open = || Connection::open(&path).map(Mutex::new);
+            assert_eq!(
+                deliver_once(&open()?, &api, "alpha", "1", &i).await?["status"],
+                "uncertain"
+            );
+            let db = open()?;
+            assert!(deliver_once(&db, &api, "other", "1", &i).await.is_err());
+            let mut changed = i.clone();
+            changed.body = "changed".into();
+            assert!(
+                deliver_once(&db, &api, "alpha", "1", &changed)
+                    .await
+                    .is_err()
+            );
+            assert_eq!(
+                deliver_once(&db, &api, "alpha", "1", &i).await?["status"],
+                "uncertain"
+            );
+            let expected = json!({"status":"verified","id":"43","duplicate":true});
+            for _ in 0..2 {
+                assert_eq!(
+                    deliver_once(&open()?, &api, "alpha", "1", &i).await?,
+                    expected
+                );
+            }
+            assert_eq!(count.load(Ordering::Relaxed), 1);
+            assert_eq!(reads.load(Ordering::Relaxed), 3);
+            assert_eq!(
+                db.lock()
+                    .unwrap()
+                    .query_row("SELECT count(*) FROM external_pending", [], |r| r
+                        .get::<_, usize>(0))?,
+                0
+            );
+            task.abort();
+        }
         Ok(())
     }
 }
