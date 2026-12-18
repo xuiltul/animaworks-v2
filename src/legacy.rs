@@ -93,7 +93,7 @@ pub fn scan(a: &App, name: &str) -> Result<()> {
         return Ok(());
     }
     let mut db = board(&a.root)?;
-    wake_due(&mut db, name, &incoming)?;
+    wake_due(&mut db, name, &incoming, &a.root)?;
     let mut q=db.prepare("SELECT task_id,input_json,entry_json FROM tasks WHERE anima=? AND ready=1 AND archived=0 AND current_attempt IS NULL AND input_json IS NOT NULL AND NOT EXISTS(SELECT 1 FROM task_claim_control WHERE anima=tasks.anima AND paused=1)")?;
     for row in q.query_map([name], |r| {
         Ok((
@@ -124,7 +124,44 @@ pub fn scan(a: &App, name: &str) -> Result<()> {
     }
     Ok(())
 }
-fn wake_due(db: &mut Connection, name: &str, incoming: &[(String, String, i64)]) -> Result<()> {
+fn job_key(reference: &str) -> Option<&str> {
+    reference
+        .strip_prefix("job:")
+        .filter(|id| id.len() == 32 && id.bytes().all(|b| b.is_ascii_hexdigit()))
+}
+fn exited(root: &Path, name: &str, key: &str) -> bool {
+    let Ok(root) = root.canonicalize() else {
+        return false;
+    };
+    if !data::valid(name) {
+        return false;
+    }
+    let path = root
+        .join("animas")
+        .join(name)
+        .join("state/jobs")
+        .join(key)
+        .join("exit");
+    path.canonicalize().is_ok_and(|p| p == path && p.is_file())
+}
+pub fn job_context(a: &App, e: &Event) -> Result<String> {
+    let id = e.id.split(':').nth(2).context("task id")?;
+    let db = board(&a.root)?;
+    let job:Option<String>=db.query_row("SELECT json_extract(entry_json,'$.meta.job_result') FROM tasks WHERE anima=? AND task_id=?",params![e.name,id],|r|r.get(0))?;
+    if let Some(key) = job.as_deref() {
+        ensure!(job_key(&format!("job:{key}")).is_some(), "invalid job");
+        return Ok(format!(
+            "Check state/jobs/{key}/exit and output before proceeding. A missing exit means the deadline elapsed. Never relaunch blindly.\n"
+        ));
+    }
+    Ok(String::new())
+}
+fn wake_due(
+    db: &mut Connection,
+    name: &str,
+    incoming: &[(String, String, i64)],
+    root: &Path,
+) -> Result<()> {
     let now = chrono::Local::now();
     let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let mut q=tx.prepare("SELECT w.task_id,w.kind,w.ref_task_id,w.until,w.created_at,t.entry_json,t.input_json IS NOT NULL,json_extract(r.entry_json,'$.status') FROM task_waits w JOIN tasks t ON t.anima=w.anima AND t.task_id=w.task_id LEFT JOIN tasks r ON r.anima=w.ref_anima AND r.task_id=w.ref_task_id WHERE w.anima=? AND t.current_attempt IS NULL AND json_extract(t.entry_json,'$.status')='pending'")?;
@@ -136,6 +173,7 @@ fn wake_due(db: &mut Connection, name: &str, incoming: &[(String, String, i64)])
         let until: Option<String> = row.get(3)?;
         let created: String = row.get(4)?;
         let due = match kind.as_str() {
+            "external" if job_key(&reference).is_some_and(|key| exited(root, name, key)) => true,
             "time" | "external" => until
                 .as_deref()
                 .and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok())
@@ -160,8 +198,10 @@ fn wake_due(db: &mut Connection, name: &str, incoming: &[(String, String, i64)])
             .as_object_mut()
             .context("wait metadata")?
             .remove("waiting_for");
-        if kind == "external" {
-            v["meta"]["job_result"] = json!(reference.trim_start_matches("job:"))
+        if kind == "external"
+            && let Some(key) = job_key(&reference)
+        {
+            v["meta"]["job_result"] = json!(key)
         }
         v["updated_at"] = json!(now.to_rfc3339());
         tx.execute("UPDATE tasks SET ready=?,entry_json=?,archived=CASE WHEN ? THEN 0 ELSE archived END WHERE anima=? AND task_id=? AND current_attempt IS NULL",params![runnable,v.to_string(),runnable,name,id])?;
@@ -245,7 +285,7 @@ pub fn begin(a: &App, e: &Event) -> Result<Option<String>> {
     let token = uuid::Uuid::new_v4().simple().to_string();
     let ts = chrono::Local::now().to_rfc3339();
     tx.execute("INSERT INTO task_attempts(token,anima,task_id,number,identity_json,started_at) SELECT ?1,?2,?3,COALESCE(MAX(number),0)+1,?4,?5 FROM task_attempts WHERE anima=?2 AND task_id=?3",params![token,name,id,json!({"pid":std::process::id(),"runtime":"rust-v2"}).to_string(),ts])?;
-    tx.execute("UPDATE tasks SET current_attempt=?,ready=0,entry_json=json_set(entry_json,'$.status','in_progress','$.updated_at',?) WHERE anima=? AND task_id=?",params![token,ts,name,id])?;
+    tx.execute("UPDATE tasks SET current_attempt=?,ready=0,entry_json=json_set(json_remove(entry_json,'$.meta.job_result'),'$.status','in_progress','$.updated_at',?) WHERE anima=? AND task_id=?",params![token,ts,name,id])?;
     tx.commit()?;
     Ok(Some(token))
 }
@@ -431,7 +471,13 @@ fn waits_only_wake_after_matching_evidence() -> Result<()> {
             params![name, kind, date],
         )?;
     }
-    wake_due(&mut db, "runner", &[("owner".into(), "thread:a".into(), 0)])?;
+    let root = tempfile::tempdir()?;
+    wake_due(
+        &mut db,
+        "runner",
+        &[("owner".into(), "thread:a".into(), 0)],
+        root.path(),
+    )?;
     assert_eq!(
         db.query_row("SELECT count(*) FROM task_waits", [], |r| r
             .get::<_, i64>(0))?,
@@ -451,6 +497,7 @@ fn waits_only_wake_after_matching_evidence() -> Result<()> {
                 "thread:a".into(),
                 chrono::Local::now().timestamp_millis(),
             )],
+            root.path(),
         )?
     }
     assert_eq!(
@@ -460,6 +507,50 @@ fn waits_only_wake_after_matching_evidence() -> Result<()> {
             |r| r.get::<_, i64>(0)
         )?,
         1
+    );
+    Ok(())
+}
+
+#[test]
+fn external_jobs_wake_only_their_owner_once() -> Result<()> {
+    let mut db = Connection::open_in_memory()?;
+    db.execute_batch(include_str!("../tests/fixtures/taskboard.sql"))?;
+    let root = tempfile::tempdir()?;
+    let key = uuid::Uuid::new_v4().simple().to_string();
+    let reference = format!("job:{key}");
+    db.execute(
+        "INSERT INTO tasks(anima,task_id,entry_json,input_json) VALUES('runner','check',?, '{}')",
+        [r#"{"status":"pending","meta":{}}"#],
+    )?;
+    db.execute("INSERT INTO task_waits VALUES('runner','check','external',NULL,?,'2099-01-01T00:00:00Z','2020-01-01T00:00:00Z')",[reference])?;
+    let dir = root.path().join("animas/runner/state/jobs").join(&key);
+    fs::create_dir_all(&dir)?;
+    let other = root.path().join("animas/other/state/jobs").join(&key);
+    fs::create_dir_all(&other)?;
+    fs::write(other.join("exit"), "0")?;
+    std::os::unix::fs::symlink(other.join("exit"), dir.join("exit"))?;
+    wake_due(&mut db, "runner", &[], root.path())?;
+    assert_eq!(
+        db.query_row("SELECT ready FROM tasks", [], |r| r.get::<_, i64>(0))?,
+        0
+    );
+    fs::remove_file(dir.join("exit"))?;
+    fs::write(dir.join("exit"), "1")?;
+    for _ in 0..2 {
+        wake_due(&mut db, "runner", &[], root.path())?;
+    }
+    assert_eq!(
+        db.query_row(
+            "SELECT json_extract(entry_json,'$.meta.job_result') FROM tasks WHERE ready=1",
+            [],
+            |r| r.get::<_, String>(0)
+        )?,
+        key
+    );
+    assert_eq!(
+        db.query_row("SELECT count(*) FROM task_waits", [], |r| r
+            .get::<_, i64>(0))?,
+        0
     );
     Ok(())
 }
