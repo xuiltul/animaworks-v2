@@ -136,6 +136,7 @@ const TOOLS: &[(&str, Tool)] = &[
     ("containment", approvals::watch),
     ("delegates", approvals::delegates),
     ("routine", host::routine),
+    ("capacity", host::check_capacity),
     ("refill", host::refill),
     ("reviews", reviews::run),
     ("flow", flow::run),

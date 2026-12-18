@@ -485,3 +485,27 @@ fn backup_repeat_respects_snapshot_identity() -> Result<()> {
     assert!(!ack.exists());
     Ok(())
 }
+
+fn capacity_verdict(gib: i64) -> &'static str {
+    if gib >= 16 { "OK" } else { "WAIT" }
+}
+
+pub fn check_capacity(args: &[String], cfg: &Value) -> Result<()> {
+    ensure!(args.is_empty(), "unexpected arguments");
+    let (src, gib) = remote::block(capacity(cfg))?;
+    let verdict = capacity_verdict(gib);
+    println!("{verdict} colima default {src} available_GiB {gib}");
+    ensure!(verdict == "OK", "capacity check did not pass");
+    Ok(())
+}
+
+#[test]
+fn capacity_requires_a_known_minimum() {
+    for gib in [-1, 0, 15] {
+        assert_eq!(capacity_verdict(gib), "WAIT");
+    }
+    assert_eq!(capacity_verdict(16), "OK");
+    assert_eq!(capacity_verdict(32), "OK");
+    assert_eq!(available("total available\nMem: 32 -1"), None);
+    assert_eq!(available("total free\nMem: 32 22"), None);
+}
