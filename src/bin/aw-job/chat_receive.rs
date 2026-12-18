@@ -413,14 +413,18 @@ fn collect_streams(
     );
     let last = if state.try_exists()? {
         let v: Value = serde_json::from_slice(&fs::read(&state)?)?;
-        ensure!(
-            v["accounts"] == json!(accounts) && v["initial"] == json!(initial),
-            "checkpoint identity"
-        );
+        ensure!(v["accounts"] == json!(accounts), "checkpoint identity");
+        let baseline: [i64; 4] = serde_json::from_value(v["initial"].clone())?;
         let positions: [i64; 4] = serde_json::from_value(v["positions"].clone())?;
+        // A legacy reader may mirror the whole committed snapshot. Keep
+        // consuming from positions, never from a partial or newer mirror.
         ensure!(
-            positions.iter().zip(initial).all(|(x, y)| *x >= y),
-            "legacy writer advanced"
+            positions
+                .iter()
+                .zip(baseline)
+                .all(|(x, y)| y >= 0 && *x >= y)
+                && (initial == baseline || initial == positions),
+            "inconsistent cursor snapshot"
         );
         positions
     } else {
@@ -531,7 +535,24 @@ fn combined_failure_and_retry() -> Result<()> {
     let mut second = vec![];
     collect_streams(&c, true, &mut second, |_, _, _| Ok(()))?;
     assert!(String::from_utf8(second)?.ends_with("combined alerts: 0\n"));
+    let saved = fs::read(&state)?;
+    let snapshot: Value = serde_json::from_slice(&saved)?;
     fs::write(root.join("1"), "1")?;
+    assert!(collect_streams(&c, true, &mut vec![], |_, _, _| Ok(())).is_err());
+    for (i, pos) in snapshot["positions"].as_array().unwrap().iter().enumerate() {
+        fs::write(root.join(i.to_string()), pos.to_string())?;
+    }
+    let mut swapped = c.clone();
+    swapped["streams"][0]["account"] = json!("99");
+    assert!(collect_streams(&swapped, true, &mut vec![], |_, _, _| Ok(())).is_err());
+    assert_eq!(fs::read(&state)?, saved);
+    let mut replay = vec![];
+    collect_streams(&c, true, &mut replay, |_, _, _| Ok(()))?;
+    assert!(String::from_utf8(replay)?.ends_with("combined alerts: 0\n"));
+    let after: Value = serde_json::from_slice(&fs::read(&state)?)?;
+    assert_eq!(after["positions"], snapshot["positions"]);
+    assert_eq!(after["initial"], after["positions"]);
+    fs::write(root.join("1"), "9223372036854775807")?;
     assert!(collect_streams(&c, true, &mut vec![], |_, _, _| Ok(())).is_err());
     Ok(())
 }
