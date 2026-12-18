@@ -379,6 +379,9 @@ pub fn unread(args: &[String], c: &Value) -> Result<()> {
     Ok(())
 }
 fn properties(html: &str, c: &Value, id: &str, date: &str) -> Result<Vec<Vec<Value>>> {
+    let visible = regex::Regex::new(r"(?s)<!--.*?-->")?.replace_all(html, "");
+    let html = visible.as_ref();
+    ensure!(!html.contains("<!--"), "unterminated listing comment");
     let attr = regex::Regex::new(r#"(?is)<a\b[^>]*?\bhref\s*=\s*["']([^"']+)["']"#)?;
     let mut links = vec![];
     for m in attr.captures_iter(html) {
@@ -467,14 +470,45 @@ fn normalize(link: &str) -> String {
         .trim_end_matches('/')
         .to_string()
 }
-async fn listings(c: &Value, apply: bool) -> Result<()> {
+// Older USER_ENTERED rows store dates as day counts. Only accept the
+// exact expected day in column A. Leave the remaining cells untouched.
+fn verify_listing(
+    saved: &Value,
+    range: &str,
+    mut row: Vec<Value>,
+    day: chrono::NaiveDate,
+) -> Result<()> {
+    if saved["values"][0][0].is_number() {
+        let epoch = chrono::NaiveDate::from_ymd_opt(1899, 12, 30).context("date epoch")?;
+        row[0] = json!((day - epoch).num_days());
+    }
+    verify_rows(saved, range, &[row])
+}
+type Window = (DateTime<FixedOffset>, DateTime<FixedOffset>);
+fn verify_window(start: &str, end: &str) -> Result<Window> {
+    let a = parse_time(start)?.with_timezone(&jst());
+    let b = parse_time(end)?.with_timezone(&jst());
+    ensure!(
+        a < b && b <= Utc::now() && b - a <= chrono::Duration::hours(48),
+        "invalid verification window"
+    );
+    Ok((a, b))
+}
+async fn listings(c: &Value, apply: bool, window: Option<Window>) -> Result<()> {
+    ensure!(!apply || window.is_none(), "verification is read only");
     let p = path(c, "appended")?;
     let last = path(c, "last_checked")?;
     let dir = p.parent().context("directory")?;
     let lock = fs::File::open(dir)?;
     lock.try_lock()?;
-    let t = now(c)?;
-    let since = if last.try_exists()? {
+    let t = if let Some((_, end)) = window {
+        end
+    } else {
+        now(c)?
+    };
+    let since = if let Some((start, _)) = window {
+        start
+    } else if last.try_exists()? {
         parse_time(fs::read_to_string(&last)?.trim())?
     } else {
         parse_time(field(c, "since")?)?
@@ -496,9 +530,14 @@ async fn listings(c: &Value, apply: bool) -> Result<()> {
     let values = fetch(mail.http.get(endpoint("links", false)?).bearer_auth(&token)).await?;
     ensure!(values["range"].is_string(), "missing sheet range");
     let mut links = BTreeSet::new();
+    let mut positions = std::collections::BTreeMap::new();
     if let Some(raw) = values.get("values") {
-        for row in raw.as_array().context("sheet values")? {
+        for (idx, row) in raw.as_array().context("sheet values")?.iter().enumerate() {
             if let Some(link) = row[0].as_str() {
+                positions
+                    .entry(normalize(link))
+                    .or_insert_with(Vec::new)
+                    .push(idx);
                 links.insert(normalize(link));
             }
         }
@@ -524,10 +563,44 @@ async fn listings(c: &Value, apply: bool) -> Result<()> {
         for row in properties(&html, c, &id, &t.format("%Y/%m/%d").to_string())? {
             parsed += 1;
             let unique = normalize(row[8].as_str().context("link")?);
-            if ids.insert(unique.clone()) && links.insert(unique) {
+            if window.is_some() {
+                ensure!(ids.contains(&unique), "missing ledger entry");
+                let indexes = positions.get(&unique).context("missing sheet link")?;
+                ensure!(indexes.len() == 1, "duplicate sheet link");
+                let (tab, span) = field(&values, "range")?.rsplit_once('!').context("tab")?;
+                let (configured, _) = field(c, "range")?
+                    .rsplit_once('!')
+                    .context("configured tab")?;
+                ensure!(tab_name(tab) == tab_name(configured), "different tab");
+                let start = span
+                    .strip_prefix('I')
+                    .and_then(|x| x.split_once(":I"))
+                    .context("link column")?
+                    .0
+                    .parse::<usize>()?;
+                let n = start.checked_add(indexes[0]).context("row overflow")?;
+                let range = format!("{tab}!A{n}:I{n}");
+                let mut url = reqwest::Url::parse(&format!(
+                    "https://sheets.googleapis.com/v4/spreadsheets/{sheet}/values"
+                ))?;
+                url.path_segments_mut().unwrap().push(&range);
+                let saved = fetch(
+                    mail.http
+                        .get(url)
+                        .bearer_auth(&token)
+                        .query(&[("valueRenderOption", "UNFORMATTED_VALUE")]),
+                )
+                .await?;
+                verify_listing(&saved, &range, row, t.date_naive())?;
+            } else if ids.insert(unique.clone()) && links.insert(unique) {
                 rows.push(row)
             }
         }
+    }
+    if window.is_some() {
+        ensure!(parsed > 0, "no listings in verification window");
+        println!("VERIFIED listings={parsed} ledger=true cells_per_row=9");
+        return Ok(());
     }
     if !apply {
         println!("DRY_RUN parsed={parsed} new={}", rows.len());
@@ -580,7 +653,26 @@ async fn listings(c: &Value, apply: bool) -> Result<()> {
     Ok(())
 }
 pub fn append(args: &[String], c: &Value) -> Result<()> {
-    remote::block(listings(c, apply(args, c)?))
+    if let [flag, start, end] = args
+        && flag == "--verify-window"
+    {
+        return remote::block(listings(c, false, Some(verify_window(start, end)?)));
+    }
+    remote::block(listings(c, apply(args, c)?, None))
+}
+#[test]
+fn window_cannot_be_combined_with_writes() -> Result<()> {
+    let t = "2025-05-01T12:00:00+09:00";
+    assert!(verify_window(t, t).is_err());
+    assert!(verify_window(t, "2025-05-05T12:00:00+09:00").is_err());
+    let w = verify_window(t, "2025-05-02T12:00:00+09:00")?;
+    assert!(
+        remote::block(listings(&json!({}), true, Some(w)))
+            .unwrap_err()
+            .to_string()
+            .contains("read only")
+    );
+    Ok(())
 }
 #[cfg(test)]
 mod tests {
@@ -605,6 +697,16 @@ mod tests {
         let input = r#"土地<br>Example<br>媒介価格：15,000円<br>入札締切日：Friday<br>所在地：example<br><a href="https://example.org/?key=1"></a>"#;
         let r = properties(input, &c, "id", "day")?;
         assert_eq!(r[0][2], 2);
+        let decorated =
+            format!("{input}<!-- <br>hidden --><!-- <a href=\"https://example.org/?key=2\"> -->");
+        assert_eq!(properties(&decorated, &c, "id", "day")?, r);
+        assert!(properties(&format!("{input}<!--"), &c, "id", "day").is_err());
+        let day = chrono::NaiveDate::from_ymd_opt(1970, 1, 1).unwrap();
+        let mut saved = json!({"range":"R","values":r});
+        saved["values"][0][0] = json!(25569);
+        verify_listing(&saved, "R", r[0].clone(), day)?;
+        saved["values"][0][0] = json!(25570);
+        assert!(verify_listing(&saved, "R", r[0].clone(), day).is_err());
         assert!(
             properties(
                 &input.replace("example.org", "example.net"),
