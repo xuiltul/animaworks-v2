@@ -1,0 +1,33 @@
+{
+  "locale": "ja",
+  "animas": {
+    "alice": {
+      "aliases": []
+    }
+  },
+  "human_notification": {
+    "enabled": true,
+    "web_ui": true,
+    "channels": [
+      {
+        "type": "slack",
+        "enabled": true,
+        "config": {
+          "bot_token": "xoxb-golden-placeholder",
+          "channel": "C123"
+        }
+      },
+      {
+        "type": "web",
+        "enabled": true,
+        "config": {}
+      }
+    ]
+  },
+  "interaction": {
+    "default_approver_ids": [
+      "U_DEFAULT",
+      "U_DUP"
+    ]
+  }
+}

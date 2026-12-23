@@ -1,0 +1,233 @@
+{
+  "case_id": "wakeup_due",
+  "task_id": "wake-completion",
+  "claimed_task_ids": [],
+  "cycles": [],
+  "tables": {
+    "tasks": [
+      {
+        "anima": "hina",
+        "task_id": "wake-completion",
+        "entry_json": {
+          "task_id": "wake-completion",
+          "ts": "2026-12-20T10:00:00+09:00",
+          "source": "human",
+          "original_instruction": "Deliver a completion wakeup.",
+          "assignee": "hina",
+          "status": "done",
+          "summary": "Completion summary.",
+          "relay_chain": [],
+          "updated_at": "2026-12-20T10:00:00+09:00",
+          "meta": {
+            "executor": "taskexec",
+            "last_run_stop_kind": "completed",
+            "last_attempt_token": "<TOKEN>"
+          }
+        },
+        "input_json": {
+          "task_id": "wake-completion",
+          "title": "Wakeup completion task",
+          "description": "Deliver a completion wakeup.",
+          "task_type": "llm",
+          "submitted_by": "human",
+          "context": "Context body.",
+          "acceptance_criteria": [
+            "Acceptance criterion."
+          ],
+          "constraints": [
+            "Constraint."
+          ],
+          "file_paths": [
+            "notes.txt"
+          ],
+          "working_directory": "<DATA>/animas/hina/work",
+          "reply_to": {
+            "name": "manager"
+          }
+        },
+        "ready": 0,
+        "current_attempt": null,
+        "archived": 0
+      },
+      {
+        "anima": "hina",
+        "task_id": "wake-self",
+        "entry_json": {
+          "task_id": "wake-self",
+          "ts": "2026-12-20T10:00:00+09:00",
+          "source": "human",
+          "original_instruction": "Completion addressed back to the owner.",
+          "assignee": "hina",
+          "status": "done",
+          "summary": "Self completion summary.",
+          "relay_chain": [],
+          "updated_at": "2026-12-20T10:00:00+09:00",
+          "meta": {
+            "executor": "taskexec",
+            "last_run_stop_kind": "completed",
+            "last_attempt_token": "<TOKEN>"
+          }
+        },
+        "input_json": {
+          "task_id": "wake-self",
+          "title": "Wakeup self completion task",
+          "description": "Completion addressed back to the owner.",
+          "task_type": "llm",
+          "submitted_by": "human",
+          "context": "Context body.",
+          "acceptance_criteria": [
+            "Acceptance criterion."
+          ],
+          "constraints": [
+            "Constraint."
+          ],
+          "file_paths": [
+            "notes.txt"
+          ],
+          "working_directory": "<DATA>/animas/hina/work",
+          "reply_to": {
+            "name": "hina"
+          }
+        },
+        "ready": 0,
+        "current_attempt": null,
+        "archived": 0
+      },
+      {
+        "anima": "hina",
+        "task_id": "wake-normal",
+        "entry_json": {
+          "task_id": "wake-normal",
+          "ts": "2026-12-20T10:00:00+09:00",
+          "source": "human",
+          "original_instruction": "Undeclared completion wakeup.",
+          "assignee": "hina",
+          "status": "pending",
+          "summary": "Undeclared summary.",
+          "relay_chain": [],
+          "updated_at": "2026-12-20T10:00:00+09:00",
+          "meta": {
+            "executor": "taskexec",
+            "last_run_stop_kind": "normal",
+            "last_attempt_token": "<TOKEN>"
+          }
+        },
+        "input_json": {
+          "task_id": "wake-normal",
+          "title": "Wakeup undeclared task",
+          "description": "Undeclared completion wakeup.",
+          "task_type": "llm",
+          "submitted_by": "human",
+          "context": "Context body.",
+          "acceptance_criteria": [
+            "Acceptance criterion."
+          ],
+          "constraints": [
+            "Constraint."
+          ],
+          "file_paths": [
+            "notes.txt"
+          ],
+          "working_directory": "<DATA>/animas/hina/work",
+          "reply_to": {
+            "name": "reviewer"
+          }
+        },
+        "ready": 0,
+        "current_attempt": null,
+        "archived": 0
+      }
+    ],
+    "task_attempts": [
+      {
+        "token": "<TOKEN>",
+        "anima": "hina",
+        "task_id": "wake-completion",
+        "number": 1,
+        "identity_json": {
+          "pid": "<PID>",
+          "process_start_time": "<START>"
+        },
+        "started_at": "2026-12-20T10:00:00+09:00",
+        "ended_at": "2026-12-20T10:00:00+09:00",
+        "stop_kind": "completed",
+        "result_ref": ""
+      },
+      {
+        "token": "<TOKEN>",
+        "anima": "hina",
+        "task_id": "wake-self",
+        "number": 1,
+        "identity_json": {
+          "pid": "<PID>",
+          "process_start_time": "<START>"
+        },
+        "started_at": "2026-12-20T10:00:00+09:00",
+        "ended_at": "2026-12-20T10:00:00+09:00",
+        "stop_kind": "completed",
+        "result_ref": ""
+      },
+      {
+        "token": "<TOKEN>",
+        "anima": "hina",
+        "task_id": "wake-normal",
+        "number": 1,
+        "identity_json": {
+          "pid": "<PID>",
+          "process_start_time": "<START>"
+        },
+        "started_at": "2026-12-20T10:00:00+09:00",
+        "ended_at": "2026-12-20T10:00:00+09:00",
+        "stop_kind": "normal",
+        "result_ref": ""
+      }
+    ],
+    "task_aliases": [],
+    "task_imports": [],
+    "task_wakeups": [
+      {
+        "anima": "hina",
+        "task_id": "wake-completion",
+        "attempt_token": "<TOKEN>",
+        "reason": "completion",
+        "created_at": "2026-12-20T10:00:00+09:00",
+        "acknowledged_at": "2026-12-20T10:00:00+09:00"
+      },
+      {
+        "anima": "hina",
+        "task_id": "wake-self",
+        "attempt_token": "<TOKEN>",
+        "reason": "completion",
+        "created_at": "2026-12-20T10:00:00+09:00",
+        "acknowledged_at": "2026-12-20T10:00:00+09:00"
+      },
+      {
+        "anima": "hina",
+        "task_id": "wake-normal",
+        "attempt_token": "<TOKEN>",
+        "reason": "normal",
+        "created_at": "2026-12-20T10:00:00+09:00",
+        "acknowledged_at": "2026-12-20T10:00:00+09:00"
+      }
+    ],
+    "task_waits": [],
+    "task_claim_control": [],
+    "task_leases": [],
+    "task_delegation_keys": []
+  },
+  "result_files": {},
+  "notifications": {
+    "shared/inbox/hina/task-wakeup-<TOKEN>.json": "{\n  \"id\": \"task-wakeup-<TOKEN>\",\n  \"thread_id\": \"task-wakeup-<TOKEN>\",\n  \"reply_to\": \"\",\n  \"from_person\": \"hina\",\n  \"to_person\": \"hina\",\n  \"type\": \"system_alert\",\n  \"content\": \"[タスク未完了通知]\\nタスクID: wake-normal\\nタスク: Wakeup undeclared task\\n実行は正常に終わりましたが、完了（done）・取り消し（cancelled）・待ち（pending）の宣言がありませんでした。実行済みの操作・成果を確認し、継続、条件待ち、取り消しを判断してください。元の入力は保存されています。\",\n  \"attachments\": [],\n  \"intent\": \"report\",\n  \"timestamp\": \"2026-12-20T10:00:00+09:00\",\n  \"source\": \"anima\",\n  \"source_message_id\": \"\",\n  \"external_user_id\": \"\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [],\n  \"meta\": {\n    \"task_id\": \"wake-normal\",\n    \"attempt_token\": \"<TOKEN>\",\n    \"event\": \"task_needs_attention\"\n  }\n}",
+    "shared/inbox/manager/task-wakeup-<TOKEN>.json": "{\n  \"id\": \"task-wakeup-<TOKEN>\",\n  \"thread_id\": \"task-wakeup-<TOKEN>\",\n  \"reply_to\": \"\",\n  \"from_person\": \"hina\",\n  \"to_person\": \"manager\",\n  \"type\": \"system_alert\",\n  \"content\": \"タスク「Wakeup completion task」(ID: wake-completion) が完了しました。\\n\\n## 結果\\nCompletion summary.\\n\",\n  \"attachments\": [],\n  \"intent\": \"report\",\n  \"timestamp\": \"2026-12-20T10:00:00+09:00\",\n  \"source\": \"anima\",\n  \"source_message_id\": \"\",\n  \"external_user_id\": \"\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [],\n  \"meta\": {\n    \"task_id\": \"wake-completion\",\n    \"attempt_token\": \"<TOKEN>\",\n    \"event\": \"task_completed\"\n  }\n}",
+    "shared/inbox/reviewer/task-wakeup-<TOKEN>.json": "{\n  \"id\": \"task-wakeup-<TOKEN>\",\n  \"thread_id\": \"task-wakeup-<TOKEN>\",\n  \"reply_to\": \"\",\n  \"from_person\": \"hina\",\n  \"to_person\": \"reviewer\",\n  \"type\": \"system_alert\",\n  \"content\": \"[タスク未完了通知]\\nタスクID: wake-normal\\nタスク: Wakeup undeclared task\\n実行は正常に終わりましたが、完了（done）・取り消し（cancelled）・待ち（pending）の宣言がありませんでした。実行済みの操作・成果を確認し、継続、条件待ち、取り消しを判断してください。元の入力は保存されています。\",\n  \"attachments\": [],\n  \"intent\": \"report\",\n  \"timestamp\": \"2026-12-20T10:00:00+09:00\",\n  \"source\": \"anima\",\n  \"source_message_id\": \"\",\n  \"external_user_id\": \"\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [],\n  \"meta\": {\n    \"task_id\": \"wake-normal\",\n    \"attempt_token\": \"<TOKEN>\",\n    \"event\": \"task_needs_attention\"\n  }\n}"
+  },
+  "activity": {
+    "animas/hina/activity_log/2026-12-20.jsonl": "{\"ts\": \"2026-12-20T10:00:00+09:00\", \"type\": \"message_sent\", \"content\": \"タスク「Wakeup completion task」(ID: wake-completion) が完了しました。\\n\\n## 結果\\nCompletion summary.\\n\", \"summary\": \"→ manager: タスク「Wakeup completion task」(ID: wake-completion) が完了しました。\\n\\n## 結果\\nCompletion summ\", \"meta\": {\"from_type\": \"anima\", \"message_id\": \"task-wakeup-<TOKEN>\", \"intent\": \"report\"}, \"to\": \"manager\"}\n{\"ts\": \"2026-12-20T10:00:00+09:00\", \"type\": \"message_sent\", \"content\": \"[タスク未完了通知]\\nタスクID: wake-normal\\nタスク: Wakeup undeclared task\\n実行は正常に終わりましたが、完了（done）・取り消し（cancelled）・待ち（pending）の宣言がありませんでした。実行済みの操作・成果を確認し、継続、条件待ち、取り消しを判断してください。元の入力は保存されています。\", \"summary\": \"→ hina: [タスク未完了通知]\\nタスクID: wake-normal\\nタスク: Wakeup undeclared task\\n実行は正常に終わりましたが、完了（done）\", \"meta\": {\"from_type\": \"anima\", \"message_id\": \"task-wakeup-<TOKEN>\", \"intent\": \"report\"}, \"to\": \"hina\"}\n{\"ts\": \"2026-12-20T10:00:00+09:00\", \"type\": \"message_sent\", \"content\": \"[タスク未完了通知]\\nタスクID: wake-normal\\nタスク: Wakeup undeclared task\\n実行は正常に終わりましたが、完了（done）・取り消し（cancelled）・待ち（pending）の宣言がありませんでした。実行済みの操作・成果を確認し、継続、条件待ち、取り消しを判断してください。元の入力は保存されています。\", \"summary\": \"→ reviewer: [タスク未完了通知]\\nタスクID: wake-normal\\nタスク: Wakeup undeclared task\\n実行は正常に終わりましたが、完了（done）\", \"meta\": {\"from_type\": \"anima\", \"message_id\": \"task-wakeup-<TOKEN>\", \"intent\": \"report\"}, \"to\": \"reviewer\"}\n{\"ts\": \"2026-12-20T10:00:00+09:00\", \"type\": \"task_completed\", \"summary\": \"タスク完了: Wakeup self completion task — Self completion summary.\", \"meta\": {\"task_id\": \"wake-self\", \"attempt_token\": \"<TOKEN>\", \"result_note\": \"Self completion summary.\", \"event\": \"task_completed\"}, \"ctx\": \"task:wake-self\"}\n"
+  },
+  "seed_scratch": {
+    "scratch/task-wake-completion/item.txt": "scratch wake-completion\n"
+  },
+  "scratch_files": {
+    "scratch/task-wake-completion/item.txt": "scratch wake-completion\n"
+  }
+}

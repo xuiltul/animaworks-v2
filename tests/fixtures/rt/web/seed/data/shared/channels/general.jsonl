@@ -1,0 +1,3 @@
+{"id": "p1", "ts": "2026-12-20T07:00:00+09:00", "from": "alice", "text": "hello channel", "source": "anima"}
+{"id": "p2", "ts": "2026-12-20T07:05:00+09:00", "from": "human", "text": "human post", "source": "human"}
+{"id": "p3", "ts": "2026-12-20T07:10:00+09:00", "from": "bot", "text": "bot post", "source": "external_bot", "kind": "external_bot"}

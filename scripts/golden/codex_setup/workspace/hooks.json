@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{RUST_HOOK_COMMAND_JSON}}",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

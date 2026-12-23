@@ -1,0 +1,150 @@
+{
+  "states": [
+    {
+      "id": "high_activity_interval_due",
+      "decision": {
+        "should_run": true,
+        "active_hours": true,
+        "wake": {
+          "kind": "interval",
+          "minutes": 15
+        },
+        "reason": "interval",
+        "log_message": "Scheduled heartbeat: alice",
+        "elapsed_minutes": 25.0,
+        "required_minutes": 18,
+        "awaiting_initial_setup": false,
+        "heartbeat_enabled": true,
+        "accepting_work": true,
+        "first_check_done_after": true
+      }
+    },
+    {
+      "id": "low_activity_interval_not_elapsed",
+      "decision": {
+        "should_run": false,
+        "active_hours": true,
+        "wake": null,
+        "reason": "interval_not_elapsed",
+        "log_message": null,
+        "elapsed_minutes": 40.0,
+        "required_minutes": 60,
+        "awaiting_initial_setup": false,
+        "heartbeat_enabled": true,
+        "accepting_work": true,
+        "first_check_done_after": false
+      }
+    },
+    {
+      "id": "self_scheduled_due",
+      "decision": {
+        "should_run": true,
+        "active_hours": true,
+        "wake": {
+          "kind": "self",
+          "reason": "waiting_for_reply",
+          "due_at": "2026-12-20T16:25:00+09:00"
+        },
+        "reason": "self",
+        "log_message": "Scheduled heartbeat: alice",
+        "elapsed_minutes": 30.0,
+        "required_minutes": 60,
+        "awaiting_initial_setup": false,
+        "heartbeat_enabled": true,
+        "accepting_work": true,
+        "first_check_done_after": true
+      }
+    },
+    {
+      "id": "outside_active_hours",
+      "decision": {
+        "should_run": false,
+        "active_hours": false,
+        "wake": null,
+        "reason": "outside_active_hours",
+        "log_message": null,
+        "elapsed_minutes": null,
+        "required_minutes": null,
+        "awaiting_initial_setup": false,
+        "heartbeat_enabled": true,
+        "accepting_work": true,
+        "first_check_done_after": false
+      }
+    },
+    {
+      "id": "cross_midnight_first_heartbeat",
+      "decision": {
+        "should_run": true,
+        "active_hours": true,
+        "wake": {
+          "kind": "first"
+        },
+        "reason": "first",
+        "log_message": "Scheduled heartbeat: alice",
+        "elapsed_minutes": null,
+        "required_minutes": null,
+        "awaiting_initial_setup": false,
+        "heartbeat_enabled": true,
+        "accepting_work": true,
+        "first_check_done_after": true
+      }
+    },
+    {
+      "id": "awaiting_initial_setup",
+      "decision": {
+        "should_run": false,
+        "active_hours": true,
+        "wake": {
+          "kind": "interval",
+          "minutes": 30
+        },
+        "reason": "awaiting_initial_setup",
+        "log_message": "Scheduled heartbeat deferred until setup completes: alice",
+        "elapsed_minutes": 30.0,
+        "required_minutes": 30,
+        "awaiting_initial_setup": true,
+        "heartbeat_enabled": true,
+        "accepting_work": true,
+        "first_check_done_after": true
+      }
+    },
+    {
+      "id": "heartbeat_disabled",
+      "decision": {
+        "should_run": false,
+        "active_hours": true,
+        "wake": {
+          "kind": "interval",
+          "minutes": 30
+        },
+        "reason": "heartbeat_disabled",
+        "log_message": null,
+        "elapsed_minutes": 30.0,
+        "required_minutes": 30,
+        "awaiting_initial_setup": false,
+        "heartbeat_enabled": false,
+        "accepting_work": true,
+        "first_check_done_after": true
+      }
+    },
+    {
+      "id": "not_accepting_work",
+      "decision": {
+        "should_run": false,
+        "active_hours": true,
+        "wake": {
+          "kind": "interval",
+          "minutes": 30
+        },
+        "reason": "not_accepting_work",
+        "log_message": null,
+        "elapsed_minutes": 30.0,
+        "required_minutes": 30,
+        "awaiting_initial_setup": false,
+        "heartbeat_enabled": true,
+        "accepting_work": false,
+        "first_check_done_after": true
+      }
+    }
+  ]
+}

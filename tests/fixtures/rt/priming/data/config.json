@@ -1,0 +1,15 @@
+{
+  "locale": "ja",
+  "system": {
+    "mode": "server",
+    "timezone": "Asia/Tokyo"
+  },
+  "hub": {
+    "enabled": false,
+    "timeline_enabled": true,
+    "company": "acme"
+  },
+  "priming": {
+    "max_tokens": 2000
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "cases": [
+    {
+      "id": "clear-with-conversation",
+      "method": "DELETE",
+      "path": "/api/animas/alice/conversation",
+      "anima": "alice",
+      "status": 200,
+      "content_type": "application/json",
+      "body_text": "{\"status\":\"cleared\",\"anima\":\"alice\"}",
+      "anima_files": {
+        "animas/alice/IDENTITY.md": "---\nname: Alice\n---\n# Alice\n\nSynthetic fixture anima.\n",
+        "animas/alice/status.json": "{\n  \"name\": \"alice\",\n  \"display_name\": \"Alice A\",\n  \"model\": \"openai/target-only\",\n  \"credential\": \"openai\",\n  \"execution_mode\": \"A\",\n  \"role\": \"manager\",\n  \"supervisor\": \"boss\",\n  \"enabled\": true,\n  \"company\": \"acme\",\n  \"speciality\": \"ops\"\n}\n"
+      },
+      "helper_calls": []
+    },
+    {
+      "id": "clear-with-none",
+      "method": "DELETE",
+      "path": "/api/animas/bob/conversation",
+      "anima": "bob",
+      "status": 200,
+      "content_type": "application/json",
+      "body_text": "{\"status\":\"cleared\",\"anima\":\"bob\"}",
+      "anima_files": {
+        "animas/bob/IDENTITY.md": "---\nname: Bob\n---\n# Bob\n\nSynthetic fixture anima.\n",
+        "animas/bob/status.json": "{\n  \"name\": \"bob\",\n  \"display_name\": \"Bob B\",\n  \"model\": \"claude-sonnet-5-5\",\n  \"execution_mode\": \"A\",\n  \"role\": \"worker\",\n  \"supervisor\": \"alice\",\n  \"enabled\": true,\n  \"company\": \"acme\",\n  \"speciality\": \"support\",\n  \"fallback_models\": [\n    \"A:openai/bob-target\"\n  ]\n}\n"
+      },
+      "helper_calls": []
+    },
+    {
+      "id": "compress-below-threshold",
+      "method": "POST",
+      "path": "/api/animas/carol/conversation/compress",
+      "anima": "carol",
+      "status": 200,
+      "content_type": "application/json",
+      "body_text": "{\"compressed\":false,\"anima\":\"carol\",\"total_turn_count\":4,\"total_token_estimate\":32}",
+      "anima_files": {
+        "animas/carol/IDENTITY.md": "---\nname: Carol\n---\n# Carol\n\nSynthetic fixture anima.\n",
+        "animas/carol/state/conversation.json": "{\n  \"anima_name\": \"carol\",\n  \"turns\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Carol prior message 01: synthetic conversation content.\",\n      \"timestamp\": \"2026-12-20T10:01:00+09:00\",\n      \"token_estimate\": 8,\n      \"attachments\": [],\n      \"tool_records\": []\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": \"Carol prior message 02: synthetic conversation content.\",\n      \"timestamp\": \"2026-12-20T10:02:00+09:00\",\n      \"token_estimate\": 8,\n      \"attachments\": [],\n      \"tool_records\": []\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Carol prior message 03: synthetic conversation content.\",\n      \"timestamp\": \"2026-12-20T10:03:00+09:00\",\n      \"token_estimate\": 8,\n      \"attachments\": [],\n      \"tool_records\": []\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": \"Carol prior message 04: synthetic conversation content.\",\n      \"timestamp\": \"2026-12-20T10:04:00+09:00\",\n      \"token_estimate\": 8,\n      \"attachments\": [],\n      \"tool_records\": []\n    }\n  ],\n  \"compressed_summary\": \"\",\n  \"compressed_turn_count\": 0,\n  \"last_finalized_turn_index\": 0\n}",
+        "animas/carol/status.json": "{\n  \"name\": \"carol\",\n  \"display_name\": \"Carol C\",\n  \"model\": \"claude-sonnet-5-5\",\n  \"credential\": \"anthropic\",\n  \"execution_mode\": \"A\",\n  \"role\": \"worker\",\n  \"supervisor\": \"alice\",\n  \"enabled\": true,\n  \"company\": \"acme\",\n  \"speciality\": \"support\",\n  \"conversation_history_threshold\": 0.5\n}\n"
+      },
+      "helper_calls": []
+    },
+    {
+      "id": "compress-above-threshold",
+      "method": "POST",
+      "path": "/api/animas/dave/conversation/compress",
+      "anima": "dave",
+      "status": 200,
+      "content_type": "application/json",
+      "body_text": "{\"compressed\":true,\"anima\":\"dave\",\"total_turn_count\":20,\"total_token_estimate\":129}",
+      "anima_files": {
+        "animas/dave/IDENTITY.md": "---\nname: Dave\n---\n# Dave\n\nSynthetic fixture anima.\n",
+        "animas/dave/state/conversation.json": "{\n  \"anima_name\": \"dave\",\n  \"turns\": [\n    {\n      \"role\": \"assistant\",\n      \"content\": \"Dave prior message 06: synthetic conversation content.\",\n      \"timestamp\": \"2026-12-20T10:06:00+09:00\",\n      \"token_estimate\": 8,\n      \"attachments\": [],\n      \"tool_records\": []\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Dave prior message 07: synthetic conversation content.\",\n      \"timestamp\": \"2026-12-20T10:07:00+09:00\",\n      \"token_estimate\": 8,\n      \"attachments\": [],\n      \"tool_records\": []\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": \"Dave prior message 08: synthetic conversation content.\",\n      \"timestamp\": \"2026-12-20T10:08:00+09:00\",\n      \"token_estimate\": 8,\n      \"attachments\": [],\n      \"tool_records\": []\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Dave prior message 09: synthetic conversation content.\",\n      \"timestamp\": \"2026-12-20T10:09:00+09:00\",\n      \"token_estimate\": 8,\n      \"attachments\": [],\n      \"tool_records\": []\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": \"Dave prior message 10: synthetic conversation content.\",\n      \"timestamp\": \"2026-12-20T10:10:00+09:00\",\n      \"token_estimate\": 8,\n      \"attachments\": [],\n      \"tool_records\": []\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Dave prior message 11: synthetic conversation content.\",\n      \"timestamp\": \"2026-12-20T10:11:00+09:00\",\n      \"token_estimate\": 8,\n      \"attachments\": [],\n      \"tool_records\": []\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": \"Dave prior message 12: synthetic conversation content.\",\n      \"timestamp\": \"2026-12-20T10:12:00+09:00\",\n      \"token_estimate\": 8,\n      \"attachments\": [],\n      \"tool_records\": []\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Dave prior message 13: synthetic conversation content.\",\n      \"timestamp\": \"2026-12-20T10:13:00+09:00\",\n      \"token_estimate\": 8,\n      \"attachments\": [],\n      \"tool_records\": []\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": \"Dave prior message 14: synthetic conversation content.\",\n      \"timestamp\": \"2026-12-20T10:14:00+09:00\",\n      \"token_estimate\": 8,\n      \"attachments\": [],\n      \"tool_records\": []\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Dave prior message 15: synthetic conversation content.\",\n      \"timestamp\": \"2026-12-20T10:15:00+09:00\",\n      \"token_estimate\": 8,\n      \"attachments\": [],\n      \"tool_records\": []\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": \"Dave prior message 16: synthetic conversation content.\",\n      \"timestamp\": \"2026-12-20T10:16:00+09:00\",\n      \"token_estimate\": 8,\n      \"attachments\": [],\n      \"tool_records\": []\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Dave prior message 17: synthetic conversation content.\",\n      \"timestamp\": \"2026-12-20T10:17:00+09:00\",\n      \"token_estimate\": 8,\n      \"attachments\": [],\n      \"tool_records\": []\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": \"Dave prior message 18: synthetic conversation content.\",\n      \"timestamp\": \"2026-12-20T10:18:00+09:00\",\n      \"token_estimate\": 8,\n      \"attachments\": [],\n      \"tool_records\": []\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Dave prior message 19: synthetic conversation content.\",\n      \"timestamp\": \"2026-12-20T10:19:00+09:00\",\n      \"token_estimate\": 8,\n      \"attachments\": [],\n      \"tool_records\": []\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": \"Dave prior message 20: synthetic conversation content.\",\n      \"timestamp\": \"2026-12-20T10:20:00+09:00\",\n      \"token_estimate\": 8,\n      \"attachments\": [],\n      \"tool_records\": []\n    }\n  ],\n  \"compressed_summary\": \"Compressed summary from golden helper.\",\n  \"compressed_turn_count\": 5,\n  \"last_finalized_turn_index\": 0\n}",
+        "animas/dave/status.json": "{\n  \"name\": \"dave\",\n  \"display_name\": \"Dave D\",\n  \"model\": \"claude-sonnet-5-5\",\n  \"credential\": \"anthropic\",\n  \"execution_mode\": \"A\",\n  \"role\": \"worker\",\n  \"supervisor\": \"alice\",\n  \"enabled\": true,\n  \"company\": \"acme\",\n  \"speciality\": \"support\",\n  \"conversation_history_threshold\": 0.0001\n}\n"
+      },
+      "helper_calls": [
+        {
+          "role": "episode_summary",
+          "anima_dir": "<DATA>/animas/dave",
+          "system": "あなたは会話の要約者です。以下の会話を簡潔に要約してください。\n保持すべき情報:\n- 議論された主なトピック\n- 下された判断・合意事項\n- アクションアイテム・未解決の問題\n- 重要な事実・数値\n- 会話の感情的なトーン\n- 相手の名前・関係性\n\n不要な情報:\n- 挨拶・フィラー\n- 重複する内容\n- タイムスタンプの詳細\n\n要約は日本語で、箇条書きで、簡潔に書いてください。\n",
+          "user": "## 新しい会話ターン\n\n[2026-12-20T10:01:00+09:00] user: Dave prior message 01: synthetic conversation content.\n\n[2026-12-20T10:02:00+09:00] あなた: Dave prior message 02: synthetic conversation content.\n\n[2026-12-20T10:03:00+09:00] user: Dave prior message 03: synthetic conversation content.\n\n[2026-12-20T10:04:00+09:00] あなた: Dave prior message 04: synthetic conversation content.\n\n[2026-12-20T10:05:00+09:00] user: Dave prior message 05: synthetic conversation content.\n\n上記を統合した新しい要約を作成してください。",
+          "max_tokens": 2000
+        }
+      ]
+    },
+    {
+      "id": "unknown-anima-clear",
+      "method": "DELETE",
+      "path": "/api/animas/ghost/conversation",
+      "anima": "ghost",
+      "status": 404,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":\"Anima not found: ghost\"}",
+      "anima_files": {},
+      "helper_calls": []
+    },
+    {
+      "id": "unknown-anima-compress",
+      "method": "POST",
+      "path": "/api/animas/ghost/conversation/compress",
+      "anima": "ghost",
+      "status": 404,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":\"Anima not found: ghost\"}",
+      "anima_files": {},
+      "helper_calls": []
+    }
+  ]
+}

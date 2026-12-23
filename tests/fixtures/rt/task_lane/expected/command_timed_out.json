@@ -1,0 +1,91 @@
+{
+  "case_id": "command_timed_out",
+  "task_id": "cmd-timeout",
+  "claimed_task_ids": [
+    "cmd-timeout"
+  ],
+  "cycles": [],
+  "tables": {
+    "tasks": [
+      {
+        "anima": "hina",
+        "task_id": "cmd-timeout",
+        "entry_json": {
+          "task_id": "cmd-timeout",
+          "ts": "2026-12-20T10:00:00+09:00",
+          "source": "human",
+          "original_instruction": "Run a command task that times out.",
+          "assignee": "hina",
+          "status": "pending",
+          "summary": "Run the timing out command",
+          "relay_chain": [],
+          "updated_at": "2026-12-20T10:00:00+09:00",
+          "meta": {
+            "executor": "taskexec",
+            "reported_to": [],
+            "result_note": "[faketool:sleep] failed: TimeoutExpired: Command '['animaworks-tool', 'faketool', 'sleep', '-j']' timed out after 0.2 seconds",
+            "command_status": "failed",
+            "last_run_ended_at": "2026-12-20T10:00:00+09:00",
+            "last_run_stop_kind": "command_failed",
+            "last_run_note": "TimeoutExpired: Command '['animaworks-tool', 'faketool', 'sleep', '-j']' timed out after 0.2 seconds",
+            "last_attempt_token": "<TOKEN>"
+          }
+        },
+        "input_json": {
+          "task_id": "cmd-timeout",
+          "title": "Run the timing out command",
+          "description": "Run a command task that times out.",
+          "task_type": "command",
+          "submitted_by": "human",
+          "tool_name": "faketool",
+          "subcommand": "sleep",
+          "raw_args": [
+            "sleep"
+          ],
+          "anima_dir": "<DATA>/animas/hina",
+          "working_directory": "<DATA>/animas/hina/work",
+          "reply_to": {
+            "name": "hina"
+          }
+        },
+        "ready": 0,
+        "current_attempt": null,
+        "archived": 0
+      }
+    ],
+    "task_attempts": [
+      {
+        "token": "<TOKEN>",
+        "anima": "hina",
+        "task_id": "cmd-timeout",
+        "number": 1,
+        "identity_json": {
+          "pid": "<PID>",
+          "process_start_time": "<START>"
+        },
+        "started_at": "2026-12-20T10:00:00+09:00",
+        "ended_at": "2026-12-20T10:00:00+09:00",
+        "stop_kind": "command_failed",
+        "result_ref": "state/task_results/cmd-timeout/<TOKEN>.md"
+      }
+    ],
+    "task_aliases": [],
+    "task_imports": [],
+    "task_wakeups": [],
+    "task_waits": [],
+    "task_claim_control": [],
+    "task_leases": [],
+    "task_delegation_keys": []
+  },
+  "result_files": {
+    "animas/hina/state/task_results/cmd-timeout/<TOKEN>.md": "TimeoutExpired: Command '['animaworks-tool', 'faketool', 'sleep', '-j']' timed out after 0.2 seconds"
+  },
+  "notifications": {},
+  "activity": {},
+  "seed_scratch": {
+    "scratch/task-cmd-timeout/item.txt": "scratch cmd-timeout\n"
+  },
+  "scratch_files": {
+    "scratch/task-cmd-timeout/item.txt": "scratch cmd-timeout\n"
+  }
+}

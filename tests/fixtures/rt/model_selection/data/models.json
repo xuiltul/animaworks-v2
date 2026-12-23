@@ -1,0 +1,23 @@
+{
+  "codex/*": {
+    "mode": "C"
+  },
+  "claude-*": {
+    "mode": "S"
+  },
+  "grok/*": {
+    "mode": "X"
+  },
+  "agy/*": {
+    "mode": "Y"
+  },
+  "openai/deepseek-*": {
+    "mode": "A",
+    "credential": "deepseek",
+    "busy_probe": {
+      "metrics_url": "http://busy.test/metrics",
+      "max_running": 2,
+      "max_waiting": 0
+    }
+  }
+}

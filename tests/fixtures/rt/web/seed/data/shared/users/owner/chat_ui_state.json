@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "active_anima": "alice",
+  "anima_tabs": [
+    "alice",
+    "bob"
+  ],
+  "thread_state": {
+    "alice": "thread-a"
+  }
+}

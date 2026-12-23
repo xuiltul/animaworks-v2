@@ -1,0 +1,69 @@
+{
+  "delivered_count": 4,
+  "warnings": [
+    [
+      "invalid-job:data",
+      "missing-job-id"
+    ],
+    [
+      "invalid-origin:Ops Team!:job-ops-unknown",
+      "ghost"
+    ],
+    [
+      "ack:Ops Team!:job-ops-unknown",
+      "http:500"
+    ],
+    [
+      "gateway:flaky",
+      "http:500"
+    ],
+    [
+      "gateway:missing",
+      "connection:ConnectError"
+    ]
+  ],
+  "inbox_files": [
+    {
+      "path": "<DATA>/shared/inbox/worker/enclave-92b1feafa7ef2c4e808145244f898d8ad799b60e32cc3b2e2f225831e7c05a24.json",
+      "content": "{\n  \"id\": \"enclave-92b1feafa7ef2c4e808145244f898d8ad799b60e32cc3b2e2f225831e7c05a24\",\n  \"thread_id\": \"enclave-92b1feafa7ef2c4e808145244f898d8ad799b60e32cc3b2e2f225831e7c05a24\",\n  \"reply_to\": \"\",\n  \"from_person\": \"enclave-data\",\n  \"to_person\": \"worker\",\n  \"type\": \"message\",\n  \"content\": \"already acked content\",\n  \"attachments\": [],\n  \"intent\": \"report\",\n  \"timestamp\": \"2026-01-02T03:04:05.123456+09:00\",\n  \"source\": \"human\",\n  \"source_message_id\": \"\",\n  \"external_user_id\": \"\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [],\n  \"meta\": {}\n}"
+    },
+    {
+      "path": "<DATA>/shared/inbox/worker/enclave-98ef1eabe2376c5e74a71514aa380b66ccc25022300825c233f3a498394787cb.json",
+      "content": "{\n  \"id\": \"enclave-98ef1eabe2376c5e74a71514aa380b66ccc25022300825c233f3a498394787cb\",\n  \"thread_id\": \"enclave-98ef1eabe2376c5e74a71514aa380b66ccc25022300825c233f3a498394787cb\",\n  \"reply_to\": \"\",\n  \"from_person\": \"enclave-ops-team\",\n  \"to_person\": \"worker\",\n  \"type\": \"message\",\n  \"content\": \"case_id: \\njob_id: job-ops\\n状態: unknown\\n- Ops fact（根拠: evidence:ops）\\nエラー: gateway failed\",\n  \"attachments\": [],\n  \"intent\": \"report\",\n  \"timestamp\": \"2026-01-02T03:04:05.123456+09:00\",\n  \"source\": \"human\",\n  \"source_message_id\": \"\",\n  \"external_user_id\": \"\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [],\n  \"meta\": {}\n}"
+    },
+    {
+      "path": "<DATA>/shared/inbox/worker/enclave-9b6eba2bf832218e086745410a40afca13b581d9e57d7921f632fac2580869f6.json",
+      "content": "{\n  \"id\": \"enclave-9b6eba2bf832218e086745410a40afca13b581d9e57d7921f632fac2580869f6\",\n  \"thread_id\": \"enclave-9b6eba2bf832218e086745410a40afca13b581d9e57d7921f632fac2580869f6\",\n  \"reply_to\": \"\",\n  \"from_person\": \"enclave-data\",\n  \"to_person\": \"worker\",\n  \"type\": \"message\",\n  \"content\": \"case_id: case-1\\njob_id: job-1\\n状態: done\\n- Masked fact A（根拠: record:1, record:2）\\n- Second fact without evidence\\naudit_id: audit-1\",\n  \"attachments\": [],\n  \"intent\": \"report\",\n  \"timestamp\": \"2026-01-02T03:04:05.123456+09:00\",\n  \"source\": \"human\",\n  \"source_message_id\": \"\",\n  \"external_user_id\": \"\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [],\n  \"meta\": {}\n}"
+    }
+  ],
+  "requests": [
+    {
+      "enclave": "data",
+      "requests": [
+        "GET /v1/jobs?undelivered=1",
+        "POST /v1/ask/job-1/ack",
+        "POST /v1/ask/job%202%2F%E7%89%B9%E6%AE%8A/ack",
+        "POST /v1/ask/job-0/ack",
+        "POST /v1/ask/job-1/ack"
+      ]
+    },
+    {
+      "enclave": "Ops Team!",
+      "requests": [
+        "GET /v1/jobs?undelivered=1",
+        "POST /v1/ask/job-ops/ack",
+        "POST /v1/ask/job-ops-unknown/ack"
+      ]
+    },
+    {
+      "enclave": "flaky",
+      "requests": [
+        "GET /v1/jobs?undelivered=1"
+      ]
+    },
+    {
+      "enclave": "missing",
+      "requests": []
+    }
+  ]
+}

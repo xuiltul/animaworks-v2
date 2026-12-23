@@ -1,0 +1,2 @@
+{"ts": "2026-01-02T03:04:05.123456+09:00", "type": "message_received", "content": "chat input", "summary": "chat input", "channel": "chat", "meta": {"from_type": "human", "thread_id": "default"}, "origin": "human", "from": "alice"}
+{"ts": "2026-01-02T03:04:05.123456+09:00", "type": "response_sent", "content": "API Error: 529 overloaded", "summary": "API Error: 529 overloaded", "channel": "chat", "meta": {"thread_id": "default", "session_type": "chat", "request_id": "<REQUEST_ID>", "tool_session_id": "<TOOL_SESSION_ID>"}, "ctx": "chat", "to": "alice"}

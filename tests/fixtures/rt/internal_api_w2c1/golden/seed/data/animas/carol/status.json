@@ -1,0 +1,10 @@
+{
+  "company": "beta",
+  "model": "claude-opus-4",
+  "credential": "anthropic",
+  "execution_mode": "S",
+  "mode_s_auth": "api",
+  "thinking": true,
+  "max_tokens": 8192,
+  "restart_requested": true
+}

@@ -1,0 +1,6 @@
+{"ts":"2026-01-01T10:00:00+09:00","type":"message_sent","content":"old","summary":"old","from_person":"alice","to_person":"bob","channel":"chat"}
+{"ts":"2026-01-01T11:00:00+09:00","event":"heartbeat","content":"legacy"}
+not json
+[]
+{"ts":"2026-01-01T12:00:00+09:00","type":"heartbeat"}
+

@@ -1,0 +1,168 @@
+{
+  "anima_name": "dave",
+  "turns": [
+    {
+      "role": "user",
+      "content": "Dave prior message 01: synthetic conversation content.",
+      "timestamp": "2026-12-20T10:01:00+09:00",
+      "token_estimate": 8,
+      "attachments": [],
+      "tool_records": []
+    },
+    {
+      "role": "assistant",
+      "content": "Dave prior message 02: synthetic conversation content.",
+      "timestamp": "2026-12-20T10:02:00+09:00",
+      "token_estimate": 8,
+      "attachments": [],
+      "tool_records": []
+    },
+    {
+      "role": "user",
+      "content": "Dave prior message 03: synthetic conversation content.",
+      "timestamp": "2026-12-20T10:03:00+09:00",
+      "token_estimate": 8,
+      "attachments": [],
+      "tool_records": []
+    },
+    {
+      "role": "assistant",
+      "content": "Dave prior message 04: synthetic conversation content.",
+      "timestamp": "2026-12-20T10:04:00+09:00",
+      "token_estimate": 8,
+      "attachments": [],
+      "tool_records": []
+    },
+    {
+      "role": "user",
+      "content": "Dave prior message 05: synthetic conversation content.",
+      "timestamp": "2026-12-20T10:05:00+09:00",
+      "token_estimate": 8,
+      "attachments": [],
+      "tool_records": []
+    },
+    {
+      "role": "assistant",
+      "content": "Dave prior message 06: synthetic conversation content.",
+      "timestamp": "2026-12-20T10:06:00+09:00",
+      "token_estimate": 8,
+      "attachments": [],
+      "tool_records": []
+    },
+    {
+      "role": "user",
+      "content": "Dave prior message 07: synthetic conversation content.",
+      "timestamp": "2026-12-20T10:07:00+09:00",
+      "token_estimate": 8,
+      "attachments": [],
+      "tool_records": []
+    },
+    {
+      "role": "assistant",
+      "content": "Dave prior message 08: synthetic conversation content.",
+      "timestamp": "2026-12-20T10:08:00+09:00",
+      "token_estimate": 8,
+      "attachments": [],
+      "tool_records": []
+    },
+    {
+      "role": "user",
+      "content": "Dave prior message 09: synthetic conversation content.",
+      "timestamp": "2026-12-20T10:09:00+09:00",
+      "token_estimate": 8,
+      "attachments": [],
+      "tool_records": []
+    },
+    {
+      "role": "assistant",
+      "content": "Dave prior message 10: synthetic conversation content.",
+      "timestamp": "2026-12-20T10:10:00+09:00",
+      "token_estimate": 8,
+      "attachments": [],
+      "tool_records": []
+    },
+    {
+      "role": "user",
+      "content": "Dave prior message 11: synthetic conversation content.",
+      "timestamp": "2026-12-20T10:11:00+09:00",
+      "token_estimate": 8,
+      "attachments": [],
+      "tool_records": []
+    },
+    {
+      "role": "assistant",
+      "content": "Dave prior message 12: synthetic conversation content.",
+      "timestamp": "2026-12-20T10:12:00+09:00",
+      "token_estimate": 8,
+      "attachments": [],
+      "tool_records": []
+    },
+    {
+      "role": "user",
+      "content": "Dave prior message 13: synthetic conversation content.",
+      "timestamp": "2026-12-20T10:13:00+09:00",
+      "token_estimate": 8,
+      "attachments": [],
+      "tool_records": []
+    },
+    {
+      "role": "assistant",
+      "content": "Dave prior message 14: synthetic conversation content.",
+      "timestamp": "2026-12-20T10:14:00+09:00",
+      "token_estimate": 8,
+      "attachments": [],
+      "tool_records": []
+    },
+    {
+      "role": "user",
+      "content": "Dave prior message 15: synthetic conversation content.",
+      "timestamp": "2026-12-20T10:15:00+09:00",
+      "token_estimate": 8,
+      "attachments": [],
+      "tool_records": []
+    },
+    {
+      "role": "assistant",
+      "content": "Dave prior message 16: synthetic conversation content.",
+      "timestamp": "2026-12-20T10:16:00+09:00",
+      "token_estimate": 8,
+      "attachments": [],
+      "tool_records": []
+    },
+    {
+      "role": "user",
+      "content": "Dave prior message 17: synthetic conversation content.",
+      "timestamp": "2026-12-20T10:17:00+09:00",
+      "token_estimate": 8,
+      "attachments": [],
+      "tool_records": []
+    },
+    {
+      "role": "assistant",
+      "content": "Dave prior message 18: synthetic conversation content.",
+      "timestamp": "2026-12-20T10:18:00+09:00",
+      "token_estimate": 8,
+      "attachments": [],
+      "tool_records": []
+    },
+    {
+      "role": "user",
+      "content": "Dave prior message 19: synthetic conversation content.",
+      "timestamp": "2026-12-20T10:19:00+09:00",
+      "token_estimate": 8,
+      "attachments": [],
+      "tool_records": []
+    },
+    {
+      "role": "assistant",
+      "content": "Dave prior message 20: synthetic conversation content.",
+      "timestamp": "2026-12-20T10:20:00+09:00",
+      "token_estimate": 8,
+      "attachments": [],
+      "tool_records": []
+    }
+  ],
+  "compressed_summary": "",
+  "compressed_turn_count": 0,
+  "last_finalized_turn_index": 0
+}

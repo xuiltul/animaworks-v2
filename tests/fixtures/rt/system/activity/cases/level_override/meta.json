@@ -1,0 +1,9 @@
+{
+  "name": "level_override",
+  "now_hhmm": "10:00",
+  "activity_level": 50,
+  "activity_schedule": null,
+  "level_changed": true,
+  "schedule_changed": true,
+  "activity_level_after": 50
+}

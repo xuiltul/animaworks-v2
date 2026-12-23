@@ -1,0 +1,111 @@
+{
+  "case_id": "error",
+  "task_id": "llm-error",
+  "claimed_task_ids": [
+    "llm-error"
+  ],
+  "cycles": [
+    {
+      "prompt": "あなたはタスク実行エージェントです。以下のタスクを実行してください。\n\n## タスク情報\n- **タスクID**: llm-error\n- **タイトル**: Error task\n- **提出者**: human\n- **作業ディレクトリ**: <DATA>/animas/hina/work\n\n\n## 作業内容\nFail during the run.\n\n## コンテキスト\nContext body.\n\n## 完了条件\n- Acceptance criterion.\n\n## 制約\n- Constraint.\n\n## 関連ファイル\n- notes.txt\n\n## 並列 worker 状況\n同じ Anima の別 worker が並列実行中のタスク（着手時点のスナップショット）:\n(なし)\n\n## 指示\n完了したら `update_task(task_id=\"llm-error\", status=\"done\", result=\"成果と検証の要約\")` を呼ぶ。待機や中断が必要なら `update_task(task_id=\"llm-error\", status=\"pending\", summary=\"理由と次に必要な条件\")` で記録して終了する。不要になった仕事は `status=\"cancelled\"` で閉じる。他 worker と共有する資源を変更するときは競合を確認し、既存の成果を上書きしない。\n合否や実施できない理由などの判定・結論を出したら `done` にして `result` に判定を書く。待つときは `pending` のまま持ち、`waiting_for` に、何がそろえば進むかを書く（タスク・時刻・返事・GitHub で確かめられる条件）。task・time・job は自動再開。返事は ref に thread:送信ID、PR は pr に owner/repo#番号、ref に条件を記録し、通知時に内容を確かめる。範囲を狭める・広げる・分けるときは `scope_note` に書いて依頼元に伝える。\n",
+      "trigger": "task:llm-error",
+      "thread_id": "llm-error",
+      "model_override": null
+    }
+  ],
+  "tables": {
+    "tasks": [
+      {
+        "anima": "hina",
+        "task_id": "llm-error",
+        "entry_json": {
+          "task_id": "llm-error",
+          "ts": "2026-12-20T10:00:00+09:00",
+          "source": "human",
+          "original_instruction": "Fail during the run.",
+          "assignee": "hina",
+          "status": "pending",
+          "summary": "Error task",
+          "relay_chain": [],
+          "updated_at": "2026-12-20T10:00:00+09:00",
+          "meta": {
+            "executor": "taskexec",
+            "reported_to": [],
+            "last_run_ended_at": "2026-12-20T10:00:00+09:00",
+            "last_run_stop_kind": "crash",
+            "last_run_note": "RuntimeError: model exploded",
+            "last_attempt_token": "<TOKEN>"
+          }
+        },
+        "input_json": {
+          "task_id": "llm-error",
+          "title": "Error task",
+          "description": "Fail during the run.",
+          "task_type": "llm",
+          "submitted_by": "human",
+          "context": "Context body.",
+          "acceptance_criteria": [
+            "Acceptance criterion."
+          ],
+          "constraints": [
+            "Constraint."
+          ],
+          "file_paths": [
+            "notes.txt"
+          ],
+          "working_directory": "<DATA>/animas/hina/work",
+          "reply_to": {
+            "name": "hina"
+          }
+        },
+        "ready": 0,
+        "current_attempt": null,
+        "archived": 0
+      }
+    ],
+    "task_attempts": [
+      {
+        "token": "<TOKEN>",
+        "anima": "hina",
+        "task_id": "llm-error",
+        "number": 1,
+        "identity_json": {
+          "pid": "<PID>",
+          "process_start_time": "<START>"
+        },
+        "started_at": "2026-12-20T10:00:00+09:00",
+        "ended_at": "2026-12-20T10:00:00+09:00",
+        "stop_kind": "crash",
+        "result_ref": "state/task_results/llm-error/<TOKEN>.md"
+      }
+    ],
+    "task_aliases": [],
+    "task_imports": [],
+    "task_wakeups": [
+      {
+        "anima": "hina",
+        "task_id": "llm-error",
+        "attempt_token": "<TOKEN>",
+        "reason": "crash",
+        "created_at": "2026-12-20T10:00:00+09:00",
+        "acknowledged_at": null
+      }
+    ],
+    "task_waits": [],
+    "task_claim_control": [],
+    "task_leases": [],
+    "task_delegation_keys": []
+  },
+  "result_files": {
+    "animas/hina/state/task_results/llm-error/<TOKEN>.md": "RuntimeError: model exploded"
+  },
+  "notifications": {},
+  "activity": {
+    "animas/hina/activity_log/2026-12-20.jsonl": "{\"ts\": \"2026-12-20T10:00:00+09:00\", \"type\": \"task_exec_start\", \"summary\": \"タスク実行開始: Error task\", \"meta\": {\"task_id\": \"llm-error\", \"title\": \"Error task\", \"submitted_by\": \"human\", \"attempt_token\": \"<TOKEN>\", \"attempt\": 1}, \"ctx\": \"task:llm-error\"}\n{\"ts\": \"2026-12-20T10:00:00+09:00\", \"type\": \"task_exec_end\", \"summary\": \"タスク完了: Error task — model exploded\", \"meta\": {\"task_id\": \"llm-error\", \"title\": \"Error task\", \"submitted_by\": \"human\", \"attempt_token\": \"<TOKEN>\", \"attempt\": 1, \"status\": \"error\", \"error\": \"model exploded\", \"error_type\": \"RuntimeError\"}, \"ctx\": \"task:llm-error\"}\n"
+  },
+  "seed_scratch": {
+    "scratch/task-llm-error/item.txt": "scratch llm-error\n"
+  },
+  "scratch_files": {
+    "scratch/task-llm-error/item.txt": "scratch llm-error\n"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "anima_name": "hana",
+  "turns": [
+    {
+      "role": "human",
+      "content": "short turn 0 ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
+      "timestamp": "2026-01-02T03:00:00+09:00",
+      "token_estimate": 25,
+      "attachments": [],
+      "tool_records": []
+    },
+    {
+      "role": "assistant",
+      "content": "short turn 1 ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
+      "timestamp": "2026-01-02T03:00:00+09:00",
+      "token_estimate": 25,
+      "attachments": [],
+      "tool_records": []
+    },
+    {
+      "role": "human",
+      "content": "short turn 2 ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
+      "timestamp": "2026-01-02T03:00:00+09:00",
+      "token_estimate": 25,
+      "attachments": [],
+      "tool_records": []
+    },
+    {
+      "role": "assistant",
+      "content": "short turn 3 ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
+      "timestamp": "2026-01-02T03:00:00+09:00",
+      "token_estimate": 25,
+      "attachments": [],
+      "tool_records": []
+    }
+  ],
+  "compressed_summary": "",
+  "compressed_turn_count": 0,
+  "last_finalized_turn_index": 0
+}

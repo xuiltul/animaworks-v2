@@ -1,0 +1,190 @@
+{
+  "base_time": "2026-02-03T04:05:06.123456+09:00",
+  "cases": [
+    {
+      "name": "approve",
+      "payload": {
+        "type": "block_actions",
+        "actions": [
+          {
+            "action_id": "aw_interact_approve",
+            "value": "cb-approve"
+          }
+        ],
+        "user": {
+          "id": "U_ALICE",
+          "username": "alice"
+        },
+        "channel": {
+          "id": "C_HUMAN"
+        },
+        "trigger_id": "",
+        "message": {
+          "ts": "100.0.1"
+        }
+      }
+    },
+    {
+      "name": "reject",
+      "payload": {
+        "type": "block_actions",
+        "actions": [
+          {
+            "action_id": "aw_interact_reject",
+            "value": "cb-reject"
+          }
+        ],
+        "user": {
+          "id": "U_BOB",
+          "username": "bob"
+        },
+        "channel": {
+          "id": "C_HUMAN"
+        },
+        "trigger_id": "",
+        "message": {
+          "ts": "100.0.2"
+        }
+      }
+    },
+    {
+      "name": "comment_modal_open",
+      "payload": {
+        "type": "block_actions",
+        "actions": [
+          {
+            "action_id": "aw_interact_comment",
+            "value": "cb-comment"
+          }
+        ],
+        "user": {
+          "id": "U_CAROL",
+          "username": "carol"
+        },
+        "channel": {
+          "id": "C_HUMAN"
+        },
+        "trigger_id": "trigger-comment",
+        "message": {
+          "ts": "100.0.3"
+        }
+      }
+    },
+    {
+      "name": "comment_modal_submit",
+      "payload": {
+        "type": "view_submission",
+        "user": {
+          "id": "U_CAROL",
+          "username": "carol"
+        },
+        "view": {
+          "type": "modal",
+          "callback_id": "aw_interact_comment:cb-comment",
+          "state": {
+            "values": {
+              "comment_input": {
+                "comment_text": {
+                  "type": "plain_text_input",
+                  "value": "needs more tests"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "unknown",
+      "payload": {
+        "type": "block_actions",
+        "actions": [
+          {
+            "action_id": "aw_interact_approve",
+            "value": "cb-missing"
+          }
+        ],
+        "user": {
+          "id": "U_ALICE",
+          "username": "alice"
+        },
+        "channel": {
+          "id": "C_HUMAN"
+        },
+        "trigger_id": "",
+        "message": {
+          "ts": "100.0.6"
+        }
+      }
+    },
+    {
+      "name": "expired",
+      "payload": {
+        "type": "block_actions",
+        "actions": [
+          {
+            "action_id": "aw_interact_approve",
+            "value": "cb-expired"
+          }
+        ],
+        "user": {
+          "id": "U_ALICE",
+          "username": "alice"
+        },
+        "channel": {
+          "id": "C_HUMAN"
+        },
+        "trigger_id": "",
+        "message": {
+          "ts": "100.0.5"
+        }
+      }
+    },
+    {
+      "name": "wrong_user",
+      "payload": {
+        "type": "block_actions",
+        "actions": [
+          {
+            "action_id": "aw_interact_approve",
+            "value": "cb-wrong"
+          }
+        ],
+        "user": {
+          "id": "U_BOB",
+          "username": "bob"
+        },
+        "channel": {
+          "id": "C_HUMAN"
+        },
+        "trigger_id": "",
+        "message": {
+          "ts": "100.0.4"
+        }
+      }
+    },
+    {
+      "name": "already_resolved",
+      "payload": {
+        "type": "block_actions",
+        "actions": [
+          {
+            "action_id": "aw_interact_reject",
+            "value": "cb-approve"
+          }
+        ],
+        "user": {
+          "id": "U_ALICE",
+          "username": "alice"
+        },
+        "channel": {
+          "id": "C_HUMAN"
+        },
+        "trigger_id": "",
+        "message": {
+          "ts": "100.0.1"
+        }
+      }
+    }
+  ]
+}

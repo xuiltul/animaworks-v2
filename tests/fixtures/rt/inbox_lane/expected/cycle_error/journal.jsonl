@@ -1,0 +1,2 @@
+{"ev":"start","trigger":"inbox:kaito, mika, sora","from":"kaito, mika, sora","session_id":"","ts":"2026-01-02T03:04:05+09:00"}
+{"ev":"done","summary":"synthetic provider failure","ts":"2026-01-02T03:04:05+09:00"}

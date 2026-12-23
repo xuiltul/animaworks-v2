@@ -1,0 +1,21 @@
+{
+  "id": "20260102_010000_000014",
+  "thread_id": "thr-other",
+  "reply_to": "",
+  "from_person": "mika",
+  "to_person": "hana",
+  "type": "message",
+  "content": "進捗 20%",
+  "attachments": [],
+  "intent": "report",
+  "timestamp": "2026-01-02T03:14:05.123456+09:00",
+  "source": "anima",
+  "source_message_id": "",
+  "external_user_id": "",
+  "external_channel_id": "",
+  "external_thread_ts": "",
+  "origin_chain": [],
+  "meta": {
+    "report_task": "job-8"
+  }
+}

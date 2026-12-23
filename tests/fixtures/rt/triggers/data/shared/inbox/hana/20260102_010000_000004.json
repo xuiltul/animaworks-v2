@@ -1,0 +1,19 @@
+{
+  "id": "20260102_010000_000004",
+  "thread_id": "",
+  "reply_to": "",
+  "from_person": "kaito",
+  "to_person": "hana",
+  "type": "message",
+  "content": "おはよう、今日の件を確認して",
+  "attachments": [],
+  "intent": "",
+  "timestamp": "2026-01-02T03:04:05.123456+09:00",
+  "source": "human",
+  "source_message_id": "",
+  "external_user_id": "",
+  "external_channel_id": "",
+  "external_thread_ts": "",
+  "origin_chain": [],
+  "meta": {}
+}

@@ -34,12 +34,12 @@ export function createToastQueue({
   function _emit() { onChange(api.view()); }
 
   const api = {
-    push({ anima, kind = "notification", body = "", priority = "normal" }) {
+    push({ anima, kind = "notification", body = "", priority = "normal", replyTo = null }) {
       // One toast per anima+kind: a newer one replaces the older.
       const dup = items.find((i) => i.anima === anima && i.kind === kind);
       if (dup) api.dismiss(dup.id, true);
       const id = ++seq;
-      const item = { id, anima, kind, body, priority, timer: null };
+      const item = { id, anima, kind, body, priority, replyTo, timer: null };
       if (priority !== "urgent") {
         item.timer = setTimer(() => api.dismiss(id), autoMs);
       }
@@ -55,6 +55,11 @@ export function createToastQueue({
       items.splice(idx, 1);
       if (!silent) _emit();
       return true;
+    },
+
+    /** Drop the toasts of animas whose conversation came on screen. */
+    dismissAnimas(animas) {
+      for (const item of items.filter((i) => animas.has(i.anima))) api.dismiss(item.id);
     },
 
     clear() {

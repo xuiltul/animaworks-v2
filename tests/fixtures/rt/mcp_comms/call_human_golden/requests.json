@@ -1,0 +1,379 @@
+[
+  {
+    "method": "POST",
+    "path": "/api/chat.postMessage",
+    "body": {
+      "channel": "C123",
+      "text": "*Approve deploy*\nPlease approve *release*",
+      "username": "alice",
+      "icon_url": "https://cdn.example.test/alice.png",
+      "blocks": [
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*Approve deploy*\nPlease approve *release*"
+          }
+        },
+        {
+          "type": "actions",
+          "block_id": "aw_interact:cb-golden-1",
+          "elements": [
+            {
+              "type": "button",
+              "text": {
+                "type": "plain_text",
+                "text": "✅ Approve"
+              },
+              "action_id": "aw_interact_approve",
+              "value": "cb-golden-1",
+              "style": "primary"
+            },
+            {
+              "type": "button",
+              "text": {
+                "type": "plain_text",
+                "text": "❌ Reject"
+              },
+              "action_id": "aw_interact_reject",
+              "value": "cb-golden-1",
+              "style": "danger"
+            },
+            {
+              "type": "button",
+              "text": {
+                "type": "plain_text",
+                "text": "💬 Comment"
+              },
+              "action_id": "aw_interact_comment",
+              "value": "cb-golden-1"
+            },
+            {
+              "type": "button",
+              "text": {
+                "type": "plain_text",
+                "text": "▶️ Custom"
+              },
+              "action_id": "aw_interact_custom",
+              "value": "cb-golden-1"
+            }
+          ]
+        }
+      ]
+    },
+    "auth_header": "Authorization"
+  },
+  {
+    "method": "POST",
+    "path": "/api/chat.postMessage",
+    "body": {
+      "channel": "C123",
+      "text": "*Duplicate notice*\nsame message",
+      "username": "alice",
+      "icon_url": "https://cdn.example.test/alice.png"
+    },
+    "auth_header": "Authorization"
+  },
+  {
+    "method": "POST",
+    "path": "/api/chat.postMessage",
+    "body": {
+      "channel": "C123",
+      "text": "*Duplicate notice*\nsame message",
+      "username": "alice",
+      "icon_url": "https://cdn.example.test/alice.png"
+    },
+    "auth_header": "Authorization"
+  },
+  {
+    "method": "POST",
+    "path": "/api/chat.postMessage",
+    "body": {
+      "channel": "C123",
+      "text": "*Local key check*\nlocal body",
+      "username": "alice",
+      "icon_url": "https://cdn.example.test/alice.png"
+    },
+    "auth_header": "Authorization"
+  },
+  {
+    "method": "POST",
+    "path": "/api/chat.postMessage",
+    "body": {
+      "channel": "C123",
+      "text": "*Queue notice*\nslack only body",
+      "username": "alice",
+      "icon_url": "https://cdn.example.test/alice.png"
+    },
+    "auth_header": "Authorization"
+  },
+  {
+    "method": "POST",
+    "path": "/api/chat.postMessage",
+    "body": {
+      "channel": "C123",
+      "text": "[HIGH] *Deploy finished*\ndeploy *finished* with <ok>\nsecond *bold*",
+      "username": "alice",
+      "icon_url": "https://cdn.example.test/alice.png"
+    },
+    "auth_header": "Authorization"
+  },
+  {
+    "method": "POST",
+    "path": "/api/chat.postMessage",
+    "body": {
+      "channel": "C123",
+      "text": "[URGENT] *Server down*\ndb *offline*",
+      "username": "alice",
+      "icon_url": "https://cdn.example.test/alice.png"
+    },
+    "auth_header": "Authorization"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/call-human/confirm",
+    "body": {
+      "anima_name": "alice",
+      "session_id": "server-sess-1",
+      "sha": ""
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/call-human/confirm",
+    "body": {
+      "anima_name": "alice",
+      "session_id": "server-sess-1",
+      "sha": ""
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/call-human/confirm",
+    "body": {
+      "anima_name": "alice",
+      "session_id": "server-sess-1",
+      "sha": ""
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/call-human/confirm",
+    "body": {
+      "anima_name": "alice",
+      "session_id": "server-sess-1",
+      "sha": ""
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/call-human/confirm",
+    "body": {
+      "anima_name": "alice",
+      "session_id": "server-sess-1",
+      "sha": ""
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/call-human/confirm",
+    "body": {
+      "anima_name": "alice",
+      "session_id": "server-sess-1",
+      "sha": "DEADBEEF"
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/call-human/confirm",
+    "body": {
+      "anima_name": "alice",
+      "session_id": "server-sess-1",
+      "sha": "deadbeef"
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/call-human/confirm",
+    "body": {
+      "anima_name": "alice",
+      "session_id": "server-sess-1",
+      "sha": "deadbeef"
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/call-human/confirm",
+    "body": {
+      "anima_name": "alice",
+      "session_id": "server-sess-1",
+      "sha": "deadbeef"
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/call-human/confirm",
+    "body": {
+      "anima_name": "alice",
+      "session_id": "server-sess-1",
+      "sha": "deadbeef"
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/call-human/confirm",
+    "body": {
+      "anima_name": "alice",
+      "session_id": "server-sess-1",
+      "sha": "deadbeef"
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/interaction/create",
+    "body": {
+      "anima_name": "alice",
+      "category": "approval",
+      "options": [
+        "approve",
+        "reject",
+        "comment",
+        "custom"
+      ],
+      "allowed_users": {
+        "slack": [
+          "U_EXTRA",
+          "U_DEFAULT",
+          "U_DUP"
+        ]
+      },
+      "callback_id": "cb-golden-1"
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/interaction/message-ts",
+    "body": {
+      "callback_id": "cb-golden-1",
+      "platform": "slack",
+      "ts": "1700000000.000103"
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/notify-web",
+    "body": {
+      "anima": "alice",
+      "subject": "Approve deploy",
+      "body": "Please approve **release**",
+      "priority": "normal",
+      "timestamp": "2026-01-02T03:06:05.123456+09:00"
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/notify-web",
+    "body": {
+      "anima": "alice",
+      "subject": "Server down",
+      "body": "db **offline**",
+      "priority": "urgent",
+      "timestamp": "2026-01-02T03:05:05.123456+09:00"
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/notify-web",
+    "body": {
+      "anima": "alice",
+      "subject": "Deploy finished",
+      "body": "deploy **finished** with <ok>\nsecond **bold**",
+      "priority": "high",
+      "timestamp": "2026-01-02T03:04:05.123456+09:00"
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/notify-web",
+    "body": {
+      "anima": "alice",
+      "subject": "Local key check",
+      "body": "local body",
+      "priority": "low",
+      "timestamp": "2026-01-02T03:08:05.123456+09:00"
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/notify-web",
+    "body": {
+      "anima": "alice",
+      "subject": "Duplicate notice",
+      "body": "same message",
+      "priority": "normal",
+      "timestamp": "2026-01-02T03:07:05.123456+09:00"
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/notify-web",
+    "body": {
+      "anima": "alice",
+      "subject": "Duplicate notice",
+      "body": "same message",
+      "priority": "normal",
+      "timestamp": "2026-01-02T03:07:05.123456+09:00"
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/notify-web",
+    "body": {
+      "anima": "alice",
+      "subject": "Web only",
+      "body": "to browser",
+      "priority": "normal",
+      "timestamp": "2026-01-02T03:09:05.123456+09:00"
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/phone/alert",
+    "body": {
+      "anima": "alice",
+      "subject": "Server down",
+      "body": "db **offline**"
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/phone/alert",
+    "body": {
+      "anima": "alice",
+      "subject": "No channels urgent",
+      "body": "missing urgent"
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  }
+]

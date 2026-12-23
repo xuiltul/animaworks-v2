@@ -1,0 +1,1 @@
+Stale top-level result for sora outside the 24h window.

@@ -1,0 +1,7 @@
+{
+  "op://MadeUpVault/Alpha/field": "made-up-alpha-value",
+  "op://MadeUpVault/Beta/field": "made-up-beta-remote",
+  "op://MadeUpVault/Empty/field": "",
+  "op://MadeUpVault/Ghost/field": "made-up-ghost-value",
+  "op://MadeUpVault/Same/field": "same-value"
+}

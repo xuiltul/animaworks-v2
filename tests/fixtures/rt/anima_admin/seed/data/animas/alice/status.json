@@ -1,0 +1,12 @@
+{
+  "name": "alice",
+  "display_name": "Alice A",
+  "model": "claude-sonnet-5-5",
+  "credential": "anthropic",
+  "execution_mode": "A",
+  "role": "manager",
+  "supervisor": "boss",
+  "enabled": true,
+  "company": "acme",
+  "speciality": "ops"
+}

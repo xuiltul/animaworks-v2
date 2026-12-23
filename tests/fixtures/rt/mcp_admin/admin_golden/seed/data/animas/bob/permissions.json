@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "file_roots": [
+    "<WORKSPACE>/existing"
+  ],
+  "file_roots_readonly": [
+    "/opt/ro"
+  ],
+  "file_roots_denied": [
+    "<WORKSPACE>/existing/secret"
+  ],
+  "commands": {
+    "allow_all": false,
+    "allow": [
+      "git status",
+      "python -V"
+    ],
+    "deny": [
+      "rm -rf"
+    ]
+  },
+  "external_tools": {
+    "allow_all": false,
+    "allow": [
+      "browser"
+    ],
+    "deny": [
+      "shell"
+    ]
+  },
+  "tool_creation": {
+    "personal": false,
+    "shared": true
+  }
+}

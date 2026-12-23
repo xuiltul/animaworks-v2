@@ -1,0 +1,2974 @@
+{
+  "emotion_style": {
+    "emotion_style_for": [
+      {
+        "provider": null,
+        "result": "none"
+      },
+      {
+        "provider": "",
+        "result": "none"
+      },
+      {
+        "provider": "  ",
+        "result": "none"
+      },
+      {
+        "provider": "irodori",
+        "result": "emoji"
+      },
+      {
+        "provider": " Irodori ",
+        "result": "emoji"
+      },
+      {
+        "provider": "gemini",
+        "result": "audio_tags"
+      },
+      {
+        "provider": "Gemini",
+        "result": "audio_tags"
+      },
+      {
+        "provider": "elevenlabs",
+        "result": "none"
+      },
+      {
+        "provider": "ELEVENLABS",
+        "result": "none"
+      },
+      {
+        "provider": "voicevox",
+        "result": "none"
+      },
+      {
+        "provider": "style_bert_vits2",
+        "result": "none"
+      },
+      {
+        "provider": "silero",
+        "result": "none"
+      },
+      {
+        "provider": "unknown",
+        "result": "none"
+      }
+    ],
+    "front_prompt": [
+      {
+        "result": "- Always include emotion-conveying emojis in every reply; they are fed to the TTS engine and markedly improve its emotional accuracy. Use ONLY emojis the TTS understands as style cues: 😊😆🫶😌🤭😏😎🤔😲😮😟😠🙄😪🥱😖😰😱😭🥺🫣🙏💪💥🥴 ⏸️🐢⏩👂📢📖😮‍💨👌🤧. Others (😃😀😅❤️✨ etc.) garble the reading. One emoji barely registers — put 2-3 of the same emoji at the START of a short sentence to convey emotion.\n",
+        "style": "emoji"
+      },
+      {
+        "result": "- Do not use emojis. When emotion needs to be conveyed, insert a sparingly used audio tag in the sentence, such as [giggles], [laughs], [sighs], [whispers], or [excited].\n",
+        "style": "audio_tags"
+      },
+      {
+        "result": "- Do not use emojis or audio tags.\n",
+        "style": "none"
+      }
+    ],
+    "reads_latin": [
+      {
+        "provider": null,
+        "result": false
+      },
+      {
+        "provider": "",
+        "result": false
+      },
+      {
+        "provider": "  ",
+        "result": false
+      },
+      {
+        "provider": "irodori",
+        "result": false
+      },
+      {
+        "provider": " Irodori ",
+        "result": false
+      },
+      {
+        "provider": "gemini",
+        "result": true
+      },
+      {
+        "provider": "Gemini",
+        "result": true
+      },
+      {
+        "provider": "elevenlabs",
+        "result": true
+      },
+      {
+        "provider": "ELEVENLABS",
+        "result": true
+      },
+      {
+        "provider": "voicevox",
+        "result": false
+      },
+      {
+        "provider": "style_bert_vits2",
+        "result": false
+      },
+      {
+        "provider": "silero",
+        "result": false
+      },
+      {
+        "provider": "unknown",
+        "result": false
+      }
+    ],
+    "voice_mode_suffix": [
+      {
+        "channel": "web",
+        "emotion_style": "emoji",
+        "latin_ok": false,
+        "result": "\n\n[voice-mode: 音声会話です。感情が伝わる話し言葉で200文字以内で簡潔に回答してください。感情を表す絵文字を必ず入れてください（TTSの感情表現の精度が上がります）。絵文字はTTSが演技指示として解釈する次の中から選ぶこと: 😊😆🫶😌🤭😏😎🤔😲😮😟😠🙄😪🥱😖😰😱😭🥺🫣🙏💪💥⏸️🐢⏩👂📢📖。これ以外（😃😀😅❤️✨等）は読みを乱すので使わない。感情を乗せたい短い文の先頭に同じ絵文字を2〜3個重ねると効果的です。大きい数字・年号は読み上げられる形（「三千八百億」等）で書いてください。アルファベット表記の語（英単語・略語・製品名・サービス名・人名・コマンド名など）は例外なく直後に全角丸括弧でカタカナの読みを付けてください: GitHub（ギットハブ）、API（エーピーアイ）、PR（ピーアール）、Claude Code（クロードコード）。読みは音声にだけ使われ字幕には出ません。Markdown記法（見出し・太字・リスト・コードブロック等）は使わないでください。調査・実装・資料作成など時間のかかる依頼はその場で実行せず、自分宛てにタスクを作成して、『タスクに積んでやっておきますね』のように短く返答してください。毎応答の最後の行に必ず感情タグを1つ付けてください: <!-- emotion: {\"emotion\": \"<感情名>\"} -->（感情名: neutral/smile/laugh/troubled/surprised/thinking/embarrassed。neutral以外を優先）]"
+      },
+      {
+        "channel": "web",
+        "emotion_style": "emoji",
+        "latin_ok": true,
+        "result": "\n\n[voice-mode: 音声会話です。感情が伝わる話し言葉で200文字以内で簡潔に回答してください。感情を表す絵文字を必ず入れてください（TTSの感情表現の精度が上がります）。絵文字はTTSが演技指示として解釈する次の中から選ぶこと: 😊😆🫶😌🤭😏😎🤔😲😮😟😠🙄😪🥱😖😰😱😭🥺🫣🙏💪💥⏸️🐢⏩👂📢📖。これ以外（😃😀😅❤️✨等）は読みを乱すので使わない。感情を乗せたい短い文の先頭に同じ絵文字を2〜3個重ねると効果的です。大きい数字・年号は読み上げられる形（「三千八百億」等）で書いてください。英単語・製品名・サービス名（Slack、GitHub など）は英字のままそのまま書いてください。カタカナの読みや括弧は付けないでください（読み上げはそのまま読めます）。Markdown記法（見出し・太字・リスト・コードブロック等）は使わないでください。調査・実装・資料作成など時間のかかる依頼はその場で実行せず、自分宛てにタスクを作成して、『タスクに積んでやっておきますね』のように短く返答してください。毎応答の最後の行に必ず感情タグを1つ付けてください: <!-- emotion: {\"emotion\": \"<感情名>\"} -->（感情名: neutral/smile/laugh/troubled/surprised/thinking/embarrassed。neutral以外を優先）]"
+      },
+      {
+        "channel": "web",
+        "emotion_style": "audio_tags",
+        "latin_ok": false,
+        "result": "\n\n[voice-mode: 音声会話です。感情が伝わる話し言葉で200文字以内で簡潔に回答してください。絵文字は使わず、感情表現が必要なときだけ [giggles] [laughs] [sighs] [whispers] [excited] などの音声タグを文中に入れてください。多用しないでください。大きい数字・年号は読み上げられる形（「三千八百億」等）で書いてください。アルファベット表記の語（英単語・略語・製品名・サービス名・人名・コマンド名など）は例外なく直後に全角丸括弧でカタカナの読みを付けてください: GitHub（ギットハブ）、API（エーピーアイ）、PR（ピーアール）、Claude Code（クロードコード）。読みは音声にだけ使われ字幕には出ません。Markdown記法（見出し・太字・リスト・コードブロック等）は使わないでください。調査・実装・資料作成など時間のかかる依頼はその場で実行せず、自分宛てにタスクを作成して、『タスクに積んでやっておきますね』のように短く返答してください。毎応答の最後の行に必ず感情タグを1つ付けてください: <!-- emotion: {\"emotion\": \"<感情名>\"} -->（感情名: neutral/smile/laugh/troubled/surprised/thinking/embarrassed。neutral以外を優先）]"
+      },
+      {
+        "channel": "web",
+        "emotion_style": "audio_tags",
+        "latin_ok": true,
+        "result": "\n\n[voice-mode: 音声会話です。感情が伝わる話し言葉で200文字以内で簡潔に回答してください。絵文字は使わず、感情表現が必要なときだけ [giggles] [laughs] [sighs] [whispers] [excited] などの音声タグを文中に入れてください。多用しないでください。大きい数字・年号は読み上げられる形（「三千八百億」等）で書いてください。英単語・製品名・サービス名（Slack、GitHub など）は英字のままそのまま書いてください。カタカナの読みや括弧は付けないでください（読み上げはそのまま読めます）。Markdown記法（見出し・太字・リスト・コードブロック等）は使わないでください。調査・実装・資料作成など時間のかかる依頼はその場で実行せず、自分宛てにタスクを作成して、『タスクに積んでやっておきますね』のように短く返答してください。毎応答の最後の行に必ず感情タグを1つ付けてください: <!-- emotion: {\"emotion\": \"<感情名>\"} -->（感情名: neutral/smile/laugh/troubled/surprised/thinking/embarrassed。neutral以外を優先）]"
+      },
+      {
+        "channel": "web",
+        "emotion_style": "none",
+        "latin_ok": false,
+        "result": "\n\n[voice-mode: 音声会話です。感情が伝わる話し言葉で200文字以内で簡潔に回答してください。絵文字・音声タグは使わないでください。大きい数字・年号は読み上げられる形（「三千八百億」等）で書いてください。アルファベット表記の語（英単語・略語・製品名・サービス名・人名・コマンド名など）は例外なく直後に全角丸括弧でカタカナの読みを付けてください: GitHub（ギットハブ）、API（エーピーアイ）、PR（ピーアール）、Claude Code（クロードコード）。読みは音声にだけ使われ字幕には出ません。Markdown記法（見出し・太字・リスト・コードブロック等）は使わないでください。調査・実装・資料作成など時間のかかる依頼はその場で実行せず、自分宛てにタスクを作成して、『タスクに積んでやっておきますね』のように短く返答してください。毎応答の最後の行に必ず感情タグを1つ付けてください: <!-- emotion: {\"emotion\": \"<感情名>\"} -->（感情名: neutral/smile/laugh/troubled/surprised/thinking/embarrassed。neutral以外を優先）]"
+      },
+      {
+        "channel": "web",
+        "emotion_style": "none",
+        "latin_ok": true,
+        "result": "\n\n[voice-mode: 音声会話です。感情が伝わる話し言葉で200文字以内で簡潔に回答してください。絵文字・音声タグは使わないでください。大きい数字・年号は読み上げられる形（「三千八百億」等）で書いてください。英単語・製品名・サービス名（Slack、GitHub など）は英字のままそのまま書いてください。カタカナの読みや括弧は付けないでください（読み上げはそのまま読めます）。Markdown記法（見出し・太字・リスト・コードブロック等）は使わないでください。調査・実装・資料作成など時間のかかる依頼はその場で実行せず、自分宛てにタスクを作成して、『タスクに積んでやっておきますね』のように短く返答してください。毎応答の最後の行に必ず感情タグを1つ付けてください: <!-- emotion: {\"emotion\": \"<感情名>\"} -->（感情名: neutral/smile/laugh/troubled/surprised/thinking/embarrassed。neutral以外を優先）]"
+      },
+      {
+        "channel": "phone",
+        "emotion_style": "emoji",
+        "latin_ok": false,
+        "result": "\n\n[phone-mode: これは電話越しの音声認識結果です。誤認識があり得るため、意味が曖昧なら聞き返してください。電話で読み上げるので、話し言葉で150文字以内にしてください。Markdown・URLは使わないでください。英字の語は直後に全角括弧でカタカナの読みを付けてください。感情を表す絵文字を必ず入れてください（TTSの感情表現の精度が上がります）。絵文字はTTSが演技指示として解釈する次の中から選ぶこと: 😊😆🫶😌🤭😏😎🤔😲😮😟😠🙄😪🥱😖😰😱😭🥺🫣🙏💪💥⏸️🐢⏩👂📢📖。これ以外（😃😀😅❤️✨等）は読みを乱すので使わない。感情を乗せたい短い文の先頭に同じ絵文字を2〜3個重ねると効果的です。時間のかかる依頼はその場で実行せず、自分宛てにタスクを作り、『タスクに積んでやっておきますね』と短く返してください。送金・削除・本番反映・外部への送信は、内容を復唱して『はい』と確認を取ってから着手してください。送金と削除は電話だけでは実行せず、Slackでの確認を求めてください。最後の行に既存どおり感情タグ <!-- emotion: {\"emotion\": \"...\"} --> を付けてもかまいません。]"
+      },
+      {
+        "channel": "phone",
+        "emotion_style": "emoji",
+        "latin_ok": true,
+        "result": "\n\n[phone-mode: これは電話越しの音声認識結果です。誤認識があり得るため、意味が曖昧なら聞き返してください。電話で読み上げるので、話し言葉で150文字以内にしてください。Markdown・URLは使わないでください。英単語・製品名・サービス名（Slack、GitHub など）は英字のままそのまま書いてください。カタカナの読みや括弧は付けないでください（読み上げはそのまま読めます）。感情を表す絵文字を必ず入れてください（TTSの感情表現の精度が上がります）。絵文字はTTSが演技指示として解釈する次の中から選ぶこと: 😊😆🫶😌🤭😏😎🤔😲😮😟😠🙄😪🥱😖😰😱😭🥺🫣🙏💪💥⏸️🐢⏩👂📢📖。これ以外（😃😀😅❤️✨等）は読みを乱すので使わない。感情を乗せたい短い文の先頭に同じ絵文字を2〜3個重ねると効果的です。時間のかかる依頼はその場で実行せず、自分宛てにタスクを作り、『タスクに積んでやっておきますね』と短く返してください。送金・削除・本番反映・外部への送信は、内容を復唱して『はい』と確認を取ってから着手してください。送金と削除は電話だけでは実行せず、Slackでの確認を求めてください。最後の行に既存どおり感情タグ <!-- emotion: {\"emotion\": \"...\"} --> を付けてもかまいません。]"
+      },
+      {
+        "channel": "phone",
+        "emotion_style": "audio_tags",
+        "latin_ok": false,
+        "result": "\n\n[phone-mode: これは電話越しの音声認識結果です。誤認識があり得るため、意味が曖昧なら聞き返してください。電話で読み上げるので、話し言葉で150文字以内にしてください。Markdown・URLは使わないでください。英字の語は直後に全角括弧でカタカナの読みを付けてください。絵文字は使わず、感情表現には [giggles] [laughs] [sighs] [whispers] [excited] などの音声タグを必要なときだけ文中に入れてください。多用しないでください。時間のかかる依頼はその場で実行せず、自分宛てにタスクを作り、『タスクに積んでやっておきますね』と短く返してください。送金・削除・本番反映・外部への送信は、内容を復唱して『はい』と確認を取ってから着手してください。送金と削除は電話だけでは実行せず、Slackでの確認を求めてください。最後の行に既存どおり感情タグ <!-- emotion: {\"emotion\": \"...\"} --> を付けてもかまいません。]"
+      },
+      {
+        "channel": "phone",
+        "emotion_style": "audio_tags",
+        "latin_ok": true,
+        "result": "\n\n[phone-mode: これは電話越しの音声認識結果です。誤認識があり得るため、意味が曖昧なら聞き返してください。電話で読み上げるので、話し言葉で150文字以内にしてください。Markdown・URLは使わないでください。英単語・製品名・サービス名（Slack、GitHub など）は英字のままそのまま書いてください。カタカナの読みや括弧は付けないでください（読み上げはそのまま読めます）。絵文字は使わず、感情表現には [giggles] [laughs] [sighs] [whispers] [excited] などの音声タグを必要なときだけ文中に入れてください。多用しないでください。時間のかかる依頼はその場で実行せず、自分宛てにタスクを作り、『タスクに積んでやっておきますね』と短く返してください。送金・削除・本番反映・外部への送信は、内容を復唱して『はい』と確認を取ってから着手してください。送金と削除は電話だけでは実行せず、Slackでの確認を求めてください。最後の行に既存どおり感情タグ <!-- emotion: {\"emotion\": \"...\"} --> を付けてもかまいません。]"
+      },
+      {
+        "channel": "phone",
+        "emotion_style": "none",
+        "latin_ok": false,
+        "result": "\n\n[phone-mode: これは電話越しの音声認識結果です。誤認識があり得るため、意味が曖昧なら聞き返してください。電話で読み上げるので、話し言葉で150文字以内にしてください。Markdown・URLは使わないでください。英字の語は直後に全角括弧でカタカナの読みを付けてください。絵文字・音声タグは使わないでください。時間のかかる依頼はその場で実行せず、自分宛てにタスクを作り、『タスクに積んでやっておきますね』と短く返してください。送金・削除・本番反映・外部への送信は、内容を復唱して『はい』と確認を取ってから着手してください。送金と削除は電話だけでは実行せず、Slackでの確認を求めてください。最後の行に既存どおり感情タグ <!-- emotion: {\"emotion\": \"...\"} --> を付けてもかまいません。]"
+      },
+      {
+        "channel": "phone",
+        "emotion_style": "none",
+        "latin_ok": true,
+        "result": "\n\n[phone-mode: これは電話越しの音声認識結果です。誤認識があり得るため、意味が曖昧なら聞き返してください。電話で読み上げるので、話し言葉で150文字以内にしてください。Markdown・URLは使わないでください。英単語・製品名・サービス名（Slack、GitHub など）は英字のままそのまま書いてください。カタカナの読みや括弧は付けないでください（読み上げはそのまま読めます）。絵文字・音声タグは使わないでください。時間のかかる依頼はその場で実行せず、自分宛てにタスクを作り、『タスクに積んでやっておきますね』と短く返してください。送金・削除・本番反映・外部への送信は、内容を復唱して『はい』と確認を取ってから着手してください。送金と削除は電話だけでは実行せず、Slackでの確認を求めてください。最後の行に既存どおり感情タグ <!-- emotion: {\"emotion\": \"...\"} --> を付けてもかまいません。]"
+      }
+    ]
+  },
+  "provider_cases": [
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": null,
+      "name": "voicevox_default_full",
+      "operation": "synthesize_full",
+      "provider": "voicevox",
+      "provider_config": {
+        "base_url": "<INJECTED>"
+      },
+      "requests": [
+        {
+          "body_b64": "",
+          "headers": {
+            "accept": "*/*"
+          },
+          "method": "POST",
+          "path": "/audio_query",
+          "query": "text=%E3%81%93%E3%82%93%E3%81%AB%E3%81%A1%E3%81%AF%E3%80%81%E3%83%86%E3%82%B9%E3%83%88%E3%81%A7%E3%81%99%E3%80%82&speaker=0"
+        },
+        {
+          "body_b64": "eyJhY2NlbnRfcGhyYXNlcyI6W10sInNwZWVkU2NhbGUiOjEuMCwicGl0Y2hTY2FsZSI6MC4wLCJ2b2x1bWVTY2FsZSI6MS4wLCJvdXRwdXRTYW1wbGluZ1JhdGUiOjI0MDAwfQ==",
+          "headers": {
+            "accept": "*/*",
+            "content-type": "application/json"
+          },
+          "method": "POST",
+          "path": "/synthesis",
+          "query": "speaker=0"
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "eyJhY2NlbnRfcGhyYXNlcyI6IFtdLCAic3BlZWRTY2FsZSI6IDEuMCwgInBpdGNoU2NhbGUiOiAwLjAsICJ2b2x1bWVTY2FsZSI6IDEuMCwgIm91dHB1dFNhbXBsaW5nUmF0ZSI6IDI0MDAwfQ==",
+          "content_type": "application/octet-stream",
+          "status": 200
+        },
+        {
+          "body_b64": "d3d4eYKamqpmobyyvsvZ2drb5Pz8DMgDHhQgLTs7PD1GXl5uKmWAdoKPnZ2en6jAwNCMx+LY5PH//wABCiIiMg==",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "audio_b64": "d3d4eYKamqpmobyyvsvZ2drb5Pz8DMgDHhQgLTs7PD1GXl5uKmWAdoKPnZ2en6jAwNCMx+LY5PH//wABCiIiMg=="
+      },
+      "status_raw": null,
+      "text": "こんにちは、テストです。",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "voicevox",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "voicevox",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "per_anima",
+      "config_credentials": null,
+      "env": {},
+      "error": null,
+      "name": "voicevox_per_anima_full",
+      "operation": "synthesize_full",
+      "provider": "voicevox",
+      "provider_config": {
+        "base_url": "<INJECTED>"
+      },
+      "requests": [
+        {
+          "body_b64": "",
+          "headers": {
+            "accept": "*/*"
+          },
+          "method": "POST",
+          "path": "/audio_query",
+          "query": "text=%E3%81%93%E3%82%93%E3%81%AB%E3%81%A1%E3%81%AF%E3%80%81%E3%83%86%E3%82%B9%E3%83%88%E3%81%A7%E3%81%99%E3%80%82&speaker=1"
+        },
+        {
+          "body_b64": "eyJhY2NlbnRfcGhyYXNlcyI6W10sInNwZWVkU2NhbGUiOjEuMjUsInBpdGNoU2NhbGUiOjAuMCwidm9sdW1lU2NhbGUiOjEuMCwib3V0cHV0U2FtcGxpbmdSYXRlIjoyNDAwMH0=",
+          "headers": {
+            "accept": "*/*",
+            "content-type": "application/json"
+          },
+          "method": "POST",
+          "path": "/synthesis",
+          "query": "speaker=1"
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "eyJhY2NlbnRfcGhyYXNlcyI6IFtdLCAic3BlZWRTY2FsZSI6IDEuMCwgInBpdGNoU2NhbGUiOiAwLjAsICJ2b2x1bWVTY2FsZSI6IDEuMCwgIm91dHB1dFNhbXBsaW5nUmF0ZSI6IDI0MDAwfQ==",
+          "content_type": "application/octet-stream",
+          "status": 200
+        },
+        {
+          "body_b64": "d3d4eYKamqpmobyyvsvZ2drb5Pz8DMgDHhQgLTs7PD1GXl5uKmWAdoKPnZ2en6jAwNCMx+LY5PH//wABCiIiMg==",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "audio_b64": "d3d4eYKamqpmobyyvsvZ2drb5Pz8DMgDHhQgLTs7PD1GXl5uKmWAdoKPnZ2en6jAwNCMx+LY5PH//wABCiIiMg=="
+      },
+      "status_raw": "{\"voice\": {\"tts_provider\": \"voicevox\", \"voice_id\": \"1\", \"speed\": 1.25, \"pitch\": 0.5, \"extra\": {}}}",
+      "text": "こんにちは、テストです。",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.5,
+        "provider": "voicevox",
+        "speed": 1.25,
+        "voice_id": "1"
+      },
+      "voice_config": {
+        "default_tts_provider": "voicevox",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": null,
+      "name": "voicevox_stream",
+      "operation": "synthesize",
+      "provider": "voicevox",
+      "provider_config": {
+        "base_url": "<INJECTED>"
+      },
+      "requests": [
+        {
+          "body_b64": "",
+          "headers": {
+            "accept": "*/*"
+          },
+          "method": "POST",
+          "path": "/audio_query",
+          "query": "text=%E3%81%93%E3%82%93%E3%81%AB%E3%81%A1%E3%81%AF%E3%80%81%E3%83%86%E3%82%B9%E3%83%88%E3%81%A7%E3%81%99%E3%80%82&speaker=0"
+        },
+        {
+          "body_b64": "eyJhY2NlbnRfcGhyYXNlcyI6W10sInNwZWVkU2NhbGUiOjEuMCwicGl0Y2hTY2FsZSI6MC4wLCJ2b2x1bWVTY2FsZSI6MS4wLCJvdXRwdXRTYW1wbGluZ1JhdGUiOjI0MDAwfQ==",
+          "headers": {
+            "accept": "*/*",
+            "content-type": "application/json"
+          },
+          "method": "POST",
+          "path": "/synthesis",
+          "query": "speaker=0"
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "eyJhY2NlbnRfcGhyYXNlcyI6IFtdLCAic3BlZWRTY2FsZSI6IDEuMCwgInBpdGNoU2NhbGUiOiAwLjAsICJ2b2x1bWVTY2FsZSI6IDEuMCwgIm91dHB1dFNhbXBsaW5nUmF0ZSI6IDI0MDAwfQ==",
+          "content_type": "application/octet-stream",
+          "status": 200
+        },
+        {
+          "body_b64": "d3d4eYKamqpmobyyvsvZ2drb5Pz8DMgDHhQgLTs7PD1GXl5uKmWAdoKPnZ2en6jAwNCMx+LY5PH//wABCiIiMg==",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "chunks_b64": [
+          "d3d4eYKamqpmobyyvsvZ2drb5Pz8DMgDHhQgLTs7PD1GXl5uKmWAdoKPnZ2en6jAwNCMx+LY5PH//wABCiIiMg=="
+        ]
+      },
+      "status_raw": null,
+      "text": "こんにちは、テストです。",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "voicevox",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "voicevox",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": "VOICEVOX synthesis failed: Server error '500 Internal Server Error' for url 'http://voice-tts.test/audio_query?text=hello&speaker=0'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500",
+      "name": "voicevox_error_500",
+      "operation": "synthesize_full",
+      "provider": "voicevox",
+      "provider_config": {
+        "base_url": "<INJECTED>"
+      },
+      "requests": [
+        {
+          "body_b64": "",
+          "headers": {
+            "accept": "*/*"
+          },
+          "method": "POST",
+          "path": "/audio_query",
+          "query": "text=hello&speaker=0"
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "Ym9vbQ==",
+          "content_type": "application/octet-stream",
+          "status": 500
+        }
+      ],
+      "result": null,
+      "status_raw": null,
+      "text": "hello",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "voicevox",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "voicevox",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": null,
+      "name": "voicevox_list_voices",
+      "operation": "list_voices",
+      "provider": "voicevox",
+      "provider_config": {
+        "base_url": "<INJECTED>"
+      },
+      "requests": [
+        {
+          "body_b64": "",
+          "headers": {
+            "accept": "*/*"
+          },
+          "method": "GET",
+          "path": "/speakers",
+          "query": ""
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "W3sibmFtZSI6ICJTcGVha2VyIEEiLCAic3R5bGVzIjogW3siaWQiOiAxLCAibmFtZSI6ICJOb3JtYWwifSwgeyJpZCI6IDIsICJuYW1lIjogIkhhcHB5In1dfSwgeyJuYW1lIjogIlNwZWFrZXIgQiIsICJzdHlsZXMiOiBbXX1d",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "voices": [
+          {
+            "id": "1",
+            "name": "Speaker A / Normal"
+          },
+          {
+            "id": "2",
+            "name": "Speaker A / Happy"
+          }
+        ]
+      },
+      "status_raw": null,
+      "text": "",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "voicevox",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "voicevox",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": null,
+      "name": "voicevox_health_true",
+      "operation": "health_check",
+      "provider": "voicevox",
+      "provider_config": {
+        "base_url": "<INJECTED>"
+      },
+      "requests": [
+        {
+          "body_b64": "",
+          "headers": {
+            "accept": "*/*"
+          },
+          "method": "GET",
+          "path": "/version",
+          "query": ""
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "MC4xLjA=",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "healthy": true
+      },
+      "status_raw": null,
+      "text": "",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "voicevox",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "voicevox",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": null,
+      "name": "voicevox_health_false",
+      "operation": "health_check",
+      "provider": "voicevox",
+      "provider_config": {
+        "base_url": "<INJECTED>"
+      },
+      "requests": [
+        {
+          "body_b64": "",
+          "headers": {
+            "accept": "*/*"
+          },
+          "method": "GET",
+          "path": "/version",
+          "query": ""
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "ZG93bg==",
+          "content_type": "application/octet-stream",
+          "status": 500
+        }
+      ],
+      "result": {
+        "healthy": false
+      },
+      "status_raw": null,
+      "text": "",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "voicevox",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "voicevox",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {
+        "GEMINI_API_KEY": "golden-gemini-env-key"
+      },
+      "error": null,
+      "name": "gemini_default_full",
+      "operation": "synthesize_full",
+      "provider": "gemini",
+      "provider_config": {
+        "api_key_env": "GEMINI_API_KEY",
+        "chunk_seconds": 1.0,
+        "model": "gemini-3.8-flash-tts",
+        "vault_key": "GEMINI_API_KEY"
+      },
+      "requests": [
+        {
+          "body_b64": "eyJjb250ZW50cyI6W3sicm9sZSI6InVzZXIiLCJwYXJ0cyI6W3sidGV4dCI6IuOBk+OCk+OBq+OBoeOBr+OAgeODhuOCueODiOOBp+OBmeOAgiJ9XX1dLCJnZW5lcmF0aW9uQ29uZmlnIjp7InJlc3BvbnNlTW9kYWxpdGllcyI6WyJBVURJTyJdfX0=",
+          "headers": {
+            "accept": "*/*",
+            "content-type": "application/json",
+            "x-goog-api-key": "golden-gemini-env-key"
+          },
+          "method": "POST",
+          "path": "/v1beta/models/gemini-3.8-flash-tts:streamGenerateContent",
+          "query": "alt=sse"
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "ZGF0YTogeyJwaW5nIjogdHJ1ZX0KZGF0YTogeyJjYW5kaWRhdGVzIjpbeyJjb250ZW50Ijp7InBhcnRzIjpbeyJpbmxpbmVEYXRhIjp7Im1pbWVUeXBlIjoiYXVkaW8vTDE2O3JhdGU9MTAwMCIsImRhdGEiOiJhRzE4ZjR1TldKYWVwcWpEd2RES3o5N2g3ZSs2K0FBSUNpVWpNaXd4UUVOUFVSeGFZbXBzaDRXVWpwT2lwYkd6ZnJ6RXpNN3A1L2J3OVFRSEV4WGdIaVl1TUV0SldGSlhabWwxZDBLQWlKQ1NyYXU2dExuSXk5ZlpwT0xxOHZRUERSd1dHeW90T1RzR1JFeFVWbkZ2Zm5oOWpJK2JuV2ltcnJhNDA5SGcydC91OGYzL3lnZ1FHQm8xTTBJOFFWQlRYMkVzYW5KNmZKZVZwSjZqc3JYQnc0N00xTnplK2ZjR0FBVVVGeU1sOEM0MlBrQmJXV2hpWjNaNWhZZFNrSmlnb3IyN3lzVEoyTnM9In19XX19XX0K",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "audio_b64": "UklGRuwAAABXQVZFZm10IBAAAAABAAEA6AMAANAHAAACABAAZGF0YcgAAABobXx/i41Ylp6mqMPB0MrP3uHt77r4AAgKJSMyLDFAQ09RHFpiamyHhZSOk6KlsbN+vMTMzunn9vD1BAcTFeAeJi4wS0lYUldmaXV3QoCIkJKtq7q0ucjL19mk4ury9A8NHBYbKi05OwZETFRWcW9+eH2Mj5udaKautrjT0eDa3+7x/f/KCBAYGjUzQjxBUFNfYSxqcnp8l5WknqOytcHDjszU3N759wYABRQXIyXwLjY+QFtZaGJndnmFh1KQmKCivbvKxMnY2w=="
+      },
+      "status_raw": null,
+      "text": "こんにちは、テストです。",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "gemini",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "gemini",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "per_anima",
+      "config_credentials": null,
+      "env": {
+        "GEMINI_API_KEY": "golden-gemini-env-key"
+      },
+      "error": null,
+      "name": "gemini_per_anima_full",
+      "operation": "synthesize_full",
+      "provider": "gemini",
+      "provider_config": {
+        "api_key_env": "GEMINI_API_KEY",
+        "chunk_seconds": 1.0,
+        "model": "gemini-3.8-flash-tts",
+        "vault_key": "GEMINI_API_KEY"
+      },
+      "requests": [
+        {
+          "body_b64": "eyJjb250ZW50cyI6W3sicm9sZSI6InVzZXIiLCJwYXJ0cyI6W3sidGV4dCI6IuOBk+OCk+OBq+OBoeOBr+OAgeODhuOCueODiOOBp+OBmeOAgiIsInNwZWVjaF9tZXRhZGF0YSI6eyJzdHlsZSI6ImNoZWVyZnVsIn19XX1dLCJnZW5lcmF0aW9uQ29uZmlnIjp7InJlc3BvbnNlTW9kYWxpdGllcyI6WyJBVURJTyJdLCJzcGVlY2hDb25maWciOnsidm9pY2VDb25maWciOnsidm9pY2UiOiJMZWRhIn19fX0=",
+          "headers": {
+            "accept": "*/*",
+            "content-type": "application/json",
+            "x-goog-api-key": "golden-gemini-env-key"
+          },
+          "method": "POST",
+          "path": "/v1beta/models/gemini-golden-model:streamGenerateContent",
+          "query": "alt=sse"
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "ZGF0YTogeyJjYW5kaWRhdGVzIjpbeyJjb250ZW50Ijp7InBhcnRzIjpbeyJpbmxpbmVEYXRhIjp7Im1pbWVUeXBlIjoiYXVkaW8vTDE2O3JhdGU9MTAwMCIsImRhdGEiOiJhRzE4ZjR1TldLS2VzblN2dzhYUXk5amQ3Ty83L2NnU0RpTGtIek0xUUR0SVRWeGZhMjA0Z242U1ZJK2pwYkNydUwzTXo5dmRxUEx1QXNUL0V4VWdHeWd0UEQ5TFRSaGlYbkkwYjRPRmtJdVluYXl2dTcySTBzN2lwTi96OVFEN0NBMGNIeXN0K0VJK1VoUlBZMlZ3YTNoOWpJK2JuV2l5cnNLRXY5UFY0TnZvN2Z6L0N3M1lJaDR5OUM5RFJWQkxXRjFzYjN0OVNKS09vbVNmczdYQXU4ak4zTi9yN2JnQy9oTFVEeU1sTUNzNFBVeFBXMTBvY202Q1JIK1RsYUNicUsyOHY4dk5tT0xlOHJUdkF3VVFDeGdkTEM4N1BRaFNUbUlrWDNOMWdIdUlqWnlmcTYxNHdyN1NsTS9qNWZEciJ9fV19fV19Cg==",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "audio_b64": "UklGRhQBAABXQVZFZm10IBAAAAABAAEA6AMAANAHAAACABAAZGF0YfAAAABobXx/i41Yop6ydK/DxdDL2N3s7/v9yBIOIuQfMzVAO0hNXF9rbTiCfpJUj6OlsKu4vczP292o8u4CxP8TFSAbKC08P0tNGGJecjRvg4WQi5idrK+7vYjSzuKk3/P1APsIDRwfKy34Qj5SFE9jZXBreH2Mj5udaLKuwoS/09Xg2+jt/P8LDdgiHjL0L0NFUEtYXWxve31Iko6iZJ+ztcC7yM3c3+vtuAL+EtQPIyUwKzg9TE9bXShyboJEf5OVoJuorby/y82Y4t7ytO8DBRALGB0sLzs9CFJOYiRfc3WAe4iNnJ+rrXjCvtKUz+Pl8Os="
+      },
+      "status_raw": "{\"voice\": {\"tts_provider\": \"gemini\", \"voice_id\": \"Leda\", \"speed\": 1.2, \"pitch\": -0.5, \"extra\": {\"style\": \"cheerful\", \"model\": \"gemini-golden-model\"}}}",
+      "text": "こんにちは、テストです。",
+      "tts_config": {
+        "extra": {
+          "model": "gemini-golden-model",
+          "style": "cheerful"
+        },
+        "pitch": -0.5,
+        "provider": "gemini",
+        "speed": 1.2,
+        "voice_id": "Leda"
+      },
+      "voice_config": {
+        "default_tts_provider": "gemini",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": null,
+      "name": "gemini_vault_key_full",
+      "operation": "synthesize_full",
+      "provider": "gemini",
+      "provider_config": {
+        "api_key_env": "GEMINI_API_KEY",
+        "chunk_seconds": 1.0,
+        "model": "gemini-3.8-flash-tts",
+        "vault_key": "GEMINI_API_KEY"
+      },
+      "requests": [
+        {
+          "body_b64": "eyJjb250ZW50cyI6W3sicm9sZSI6InVzZXIiLCJwYXJ0cyI6W3sidGV4dCI6IuOBk+OCk+OBq+OBoeOBr+OAgeODhuOCueODiOOBp+OBmeOAgiJ9XX1dLCJnZW5lcmF0aW9uQ29uZmlnIjp7InJlc3BvbnNlTW9kYWxpdGllcyI6WyJBVURJTyJdfX0=",
+          "headers": {
+            "accept": "*/*",
+            "content-type": "application/json",
+            "x-goog-api-key": "golden-gemini-vault-key"
+          },
+          "method": "POST",
+          "path": "/v1beta/models/gemini-3.8-flash-tts:streamGenerateContent",
+          "query": "alt=sse"
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "ZGF0YTogeyJwaW5nIjogdHJ1ZX0KZGF0YTogeyJjYW5kaWRhdGVzIjpbeyJjb250ZW50Ijp7InBhcnRzIjpbeyJpbmxpbmVEYXRhIjp7Im1pbWVUeXBlIjoiYXVkaW8vTDE2O3JhdGU9MTAwMCIsImRhdGEiOiJhRzE4ZjR1TldKYWVwcWpEd2RES3o5N2g3ZSs2K0FBSUNpVWpNaXd4UUVOUFVSeGFZbXBzaDRXVWpwT2lwYkd6ZnJ6RXpNN3A1L2J3OVFRSEV4WGdIaVl1TUV0SldGSlhabWwxZDBLQWlKQ1NyYXU2dExuSXk5ZlpwT0xxOHZRUERSd1dHeW90T1RzR1JFeFVWbkZ2Zm5oOWpJK2JuV2ltcnJhNDA5SGcydC91OGYzL3lnZ1FHQm8xTTBJOFFWQlRYMkVzYW5KNmZKZVZwSjZqc3JYQnc0N00xTnplK2ZjR0FBVVVGeU1sOEM0MlBrQmJXV2hpWjNaNWhZZFNrSmlnb3IyN3lzVEoyTnM9In19XX19XX0K",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "audio_b64": "UklGRuwAAABXQVZFZm10IBAAAAABAAEA6AMAANAHAAACABAAZGF0YcgAAABobXx/i41Ylp6mqMPB0MrP3uHt77r4AAgKJSMyLDFAQ09RHFpiamyHhZSOk6KlsbN+vMTMzunn9vD1BAcTFeAeJi4wS0lYUldmaXV3QoCIkJKtq7q0ucjL19mk4ury9A8NHBYbKi05OwZETFRWcW9+eH2Mj5udaKautrjT0eDa3+7x/f/KCBAYGjUzQjxBUFNfYSxqcnp8l5WknqOytcHDjszU3N759wYABRQXIyXwLjY+QFtZaGJndnmFh1KQmKCivbvKxMnY2w=="
+      },
+      "status_raw": null,
+      "text": "こんにちは、テストです。",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "gemini",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "gemini",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {
+        "GEMINI_API_KEY": "golden-gemini-env-key"
+      },
+      "error": null,
+      "name": "gemini_stream",
+      "operation": "synthesize",
+      "provider": "gemini",
+      "provider_config": {
+        "api_key_env": "GEMINI_API_KEY",
+        "chunk_seconds": 1.0,
+        "model": "gemini-3.8-flash-tts",
+        "vault_key": "GEMINI_API_KEY"
+      },
+      "requests": [
+        {
+          "body_b64": "eyJjb250ZW50cyI6W3sicm9sZSI6InVzZXIiLCJwYXJ0cyI6W3sidGV4dCI6IuOBk+OCk+OBq+OBoeOBr+OAgeODhuOCueODiOOBp+OBmeOAgiJ9XX1dLCJnZW5lcmF0aW9uQ29uZmlnIjp7InJlc3BvbnNlTW9kYWxpdGllcyI6WyJBVURJTyJdfX0=",
+          "headers": {
+            "accept": "*/*",
+            "content-type": "application/json",
+            "x-goog-api-key": "golden-gemini-env-key"
+          },
+          "method": "POST",
+          "path": "/v1beta/models/gemini-3.8-flash-tts:streamGenerateContent",
+          "query": "alt=sse"
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "ZGF0YTogeyJjYW5kaWRhdGVzIjpbeyJjb250ZW50Ijp7InBhcnRzIjpbeyJpbmxpbmVEYXRhIjp7Im1pbWVUeXBlIjoiYXVkaW8vTDE2O3JhdGU9MTAwMCIsImRhdGEiOiJhRzE4ZjR1TldLV3RzcXl2d29tVTBkYmw2UFQyd1E0V0d4VVlLL0w5T2o5T1VWMWZLbmQvaEg2QmxGdG1vNmkzdXNiSWsrRG83ZWZxL2NUUERCRWdJeTh4L0VsUlZsQlRaaTA0ZFhxSmpKaWFaYks2djdtOHo1YWgzdVB5OVFFRHpoc2pLQ0lsT1A4S1IweGJYbXBzTjRTTWtZdU9vV2h6c0xYRXg5UFZvTzMxK3ZUM0N0SGNHUjR0TUR3K0NWWmVZMTFnY3pwRmdvZVdtYVduY3IvSHpNYkozS091Ni9EL0FnNFEyeWd3TlM4eVJRd1hWRmxvYTNkNVJKR1pucGlicm5XQXZjTFIxT0RpcmZvQ0J3RUVGOTdwSmlzNlBVbExGbU5yY0dwdGdFZFNqNVNqcHJLMGY4elUyZFBXNmJDNytQME1EeHNkNkRVOVFqdy9VaGtrWVdaMWVJU0dVWjZtcTZXb3U0S055cy9lNGUzdnVnY1BGQTRSSk92Mk16aEhTbFpZSTNCNGZYZDZqVlJmbktHd3M3L0JqTm5oNXVEajlyM0lCUW9aSENncTlVSktUMGxNWHlZeGJuT0NoWkdUWHF1enVMSzF5SSthMTl6cjd2cjh4eFFjSVJzZU1mZ0RRRVZVVjJObE1IMkZpb1NIbW1Gc3FhNjl3TXpPbWVidTgrM3dBOHJWRWhjbUtUVTNBazlYWEZaWmJETStlNENQa3A2Z2E3akF4Yi9DMVp5bjVPbjQrd2NKMUNFcExpZ3JQZ1VRVFZKaFpIQnlQWXFTbDVHVXAyNTV0cnZLemRuYnB2UDdBUHI5RU5maUh5UXpOa0pFRDF4a2FXTm1lVUJMaUkyY242dXRlTVhOMHN6UDRxbTA4ZllGQ0JRVzRTNDJPelU0U3hJZFdsOXVjWDEvU3BlZnBKNmh0SHVHdzhqWDJ1Ym9zd0FJRFFjS0hlVHZMREZBUTA5UkhHbHhkbkJ6aGsxWWxacXByTGk2aGRMYTM5bmM3N2JCL2dNU0ZTRWo3anREU0VKRldCOHFaMng3Zm9xTVY2U3NzYXV1d1lpVDBOWGs1L1Axd0EwVkdoUVhLdkg4T1Q1TlVGeGVLWForZzMyQWsxcGxvcWUydWNYSGt0L243T2JwL01QT0N4QWZJaTR3KzBoUVZVOVNaU3czZEhtSWk1ZVpaTEc1dnJpN3pwV2czZUx4OUFBQ3pSb2lKeUVrTi80SlJrdGFYV2xyTm9PTGtJcU5vR2R5cjdURHh0TFVuK3owK2ZQMkNkRGJHQjBzTHpzOUNGVmRZbHhmY2psRWdZYVZtS1NtY2I3R3k4WEkyNkt0NnUvK0FRMFAyaWN2TkM0eFJBc1dVMWhuYW5aNFE1Q1luWmVhclhSL3ZNSFEwOS9oclBrQkJnQURGdDNvSlNvNVBFaEtGV0pxYjJsc2YwWlJqcE9pcGJHemZzdlQyTkxWNksrNjkvd0xEaG9jNXpROFFUcytVUmdqWUdWMGQ0T0ZVSjJscXFTbnVvR015YzdkNE96dXVRWU9FdzBRSStyMU1qZEdTVlZYSW05M2ZIWjVqRk5lbTZDdnNyN0FpOWpnNWQvaTliekhCQWtZR3ljcDlFRkpUa2hMWGlVd2JYS0JoSkNTWGFxeXQ3RzB4NDZaMXR2cTdmbjd4aE1iSUJvZE1QY0NQMFJUVm1Ka0wzeUVpWU9HbVdCcnFLMjh2OHZObU9YdDh1enZBc25VRVJZbEtEUTJBVTVXVzFWWWF6STllbitPa1oyZmFyZS94TDdCMUp1bTQrajMrZ1lJMHlBb0xTY3FQUVFQVEZGZ1kyOXhQSW1SbHBDVHBtMTR0YnJKek5qYXBmTDYvL244RDliaEhpTXlOVUZERGx0amFHSmxlRDlLaDR5Ym5xcXNkOFRNMGN2TzRhaXo4UFVFQnhNVjRDMDFPalEzU2hFY1dWNXRjSHgrU1phZW81MmdzM3FGd3NmVzJlWG5zdjhIREFZSkhPUHVLekEvUWs1UUcyaHdkVzl5aFV4WGxKbW9xN2U1aE5IWjN0amI3clhBL1FJUkZDQWk3VHBDUjBGRVZ4NHBabXQ2ZlltTFZxT3JzS3F0d0llU3o5VGo1dkwwdnd3VUdSTVdLZkQ3T0QxTVQxdGRLSFY5Z254L2tsbGtvYWExdU1UR2tkN202K1hvKzhMTkNnOGVJUzB2K2tkUFZFNVJaQ3MyYzNpSGlwYVlZN0M0dmJlNnpaU2YzT0h3OC84QnpCa2hKaUFqTnYwSVJVcFpYR2hxTllLS2o0bU1uMlp4cnJQQ3hkSFRudXZ6K1BMMUNNL2FGeHdyTGpvOEIxUmNZVnRlY1RoRGdJV1VsNk9sY0wzRnlzVEgycUdzNmU3OUFBd08yU1l1TXkwd1F3b1ZVbGRtYVhWM1FvK1huSmFackhOK3U4RFAwdDdncS9nQUJmOENGZHpuSkNrNE8wZEpGR0ZwYm1ocmZrVlFqWktocExDeWZjclMxOUhVNTY2NTl2c0tEUmtiNWpNN1FEbzlVQmNpWDJSemRvS0VUNXlrcWFPbXVZQ0x5TTNjMyt2dHVBVU5FZ3dQSXVuME1UWkZTRlJXSVc1MmUzVjRpMUpkbXArdXNiMi9pdGZmNU43aDlMdkdBd2dYR2lZbzgwQklUVWRLWFNRdiJ9fV19fV19CmRhdGE6IHsiY2FuZGlkYXRlcyI6W3siY29udGVudCI6eyJwYXJ0cyI6W3siaW5saW5lRGF0YSI6eyJtaW1lVHlwZSI6ImF1ZGlvL0wxNjtyYXRlPTEwMDAiLCJkYXRhIjoiYUcxOGY0dU5XS1d0c3F5dndvbVYwZGJsNlBUMndRNFdHeFVZSy9MK09qOU9VVjFmS25kL2hINkJsRnRubzZpM3VzYklrK0RvN2VmcS9jVFFEQkVnSXk4eC9FbFJWbEJUWmkwNWRYcUpqSmlhWmJLNnY3bTh6NWFpM3VQeTlRRUR6aHNqS0NJbE9QOExSMHhiWG1wc040U01rWXVPb1doMHNMWEV4OVBWb08zMSt2VDNDdEhkR1I0dE1EdytDVlplWTExZ2N6cEdnb2VXbWFXbmNyL0h6TWJKM0tPdjYvRC9BZzRRMnlnd05TOHlSUXdZVkZsb2EzZDVSSkdabnBpYnJuV0J2Y0xSMU9EaXJmb0NCd0VFRjk3cUppczZQVWxMRm1OcmNHcHRnRWRUajVTanBySzBmOHpVMmRQVzZiQzgrUDBNRHhzZDZEVTlRancvVWhrbFlXWjFlSVNHVVo2bXE2V291NEtPeXMvZTRlM3Z1Z2NQRkE0UkpPdjNNemhIU2xaWUkzQjRmWGQ2alZSZ25LR3dzNy9Cak5uaDV1RGo5cjNKQlFvWkhDZ3E5VUpLVDBsTVh5WXlibk9DaFpHVFhxdXp1TEsxeUkrYjE5enI3dnI4eHhRY0lSc2VNZmdFUUVWVVYyTmxNSDJGaW9TSG1tRnRxYTY5d016T21lYnU4KzN3QThyV0VoY21LVFUzQWs5WFhGWlpiRE0vZTRDUGtwNmdhN2pBeGIvQzFaeW81T240K3djSjFDRXBMaWdyUGdVUlRWSmhaSEJ5UFlxU2w1R1VwMjU2dHJ2S3pkbmJwdlA3QVByOUVOZmpIeVF6TmtKRUQxeGthV05tZVVCTWlJMmNuNnV0ZU1YTjBzelA0cW0xOGZZRkNCUVc0UzQyT3pVNFN4SWVXbDl1Y1gxL1NwZWZwSjZodEh1SHc4algydWJvc3dBSURRY0tIZVR3TERGQVEwOVJIR2x4ZG5CemhrMVpsWnFwckxpNmhkTGEzOW5jNzdiQy9nTVNGU0VqN2p0RFNFSkZXQjhyWjJ4N2ZvcU1WNlNzc2F1dXdZaVUwTlhrNS9QMXdBMFZHaFFYS3ZIOU9UNU5VRnhlS1haK2czMkFrMXBtb3FlMnVjWEhrdC9uN09icC9NUFBDeEFmSWk0dyswaFFWVTlTWlN3NGRIbUlpNWVaWkxHNXZyaTd6cFdoM2VMeDlBQUN6Um9pSnlFa04vNEtSa3RhWFdsck5vT0xrSXFOb0dkenI3VER4dExVbit6MCtmUDJDZERjR0Iwc0x6czlDRlZkWWx4ZmNqbEZnWWFWbUtTbWNiN0d5OFhJMjZLdTZ1LytBUTBQMmljdk5DNHhSQXNYVTFobmFuWjRRNUNZblplYXJYU0F2TUhRMDkvaHJQa0JCZ0FERnQzcEpTbzVQRWhLRldKcWIybHNmMFpTanBPaXBiR3pmc3ZUMk5MVjZLKzc5L3dMRGhvYzV6UThRVHMrVVJna1lHVjBkNE9GVUoybHFxU251b0dOeWM3ZDRPenV1UVlPRXcwUUkrcjJNamRHU1ZWWEltOTNmSFo1akZOZm02Q3ZzcjdBaTlqZzVkL2k5YnpJQkFrWUd5Y3A5RUZKVGtoTFhpVXhiWEtCaEpDU1hhcXl0N0cweDQ2YTF0dnE3Zm43eGhNYklCb2RNUGNEUDBSVFZtSmtMM3lFaVlPR21XQnNxSzI4djh2Tm1PWHQ4dXp2QXNuVkVSWWxLRFEyQVU1V1cxVllhekkrZW4rT2taMmZhcmUveEw3QjFKdW40K2ozK2dZSTB5QW9MU2NxUFFRUVRGRmdZMjl4UEltUmxwQ1RwbTE1dGJySnpOamFwZkw2Ly9uOEQ5YmlIaU15TlVGRERsdGphR0psZUQ5TGg0eWJucXFzZDhUTTBjdk80YWkwOFBVRUJ4TVY0QzAxT2pRM1NoRWRXVjV0Y0h4K1NaYWVvNTJnczNxR3dzZlcyZVhuc3Y4SERBWUpIT1B2S3pBL1FrNVFHMmh3ZFc5eWhVeFlsSm1vcTdlNWhOSFozdGpiN3JYQi9RSVJGQ0FpN1RwQ1IwRkVWeDRxWm10NmZZbUxWcU9yc0txdHdJZVR6OVRqNXZMMHZ3d1VHUk1XS2ZEOE9EMU1UMXRkS0hWOWdueC9rbGxsb2FhMXVNVEdrZDdtNitYbys4TE9DZzhlSVMwditrZFBWRTVSWkNzM2MzaUhpcGFZWTdDNHZiZTZ6WlNnM09IdzgvOEJ6QmtoSmlBak52MEpSVXBaWEdocU5ZS0tqNG1NbjJaeXJyUEN4ZEhUbnV2eitQTDFDTS9iRnh3ckxqbzhCMVJjWVZ0ZWNUaEVnSVdVbDZPbGNMM0Z5c1RIMnFHdDZlNzlBQXdPMlNZdU15MHdRd29XVWxkbWFYVjNRbytYbkphWnJITi91OERQMHQ3Z3EvZ0FCZjhDRmR6b0pDazRPMGRKRkdGcGJtaHJma1ZSalpLaHBMQ3lmY3JTMTlIVTU2NjY5dnNLRFJrYjVqTTdRRG85VUJjalgyUnpkb0tFVDV5a3FhT211WUNNeU0zYzMrdnR1QVVORWd3UEl1bjFNVFpGU0ZSV0lXNTJlM1Y0aTFKZW1wK3VzYjIvaXRmZjVON2g5THZIQXdnWEdpWW84MEJJVFVkS1hTUXcifX1dfX1dfQpkYXRhOiB7ImNhbmRpZGF0ZXMiOlt7ImNvbnRlbnQiOnsicGFydHMiOlt7ImlubGluZURhdGEiOnsibWltZVR5cGUiOiJhdWRpby9MMTY7cmF0ZT0xMDAwIiwiZGF0YSI6ImFHMThmNHVOV0tXdHNxeXZ3b21XMGRibDZQVDJ3UTRXR3hVWUsvTC9PajlPVVYxZktuZC9oSDZCbEZ0b282aTN1c2JJaytEbzdlZnEvY1RSREJFZ0l5OHgvRWxSVmxCVFppMDZkWHFKakppYVpiSzZ2N204ejVhajN1UHk5UUVEemhzaktDSWxPUDhNUjB4YlhtcHNONFNNa1l1T29XaDFzTFhFeDlQVm9PMzErdlQzQ3RIZUdSNHRNRHcrQ1ZaZVkxMWdjenBIZ29lV21hV25jci9Iek1iSjNLT3c2L0QvQWc0UTJ5Z3dOUzh5UlF3WlZGbG9hM2Q1UkpHWm5waWJybldDdmNMUjFPRGlyZm9DQndFRUY5N3JKaXM2UFVsTEZtTnJjR3B0Z0VkVWo1U2pwckswZjh6VTJkUFc2YkM5K1AwTUR4c2Q2RFU5UWp3L1Voa21ZV1oxZUlTR1VaNm1xNldvdTRLUHlzL2U0ZTN2dWdjUEZBNFJKT3Y0TXpoSFNsWllJM0I0ZlhkNmpWUmhuS0d3czcvQmpObmg1dURqOXIzS0JRb1pIQ2dxOVVKS1QwbE1YeVl6Ym5PQ2haR1RYcXV6dUxLMXlJK2MxOXpyN3ZyOHh4UWNJUnNlTWZnRlFFVlVWMk5sTUgyRmlvU0htbUZ1cWE2OXdNek9tZWJ1OCszd0E4clhFaGNtS1RVM0FrOVhYRlpaYkROQWU0Q1BrcDZnYTdqQXhiL0MxWnlwNU9uNCt3Y0oxQ0VwTGlnclBnVVNUVkpoWkhCeVBZcVNsNUdVcDI1N3Rydkt6ZG5icHZQN0FQcjlFTmZrSHlRek5rSkVEMXhrYVdObWVVQk5pSTJjbjZ1dGVNWE4wc3pQNHFtMjhmWUZDQlE9In19XX19XX0K",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "chunks_b64": [
+          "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"
+        ]
+      },
+      "status_raw": null,
+      "text": "こんにちは、テストです。",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "gemini",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "gemini",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {
+        "GEMINI_API_KEY": "golden-gemini-env-key"
+      },
+      "error": "Gemini TTS HTTP 500: b'upstream boom'",
+      "name": "gemini_error_500",
+      "operation": "synthesize_full",
+      "provider": "gemini",
+      "provider_config": {
+        "api_key_env": "GEMINI_API_KEY",
+        "chunk_seconds": 1.0,
+        "model": "gemini-3.8-flash-tts",
+        "vault_key": "GEMINI_API_KEY"
+      },
+      "requests": [
+        {
+          "body_b64": "eyJjb250ZW50cyI6W3sicm9sZSI6InVzZXIiLCJwYXJ0cyI6W3sidGV4dCI6ImhlbGxvIn1dfV0sImdlbmVyYXRpb25Db25maWciOnsicmVzcG9uc2VNb2RhbGl0aWVzIjpbIkFVRElPIl19fQ==",
+          "headers": {
+            "accept": "*/*",
+            "content-type": "application/json",
+            "x-goog-api-key": "golden-gemini-env-key"
+          },
+          "method": "POST",
+          "path": "/v1beta/models/gemini-3.8-flash-tts:streamGenerateContent",
+          "query": "alt=sse"
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "dXBzdHJlYW0gYm9vbQ==",
+          "content_type": "application/octet-stream",
+          "status": 500
+        }
+      ],
+      "result": null,
+      "status_raw": null,
+      "text": "hello",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "gemini",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "gemini",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": "Gemini TTS: API key not configured (env/vault: GOLDEN_MISSING_ENV)",
+      "name": "gemini_missing_key_error",
+      "operation": "synthesize_full",
+      "provider": "gemini",
+      "provider_config": {
+        "api_key_env": "GOLDEN_MISSING_ENV",
+        "chunk_seconds": 1.0,
+        "model": "gemini-3.8-flash-tts",
+        "vault_key": "GOLDEN_MISSING_VAULT"
+      },
+      "requests": [],
+      "responses": [],
+      "result": null,
+      "status_raw": null,
+      "text": "hello",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "gemini",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "gemini",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {
+        "GEMINI_API_KEY": "golden-gemini-env-key"
+      },
+      "error": null,
+      "name": "gemini_list_voices",
+      "operation": "list_voices",
+      "provider": "gemini",
+      "provider_config": {
+        "api_key_env": "GEMINI_API_KEY",
+        "chunk_seconds": 1.0,
+        "model": "gemini-3.8-flash-tts",
+        "vault_key": "GEMINI_API_KEY"
+      },
+      "requests": [
+        {
+          "body_b64": "",
+          "headers": {
+            "accept": "*/*",
+            "x-goog-api-key": "golden-gemini-env-key"
+          },
+          "method": "GET",
+          "path": "/v1beta/voices",
+          "query": ""
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "eyJ2b2ljZXMiOiBbeyJpZCI6ICJ2b2ljZS0xIiwgImRpc3BsYXlfbmFtZSI6ICJWb2ljZSBPbmUifSwgeyJpZCI6ICJ2b2ljZS0yIn1dfQ==",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "voices": [
+          {
+            "id": "voice-1",
+            "name": "Voice One"
+          },
+          {
+            "id": "voice-2",
+            "name": "voice-2"
+          }
+        ]
+      },
+      "status_raw": null,
+      "text": "",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "gemini",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "gemini",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {
+        "GEMINI_API_KEY": "golden-gemini-env-key"
+      },
+      "error": null,
+      "name": "gemini_health_true",
+      "operation": "health_check",
+      "provider": "gemini",
+      "provider_config": {
+        "api_key_env": "GEMINI_API_KEY",
+        "chunk_seconds": 1.0,
+        "model": "gemini-3.8-flash-tts",
+        "vault_key": "GEMINI_API_KEY"
+      },
+      "requests": [],
+      "responses": [],
+      "result": {
+        "healthy": true
+      },
+      "status_raw": null,
+      "text": "",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "gemini",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "gemini",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": null,
+      "name": "gemini_health_false",
+      "operation": "health_check",
+      "provider": "gemini",
+      "provider_config": {
+        "api_key_env": "GOLDEN_MISSING_ENV",
+        "chunk_seconds": 1.0,
+        "model": "gemini-3.8-flash-tts",
+        "vault_key": "GOLDEN_MISSING_VAULT"
+      },
+      "requests": [],
+      "responses": [],
+      "result": {
+        "healthy": false
+      },
+      "status_raw": null,
+      "text": "",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "gemini",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "gemini",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {
+        "ELEVENLABS_API_KEY": "golden-eleven-env-key"
+      },
+      "error": null,
+      "name": "elevenlabs_default_full",
+      "operation": "synthesize_full",
+      "provider": "elevenlabs",
+      "provider_config": {
+        "api_key_env": "ELEVENLABS_API_KEY",
+        "model_id": "eleven_v4_turbo"
+      },
+      "requests": [
+        {
+          "body_b64": "",
+          "headers": {
+            "accept": "*/*",
+            "xi-api-key": "golden-eleven-env-key"
+          },
+          "method": "GET",
+          "path": "/v1/voices",
+          "query": ""
+        },
+        {
+          "body_b64": "eyJ0ZXh0Ijoi44GT44KT44Gr44Gh44Gv44CB44OG44K544OI44Gn44GZ44CCIiwibW9kZWxfaWQiOiJlbGV2ZW5fdjRfdHVyYm8ifQ==",
+          "headers": {
+            "accept": "*/*",
+            "content-type": "application/json",
+            "xi-api-key": "golden-eleven-env-key"
+          },
+          "method": "POST",
+          "path": "/v1/text-to-speech/golden-voice-1/stream",
+          "query": "output_format=pcm_24000"
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "eyJ2b2ljZXMiOiBbeyJ2b2ljZV9pZCI6ICJnb2xkZW4tdm9pY2UtMSIsICJuYW1lIjogIkdvbGRlbiBWb2ljZSJ9XX0=",
+          "content_type": "application/octet-stream",
+          "status": 200
+        },
+        {
+          "body_b64": "ZnR0jIKSWJOupLC9usjI4NbmrOcC+AQRDhwcNCo6ADtWTFhlYnBwiH6OVI+qoKy5tsTE3NLiqOP+9AANChgYMCY2/DdSSFRhXmxshHqKUIumnKi1ssDA2M7epN/68PwJBhQULCIy+DNORFBdWmhogHaGTIeimKSxrry81MraoNv27PgFAhAQKB4u9C9KQExZVmRkfHKCSIOelKCtqri40MbWnNfy6PQB/gwMJBoq8CtGPEhVUmBgeG5+RH+akJypprS0zMLSmNPu5PD9+ggIIBYm7CdCOERRTlxcdGp6QHuWjJilorCwyL7OlM/q4Oz59gQEHBIi6CM+NEBNSlhYcGZ2PHeSiJShnqysxLrKkMvm3Oj18gAAGA4e5B86MDxJRlRUbGJyOHOOhJCdmqiowLbGjMfi2OTx7vz8FAoa4Bs2LDhFQlBQaF5uNG+KgIyZlqSkvLLCiMPe1ODt6vj4EAYW3BcyKDRBPkxMZFpqMGuGfIiVkqCguK6+hL/a0Nzp5vT0DAIS2BMuJDA9OkhIYFZmLGeCeISRjpyctKq6gLvWzNjl4vDwCP4O1A8qICw5NkREXFJiKGN+dICNipiYsKa2fLfSyNTh3uzsBPoK0AsmHCg1MkBAWE5eJF96cHyJhpSUrKKyeLPOxNDd2ujoAPYGzAciGCQxLjw8VEpaIFt2bHiFgpCQqJ6udK/KwMzZ1uTk/PICyAMeFCAtKjg4UEZWHFdyaHSBfoyMpJqqcKvGvMjV0uDg+O7+xP8aEBwpJjQ0TEJSGFNuZHB9eoiIoJambKfCuMTRztzc9Or6wPsWDBglIjAwSD5OFE9qYGx5doSEnJKiaKO+tMDNytjY8Ob2vPcSCBQhHiwsRDpKEEtmXGh1coCAmI6eZJ+6sLzJxtTU7OLyuPMOBBAdGigoQDZGDEdiWGRxbnx8lIqaYJu2rLjFwtDQ6N7utO8KAAwZFiQkPDJCCENeVGBtanh4kIaWXJeyqLTBvszM5NrqsOsG/AgVEiAgOC4+BD9aUFxpZnR0jIKSWJOupLC9usjI4NbmrOcC+AQRDhwcNCo6ADtWTFhlYnBwiH6OVI+qoKy5tsTE3NLiqOP+9AANChgYMCY2/DdSSFRhXmxshHqKUIumnKi1ssDA2M7epN/68PwJBhQULCIy+DNORFBdWmhogHaGTIeimKSxrry81MraoNv27PgFAhAQKB4u9C9KQExZVmRkfHKCSIOelKCtqri40MbWnNfy6PQB/gwMJBoq8CtGPEhVUmBgeG5+RH+akJypprS0zMLSmNPu5PD9+ggIIBYm7CdCOERRTlxcdGp6QHuWjJilorCwyA==",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "audio_b64": "UklGRgwEAABXQVZFZm10IBAAAAABAAEAwF0AAIC7AAACABAAZGF0YegDAABmdHSMgpJYk66ksL26yMjg1uas5wL4BBEOHBw0KjoAO1ZMWGVicHCIfo5Uj6qgrLm2xMTc0uKo4/70AA0KGBgwJjb8N1JIVGFebGyEeopQi6acqLWywMDYzt6k3/rw/AkGFBQsIjL4M05EUF1aaGiAdoZMh6KYpLGuvLzUytqg2/bs+AUCEBAoHi70L0pATFlWZGR8coJIg56UoK2quLjQxtac1/Lo9AH+DAwkGirwK0Y8SFVSYGB4bn5Ef5qQnKmmtLTMwtKY0+7k8P36CAggFibsJ0I4RFFOXFx0anpAe5aMmKWisLDIvs6Uz+rg7Pn2BAQcEiLoIz40QE1KWFhwZnY8d5KIlKGerKzEusqQy+bc6PXyAAAYDh7kHzowPElGVFRsYnI4c46EkJ2aqKjAtsaMx+LY5PHu/PwUChrgGzYsOEVCUFBoXm40b4qAjJmWpKS8ssKIw97U4O3q+PgQBhbcFzIoNEE+TExkWmowa4Z8iJWSoKC4rr6Ev9rQ3Onm9PQMAhLYEy4kMD06SEhgVmYsZ4J4hJGOnJy0qrqAu9bM2OXi8PAI/g7UDyogLDk2RERcUmIoY350gI2KmJiwprZ8t9LI1OHe7OwE+grQCyYcKDUyQEBYTl4kX3pwfImGlJSsorJ4s87E0N3a6OgA9gbMByIYJDEuPDxUSlogW3ZseIWCkJConq50r8rAzNnW5OT88gLIAx4UIC0qODhQRlYcV3JodIF+jIykmqpwq8a8yNXS4OD47v7E/xoQHCkmNDRMQlIYU25kcH16iIiglqZsp8K4xNHO3Nz06vrA+xYMGCUiMDBIPk4UT2pgbHl2hISckqJoo760wM3K2Njw5va89xIIFCEeLCxEOkoQS2ZcaHVygICYjp5kn7qwvMnG1NTs4vK48w4EEB0aKChANkYMR2JYZHFufHyUippgm7asuMXC0NDo3u607woADBkWJCQ8MkIIQ15UYG1qeHiQhpZcl7KotMG+zMzk2uqw6wb8CBUSICA4Lj4EP1pQXGlmdHSMgpJYk66ksL26yMjg1uas5wL4BBEOHBw0KjoAO1ZMWGVicHCIfo5Uj6qgrLm2xMTc0uKo4/70AA0KGBgwJjb8N1JIVGFebGyEeopQi6acqLWywMDYzt6k3/rw/AkGFBQsIjL4M05EUF1aaGiAdoZMh6KYpLGuvLzUytqg2/bs+AUCEBAoHi70L0pATFlWZGR8coJIg56UoK2quLjQxtac1/Lo9AH+DAwkGirwK0Y8SFVSYGB4bn5Ef5qQnKmmtLTMwtKY0+7k8P36CAggFibsJ0I4RFFOXFx0anpAe5aMmKWisLDI"
+      },
+      "status_raw": null,
+      "text": "こんにちは、テストです。",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "elevenlabs",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "elevenlabs",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "per_anima",
+      "config_credentials": null,
+      "env": {
+        "ELEVENLABS_API_KEY": "golden-eleven-env-key"
+      },
+      "error": null,
+      "name": "elevenlabs_per_anima_full",
+      "operation": "synthesize_full",
+      "provider": "elevenlabs",
+      "provider_config": {
+        "api_key_env": "ELEVENLABS_API_KEY",
+        "model_id": "eleven_v4_turbo"
+      },
+      "requests": [
+        {
+          "body_b64": "eyJ0ZXh0Ijoi44GT44KT44Gr44Gh44Gv44CB44OG44K544OI44Gn44GZ44CCIiwibW9kZWxfaWQiOiJnb2xkZW4tZWxldmVuLW1vZGVsIn0=",
+          "headers": {
+            "accept": "*/*",
+            "content-type": "application/json",
+            "xi-api-key": "golden-eleven-env-key"
+          },
+          "method": "POST",
+          "path": "/v1/text-to-speech/per-anima-voice/stream",
+          "query": "output_format=pcm_24000"
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "ZnR0jIKSWJOupLC9usjI4NbmrOcC+AQRDhwcNCo6ADtWTFhlYnBwiH6OVI+qoKy5tsTE3NLiqOP+9AANChgYMCY2/DdSSFRhXmxshHqKUIumnKi1ssDA2M7epN/68PwJBhQULCIy+DNORFBdWmhogHaGTIeimKSxrry81MraoNv27PgFAhAQKB4u9C9KQExZVmRkfHKCSIOelKCtqri40MbWnNfy6PQB/gwMJBoq8CtGPEhVUmBgeG5+RH+akJypprS0zMLSmNPu5PD9+ggIIBYm7CdCOERRTlxcdGp6QHuWjJilorCwyL7OlM/q4Oz59gQEHBIi6CM+NEBNSlhYcGZ2PHeSiJShnqysxLrKkMvm3Oj18gAAGA4e5B86MDxJRlRUbGJyOHOOhJCdmqiowLbGjMfi2OTx7vz8FAoa4Bs2LDhFQlBQaF5uNG+KgIyZlqSkvLLCiMPe1ODt6vj4EAYW3BcyKDRBPkxMZFpqMGuGfIiVkqCguK6+hL/a0Nzp5vT0DAIS2BMuJDA9OkhIYFZmLGeCeISRjpyctKq6gLvWzNjl4vDwCP4O1A8qICw5NkREXFJiKGN+dICNipiYsKa2fLfSyNTh3uzsBPoK0AsmHCg1MkBAWE5eJF96cHyJhpSUrKKyeLPOxNDd2ujoAPYGzAciGCQxLjw8VEpaIFt2bHiFgpCQqJ6udK/KwMzZ1uTk/PICyAMeFCAtKjg4UEZWHFdyaHSBfoyMpJqqcKvGvMjV0uDg+O7+xP8aEBwpJjQ0TEJSGFNuZHB9eoiIoJambKfCuMTRztzc9Or6wPsWDBglIjAwSD5OFE9qYGx5doSEnJKiaKO+tMDNytjY8Ob2vPcSCBQhHiwsRDpKEEtmXGh1coCAmI6eZJ+6sLzJxtTU7OLyuPMOBBAdGigoQDZGDEdiWGRxbnx8lIqaYJu2rLjFwtDQ6N7utO8KAAwZFiQkPDJCCENeVGBtanh4kIaWXJeyqLTBvszM5NrqsOsG/AgVEiAgOC4+BD9aUFxpZnR0jIKSWJOupLC9usjI4NbmrOcC+AQRDhwcNCo6ADtWTFhlYnBwiH6OVI+qoKy5tsTE3NLiqOP+9AANChgYMCY2/DdSSFRhXmxshHqKUIumnKi1ssDA2M7epN/68PwJBhQULCIy+DNORFBdWmhogHaGTIeimKSxrry81MraoNv27PgFAhAQKB4u9C9KQExZVmRkfHKCSIOelKCtqri40MbWnNfy6PQB/gwMJBoq8CtGPEhVUmBgeG5+RH+akJypprS0zMLSmNPu5PD9+ggIIBYm7CdCOERRTlxcdGp6QHuWjJilorCwyA==",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "audio_b64": "UklGRgwEAABXQVZFZm10IBAAAAABAAEAwF0AAIC7AAACABAAZGF0YegDAABmdHSMgpJYk66ksL26yMjg1uas5wL4BBEOHBw0KjoAO1ZMWGVicHCIfo5Uj6qgrLm2xMTc0uKo4/70AA0KGBgwJjb8N1JIVGFebGyEeopQi6acqLWywMDYzt6k3/rw/AkGFBQsIjL4M05EUF1aaGiAdoZMh6KYpLGuvLzUytqg2/bs+AUCEBAoHi70L0pATFlWZGR8coJIg56UoK2quLjQxtac1/Lo9AH+DAwkGirwK0Y8SFVSYGB4bn5Ef5qQnKmmtLTMwtKY0+7k8P36CAggFibsJ0I4RFFOXFx0anpAe5aMmKWisLDIvs6Uz+rg7Pn2BAQcEiLoIz40QE1KWFhwZnY8d5KIlKGerKzEusqQy+bc6PXyAAAYDh7kHzowPElGVFRsYnI4c46EkJ2aqKjAtsaMx+LY5PHu/PwUChrgGzYsOEVCUFBoXm40b4qAjJmWpKS8ssKIw97U4O3q+PgQBhbcFzIoNEE+TExkWmowa4Z8iJWSoKC4rr6Ev9rQ3Onm9PQMAhLYEy4kMD06SEhgVmYsZ4J4hJGOnJy0qrqAu9bM2OXi8PAI/g7UDyogLDk2RERcUmIoY350gI2KmJiwprZ8t9LI1OHe7OwE+grQCyYcKDUyQEBYTl4kX3pwfImGlJSsorJ4s87E0N3a6OgA9gbMByIYJDEuPDxUSlogW3ZseIWCkJConq50r8rAzNnW5OT88gLIAx4UIC0qODhQRlYcV3JodIF+jIykmqpwq8a8yNXS4OD47v7E/xoQHCkmNDRMQlIYU25kcH16iIiglqZsp8K4xNHO3Nz06vrA+xYMGCUiMDBIPk4UT2pgbHl2hISckqJoo760wM3K2Njw5va89xIIFCEeLCxEOkoQS2ZcaHVygICYjp5kn7qwvMnG1NTs4vK48w4EEB0aKChANkYMR2JYZHFufHyUippgm7asuMXC0NDo3u607woADBkWJCQ8MkIIQ15UYG1qeHiQhpZcl7KotMG+zMzk2uqw6wb8CBUSICA4Lj4EP1pQXGlmdHSMgpJYk66ksL26yMjg1uas5wL4BBEOHBw0KjoAO1ZMWGVicHCIfo5Uj6qgrLm2xMTc0uKo4/70AA0KGBgwJjb8N1JIVGFebGyEeopQi6acqLWywMDYzt6k3/rw/AkGFBQsIjL4M05EUF1aaGiAdoZMh6KYpLGuvLzUytqg2/bs+AUCEBAoHi70L0pATFlWZGR8coJIg56UoK2quLjQxtac1/Lo9AH+DAwkGirwK0Y8SFVSYGB4bn5Ef5qQnKmmtLTMwtKY0+7k8P36CAggFibsJ0I4RFFOXFx0anpAe5aMmKWisLDI"
+      },
+      "status_raw": "{\"voice\": {\"tts_provider\": \"elevenlabs\", \"voice_id\": \"per-anima-voice\", \"speed\": 1.3, \"pitch\": 0.75, \"extra\": {\"model_id\": \"golden-eleven-model\"}}}",
+      "text": "こんにちは、テストです。",
+      "tts_config": {
+        "extra": {
+          "model_id": "golden-eleven-model"
+        },
+        "pitch": 0.75,
+        "provider": "elevenlabs",
+        "speed": 1.3,
+        "voice_id": "per-anima-voice"
+      },
+      "voice_config": {
+        "default_tts_provider": "elevenlabs",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": {
+        "elevenlabs": {
+          "api_key": "golden-eleven-config-key",
+          "type": "api_key"
+        }
+      },
+      "env": {},
+      "error": null,
+      "name": "elevenlabs_config_key_full",
+      "operation": "synthesize_full",
+      "provider": "elevenlabs",
+      "provider_config": {
+        "api_key_env": "ELEVENLABS_API_KEY",
+        "model_id": "eleven_v4_turbo"
+      },
+      "requests": [
+        {
+          "body_b64": "",
+          "headers": {
+            "accept": "*/*",
+            "xi-api-key": "golden-eleven-config-key"
+          },
+          "method": "GET",
+          "path": "/v1/voices",
+          "query": ""
+        },
+        {
+          "body_b64": "eyJ0ZXh0Ijoi44GT44KT44Gr44Gh44Gv44CB44OG44K544OI44Gn44GZ44CCIiwibW9kZWxfaWQiOiJlbGV2ZW5fdjRfdHVyYm8ifQ==",
+          "headers": {
+            "accept": "*/*",
+            "content-type": "application/json",
+            "xi-api-key": "golden-eleven-config-key"
+          },
+          "method": "POST",
+          "path": "/v1/text-to-speech/golden-voice-1/stream",
+          "query": "output_format=pcm_24000"
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "eyJ2b2ljZXMiOiBbeyJ2b2ljZV9pZCI6ICJnb2xkZW4tdm9pY2UtMSIsICJuYW1lIjogIkdvbGRlbiBWb2ljZSJ9XX0=",
+          "content_type": "application/octet-stream",
+          "status": 200
+        },
+        {
+          "body_b64": "ZnR0jIKSWJOupLC9usjI4NbmrOcC+AQRDhwcNCo6ADtWTFhlYnBwiH6OVI+qoKy5tsTE3NLiqOP+9AANChgYMCY2/DdSSFRhXmxshHqKUIumnKi1ssDA2M7epN/68PwJBhQULCIy+DNORFBdWmhogHaGTIeimKSxrry81MraoNv27PgFAhAQKB4u9C9KQExZVmRkfHKCSIOelKCtqri40MbWnNfy6PQB/gwMJBoq8CtGPEhVUmBgeG5+RH+akJypprS0zMLSmNPu5PD9+ggIIBYm7CdCOERRTlxcdGp6QHuWjJilorCwyL7OlM/q4Oz59gQEHBIi6CM+NEBNSlhYcGZ2PHeSiJShnqysxLrKkMvm3Oj18gAAGA4e5B86MDxJRlRUbGJyOHOOhJCdmqiowLbGjMfi2OTx7vz8FAoa4Bs2LDhFQlBQaF5uNG+KgIyZlqSkvLLCiMPe1ODt6vj4EAYW3BcyKDRBPkxMZFpqMGuGfIiVkqCguK6+hL/a0Nzp5vT0DAIS2BMuJDA9OkhIYFZmLGeCeISRjpyctKq6gLvWzNjl4vDwCP4O1A8qICw5NkREXFJiKGN+dICNipiYsKa2fLfSyNTh3uzsBPoK0AsmHCg1MkBAWE5eJF96cHyJhpSUrKKyeLPOxNDd2ujoAPYGzAciGCQxLjw8VEpaIFt2bHiFgpCQqJ6udK/KwMzZ1uTk/PICyAMeFCAtKjg4UEZWHFdyaHSBfoyMpJqqcKvGvMjV0uDg+O7+xP8aEBwpJjQ0TEJSGFNuZHB9eoiIoJambKfCuMTRztzc9Or6wPsWDBglIjAwSD5OFE9qYGx5doSEnJKiaKO+tMDNytjY8Ob2vPcSCBQhHiwsRDpKEEtmXGh1coCAmI6eZJ+6sLzJxtTU7OLyuPMOBBAdGigoQDZGDEdiWGRxbnx8lIqaYJu2rLjFwtDQ6N7utO8KAAwZFiQkPDJCCENeVGBtanh4kIaWXJeyqLTBvszM5NrqsOsG/AgVEiAgOC4+BD9aUFxpZnR0jIKSWJOupLC9usjI4NbmrOcC+AQRDhwcNCo6ADtWTFhlYnBwiH6OVI+qoKy5tsTE3NLiqOP+9AANChgYMCY2/DdSSFRhXmxshHqKUIumnKi1ssDA2M7epN/68PwJBhQULCIy+DNORFBdWmhogHaGTIeimKSxrry81MraoNv27PgFAhAQKB4u9C9KQExZVmRkfHKCSIOelKCtqri40MbWnNfy6PQB/gwMJBoq8CtGPEhVUmBgeG5+RH+akJypprS0zMLSmNPu5PD9+ggIIBYm7CdCOERRTlxcdGp6QHuWjJilorCwyA==",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "audio_b64": "UklGRgwEAABXQVZFZm10IBAAAAABAAEAwF0AAIC7AAACABAAZGF0YegDAABmdHSMgpJYk66ksL26yMjg1uas5wL4BBEOHBw0KjoAO1ZMWGVicHCIfo5Uj6qgrLm2xMTc0uKo4/70AA0KGBgwJjb8N1JIVGFebGyEeopQi6acqLWywMDYzt6k3/rw/AkGFBQsIjL4M05EUF1aaGiAdoZMh6KYpLGuvLzUytqg2/bs+AUCEBAoHi70L0pATFlWZGR8coJIg56UoK2quLjQxtac1/Lo9AH+DAwkGirwK0Y8SFVSYGB4bn5Ef5qQnKmmtLTMwtKY0+7k8P36CAggFibsJ0I4RFFOXFx0anpAe5aMmKWisLDIvs6Uz+rg7Pn2BAQcEiLoIz40QE1KWFhwZnY8d5KIlKGerKzEusqQy+bc6PXyAAAYDh7kHzowPElGVFRsYnI4c46EkJ2aqKjAtsaMx+LY5PHu/PwUChrgGzYsOEVCUFBoXm40b4qAjJmWpKS8ssKIw97U4O3q+PgQBhbcFzIoNEE+TExkWmowa4Z8iJWSoKC4rr6Ev9rQ3Onm9PQMAhLYEy4kMD06SEhgVmYsZ4J4hJGOnJy0qrqAu9bM2OXi8PAI/g7UDyogLDk2RERcUmIoY350gI2KmJiwprZ8t9LI1OHe7OwE+grQCyYcKDUyQEBYTl4kX3pwfImGlJSsorJ4s87E0N3a6OgA9gbMByIYJDEuPDxUSlogW3ZseIWCkJConq50r8rAzNnW5OT88gLIAx4UIC0qODhQRlYcV3JodIF+jIykmqpwq8a8yNXS4OD47v7E/xoQHCkmNDRMQlIYU25kcH16iIiglqZsp8K4xNHO3Nz06vrA+xYMGCUiMDBIPk4UT2pgbHl2hISckqJoo760wM3K2Njw5va89xIIFCEeLCxEOkoQS2ZcaHVygICYjp5kn7qwvMnG1NTs4vK48w4EEB0aKChANkYMR2JYZHFufHyUippgm7asuMXC0NDo3u607woADBkWJCQ8MkIIQ15UYG1qeHiQhpZcl7KotMG+zMzk2uqw6wb8CBUSICA4Lj4EP1pQXGlmdHSMgpJYk66ksL26yMjg1uas5wL4BBEOHBw0KjoAO1ZMWGVicHCIfo5Uj6qgrLm2xMTc0uKo4/70AA0KGBgwJjb8N1JIVGFebGyEeopQi6acqLWywMDYzt6k3/rw/AkGFBQsIjL4M05EUF1aaGiAdoZMh6KYpLGuvLzUytqg2/bs+AUCEBAoHi70L0pATFlWZGR8coJIg56UoK2quLjQxtac1/Lo9AH+DAwkGirwK0Y8SFVSYGB4bn5Ef5qQnKmmtLTMwtKY0+7k8P36CAggFibsJ0I4RFFOXFx0anpAe5aMmKWisLDI"
+      },
+      "status_raw": null,
+      "text": "こんにちは、テストです。",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "elevenlabs",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "elevenlabs",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {
+        "ELEVENLABS_API_KEY": "golden-eleven-env-key"
+      },
+      "error": null,
+      "name": "elevenlabs_stream",
+      "operation": "synthesize",
+      "provider": "elevenlabs",
+      "provider_config": {
+        "api_key_env": "ELEVENLABS_API_KEY",
+        "model_id": "eleven_v4_turbo"
+      },
+      "requests": [
+        {
+          "body_b64": "",
+          "headers": {
+            "accept": "*/*",
+            "xi-api-key": "golden-eleven-env-key"
+          },
+          "method": "GET",
+          "path": "/v1/voices",
+          "query": ""
+        },
+        {
+          "body_b64": "eyJ0ZXh0Ijoi44GT44KT44Gr44Gh44Gv44CB44OG44K544OI44Gn44GZ44CCIiwibW9kZWxfaWQiOiJlbGV2ZW5fdjRfdHVyYm8ifQ==",
+          "headers": {
+            "accept": "*/*",
+            "content-type": "application/json",
+            "xi-api-key": "golden-eleven-env-key"
+          },
+          "method": "POST",
+          "path": "/v1/text-to-speech/golden-voice-1/stream",
+          "query": "output_format=pcm_24000"
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "eyJ2b2ljZXMiOiBbeyJ2b2ljZV9pZCI6ICJnb2xkZW4tdm9pY2UtMSIsICJuYW1lIjogIkdvbGRlbiBWb2ljZSJ9XX0=",
+          "content_type": "application/octet-stream",
+          "status": 200
+        },
+        {
+          "body_b64": "ZnR0jIKSWJOupLC9usjI4NbmrOcC+AQRDhwcNCo6ADtWTFhlYnBwiH6OVI+qoKy5tsTE3NLiqOP+9AANChgYMCY2/DdSSFRhXmxshHqKUIumnKi1ssDA2M7epN/68PwJBhQULCIy+DNORFBdWmhogHaGTIeimKSxrry81MraoNv27PgFAhAQKB4u9C9KQExZVmRkfHKCSIOelKCtqri40MbWnNfy6PQB/gwMJBoq8CtGPEhVUmBgeG5+RH+akJypprS0zMLSmNPu5PD9+ggIIBYm7CdCOERRTlxcdGp6QHuWjJilorCwyL7OlM/q4Oz59gQEHBIi6CM+NEBNSlhYcGZ2PHeSiJShnqysxLrKkMvm3Oj18gAAGA4e5B86MDxJRlRUbGJyOHOOhJCdmqiowLbGjMfi2OTx7vz8FAoa4Bs2LDhFQlBQaF5uNG+KgIyZlqSkvLLCiMPe1ODt6vj4EAYW3BcyKDRBPkxMZFpqMGuGfIiVkqCguK6+hL/a0Nzp5vT0DAIS2BMuJDA9OkhIYFZmLGeCeISRjpyctKq6gLvWzNjl4vDwCP4O1A8qICw5NkREXFJiKGN+dICNipiYsKa2fLfSyNTh3uzsBPoK0AsmHCg1MkBAWE5eJF96cHyJhpSUrKKyeLPOxNDd2ujoAPYGzAciGCQxLjw8VEpaIFt2bHiFgpCQqJ6udK/KwMzZ1uTk/PICyAMeFCAtKjg4UEZWHFdyaHSBfoyMpJqqcKvGvMjV0uDg+O7+xP8aEBwpJjQ0TEJSGFNuZHB9eoiIoJambKfCuMTRztzc9Or6wPsWDBglIjAwSD5OFE9qYGx5doSEnJKiaKO+tMDNytjY8Ob2vPcSCBQhHiwsRDpKEEtmXGh1coCAmI6eZJ+6sLzJxtTU7OLyuPMOBBAdGigoQDZGDEdiWGRxbnx8lIqaYJu2rLjFwtDQ6N7utO8KAAwZFiQkPDJCCENeVGBtanh4kIaWXJeyqLTBvszM5NrqsOsG/AgVEiAgOC4+BD9aUFxpZnR0jIKSWJOupLC9usjI4NbmrOcC+AQRDhwcNCo6ADtWTFhlYnBwiH6OVI+qoKy5tsTE3NLiqOP+9AANChgYMCY2/DdSSFRhXmxshHqKUIumnKi1ssDA2M7epN/68PwJBhQULCIy+DNORFBdWmhogHaGTIeimKSxrry81MraoNv27PgFAhAQKB4u9C9KQExZVmRkfHKCSIOelKCtqri40MbWnNfy6PQB/gwMJBoq8CtGPEhVUmBgeG5+RH+akJypprS0zMLSmNPu5PD9+ggIIBYm7CdCOERRTlxcdGp6QHuWjJilorCwyA==",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "chunks_b64": [
+          "UklGRgwEAABXQVZFZm10IBAAAAABAAEAwF0AAIC7AAACABAAZGF0YegDAABmdHSMgpJYk66ksL26yMjg1uas5wL4BBEOHBw0KjoAO1ZMWGVicHCIfo5Uj6qgrLm2xMTc0uKo4/70AA0KGBgwJjb8N1JIVGFebGyEeopQi6acqLWywMDYzt6k3/rw/AkGFBQsIjL4M05EUF1aaGiAdoZMh6KYpLGuvLzUytqg2/bs+AUCEBAoHi70L0pATFlWZGR8coJIg56UoK2quLjQxtac1/Lo9AH+DAwkGirwK0Y8SFVSYGB4bn5Ef5qQnKmmtLTMwtKY0+7k8P36CAggFibsJ0I4RFFOXFx0anpAe5aMmKWisLDIvs6Uz+rg7Pn2BAQcEiLoIz40QE1KWFhwZnY8d5KIlKGerKzEusqQy+bc6PXyAAAYDh7kHzowPElGVFRsYnI4c46EkJ2aqKjAtsaMx+LY5PHu/PwUChrgGzYsOEVCUFBoXm40b4qAjJmWpKS8ssKIw97U4O3q+PgQBhbcFzIoNEE+TExkWmowa4Z8iJWSoKC4rr6Ev9rQ3Onm9PQMAhLYEy4kMD06SEhgVmYsZ4J4hJGOnJy0qrqAu9bM2OXi8PAI/g7UDyogLDk2RERcUmIoY350gI2KmJiwprZ8t9LI1OHe7OwE+grQCyYcKDUyQEBYTl4kX3pwfImGlJSsorJ4s87E0N3a6OgA9gbMByIYJDEuPDxUSlogW3ZseIWCkJConq50r8rAzNnW5OT88gLIAx4UIC0qODhQRlYcV3JodIF+jIykmqpwq8a8yNXS4OD47v7E/xoQHCkmNDRMQlIYU25kcH16iIiglqZsp8K4xNHO3Nz06vrA+xYMGCUiMDBIPk4UT2pgbHl2hISckqJoo760wM3K2Njw5va89xIIFCEeLCxEOkoQS2ZcaHVygICYjp5kn7qwvMnG1NTs4vK48w4EEB0aKChANkYMR2JYZHFufHyUippgm7asuMXC0NDo3u607woADBkWJCQ8MkIIQ15UYG1qeHiQhpZcl7KotMG+zMzk2uqw6wb8CBUSICA4Lj4EP1pQXGlmdHSMgpJYk66ksL26yMjg1uas5wL4BBEOHBw0KjoAO1ZMWGVicHCIfo5Uj6qgrLm2xMTc0uKo4/70AA0KGBgwJjb8N1JIVGFebGyEeopQi6acqLWywMDYzt6k3/rw/AkGFBQsIjL4M05EUF1aaGiAdoZMh6KYpLGuvLzUytqg2/bs+AUCEBAoHi70L0pATFlWZGR8coJIg56UoK2quLjQxtac1/Lo9AH+DAwkGirwK0Y8SFVSYGB4bn5Ef5qQnKmmtLTMwtKY0+7k8P36CAggFibsJ0I4RFFOXFx0anpAe5aMmKWisLDI"
+        ]
+      },
+      "status_raw": null,
+      "text": "こんにちは、テストです。",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "elevenlabs",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "elevenlabs",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "error_case",
+      "config_credentials": null,
+      "env": {
+        "ELEVENLABS_API_KEY": "golden-eleven-env-key"
+      },
+      "error": "ElevenLabs synthesis failed: Server error '500 Internal Server Error' for url 'http://voice-tts.test/v1/text-to-speech/error-voice/stream?output_format=pcm_24000'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500",
+      "name": "elevenlabs_error_500",
+      "operation": "synthesize_full",
+      "provider": "elevenlabs",
+      "provider_config": {
+        "api_key_env": "ELEVENLABS_API_KEY",
+        "model_id": "eleven_v4_turbo"
+      },
+      "requests": [
+        {
+          "body_b64": "eyJ0ZXh0IjoiaGVsbG8iLCJtb2RlbF9pZCI6ImVsZXZlbl92NF90dXJibyJ9",
+          "headers": {
+            "accept": "*/*",
+            "content-type": "application/json",
+            "xi-api-key": "golden-eleven-env-key"
+          },
+          "method": "POST",
+          "path": "/v1/text-to-speech/error-voice/stream",
+          "query": "output_format=pcm_24000"
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "Ym9vbQ==",
+          "content_type": "application/octet-stream",
+          "status": 500
+        }
+      ],
+      "result": null,
+      "status_raw": "{\"voice\": {\"tts_provider\": \"elevenlabs\", \"voice_id\": \"error-voice\"}}",
+      "text": "hello",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "elevenlabs",
+        "speed": 1.0,
+        "voice_id": "error-voice"
+      },
+      "voice_config": {
+        "default_tts_provider": "elevenlabs",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": "ElevenLabs: API key not configured (env: GOLDEN_MISSING_ENV)",
+      "name": "elevenlabs_missing_key_error",
+      "operation": "synthesize_full",
+      "provider": "elevenlabs",
+      "provider_config": {
+        "api_key_env": "GOLDEN_MISSING_ENV",
+        "model_id": "eleven_v4_turbo"
+      },
+      "requests": [],
+      "responses": [],
+      "result": null,
+      "status_raw": null,
+      "text": "hello",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "elevenlabs",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "elevenlabs",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {
+        "ELEVENLABS_API_KEY": "golden-eleven-env-key"
+      },
+      "error": null,
+      "name": "elevenlabs_list_voices",
+      "operation": "list_voices",
+      "provider": "elevenlabs",
+      "provider_config": {
+        "api_key_env": "ELEVENLABS_API_KEY",
+        "model_id": "eleven_v4_turbo"
+      },
+      "requests": [
+        {
+          "body_b64": "",
+          "headers": {
+            "accept": "*/*",
+            "xi-api-key": "golden-eleven-env-key"
+          },
+          "method": "GET",
+          "path": "/v1/voices",
+          "query": ""
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "eyJ2b2ljZXMiOiBbeyJ2b2ljZV9pZCI6ICJnb2xkZW4tdm9pY2UtMSIsICJuYW1lIjogIkdvbGRlbiBWb2ljZSJ9XX0=",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "voices": [
+          {
+            "id": "golden-voice-1",
+            "name": "Golden Voice"
+          }
+        ]
+      },
+      "status_raw": null,
+      "text": "",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "elevenlabs",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "elevenlabs",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {
+        "ELEVENLABS_API_KEY": "golden-eleven-env-key"
+      },
+      "error": null,
+      "name": "elevenlabs_health_true",
+      "operation": "health_check",
+      "provider": "elevenlabs",
+      "provider_config": {
+        "api_key_env": "ELEVENLABS_API_KEY",
+        "model_id": "eleven_v4_turbo"
+      },
+      "requests": [
+        {
+          "body_b64": "",
+          "headers": {
+            "accept": "*/*",
+            "xi-api-key": "golden-eleven-env-key"
+          },
+          "method": "GET",
+          "path": "/v1/voices",
+          "query": ""
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "eyJ2b2ljZXMiOiBbeyJ2b2ljZV9pZCI6ICJnb2xkZW4tdm9pY2UtMSIsICJuYW1lIjogIkdvbGRlbiBWb2ljZSJ9XX0=",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "healthy": true
+      },
+      "status_raw": null,
+      "text": "",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "elevenlabs",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "elevenlabs",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": null,
+      "name": "elevenlabs_health_false",
+      "operation": "health_check",
+      "provider": "elevenlabs",
+      "provider_config": {
+        "api_key_env": "GOLDEN_MISSING_ENV",
+        "model_id": "eleven_v4_turbo"
+      },
+      "requests": [],
+      "responses": [],
+      "result": {
+        "healthy": false
+      },
+      "status_raw": null,
+      "text": "",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "elevenlabs",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "elevenlabs",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": null,
+      "name": "sbv2_default_full",
+      "operation": "synthesize_full",
+      "provider": "style_bert_vits2",
+      "provider_config": {
+        "base_url": "<INJECTED>"
+      },
+      "requests": [
+        {
+          "body_b64": "",
+          "headers": {
+            "accept": "*/*"
+          },
+          "method": "GET",
+          "path": "/voice",
+          "query": "text=%E3%81%93%E3%82%93%E3%81%AB%E3%81%A1%E3%81%AF%E3%80%81%E3%83%86%E3%82%B9%E3%83%88%E3%81%A7%E3%81%99%E3%80%82&model_id=0&speaker_id=0&style="
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "dHyIgoKDjZertKbEvtDWnJ7Z9Or2Aw4WIhwcHScxRU5AXlhqcDY4c46EkJ2osLy2trfBy9/o2vjyBArQ0g0oHg==",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "audio_b64": "dHyIgoKDjZertKbEvtDWnJ7Z9Or2Aw4WIhwcHScxRU5AXlhqcDY4c46EkJ2osLy2trfBy9/o2vjyBArQ0g0oHg=="
+      },
+      "status_raw": null,
+      "text": "こんにちは、テストです。",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "style_bert_vits2",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "style_bert_vits2",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "per_anima",
+      "config_credentials": null,
+      "env": {},
+      "error": null,
+      "name": "sbv2_per_anima_full",
+      "operation": "synthesize_full",
+      "provider": "style_bert_vits2",
+      "provider_config": {
+        "base_url": "<INJECTED>"
+      },
+      "requests": [
+        {
+          "body_b64": "",
+          "headers": {
+            "accept": "*/*"
+          },
+          "method": "GET",
+          "path": "/voice",
+          "query": "text=%E3%81%93%E3%82%93%E3%81%AB%E3%81%A1%E3%81%AF%E3%80%81%E3%83%86%E3%82%B9%E3%83%88%E3%81%A7%E3%81%99%E3%80%82&model_id=1&speaker_id=2&style=Happy"
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "dHyIgoKDjZertKbEvtDWnJ7Z9Or2Aw4WIhwcHScxRU5AXlhqcDY4c46EkJ2osLy2trfBy9/o2vjyBArQ0g0oHg==",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "audio_b64": "dHyIgoKDjZertKbEvtDWnJ7Z9Or2Aw4WIhwcHScxRU5AXlhqcDY4c46EkJ2osLy2trfBy9/o2vjyBArQ0g0oHg=="
+      },
+      "status_raw": "{\"voice\": {\"tts_provider\": \"style_bert_vits2\", \"voice_id\": \"1:2:Happy\", \"speed\": 1.4, \"pitch\": -1.0, \"extra\": {}}}",
+      "text": "こんにちは、テストです。",
+      "tts_config": {
+        "extra": {},
+        "pitch": -1.0,
+        "provider": "style_bert_vits2",
+        "speed": 1.4,
+        "voice_id": "1:2:Happy"
+      },
+      "voice_config": {
+        "default_tts_provider": "style_bert_vits2",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": null,
+      "name": "sbv2_stream",
+      "operation": "synthesize",
+      "provider": "style_bert_vits2",
+      "provider_config": {
+        "base_url": "<INJECTED>"
+      },
+      "requests": [
+        {
+          "body_b64": "",
+          "headers": {
+            "accept": "*/*"
+          },
+          "method": "GET",
+          "path": "/voice",
+          "query": "text=%E3%81%93%E3%82%93%E3%81%AB%E3%81%A1%E3%81%AF%E3%80%81%E3%83%86%E3%82%B9%E3%83%88%E3%81%A7%E3%81%99%E3%80%82&model_id=0&speaker_id=0&style="
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "dHyIgoKDjZertKbEvtDWnJ7Z9Or2Aw4WIhwcHScxRU5AXlhqcDY4c46EkJ2osLy2trfBy9/o2vjyBArQ0g0oHg==",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "chunks_b64": [
+          "dHyIgoKDjZertKbEvtDWnJ7Z9Or2Aw4WIhwcHScxRU5AXlhqcDY4c46EkJ2osLy2trfBy9/o2vjyBArQ0g0oHg=="
+        ]
+      },
+      "status_raw": null,
+      "text": "こんにちは、テストです。",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "style_bert_vits2",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "style_bert_vits2",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": "Style-BERT-VITS2 synthesis failed: Server error '500 Internal Server Error' for url 'http://voice-tts.test/voice?text=hello&model_id=0&speaker_id=0&style='\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500",
+      "name": "sbv2_error_500",
+      "operation": "synthesize_full",
+      "provider": "style_bert_vits2",
+      "provider_config": {
+        "base_url": "<INJECTED>"
+      },
+      "requests": [
+        {
+          "body_b64": "",
+          "headers": {
+            "accept": "*/*"
+          },
+          "method": "GET",
+          "path": "/voice",
+          "query": "text=hello&model_id=0&speaker_id=0&style="
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "Ym9vbQ==",
+          "content_type": "application/octet-stream",
+          "status": 500
+        }
+      ],
+      "result": null,
+      "status_raw": null,
+      "text": "hello",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "style_bert_vits2",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "style_bert_vits2",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": null,
+      "name": "sbv2_list_voices",
+      "operation": "list_voices",
+      "provider": "style_bert_vits2",
+      "provider_config": {
+        "base_url": "<INJECTED>"
+      },
+      "requests": [
+        {
+          "body_b64": "",
+          "headers": {
+            "accept": "*/*"
+          },
+          "method": "GET",
+          "path": "/models/info",
+          "query": ""
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "eyJtb2RlbHMiOiBbeyJuYW1lIjogIk1vZGVsIEEifSwgeyJpZCI6ICJtMiJ9XX0=",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "voices": [
+          {
+            "id": "0:0",
+            "name": "Model A"
+          },
+          {
+            "id": "1:0",
+            "name": "m2"
+          }
+        ]
+      },
+      "status_raw": null,
+      "text": "",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "style_bert_vits2",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "style_bert_vits2",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": null,
+      "name": "sbv2_health_true",
+      "operation": "health_check",
+      "provider": "style_bert_vits2",
+      "provider_config": {
+        "base_url": "<INJECTED>"
+      },
+      "requests": [
+        {
+          "body_b64": "",
+          "headers": {
+            "accept": "*/*"
+          },
+          "method": "GET",
+          "path": "/models/info",
+          "query": ""
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "e30=",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "healthy": true
+      },
+      "status_raw": null,
+      "text": "",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "style_bert_vits2",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "style_bert_vits2",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": null,
+      "name": "sbv2_health_false",
+      "operation": "health_check",
+      "provider": "style_bert_vits2",
+      "provider_config": {
+        "base_url": "<INJECTED>"
+      },
+      "requests": [
+        {
+          "body_b64": "",
+          "headers": {
+            "accept": "*/*"
+          },
+          "method": "GET",
+          "path": "/models/info",
+          "query": ""
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "ZG93bg==",
+          "content_type": "application/octet-stream",
+          "status": 500
+        }
+      ],
+      "result": {
+        "healthy": false
+      },
+      "status_raw": null,
+      "text": "",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "style_bert_vits2",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "style_bert_vits2",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": null,
+      "name": "silero_default_full",
+      "operation": "synthesize_full",
+      "provider": "silero",
+      "provider_config": {
+        "base_url": "<INJECTED>"
+      },
+      "requests": [
+        {
+          "body_b64": "Vk9JQ0U9eGVuaWEmSU5QVVRfVEVYVD0lRTMlODElOTMlRTMlODIlOTMlRTMlODElQUIlRTMlODElQTElRTMlODElQUYlRTMlODAlODElRTMlODMlODYlRTMlODIlQjklRTMlODMlODglRTMlODElQTclRTMlODElOTklRTMlODAlODI=",
+          "headers": {
+            "accept": "*/*",
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "method": "POST",
+          "path": "/process",
+          "query": ""
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "dHF7e4+TWJOupLC9yMXPz+PnrOcC+AQRHBkjIzc7ADtWTFhlcG13d4uPVI+qoKy5xMHLy9/jqOP+9AANGBUfHw==",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "audio_b64": "dHF7e4+TWJOupLC9yMXPz+PnrOcC+AQRHBkjIzc7ADtWTFhlcG13d4uPVI+qoKy5xMHLy9/jqOP+9AANGBUfHw=="
+      },
+      "status_raw": null,
+      "text": "こんにちは、テストです。",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "silero",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "silero",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "per_anima",
+      "config_credentials": null,
+      "env": {},
+      "error": null,
+      "name": "silero_per_anima_full",
+      "operation": "synthesize_full",
+      "provider": "silero",
+      "provider_config": {
+        "base_url": "<INJECTED>"
+      },
+      "requests": [
+        {
+          "body_b64": "Vk9JQ0U9YWlkYXImSU5QVVRfVEVYVD0lRTMlODElOTMlRTMlODIlOTMlRTMlODElQUIlRTMlODElQTElRTMlODElQUYlRTMlODAlODElRTMlODMlODYlRTMlODIlQjklRTMlODMlODglRTMlODElQTclRTMlODElOTklRTMlODAlODI=",
+          "headers": {
+            "accept": "*/*",
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "method": "POST",
+          "path": "/process",
+          "query": ""
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "dHF7e4+TWJOupLC9yMXPz+PnrOcC+AQRHBkjIzc7ADtWTFhlcG13d4uPVI+qoKy5xMHLy9/jqOP+9AANGBUfHw==",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "audio_b64": "dHF7e4+TWJOupLC9yMXPz+PnrOcC+AQRHBkjIzc7ADtWTFhlcG13d4uPVI+qoKy5xMHLy9/jqOP+9AANGBUfHw=="
+      },
+      "status_raw": "{\"voice\": {\"tts_provider\": \"silero\", \"voice_id\": \"aidar\", \"speed\": 1.5, \"pitch\": 0.25, \"extra\": {}}}",
+      "text": "こんにちは、テストです。",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.25,
+        "provider": "silero",
+        "speed": 1.5,
+        "voice_id": "aidar"
+      },
+      "voice_config": {
+        "default_tts_provider": "silero",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": null,
+      "name": "silero_stream",
+      "operation": "synthesize",
+      "provider": "silero",
+      "provider_config": {
+        "base_url": "<INJECTED>"
+      },
+      "requests": [
+        {
+          "body_b64": "Vk9JQ0U9eGVuaWEmSU5QVVRfVEVYVD0lRTMlODElOTMlRTMlODIlOTMlRTMlODElQUIlRTMlODElQTElRTMlODElQUYlRTMlODAlODElRTMlODMlODYlRTMlODIlQjklRTMlODMlODglRTMlODElQTclRTMlODElOTklRTMlODAlODI=",
+          "headers": {
+            "accept": "*/*",
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "method": "POST",
+          "path": "/process",
+          "query": ""
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "dHF7e4+TWJOupLC9yMXPz+PnrOcC+AQRHBkjIzc7ADtWTFhlcG13d4uPVI+qoKy5xMHLy9/jqOP+9AANGBUfHw==",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "chunks_b64": [
+          "dHF7e4+TWJOupLC9yMXPz+PnrOcC+AQRHBkjIzc7ADtWTFhlcG13d4uPVI+qoKy5xMHLy9/jqOP+9AANGBUfHw=="
+        ]
+      },
+      "status_raw": null,
+      "text": "こんにちは、テストです。",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "silero",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "silero",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": "Silero TTS synthesis failed: Server error '500 Internal Server Error' for url 'http://voice-tts.test/process'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500",
+      "name": "silero_error_500",
+      "operation": "synthesize_full",
+      "provider": "silero",
+      "provider_config": {
+        "base_url": "<INJECTED>"
+      },
+      "requests": [
+        {
+          "body_b64": "Vk9JQ0U9eGVuaWEmSU5QVVRfVEVYVD1oZWxsbw==",
+          "headers": {
+            "accept": "*/*",
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          "method": "POST",
+          "path": "/process",
+          "query": ""
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "Ym9vbQ==",
+          "content_type": "application/octet-stream",
+          "status": 500
+        }
+      ],
+      "result": null,
+      "status_raw": null,
+      "text": "hello",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "silero",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "silero",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": null,
+      "name": "silero_list_voices",
+      "operation": "list_voices",
+      "provider": "silero",
+      "provider_config": {
+        "base_url": "<INJECTED>"
+      },
+      "requests": [
+        {
+          "body_b64": "",
+          "headers": {
+            "accept": "*/*"
+          },
+          "method": "GET",
+          "path": "/voices",
+          "query": ""
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "eGVuaWEKYWlkYXIK",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "voices": [
+          {
+            "id": "xenia",
+            "name": "xenia"
+          },
+          {
+            "id": "aidar",
+            "name": "aidar"
+          }
+        ]
+      },
+      "status_raw": null,
+      "text": "",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "silero",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "silero",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": null,
+      "name": "silero_health_true",
+      "operation": "health_check",
+      "provider": "silero",
+      "provider_config": {
+        "base_url": "<INJECTED>"
+      },
+      "requests": [
+        {
+          "body_b64": "",
+          "headers": {
+            "accept": "*/*"
+          },
+          "method": "GET",
+          "path": "/voices",
+          "query": ""
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "eGVuaWEK",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "healthy": true
+      },
+      "status_raw": null,
+      "text": "",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "silero",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "silero",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": null,
+      "name": "silero_health_false",
+      "operation": "health_check",
+      "provider": "silero",
+      "provider_config": {
+        "base_url": "<INJECTED>"
+      },
+      "requests": [
+        {
+          "body_b64": "",
+          "headers": {
+            "accept": "*/*"
+          },
+          "method": "GET",
+          "path": "/voices",
+          "query": ""
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "ZG93bg==",
+          "content_type": "application/octet-stream",
+          "status": 500
+        }
+      ],
+      "result": {
+        "healthy": false
+      },
+      "status_raw": null,
+      "text": "",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "silero",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "silero",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": null,
+      "name": "irodori_default_full",
+      "operation": "synthesize_full",
+      "provider": "irodori",
+      "provider_config": {
+        "base_url": "<INJECTED>"
+      },
+      "requests": [
+        {
+          "body_b64": "eyJ0ZXh0Ijoi44GT44KT44Gr44Gh44Gv44CB44OG44K544OI44Gn44GZ44CCIiwidm9pY2VfaWQiOm51bGwsInNwZWVkIjoxLjB9",
+          "headers": {
+            "accept": "*/*",
+            "content-type": "application/json"
+          },
+          "method": "POST",
+          "path": "/voice",
+          "query": ""
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "anp+eoyWlF+atau3xMXV2dXn8e+69RAGEh8gMDQwQkxKFVBrYW16e4uPi52npXCrxrzI1dbm6ub4AgDLBiEXIw==",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "audio_b64": "anp+eoyWlF+atau3xMXV2dXn8e+69RAGEh8gMDQwQkxKFVBrYW16e4uPi52npXCrxrzI1dbm6ub4AgDLBiEXIw=="
+      },
+      "status_raw": null,
+      "text": "こんにちは、テストです。",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "irodori",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "irodori",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "per_anima",
+      "config_credentials": null,
+      "env": {},
+      "error": null,
+      "name": "irodori_per_anima_full",
+      "operation": "synthesize_full",
+      "provider": "irodori",
+      "provider_config": {
+        "base_url": "<INJECTED>"
+      },
+      "requests": [
+        {
+          "body_b64": "eyJ0ZXh0Ijoi44GT44KT44Gr44Gh44Gv44CB44OG44K544OI44Gn44GZ44CCIiwidm9pY2VfaWQiOiJnb2xkZW4tdm9pY2UiLCJzcGVlZCI6MS4yNX0=",
+          "headers": {
+            "accept": "*/*",
+            "content-type": "application/json"
+          },
+          "method": "POST",
+          "path": "/voice",
+          "query": ""
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "anp+eoyWlF+atau3xMXV2dXn8e+69RAGEh8gMDQwQkxKFVBrYW16e4uPi52npXCrxrzI1dbm6ub4AgDLBiEXIw==",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "audio_b64": "anp+eoyWlF+atau3xMXV2dXn8e+69RAGEh8gMDQwQkxKFVBrYW16e4uPi52npXCrxrzI1dbm6ub4AgDLBiEXIw=="
+      },
+      "status_raw": "{\"voice\": {\"tts_provider\": \"irodori\", \"voice_id\": \"golden-voice\", \"speed\": 1.25, \"pitch\": 0.5, \"extra\": {}}}",
+      "text": "こんにちは、テストです。",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.5,
+        "provider": "irodori",
+        "speed": 1.25,
+        "voice_id": "golden-voice"
+      },
+      "voice_config": {
+        "default_tts_provider": "irodori",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": null,
+      "name": "irodori_stream",
+      "operation": "synthesize",
+      "provider": "irodori",
+      "provider_config": {
+        "base_url": "<INJECTED>"
+      },
+      "requests": [
+        {
+          "body_b64": "eyJ0ZXh0Ijoi44GT44KT44Gr44Gh44Gv44CB44OG44K544OI44Gn44GZ44CCIiwidm9pY2VfaWQiOm51bGwsInNwZWVkIjoxLjB9",
+          "headers": {
+            "accept": "*/*",
+            "content-type": "application/json"
+          },
+          "method": "POST",
+          "path": "/voice",
+          "query": ""
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "anp+eoyWlF+atau3xMXV2dXn8e+69RAGEh8gMDQwQkxKFVBrYW16e4uPi52npXCrxrzI1dbm6ub4AgDLBiEXIw==",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "chunks_b64": [
+          "anp+eoyWlF+atau3xMXV2dXn8e+69RAGEh8gMDQwQkxKFVBrYW16e4uPi52npXCrxrzI1dbm6ub4AgDLBiEXIw=="
+        ]
+      },
+      "status_raw": null,
+      "text": "こんにちは、テストです。",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "irodori",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "irodori",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": "Irodori-TTS synthesis failed: Server error '500 Internal Server Error' for url 'http://voice-tts.test/voice'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/500",
+      "name": "irodori_error_500",
+      "operation": "synthesize_full",
+      "provider": "irodori",
+      "provider_config": {
+        "base_url": "<INJECTED>"
+      },
+      "requests": [
+        {
+          "body_b64": "eyJ0ZXh0IjoiaGVsbG8iLCJ2b2ljZV9pZCI6bnVsbCwic3BlZWQiOjEuMH0=",
+          "headers": {
+            "accept": "*/*",
+            "content-type": "application/json"
+          },
+          "method": "POST",
+          "path": "/voice",
+          "query": ""
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "Ym9vbQ==",
+          "content_type": "application/octet-stream",
+          "status": 500
+        }
+      ],
+      "result": null,
+      "status_raw": null,
+      "text": "hello",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "irodori",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "irodori",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": null,
+      "name": "irodori_list_voices",
+      "operation": "list_voices",
+      "provider": "irodori",
+      "provider_config": {
+        "base_url": "<INJECTED>"
+      },
+      "requests": [],
+      "responses": [],
+      "result": {
+        "voices": [
+          {
+            "id": "default",
+            "name": "default"
+          }
+        ]
+      },
+      "status_raw": null,
+      "text": "",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "irodori",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "irodori",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": null,
+      "name": "irodori_health_true",
+      "operation": "health_check",
+      "provider": "irodori",
+      "provider_config": {
+        "base_url": "<INJECTED>"
+      },
+      "requests": [
+        {
+          "body_b64": "",
+          "headers": {
+            "accept": "*/*"
+          },
+          "method": "GET",
+          "path": "/health",
+          "query": ""
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "b2s=",
+          "content_type": "application/octet-stream",
+          "status": 200
+        }
+      ],
+      "result": {
+        "healthy": true
+      },
+      "status_raw": null,
+      "text": "",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "irodori",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "irodori",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "default_case",
+      "config_credentials": null,
+      "env": {},
+      "error": null,
+      "name": "irodori_health_false",
+      "operation": "health_check",
+      "provider": "irodori",
+      "provider_config": {
+        "base_url": "<INJECTED>"
+      },
+      "requests": [
+        {
+          "body_b64": "",
+          "headers": {
+            "accept": "*/*"
+          },
+          "method": "GET",
+          "path": "/health",
+          "query": ""
+        }
+      ],
+      "responses": [
+        {
+          "body_b64": "ZG93bg==",
+          "content_type": "application/octet-stream",
+          "status": 500
+        }
+      ],
+      "result": {
+        "healthy": false
+      },
+      "status_raw": null,
+      "text": "",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "irodori",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "irodori",
+        "front_api_base": null,
+        "front_model": null
+      }
+    }
+  ],
+  "sentence_splitter": {
+    "batch": [
+      {
+        "input": "",
+        "output": []
+      },
+      {
+        "input": "こんにちは。元気ですか？はい！",
+        "output": [
+          "こんにちは。",
+          "元気ですか？",
+          "はい！"
+        ]
+      },
+      {
+        "input": "Hello world. How are you? Fine!",
+        "output": [
+          "Hello world. How are you?",
+          "Fine!"
+        ]
+      },
+      {
+        "input": "「引用です。」と言った。次の文。",
+        "output": [
+          "「引用です。",
+          "」と言った。",
+          "次の文。"
+        ]
+      },
+      {
+        "input": "絵文字😊付きの文です。次の文🎉！",
+        "output": [
+          "絵文字😊付きの文です。",
+          "次の文🎉！"
+        ]
+      },
+      {
+        "input": "改行\n次の行。\n\n三行目",
+        "output": [
+          "改行",
+          "次の行。",
+          "三行目"
+        ]
+      },
+      {
+        "input": "<!-- emotion: {\"emotion\": \"smile\"} -->こんにちは。次の文！",
+        "output": [
+          "<!-- emotion: {\"emotion\": \"smile\"} -->こんにちは。",
+          "次の文！"
+        ]
+      },
+      {
+        "input": "長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。長い文章。終わり。",
+        "output": [
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "長い文章。",
+          "終わり。"
+        ]
+      },
+      {
+        "input": "括弧（テスト）。「テスト」？",
+        "output": [
+          "括弧（テスト）。",
+          "「テスト」？"
+        ]
+      },
+      {
+        "input": "No punctuation here",
+        "output": [
+          "No punctuation here"
+        ]
+      },
+      {
+        "input": "   ",
+        "output": []
+      },
+      {
+        "input": "記号...！？!!?? 次の文。",
+        "output": [
+          "記号...！",
+          "？",
+          "!",
+          "!",
+          "?",
+          "?",
+          "次の文。"
+        ]
+      }
+    ],
+    "streaming": [
+      {
+        "feeds": [
+          {
+            "chunk": "こんにちは。",
+            "sentences": [
+              "こんにちは。"
+            ]
+          },
+          {
+            "chunk": "元気ですか？",
+            "sentences": [
+              "元気ですか？"
+            ]
+          },
+          {
+            "chunk": "はい",
+            "sentences": []
+          }
+        ],
+        "flush": "はい"
+      },
+      {
+        "feeds": [
+          {
+            "chunk": "Hello. Wor",
+            "sentences": []
+          },
+          {
+            "chunk": "ld! Fine",
+            "sentences": [
+              "Hello. World!"
+            ]
+          },
+          {
+            "chunk": " day",
+            "sentences": []
+          }
+        ],
+        "flush": "Fine day"
+      },
+      {
+        "feeds": [
+          {
+            "chunk": "こんにちは。<",
+            "sentences": [
+              "こんにちは。"
+            ]
+          },
+          {
+            "chunk": "!-",
+            "sentences": []
+          },
+          {
+            "chunk": "- emotion: {\"emotion\": \"smile\"} --",
+            "sentences": []
+          },
+          {
+            "chunk": ">次の文。",
+            "sentences": [
+              "<!-- emotion: {\"emotion\": \"smile\"} -->次の文。"
+            ]
+          },
+          {
+            "chunk": "終わり",
+            "sentences": []
+          }
+        ],
+        "flush": "終わり"
+      },
+      {
+        "feeds": [
+          {
+            "chunk": "<!-- emotion: {\"emotion\": \"smile\"} -->",
+            "sentences": []
+          },
+          {
+            "chunk": "こんにちは。",
+            "sentences": [
+              "<!-- emotion: {\"emotion\": \"smile\"} -->こんにちは。"
+            ]
+          },
+          {
+            "chunk": "次の文",
+            "sentences": []
+          }
+        ],
+        "flush": "次の文"
+      },
+      {
+        "feeds": [
+          {
+            "chunk": "",
+            "sentences": []
+          },
+          {
+            "chunk": "   ",
+            "sentences": []
+          },
+          {
+            "chunk": "\n",
+            "sentences": []
+          }
+        ],
+        "flush": null
+      },
+      {
+        "feeds": [],
+        "flush": null
+      },
+      {
+        "feeds": [
+          {
+            "chunk": "長い文章。長い文章。長い文章。",
+            "sentences": [
+              "長い文章。",
+              "長い文章。",
+              "長い文章。"
+            ]
+          },
+          {
+            "chunk": "続き。",
+            "sentences": [
+              "続き。"
+            ]
+          },
+          {
+            "chunk": "最後",
+            "sentences": []
+          }
+        ],
+        "flush": "最後"
+      }
+    ]
+  },
+  "vault_shared": {
+    "GEMINI_API_KEY": "golden-gemini-vault-key"
+  },
+  "voice_config_cases": [
+    {
+      "anima": "loader",
+      "front": {
+        "api_base": null,
+        "model": null
+      },
+      "name": "missing_status",
+      "status_raw": null,
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "voicevox",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "voicevox",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "loader",
+      "front": {
+        "api_base": null,
+        "model": null
+      },
+      "name": "invalid_json",
+      "status_raw": "{not json",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "voicevox",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "voicevox",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "loader",
+      "front": {
+        "api_base": null,
+        "model": null
+      },
+      "name": "empty_voice",
+      "status_raw": "{\"voice\": {}}",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "voicevox",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "voicevox",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "loader",
+      "front": {
+        "api_base": null,
+        "model": null
+      },
+      "name": "non_dict_voice",
+      "status_raw": "{\"voice\": \"oops\"}",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "voicevox",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "voicevox",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "loader",
+      "front": {
+        "api_base": "https://global-front.example.test/v1",
+        "model": "global-front-model"
+      },
+      "name": "global_front_defaults",
+      "status_raw": null,
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "voicevox",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "voicevox",
+        "front_api_base": "https://global-front.example.test/v1",
+        "front_model": "global-front-model"
+      }
+    },
+    {
+      "anima": "loader",
+      "front": {
+        "api_base": "https://per-anima.example.test/v1",
+        "model": "per-anima-model"
+      },
+      "name": "per_anima_full",
+      "status_raw": "{\"voice\": {\"tts_provider\": \"gemini\", \"voice_id\": \"Leda\", \"speed\": 1.25, \"pitch\": -0.5, \"extra\": {\"style\": \"cheerful\", \"model\": \"gemini-golden-model\"}, \"front_model\": \"per-anima-model\", \"front_api_base\": \"https://per-anima.example.test/v1\"}}",
+      "tts_config": {
+        "extra": {
+          "model": "gemini-golden-model",
+          "style": "cheerful"
+        },
+        "pitch": -0.5,
+        "provider": "gemini",
+        "speed": 1.25,
+        "voice_id": "Leda"
+      },
+      "voice_config": {
+        "default_tts_provider": "voicevox",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "loader",
+      "front": {
+        "api_base": null,
+        "model": "partial-front-model"
+      },
+      "name": "per_anima_partial_front",
+      "status_raw": "{\"voice\": {\"front_model\": \"partial-front-model\"}}",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "voicevox",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "voicevox",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "loader",
+      "front": {
+        "api_base": null,
+        "model": null
+      },
+      "name": "per_anima_empty_front",
+      "status_raw": "{\"voice\": {\"front_model\": \"\", \"front_api_base\": \"\"}}",
+      "tts_config": {
+        "extra": {},
+        "pitch": 0.0,
+        "provider": "voicevox",
+        "speed": 1.0,
+        "voice_id": ""
+      },
+      "voice_config": {
+        "default_tts_provider": "voicevox",
+        "front_api_base": null,
+        "front_model": null
+      }
+    },
+    {
+      "anima": "loader",
+      "front": {
+        "api_base": null,
+        "model": null
+      },
+      "name": "speed_string",
+      "status_raw": "{\"voice\": {\"tts_provider\": \"irodori\", \"voice_id\": \" v \", \"speed\": \"1.5\", \"pitch\": \"0.25\", \"extra\": {\"style\": \"smile\", \"model\": \"m\"}}}",
+      "tts_config": {
+        "extra": {
+          "model": "m",
+          "style": "smile"
+        },
+        "pitch": 0.25,
+        "provider": "irodori",
+        "speed": 1.5,
+        "voice_id": " v "
+      },
+      "voice_config": {
+        "default_tts_provider": "voicevox",
+        "front_api_base": null,
+        "front_model": null
+      }
+    }
+  ]
+}

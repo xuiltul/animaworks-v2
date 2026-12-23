@@ -1,0 +1,12 @@
+[
+  {
+    "method": "POST",
+    "path": "/api/chat.postMessage",
+    "body": {
+      "channel": "C777",
+      "text": "deploy *finished* <ok>",
+      "username": "alice"
+    },
+    "auth_header": "Authorization"
+  }
+]

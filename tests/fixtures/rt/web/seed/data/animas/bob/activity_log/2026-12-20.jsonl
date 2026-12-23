@@ -1,0 +1,8 @@
+{"ts": "2026-12-20T08:02:00+09:00", "type": "message_received", "content": "hi alice", "from": "alice", "to": "bob", "channel": "dm", "meta": {"from_type": "anima"}}
+{"ts": "2026-12-20T08:03:00+09:00", "type": "message_sent", "content": "reply alice", "from": "bob", "to": "alice", "channel": "dm"}
+{"ts": "2026-12-20T09:00:00+09:00", "type": "human_notify", "content": "just so you know", "channel": "chat", "meta": {"priority": "low"}}
+{"ts": "2026-12-20T09:10:00+09:00", "type": "human_notify", "content": "low but has a button", "channel": "chat", "meta": {"priority": "low", "callback_id": "cb-1", "subject": "Callback"}}
+{"ts": "2026-12-20T09:20:00+09:00", "type": "human_notify", "content": "answered by the button", "channel": "chat", "meta": {"notification_id": "n-1", "subject": "Button"}}
+{"ts": "2026-12-20T09:25:00+09:00", "type": "human_reply", "content": "ok", "channel": "chat", "meta": {"notification_id": "n-1"}}
+{"ts": "2026-12-20T09:30:00+09:00", "type": "human_notify", "content": "Please   check\nthe deploy window   before noon, and tell me whether the database migration can run tonight or must wait", "channel": "chat", "meta": {"subject": "A subject line that is deliberately longer than eighty characters so the route cuts it"}}
+{"ts": "2026-12-20T09:35:00+09:00", "type": "message_received", "content": "slack chatter is not an answer", "channel": "slack", "from": "human", "meta": {"from_type": "human"}}

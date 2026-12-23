@@ -1,0 +1,25 @@
+{
+  "entries": {
+    "cb-reply": {
+      "resolved": false,
+      "request": {
+        "callback_id": "cb-reply",
+        "anima_name": "alice",
+        "category": "approval",
+        "options": [
+          "approve",
+          "reject",
+          "comment"
+        ],
+        "allowed_users": {},
+        "metadata": {
+          "ticket": "T-2"
+        },
+        "created_at": "2026-12-20T10:00:00+00:00",
+        "approval_token": "tok-cb-reply",
+        "message_ts": {}
+      },
+      "result": null
+    }
+  }
+}

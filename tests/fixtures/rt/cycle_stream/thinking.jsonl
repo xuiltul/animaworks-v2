@@ -1,0 +1,6 @@
+{"type":"thinking_start"}
+{"type":"thinking_delta","text":"Let me "}
+{"type":"thinking_delta","text":"think."}
+{"type":"thinking_end"}
+{"type":"text_delta","text":"Answer."}
+{"type":"cycle_done","cycle_result":{"trigger":"chat","action":"responded","stop_kind":"normal","summary":"Answer.","reason":"","thinking_text":"Let me think.","session_type":"chat","thread_id":"default","request_id":"<REQUEST_ID>","tool_session_id":"<TOOL_SESSION_ID>","duration_ms":0,"timestamp":"<TIMESTAMP>","context_usage_ratio":0.0,"context_window":128000,"context_threshold":0.6728,"total_turns":1,"truncated":false,"tool_call_records":[],"fallback_safe":false,"images":[],"cron_skill_rejections":[],"cron_skill_warnings":[],"error_category":null,"usage":null}}

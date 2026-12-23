@@ -85,6 +85,7 @@ pub fn task_counts(root: &Path) -> Result<Value> {
 }
 pub fn history(p: &Profile, thread: &str) -> Result<Vec<Value>> {
     ensure!(valid(thread), "invalid thread");
+    let hidden = crate::rt::chat_rewinds::hidden_range(&p.dir, thread);
     let file = if thread == "default" {
         "state/conversation.json".to_owned()
     } else {
@@ -95,9 +96,21 @@ pub fn history(p: &Profile, thread: &str) -> Result<Vec<Value>> {
         if let Some(turns) = doc["turns"].as_array()
             && !turns.is_empty()
         {
-            return Ok(turns[turns.len().saturating_sub(20)..].iter()
-                .filter(|t| matches!(t["role"].as_str(),Some("assistant"|"human"|"user")))
-                .map(|t|json!({"ts":t["timestamp"],"role":t["role"],"content":t["content"],"thread_id":thread})).collect());
+            let visible: Vec<&Value> = turns
+                .iter()
+                .filter(|t| matches!(t["role"].as_str(), Some("assistant" | "human" | "user")))
+                .filter(|t| {
+                    !crate::rt::chat_rewinds::iso_timestamp_hidden(
+                        hidden.as_ref(),
+                        t["timestamp"].as_str().unwrap_or(""),
+                    )
+                })
+                .collect();
+            let start = visible.len().saturating_sub(20);
+            return Ok(visible[start..]
+                .iter()
+                .map(|t| json!({"ts":t["timestamp"],"role":t["role"],"content":t["content"],"thread_id":thread}))
+                .collect());
         }
     }
     let dir = p.dir.join("transcripts");
@@ -116,7 +129,12 @@ pub fn history(p: &Profile, thread: &str) -> Result<Vec<Value>> {
             let Ok(v) = serde_json::from_str::<Value>(l) else {
                 continue;
             };
-            if v["thread_id"].as_str().unwrap_or("default") == thread {
+            if v["thread_id"].as_str().unwrap_or("default") == thread
+                && !crate::rt::chat_rewinds::iso_timestamp_hidden(
+                    hidden.as_ref(),
+                    v["ts"].as_str().unwrap_or(""),
+                )
+            {
                 out.push(json!({"ts":v["ts"],"role":v["role"],"content":v["content"],"thread_id":thread}));
                 if out.len() == 20 {
                     break;

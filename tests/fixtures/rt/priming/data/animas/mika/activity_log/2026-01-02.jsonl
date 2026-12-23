@@ -1,0 +1,8 @@
+{"ts": "2026-01-02T09:15:00+09:00", "type": "message_sent", "content": "Earlier briefing from mika", "summary": "→ yuki: earlier briefing", "from": "mika", "to": "yuki", "channel": "chat"}
+{"ts": "2026-01-02T11:05:00+09:00", "type": "channel_post", "content": "mika posted the build status", "summary": "general: build green", "from": "mika", "channel": "general"}
+{"ts": "2026-01-02T11:20:00+09:00", "type": "message_sent", "content": "mika sent the latest report", "summary": "→ yuki: latest report", "from": "mika", "to": "yuki", "channel": "chat"}
+{"ts": "2026-01-02T11:40:00+09:00", "type": "channel_post", "content": "mika posted a second update", "summary": "general: tests passing", "from": "mika", "channel": "general"}
+{"ts": "2026-01-02T11:50:00+09:00", "type": "message_sent", "content": "mika sent the final reminder", "summary": "→ yuki: final reminder", "from": "mika", "to": "yuki", "channel": "chat"}
+{"ts": "2026-01-02T10:05:00+09:00", "type": "human_notify", "content": "First notice body", "via": "slack", "meta": {"subject": "First notice", "notification_key": "key-first"}}
+{"ts": "2026-01-02T11:15:00+09:00", "type": "human_notify", "content": "Second notice body without subject metadata", "via": "ntfy"}
+{"ts": "2026-01-02T11:30:00+09:00", "type": "human_notify", "content": "Latest notice body for yuki", "via": "line", "meta": {"subject": "Latest notice"}}

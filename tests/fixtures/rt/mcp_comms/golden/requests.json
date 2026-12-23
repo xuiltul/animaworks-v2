@@ -1,0 +1,66 @@
+[
+  {
+    "method": "POST",
+    "path": "/api/chat.postMessage",
+    "body": {
+      "channel": "U12345678",
+      "text": "[alice] deploy *finished*",
+      "username": "alice"
+    },
+    "auth_header": "Authorization"
+  },
+  {
+    "method": "POST",
+    "path": "/api/chat.postMessage",
+    "body": {
+      "channel": "U99999999",
+      "text": "[alice] status <ok>",
+      "username": "alice"
+    },
+    "auth_header": "Authorization"
+  },
+  {
+    "method": "POST",
+    "path": "/api/chat.postMessage",
+    "body": {
+      "channel": "U88888888",
+      "text": "per-anima _token_",
+      "username": "alice"
+    },
+    "auth_header": "Authorization"
+  },
+  {
+    "method": "POST",
+    "path": "/v2/rooms/424242/messages",
+    "body": {
+      "body": "[alice] chatwork bold"
+    },
+    "auth_header": "X-ChatWorkToken"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v10/users/@me/channels",
+    "body": {
+      "recipient_id": "987654321"
+    },
+    "auth_header": "Authorization"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v10/channels/dm-chan-1/messages",
+    "body": {
+      "content": "discord *hi*"
+    },
+    "auth_header": "Authorization"
+  },
+  {
+    "method": "POST",
+    "path": "/api/chat.postMessage",
+    "body": {
+      "channel": "U22222222",
+      "text": "will fail",
+      "username": "alice"
+    },
+    "auth_header": "Authorization"
+  }
+]

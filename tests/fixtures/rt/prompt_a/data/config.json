@@ -1,0 +1,36 @@
+{
+  "locale": "ja",
+  "prompt": {
+    "identity_business_exclude_headings": [
+      "外見"
+    ],
+    "system_prompt_target_tokens": 2600,
+    "system_prompt_ceiling_pct": 0.2
+  },
+  "priming": {
+    "max_tokens": 600
+  },
+  "heartbeat": {
+    "resolved_interaction_reminder_hours": 48
+  },
+  "model_context_windows": {
+    "synthetic-model": 128000
+  },
+  "animas": {
+    "mika": {
+      "company": "sora",
+      "speciality": "manager",
+      "aliases": [
+        "ミカ"
+      ]
+    },
+    "taro": {
+      "supervisor": "mika",
+      "company": "sora",
+      "speciality": "engineer",
+      "aliases": [
+        "タロウ"
+      ]
+    }
+  }
+}

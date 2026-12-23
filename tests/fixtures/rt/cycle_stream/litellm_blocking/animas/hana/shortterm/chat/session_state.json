@@ -1,0 +1,11 @@
+{
+  "session_id": "litellm-a",
+  "timestamp": "<TIMESTAMP>",
+  "trigger": "a_tool_loop",
+  "original_prompt": "Hello golden.",
+  "accumulated_response": "golden final answer",
+  "tool_uses": [],
+  "context_usage_ratio": 0.8,
+  "turn_count": 0,
+  "notes": ""
+}

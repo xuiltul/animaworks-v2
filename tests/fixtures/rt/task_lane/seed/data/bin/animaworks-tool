@@ -1,0 +1,21 @@
+#!/bin/sh
+mode="$2"
+case "$mode" in
+  ok)
+    printf 'argv=%s data_dir=%s cwd=%s
+' "$*" "$ANIMAWORKS_DATA_DIR" "$PWD"
+    ;;
+  fail)
+    printf 'boom from stderr
+' >&2
+    exit 3
+    ;;
+  sleep)
+    exec sleep 30
+    ;;
+  *)
+    printf 'unknown mode: %s
+' "$mode" >&2
+    exit 2
+    ;;
+esac

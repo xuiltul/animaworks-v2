@@ -5,12 +5,19 @@
 import {
   createHistoryState, applyHistoryData, mergePolledHistory, hasHistoryContent, hasFeedConversation,
 } from "./history-loader.js";
+import { newestHistoryTs, unsettledMessages } from "./live-messages.js";
 import { api } from "../../modules/api.js";
 
 // Older feed pages fetched without asking while the loaded ones hold no
 // conversation. A page can take seconds on a busy Anima's log, so both bounds matter.
 const CONVERSATION_AUTOLOAD_MAX_PAGES = 3;
 const CONVERSATION_AUTOLOAD_MAX_MS = 30000;
+
+function _ms(value) {
+  if (typeof value === "number") return value;
+  const ms = Date.parse(value || "");
+  return Number.isNaN(ms) ? 0 : ms;
+}
 
 // ── ChatSession ──────────────────────
 
@@ -27,6 +34,11 @@ class ChatSession {
     this._prefetchedHistory = null;
     /** Epoch ms when the current stream started; null when idle. */
     this._streamingSince = null;
+    this._stopping = null;
+    this._streamDone = null;
+    this._streamDoneResolve = null;
+    this._steerChain = Promise.resolve();
+    this._actionChain = Promise.resolve();
   }
 
   get isStreaming() {
@@ -49,6 +61,11 @@ let _instance = null;
  * @property {function} fetchStreamProgress - (animaName, responseId) => Promise<object|null>
  * @property {function} getUser - () => string
  * @property {function} fetchHistory - (animaName, limit, before, threadId) => Promise<object>
+ * @property {function} [interrupt] - (animaName, threadId) => Promise<object>
+ * @property {function} [steer] - (animaName, threadId, message, images) => Promise<object>
+ * @property {function} [rewind] - (animaName, threadId, ts, text) => Promise<object>
+ * @property {number} [stopTimeoutMs]
+ * @property {number} [stopRetryMs]
  */
 
 export class ChatSessionManager extends EventTarget {
@@ -145,11 +162,21 @@ export class ChatSessionManager extends EventTarget {
     const session = this.getSession(anima, thread);
     const previous = session.historyState;
     session._prefetchedHistory = null;
-    session.historyState = { ...createHistoryState(), loading: true };
+    // Reloading a conversation that is already on screen must not blank it.
+    const reload = hasHistoryContent(previous);
+    if (!reload) session.historyState = { ...createHistoryState(), loading: true };
     this.#dispatch("history-loading", { anima, thread });
 
     try {
       const data = await (fetchHistory || this.#config.fetchHistory)(anima, limit, null, thread);
+      if (reload) {
+        // Older pages the reader has already opened stay.
+        const { merged } = mergePolledHistory(session.historyState, data);
+        session.historyState = merged;
+        this.pruneSettled(anima, thread);
+        this.#dispatch("history-loaded", { anima, thread });
+        return session.historyState;
+      }
       session.historyState = createHistoryState();
       applyHistoryData(session.historyState, data);
       // Only a successful fetch can tell "no history" from "not fetched yet".
@@ -157,9 +184,8 @@ export class ChatSessionManager extends EventTarget {
     } catch {
       // A failed fetch says nothing about the history: keep what was already
       // on screen, and otherwise report the failure instead of looking empty.
-      session.historyState = hasHistoryContent(previous)
-        ? { ...previous, loading: false }
-        : { ...createHistoryState(), loadFailed: true };
+      if (!reload) session.historyState = { ...createHistoryState(), loadFailed: true };
+      else session.historyState.loadFailed = true;
     }
     this.#dispatch("history-loaded", { anima, thread });
     return session.historyState;
@@ -252,8 +278,20 @@ export class ChatSessionManager extends EventTarget {
     const { changed, merged } = mergePolledHistory(prev, pollData);
     if (changed) {
       session.historyState = merged;
+      this.pruneSettled(anima, thread);
     }
     return { changed };
+  }
+
+  /**
+   * Forget live messages the history now holds, so a long conversation does not
+   * keep every message twice.
+   */
+  pruneSettled(anima, thread = "default") {
+    const session = this.getSession(anima, thread);
+    // The reply being streamed is paired with the message before it.
+    if (session.isStreaming) return;
+    session.messages = unsettledMessages(session.messages, session.historyState.sessions);
   }
 
   // ── Pending Queue ──────────────────────
@@ -282,6 +320,18 @@ export class ChatSessionManager extends EventTarget {
       return removed;
     }
     return undefined;
+  }
+
+  insertQueue(anima, thread, index, item) {
+    const q = this.getSession(anima, thread)._pendingQueue;
+    const at = Math.max(0, Math.min(index, q.length));
+    q.splice(at, 0, item);
+    this.#dispatch("queue-changed", { anima, thread });
+    return item;
+  }
+
+  unshiftQueue(anima, thread, item) {
+    return this.insertQueue(anima, thread, 0, item);
   }
 
   clearQueue(anima, thread) {
@@ -328,6 +378,364 @@ export class ChatSessionManager extends EventTarget {
     return this.getSession(anima, thread)._abortController;
   }
 
+  #beginStream(session) {
+    let resolveDone;
+    const done = new Promise((resolve) => { resolveDone = resolve; });
+    session._streamDone = done;
+    session._streamDoneResolve = resolveDone;
+    return () => {
+      if (session._streamDoneResolve === resolveDone) session._streamDoneResolve = null;
+      resolveDone();
+    };
+  }
+
+  #waitForDoneOrDelay(done, ms) {
+    if (ms <= 0) return Promise.resolve(false);
+    if (!done) return new Promise((resolve) => { setTimeout(() => resolve(false), ms); });
+    return new Promise((resolve) => {
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        resolve(false);
+      }, ms);
+      done.then(() => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(true);
+      });
+    });
+  }
+
+  #interrupt(anima, thread) {
+    const fn = this.#config?.interrupt;
+    if (typeof fn === "function") return fn(anima, thread);
+    return api(
+      `/api/animas/${encodeURIComponent(anima)}/interrupt?thread_id=${encodeURIComponent(thread)}`,
+      { method: "POST" },
+    );
+  }
+
+  #activeFor(active, thread) {
+    if (!active) return false;
+    if (active.status && active.status !== "streaming") return false;
+    if (active.thread_id && active.thread_id !== thread) return false;
+    return true;
+  }
+
+  /**
+   * Stop only this thread: interrupt on the server, wait for SSE to finish,
+   * retry while it is still alive, and abort/verify after the timeout.
+   */
+  stop(anima, thread = "default", options = {}) {
+    const session = this.getSession(anima, thread);
+    if (session._stopping) return session._stopping;
+    if (!session.isStreaming) return Promise.resolve(true);
+
+    const timeoutMs = options.timeoutMs ?? this.#config?.stopTimeoutMs ?? 8000;
+    const retryMs = options.retryMs ?? this.#config?.stopRetryMs ?? 1000;
+    let resolveStop;
+    const promise = new Promise((resolve) => { resolveStop = resolve; });
+    const stoppingMsg = session._streamingMsg;
+    session._stopping = promise;
+    this.#dispatch("stream-state-changed", { anima, thread, isStreaming: true, stopping: true });
+
+    void (async () => {
+      let stopped = false;
+      try {
+        const start = Date.now();
+        const done = session._streamDone;
+        let timedOut = false;
+        while (session.isStreaming) {
+          const remaining = timeoutMs - (Date.now() - start);
+          if (remaining <= 0) { timedOut = true; break; }
+          try {
+            await this.#interrupt(anima, thread);
+          } catch {
+            // Network errors are retried until the deadline.
+          }
+          if (!session.isStreaming) { stopped = true; break; }
+          const waitMs = Math.min(retryMs, timeoutMs - (Date.now() - start));
+          if (waitMs <= 0) { timedOut = true; break; }
+          await this.#waitForDoneOrDelay(done, waitMs);
+          if (!session.isStreaming) { stopped = true; break; }
+        }
+        if (timedOut || session.isStreaming) {
+          try { session._abortController?.abort(); } catch { /* already gone */ }
+          // Let an abort rejection settle without adding a timer fake clocks must advance.
+          await Promise.resolve();
+          await Promise.resolve();
+          let active = null;
+          if (typeof this.#config?.fetchActiveStream === "function") {
+            try { active = await this.#config.fetchActiveStream(anima, thread); } catch { active = null; }
+          }
+          const activeStreaming = this.#activeFor(active, thread);
+          if (!activeStreaming) {
+            if (session.isStreaming) {
+              const msg = session._streamingMsg;
+              if (msg) {
+                msg.streaming = false;
+                msg.interrupted = true;
+                msg.activeTool = null;
+              }
+              session._streamingMsg = null;
+              session._streamingSince = null;
+              session._abortController = null;
+              const resolveDone = session._streamDoneResolve;
+              session._streamDoneResolve = null;
+              resolveDone?.();
+              this.#dispatch("stream-state-changed", { anima, thread, isStreaming: false });
+              if (msg) this.#dispatch("messages-changed", { anima, thread, stopped: true });
+            }
+            stopped = true;
+          } else {
+            stopped = false;
+          }
+        } else {
+          stopped = true;
+        }
+      } finally {
+        if (stopped && stoppingMsg) {
+          const wasInterrupted = Boolean(stoppingMsg.interrupted);
+          stoppingMsg.streaming = false;
+          stoppingMsg.activeTool = null;
+          stoppingMsg.interrupted = true;
+          if (!wasInterrupted) this.#dispatch("messages-changed", { anima, thread, stopped: true });
+        }
+        session._stopping = null;
+        this.#dispatch("stream-state-changed", { anima, thread, isStreaming: session.isStreaming, stopping: false });
+        resolveStop(stopped);
+      }
+    })();
+    return promise;
+  }
+
+  isStoppingFor(anima, thread = "default") {
+    return Boolean(this.#sessions.get(this.#key(anima, thread))?._stopping);
+  }
+
+  getStoppingPromise(anima, thread = "default") {
+    return this.#sessions.get(this.#key(anima, thread))?._stopping || null;
+  }
+
+  async waitForStreamEnd(anima, thread = "default") {
+    const session = this.getSession(anima, thread);
+    const stopping = session._stopping;
+    if (stopping) {
+      const stopped = await stopping;
+      if (!stopped && !session.isStreaming) return true;
+    }
+    if (!session.isStreaming) return true;
+    const done = session._streamDone;
+    if (done) await done;
+    return !session.isStreaming;
+  }
+
+  async steer(anima, thread, message, images = [], options = {}) {
+    const session = this.getSession(anima, thread);
+    const run = async () => {
+      const fn = this.#config?.steer;
+      let res;
+      if (typeof fn === "function") {
+        res = await fn(anima, thread, message, images, options);
+      } else {
+        const body = { thread_id: thread, message };
+        if (images.length > 0) body.images = images;
+        res = await api(`/api/animas/${encodeURIComponent(anima)}/chat/steer`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+      }
+      if (res?.status === "steered") {
+        this.recordSteerMessage(anima, thread, {
+          message,
+          ts: res.ts,
+          images: options.displayImages,
+          files: options.displayFiles,
+          sentImages: images,
+        });
+      }
+      return res;
+    };
+    const task = session._steerChain.then(run, run);
+    session._steerChain = task.then(() => undefined, () => undefined);
+    return task;
+  }
+
+  recordSteerMessage(anima, thread, payload = {}) {
+    const session = this.getSession(anima, thread);
+    const { message = "", ts = "", images = [], files = [], sentImages = [] } = payload;
+    if (ts) {
+      const existing = session.messages.find((m) => m.ts === ts || (m.steered && m._steerTs === ts));
+      if (existing) {
+        // The stream may announce the message before the request that carried its images returns.
+        if (images?.length && !existing.images?.length) {
+          existing.images = images;
+          existing._steerImages = sentImages;
+          this.#dispatch("messages-changed", { anima, thread, steered: true });
+        }
+        return existing;
+      }
+    }
+    const now = new Date().toISOString();
+    const msg = {
+      role: "user", text: message, images: images || [], files: files || [],
+      timestamp: ts || now, steered: true, steerPending: true, source_key: "chat",
+      _steerImages: sentImages,
+    };
+    if (ts) {
+      msg.ts = ts;
+      msg._steerTs = ts;
+    }
+    let insertAt = session.messages.length;
+    if (session._streamingMsg) {
+      const idx = session.messages.indexOf(session._streamingMsg);
+      if (idx >= 0) insertAt = idx;
+    } else {
+      for (let i = session.messages.length - 1; i >= 0; i--) {
+        if (session.messages[i]?.role === "assistant" && session.messages[i]?.streaming === false) {
+          insertAt = i;
+          break;
+        }
+      }
+    }
+    session.messages.splice(insertAt, 0, msg);
+    this.#dispatch("messages-changed", { anima, thread, steered: true });
+    return msg;
+  }
+
+  markSteerRead(anima, thread, ts = "") {
+    const session = this.getSession(anima, thread);
+    let changed = false;
+    for (const msg of session.messages) {
+      if (!msg.steered || !msg.steerPending) continue;
+      if (ts && msg.ts !== ts && msg._steerTs !== ts) continue;
+      delete msg.steerPending;
+      msg.steerRead = true;
+      changed = true;
+      if (ts) break;
+    }
+    if (changed) this.#dispatch("messages-changed", { anima, thread, steered: true });
+    return changed;
+  }
+
+  /** The reply ended before reading this message, so it waits in the queue to be sent again. */
+  requeueLostSteer(anima, thread, { message = "", ts = "" } = {}) {
+    const session = this.getSession(anima, thread);
+    const msg = session.messages.find((m) => m.steered && (m.ts === ts || m._steerTs === ts));
+    session._lostSteers = session._lostSteers || [];
+    if (session._lostSteers.some((item) => item.ts === ts && item.text === message)) return;
+    session._lostSteers.push({ ts, text: message });
+    // It shows in the queue instead of the talk, so it never appears twice.
+    if (msg) session.messages.splice(session.messages.indexOf(msg), 1);
+    // Several lost messages arrive oldest first and keep that order ahead of the queue.
+    const queue = this.getPendingQueue(anima, thread);
+    const at = queue.filter((item) => item.lostSteer).length;
+    this.insertQueue(anima, thread, at, {
+      text: message, images: msg?._steerImages || [], displayImages: msg?.images || [],
+      files: [], displayFiles: [], lostSteer: true,
+    });
+    this.#dispatch("messages-changed", { anima, thread, steered: true });
+  }
+
+  /** True for a stored message that never reached the Anima and went back to the queue. */
+  isLostSteer(anima, thread, message) {
+    const lost = this.getSession(anima, thread)._lostSteers;
+    if (!lost?.length || !message || message.role === "assistant") return false;
+    const text = String(message.content ?? message.text ?? "").trim();
+    return lost.some((item) => item.text.trim() === text && Math.abs(_ms(message.ts) - _ms(item.ts)) < 2000);
+  }
+
+  async rewind(anima, thread, ts, text) {
+    const fn = this.#config?.rewind;
+    if (typeof fn === "function") return fn(anima, thread, ts, text);
+    const res = await api(`/api/animas/${encodeURIComponent(anima)}/chat/rewind`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ thread_id: thread, ts, text }),
+      rawResponse: true,
+      acceptedStatuses: [404, 409],
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) return { status: "ok", removed: data.removed ?? 0 };
+    const code = data.code || (res.status === 404 ? "not_found" : res.status === 409 ? "busy" : "network");
+    const err = new Error(data.error || code);
+    err.code = code;
+    err.status = res.status;
+    throw err;
+  }
+
+  async serializeAction(anima, thread = "default", task) {
+    const session = this.getSession(anima, thread);
+    const run = () => Promise.resolve().then(task);
+    const p = session._actionChain.then(run, run);
+    session._actionChain = p.then(() => undefined, () => undefined);
+    return p;
+  }
+
+  /**
+   * Remove the target message and everything after it from on-screen history
+   * and live messages after a successful rewind.
+   */
+  removeFromConversation(anima, thread = "default", ts, liveMessage = null) {
+    const session = this.getSession(anima, thread);
+    const targetMs = _ms(ts);
+    const hs = session.historyState;
+    if (hs) {
+      if (hs.isFeed && Array.isArray(hs.feedItems)) {
+        const kept = hs.feedItems.filter((item) => {
+          if (!item) return false;
+          if (item.kind === "message" && item.message) {
+            const itemTs = item.message.ts || "";
+            return !itemTs || _ms(itemTs) < targetMs;
+          }
+          const start = _ms(item.from_ts || item.ts || item.timestamp || "");
+          const end = _ms(item.to_ts || item.ts || item.timestamp || start);
+          return !end || end < targetMs;
+        });
+        hs.feedItems = kept;
+        hs.sessions = kept
+          .filter((item) => item?.kind === "message" && item.message)
+          .map((item) => ({
+            session_start: item.message.ts || "",
+            session_end: item.message.ts || "",
+            trigger: "chat",
+            messages: [item.message],
+          }));
+      } else if (Array.isArray(hs.sessions)) {
+        hs.sessions = hs.sessions
+          .map((s) => ({
+            ...s,
+            messages: (s.messages || []).filter((m) => {
+              const itemTs = m.ts || m.timestamp || "";
+              return !itemTs || _ms(itemTs) < targetMs;
+            }),
+          }))
+          .filter((s) => (s.messages?.length || 0) > 0);
+      }
+    }
+
+    const msgs = session.messages;
+    let idx = -1;
+    if (liveMessage) idx = msgs.indexOf(liveMessage);
+    if (idx < 0 && ts) {
+      idx = msgs.findIndex((m) => m.role === "user" && (m.ts === ts || m._steerTs === ts));
+    }
+    if (idx >= 0) {
+      msgs.splice(idx);
+    } else if (targetMs) {
+      session.messages = msgs.filter((m) => {
+        if (m.role === "user" && ts && (m.ts === ts || m._steerTs === ts)) return false;
+        const itemTs = m.ts || m.timestamp || "";
+        return !itemTs || _ms(itemTs) < targetMs;
+      });
+    }
+    this.pruneSettled(anima, thread);
+    this.#dispatch("messages-changed", { anima, thread, rewind: true });
+  }
+
   /**
    * Send a chat message via SSE streaming.
    * Manages session state; UI updates are injected via callbacks.
@@ -354,7 +762,9 @@ export class ChatSessionManager extends EventTarget {
     const sendTs = new Date().toISOString();
     const user = this.#config.getUser();
 
-    const userMessage = { role: "user", text, images: displayImages, files: displayFiles, timestamp: sendTs };
+    const userMessage = {
+      role: "user", text, images: displayImages, files: displayFiles, timestamp: sendTs, afterTs: newestHistoryTs(session.historyState),
+    };
     session.messages.push(userMessage);
 
     const streamingMsg = {
@@ -368,6 +778,7 @@ export class ChatSessionManager extends EventTarget {
     session._streamingSince = Date.now();
     session._abortController = new AbortController();
 
+    const finishStreamDone = this.#beginStream(session);
     // Deliver streamingMsg synchronously before async streaming starts
     // so callbacks can reference it without TDZ errors.
     callbacks.onStreamCreated?.(streamingMsg);
@@ -390,6 +801,18 @@ export class ChatSessionManager extends EventTarget {
           }
           callbacks.onStreamStart?.(data);
         },
+        onSteered: (payload) => {
+          this.recordSteerMessage(anima, thread, { message: payload.message, ts: payload.ts });
+          callbacks.onSteered?.(payload);
+        },
+        onSteerRead: (payload) => {
+          this.markSteerRead(anima, thread, payload.ts);
+          callbacks.onSteerRead?.(payload);
+        },
+        onSteerLost: (payload) => {
+          this.requeueLostSteer(anima, thread, payload);
+          callbacks.onSteerLost?.(payload);
+        },
       };
 
       await this.#config.streamChat(
@@ -404,11 +827,18 @@ export class ChatSessionManager extends EventTarget {
       }
       return { streamingMsg, success: false, error: err };
     } finally {
-      session._streamingMsg = null;
-      session._streamingSince = null;
-      session._abortController = null;
-      this.#dispatch("stream-state-changed", { anima, thread, isStreaming: false });
-      onFinally?.();
+      const isCurrent = session._streamingMsg === streamingMsg;
+      if (isCurrent) {
+        session._streamingMsg = null;
+        session._streamingSince = null;
+        session._abortController = null;
+        this.#dispatch("stream-state-changed", { anima, thread, isStreaming: false });
+      }
+      try {
+        if (isCurrent || !session._streamingMsg) onFinally?.();
+      } finally {
+        finishStreamDone();
+      }
     }
   }
 
@@ -428,6 +858,8 @@ export class ChatSessionManager extends EventTarget {
     const session = this.getSession(anima, thread);
     if (session.isStreaming) return { streamingMsg: null, success: false };
 
+    let streamingMsg = null;
+    let finishStreamDone = null;
     try {
       const active = await this.#config.fetchActiveStream(anima, thread);
       if (!active || active.status !== "streaming") return { streamingMsg: null, success: false };
@@ -438,7 +870,7 @@ export class ChatSessionManager extends EventTarget {
       onProgress?.({ progress, responseId: active.response_id });
 
       const streamId = session.nextStreamId();
-      const streamingMsg = {
+      streamingMsg = {
         role: "assistant", text: progress.full_text || "", streaming: true,
         activeTool: progress.active_tool || null,
         toolHistory: progress.tool_history || [],
@@ -451,6 +883,7 @@ export class ChatSessionManager extends EventTarget {
       session._streamingMsg = streamingMsg;
       session._streamingSince = Date.now();
       session._abortController = new AbortController();
+      finishStreamDone = this.#beginStream(session);
 
       // Deliver streamingMsg synchronously before async streaming starts
       callbacks.onStreamCreated?.(streamingMsg);
@@ -464,9 +897,24 @@ export class ChatSessionManager extends EventTarget {
         resume: active.response_id,
         last_event_id: progress.last_event_id || "",
       });
+      const resumeCallbacks = {
+        ...callbacks,
+        onSteered: (payload) => {
+          this.recordSteerMessage(anima, thread, { message: payload.message, ts: payload.ts });
+          callbacks.onSteered?.(payload);
+        },
+        onSteerRead: (payload) => {
+          this.markSteerRead(anima, thread, payload.ts);
+          callbacks.onSteerRead?.(payload);
+        },
+        onSteerLost: (payload) => {
+          this.requeueLostSteer(anima, thread, payload);
+          callbacks.onSteerLost?.(payload);
+        },
+      };
 
       await this.#config.streamChat(
-        anima, resumeBody, session._abortController.signal, callbacks,
+        anima, resumeBody, session._abortController.signal, resumeCallbacks,
       );
       return { streamingMsg, success: true };
     } catch (err) {
@@ -475,11 +923,22 @@ export class ChatSessionManager extends EventTarget {
       }
       return { streamingMsg: null, success: false, error: err };
     } finally {
-      session._streamingMsg = null;
-      session._streamingSince = null;
-      session._abortController = null;
-      this.#dispatch("stream-state-changed", { anima, thread, isStreaming: false });
-      onFinally?.();
+      if (!streamingMsg) {
+        onFinally?.();
+      } else {
+        const isCurrent = session._streamingMsg === streamingMsg;
+        if (isCurrent) {
+          session._streamingMsg = null;
+          session._streamingSince = null;
+          session._abortController = null;
+          this.#dispatch("stream-state-changed", { anima, thread, isStreaming: false });
+        }
+        try {
+          if (isCurrent || !session._streamingMsg) onFinally?.();
+        } finally {
+          finishStreamDone?.();
+        }
+      }
     }
   }
 

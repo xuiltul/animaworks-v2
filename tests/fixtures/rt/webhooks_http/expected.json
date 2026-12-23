@@ -1,0 +1,290 @@
+{
+  "responses": {
+    "slack_url_verification": {
+      "status": 200,
+      "body": "{\"challenge\":\"challenge-placeholder\"}"
+    },
+    "slack_valid_mapped_message": {
+      "status": 200,
+      "body": "{\"ok\":true}"
+    },
+    "slack_valid_per_anima_message": {
+      "status": 200,
+      "body": "{\"ok\":true}"
+    },
+    "slack_bad_signature": {
+      "status": 400,
+      "body": "{\"detail\":\"Invalid signature\"}"
+    },
+    "slack_stale_timestamp": {
+      "status": 400,
+      "body": "{\"detail\":\"Invalid signature\"}"
+    },
+    "slack_retry_header_duplicate": {
+      "status": 200,
+      "body": "{\"ok\":true}"
+    },
+    "slack_bad_json": {
+      "status": 500,
+      "body": "{\"error\":\"Internal server error\"}"
+    },
+    "slack_disabled": {
+      "status": 200,
+      "body": "{\"ok\":true}"
+    },
+    "chatwork_valid_message": {
+      "status": 200,
+      "body": "{\"ok\":true}"
+    },
+    "chatwork_bad_signature": {
+      "status": 400,
+      "body": "{\"detail\":\"Invalid signature\"}"
+    },
+    "chatwork_bad_json": {
+      "status": 500,
+      "body": "{\"error\":\"Internal server error\"}"
+    },
+    "chatwork_duplicate": {
+      "status": 200,
+      "body": "{\"ok\":true}"
+    },
+    "chatwork_disabled": {
+      "status": 200,
+      "body": "{\"ok\":true}"
+    }
+  },
+  "snapshots": {
+    "slack_url_verification": {
+      "inbox": {},
+      "channels": {},
+      "activity": {},
+      "grants": {},
+      "timeline": {},
+      "dedupe": {
+        "external": []
+      }
+    },
+    "slack_valid_mapped_message": {
+      "inbox": {
+        "<DATA>/shared/inbox/sakura/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U100\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #ops — あなたへの直接メンションはありません]\\nDeploy status update & ok\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000100.000100\",\n  \"external_user_id\": \"U100\",\n  \"external_channel_id\": \"C_MAPPED\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+      },
+      "channels": {},
+      "activity": {},
+      "grants": {},
+      "timeline": {},
+      "dedupe": {
+        "external": [
+          "slack:1700000100.000100"
+        ]
+      }
+    },
+    "slack_valid_per_anima_message": {
+      "inbox": {
+        "<DATA>/shared/inbox/sakura/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U100\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #ops — あなたへの直接メンションはありません]\\nDeploy status update & ok\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000100.000100\",\n  \"external_user_id\": \"U100\",\n  \"external_channel_id\": \"C_MAPPED\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+        "<DATA>/shared/inbox/sumire/20260203_040508_123456.json": "{\n  \"id\": \"20260203_040508_123456\",\n  \"thread_id\": \"20260203_040508_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U101\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #app-room — あなたがメンションされています]\\n@U_SUMIRE check status\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:08.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000101.000200\",\n  \"external_user_id\": \"U101\",\n  \"external_channel_id\": \"C_APP\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+      },
+      "channels": {},
+      "activity": {},
+      "grants": {
+        "<DATA>/animas/sumire/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_APP\",\n      \"thread_ts\": \"1700000101.000200\",\n      \"granted_at\": \"2026-02-02T19:05:08.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:08.123456+00:00\"\n    }\n  ]\n}\n"
+      },
+      "timeline": {},
+      "dedupe": {
+        "external": [
+          "slack:1700000100.000100",
+          "slack:1700000101.000200"
+        ]
+      }
+    },
+    "slack_bad_signature": {
+      "inbox": {
+        "<DATA>/shared/inbox/sakura/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U100\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #ops — あなたへの直接メンションはありません]\\nDeploy status update & ok\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000100.000100\",\n  \"external_user_id\": \"U100\",\n  \"external_channel_id\": \"C_MAPPED\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+        "<DATA>/shared/inbox/sumire/20260203_040508_123456.json": "{\n  \"id\": \"20260203_040508_123456\",\n  \"thread_id\": \"20260203_040508_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U101\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #app-room — あなたがメンションされています]\\n@U_SUMIRE check status\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:08.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000101.000200\",\n  \"external_user_id\": \"U101\",\n  \"external_channel_id\": \"C_APP\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+      },
+      "channels": {},
+      "activity": {},
+      "grants": {
+        "<DATA>/animas/sumire/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_APP\",\n      \"thread_ts\": \"1700000101.000200\",\n      \"granted_at\": \"2026-02-02T19:05:08.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:08.123456+00:00\"\n    }\n  ]\n}\n"
+      },
+      "timeline": {},
+      "dedupe": {
+        "external": [
+          "slack:1700000100.000100",
+          "slack:1700000101.000200"
+        ]
+      }
+    },
+    "slack_stale_timestamp": {
+      "inbox": {
+        "<DATA>/shared/inbox/sakura/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U100\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #ops — あなたへの直接メンションはありません]\\nDeploy status update & ok\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000100.000100\",\n  \"external_user_id\": \"U100\",\n  \"external_channel_id\": \"C_MAPPED\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+        "<DATA>/shared/inbox/sumire/20260203_040508_123456.json": "{\n  \"id\": \"20260203_040508_123456\",\n  \"thread_id\": \"20260203_040508_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U101\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #app-room — あなたがメンションされています]\\n@U_SUMIRE check status\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:08.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000101.000200\",\n  \"external_user_id\": \"U101\",\n  \"external_channel_id\": \"C_APP\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+      },
+      "channels": {},
+      "activity": {},
+      "grants": {
+        "<DATA>/animas/sumire/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_APP\",\n      \"thread_ts\": \"1700000101.000200\",\n      \"granted_at\": \"2026-02-02T19:05:08.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:08.123456+00:00\"\n    }\n  ]\n}\n"
+      },
+      "timeline": {},
+      "dedupe": {
+        "external": [
+          "slack:1700000100.000100",
+          "slack:1700000101.000200"
+        ]
+      }
+    },
+    "slack_retry_header_duplicate": {
+      "inbox": {
+        "<DATA>/shared/inbox/sakura/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U100\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #ops — あなたへの直接メンションはありません]\\nDeploy status update & ok\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000100.000100\",\n  \"external_user_id\": \"U100\",\n  \"external_channel_id\": \"C_MAPPED\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+        "<DATA>/shared/inbox/sumire/20260203_040508_123456.json": "{\n  \"id\": \"20260203_040508_123456\",\n  \"thread_id\": \"20260203_040508_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U101\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #app-room — あなたがメンションされています]\\n@U_SUMIRE check status\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:08.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000101.000200\",\n  \"external_user_id\": \"U101\",\n  \"external_channel_id\": \"C_APP\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+      },
+      "channels": {},
+      "activity": {},
+      "grants": {
+        "<DATA>/animas/sumire/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_APP\",\n      \"thread_ts\": \"1700000101.000200\",\n      \"granted_at\": \"2026-02-02T19:05:08.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:08.123456+00:00\"\n    }\n  ]\n}\n"
+      },
+      "timeline": {},
+      "dedupe": {
+        "external": [
+          "slack:1700000100.000100",
+          "slack:1700000101.000200"
+        ]
+      }
+    },
+    "slack_bad_json": {
+      "inbox": {
+        "<DATA>/shared/inbox/sakura/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U100\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #ops — あなたへの直接メンションはありません]\\nDeploy status update & ok\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000100.000100\",\n  \"external_user_id\": \"U100\",\n  \"external_channel_id\": \"C_MAPPED\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+        "<DATA>/shared/inbox/sumire/20260203_040508_123456.json": "{\n  \"id\": \"20260203_040508_123456\",\n  \"thread_id\": \"20260203_040508_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U101\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #app-room — あなたがメンションされています]\\n@U_SUMIRE check status\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:08.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000101.000200\",\n  \"external_user_id\": \"U101\",\n  \"external_channel_id\": \"C_APP\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+      },
+      "channels": {},
+      "activity": {},
+      "grants": {
+        "<DATA>/animas/sumire/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_APP\",\n      \"thread_ts\": \"1700000101.000200\",\n      \"granted_at\": \"2026-02-02T19:05:08.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:08.123456+00:00\"\n    }\n  ]\n}\n"
+      },
+      "timeline": {},
+      "dedupe": {
+        "external": [
+          "slack:1700000100.000100",
+          "slack:1700000101.000200"
+        ]
+      }
+    },
+    "slack_disabled": {
+      "inbox": {
+        "<DATA>/shared/inbox/sakura/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U100\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #ops — あなたへの直接メンションはありません]\\nDeploy status update & ok\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000100.000100\",\n  \"external_user_id\": \"U100\",\n  \"external_channel_id\": \"C_MAPPED\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+        "<DATA>/shared/inbox/sumire/20260203_040508_123456.json": "{\n  \"id\": \"20260203_040508_123456\",\n  \"thread_id\": \"20260203_040508_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U101\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #app-room — あなたがメンションされています]\\n@U_SUMIRE check status\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:08.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000101.000200\",\n  \"external_user_id\": \"U101\",\n  \"external_channel_id\": \"C_APP\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+      },
+      "channels": {},
+      "activity": {},
+      "grants": {
+        "<DATA>/animas/sumire/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_APP\",\n      \"thread_ts\": \"1700000101.000200\",\n      \"granted_at\": \"2026-02-02T19:05:08.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:08.123456+00:00\"\n    }\n  ]\n}\n"
+      },
+      "timeline": {},
+      "dedupe": {
+        "external": [
+          "slack:1700000100.000100",
+          "slack:1700000101.000200"
+        ]
+      }
+    },
+    "chatwork_valid_message": {
+      "inbox": {
+        "<DATA>/shared/inbox/sakura/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U100\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #ops — あなたへの直接メンションはありません]\\nDeploy status update & ok\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000100.000100\",\n  \"external_user_id\": \"U100\",\n  \"external_channel_id\": \"C_MAPPED\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+        "<DATA>/shared/inbox/sakura/20260203_040514_123456.json": "{\n  \"id\": \"20260203_040514_123456\",\n  \"thread_id\": \"20260203_040514_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"chatwork:cw-acc-1\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"証明書パスワード: ******** です\",\n  \"attachments\": [],\n  \"intent\": \"\",\n  \"timestamp\": \"2026-02-03T04:05:14.123456+09:00\",\n  \"source\": \"chatwork\",\n  \"source_message_id\": \"cw-msg-1\",\n  \"external_user_id\": \"cw-acc-1\",\n  \"external_channel_id\": \"R_CHAT\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+        "<DATA>/shared/inbox/sumire/20260203_040508_123456.json": "{\n  \"id\": \"20260203_040508_123456\",\n  \"thread_id\": \"20260203_040508_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U101\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #app-room — あなたがメンションされています]\\n@U_SUMIRE check status\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:08.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000101.000200\",\n  \"external_user_id\": \"U101\",\n  \"external_channel_id\": \"C_APP\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+      },
+      "channels": {},
+      "activity": {},
+      "grants": {
+        "<DATA>/animas/sumire/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_APP\",\n      \"thread_ts\": \"1700000101.000200\",\n      \"granted_at\": \"2026-02-02T19:05:08.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:08.123456+00:00\"\n    }\n  ]\n}\n"
+      },
+      "timeline": {},
+      "dedupe": {
+        "external": [
+          "chatwork:cw-msg-1",
+          "slack:1700000100.000100",
+          "slack:1700000101.000200"
+        ]
+      }
+    },
+    "chatwork_bad_signature": {
+      "inbox": {
+        "<DATA>/shared/inbox/sakura/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U100\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #ops — あなたへの直接メンションはありません]\\nDeploy status update & ok\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000100.000100\",\n  \"external_user_id\": \"U100\",\n  \"external_channel_id\": \"C_MAPPED\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+        "<DATA>/shared/inbox/sakura/20260203_040514_123456.json": "{\n  \"id\": \"20260203_040514_123456\",\n  \"thread_id\": \"20260203_040514_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"chatwork:cw-acc-1\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"証明書パスワード: ******** です\",\n  \"attachments\": [],\n  \"intent\": \"\",\n  \"timestamp\": \"2026-02-03T04:05:14.123456+09:00\",\n  \"source\": \"chatwork\",\n  \"source_message_id\": \"cw-msg-1\",\n  \"external_user_id\": \"cw-acc-1\",\n  \"external_channel_id\": \"R_CHAT\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+        "<DATA>/shared/inbox/sumire/20260203_040508_123456.json": "{\n  \"id\": \"20260203_040508_123456\",\n  \"thread_id\": \"20260203_040508_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U101\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #app-room — あなたがメンションされています]\\n@U_SUMIRE check status\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:08.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000101.000200\",\n  \"external_user_id\": \"U101\",\n  \"external_channel_id\": \"C_APP\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+      },
+      "channels": {},
+      "activity": {},
+      "grants": {
+        "<DATA>/animas/sumire/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_APP\",\n      \"thread_ts\": \"1700000101.000200\",\n      \"granted_at\": \"2026-02-02T19:05:08.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:08.123456+00:00\"\n    }\n  ]\n}\n"
+      },
+      "timeline": {},
+      "dedupe": {
+        "external": [
+          "chatwork:cw-msg-1",
+          "slack:1700000100.000100",
+          "slack:1700000101.000200"
+        ]
+      }
+    },
+    "chatwork_bad_json": {
+      "inbox": {
+        "<DATA>/shared/inbox/sakura/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U100\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #ops — あなたへの直接メンションはありません]\\nDeploy status update & ok\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000100.000100\",\n  \"external_user_id\": \"U100\",\n  \"external_channel_id\": \"C_MAPPED\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+        "<DATA>/shared/inbox/sakura/20260203_040514_123456.json": "{\n  \"id\": \"20260203_040514_123456\",\n  \"thread_id\": \"20260203_040514_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"chatwork:cw-acc-1\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"証明書パスワード: ******** です\",\n  \"attachments\": [],\n  \"intent\": \"\",\n  \"timestamp\": \"2026-02-03T04:05:14.123456+09:00\",\n  \"source\": \"chatwork\",\n  \"source_message_id\": \"cw-msg-1\",\n  \"external_user_id\": \"cw-acc-1\",\n  \"external_channel_id\": \"R_CHAT\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+        "<DATA>/shared/inbox/sumire/20260203_040508_123456.json": "{\n  \"id\": \"20260203_040508_123456\",\n  \"thread_id\": \"20260203_040508_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U101\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #app-room — あなたがメンションされています]\\n@U_SUMIRE check status\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:08.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000101.000200\",\n  \"external_user_id\": \"U101\",\n  \"external_channel_id\": \"C_APP\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+      },
+      "channels": {},
+      "activity": {},
+      "grants": {
+        "<DATA>/animas/sumire/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_APP\",\n      \"thread_ts\": \"1700000101.000200\",\n      \"granted_at\": \"2026-02-02T19:05:08.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:08.123456+00:00\"\n    }\n  ]\n}\n"
+      },
+      "timeline": {},
+      "dedupe": {
+        "external": [
+          "chatwork:cw-msg-1",
+          "slack:1700000100.000100",
+          "slack:1700000101.000200"
+        ]
+      }
+    },
+    "chatwork_duplicate": {
+      "inbox": {
+        "<DATA>/shared/inbox/sakura/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U100\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #ops — あなたへの直接メンションはありません]\\nDeploy status update & ok\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000100.000100\",\n  \"external_user_id\": \"U100\",\n  \"external_channel_id\": \"C_MAPPED\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+        "<DATA>/shared/inbox/sakura/20260203_040514_123456.json": "{\n  \"id\": \"20260203_040514_123456\",\n  \"thread_id\": \"20260203_040514_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"chatwork:cw-acc-1\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"証明書パスワード: ******** です\",\n  \"attachments\": [],\n  \"intent\": \"\",\n  \"timestamp\": \"2026-02-03T04:05:14.123456+09:00\",\n  \"source\": \"chatwork\",\n  \"source_message_id\": \"cw-msg-1\",\n  \"external_user_id\": \"cw-acc-1\",\n  \"external_channel_id\": \"R_CHAT\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+        "<DATA>/shared/inbox/sumire/20260203_040508_123456.json": "{\n  \"id\": \"20260203_040508_123456\",\n  \"thread_id\": \"20260203_040508_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U101\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #app-room — あなたがメンションされています]\\n@U_SUMIRE check status\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:08.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000101.000200\",\n  \"external_user_id\": \"U101\",\n  \"external_channel_id\": \"C_APP\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+      },
+      "channels": {},
+      "activity": {},
+      "grants": {
+        "<DATA>/animas/sumire/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_APP\",\n      \"thread_ts\": \"1700000101.000200\",\n      \"granted_at\": \"2026-02-02T19:05:08.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:08.123456+00:00\"\n    }\n  ]\n}\n"
+      },
+      "timeline": {},
+      "dedupe": {
+        "external": [
+          "chatwork:cw-msg-1",
+          "slack:1700000100.000100",
+          "slack:1700000101.000200"
+        ]
+      }
+    },
+    "chatwork_disabled": {
+      "inbox": {
+        "<DATA>/shared/inbox/sakura/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U100\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #ops — あなたへの直接メンションはありません]\\nDeploy status update & ok\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000100.000100\",\n  \"external_user_id\": \"U100\",\n  \"external_channel_id\": \"C_MAPPED\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+        "<DATA>/shared/inbox/sakura/20260203_040514_123456.json": "{\n  \"id\": \"20260203_040514_123456\",\n  \"thread_id\": \"20260203_040514_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"chatwork:cw-acc-1\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"証明書パスワード: ******** です\",\n  \"attachments\": [],\n  \"intent\": \"\",\n  \"timestamp\": \"2026-02-03T04:05:14.123456+09:00\",\n  \"source\": \"chatwork\",\n  \"source_message_id\": \"cw-msg-1\",\n  \"external_user_id\": \"cw-acc-1\",\n  \"external_channel_id\": \"R_CHAT\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+        "<DATA>/shared/inbox/sumire/20260203_040508_123456.json": "{\n  \"id\": \"20260203_040508_123456\",\n  \"thread_id\": \"20260203_040508_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U101\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #app-room — あなたがメンションされています]\\n@U_SUMIRE check status\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:08.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000101.000200\",\n  \"external_user_id\": \"U101\",\n  \"external_channel_id\": \"C_APP\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+      },
+      "channels": {},
+      "activity": {},
+      "grants": {
+        "<DATA>/animas/sumire/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_APP\",\n      \"thread_ts\": \"1700000101.000200\",\n      \"granted_at\": \"2026-02-02T19:05:08.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:08.123456+00:00\"\n    }\n  ]\n}\n"
+      },
+      "timeline": {},
+      "dedupe": {
+        "external": [
+          "chatwork:cw-msg-1",
+          "slack:1700000100.000100",
+          "slack:1700000101.000200"
+        ]
+      }
+    }
+  }
+}

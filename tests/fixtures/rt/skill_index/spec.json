@@ -1,0 +1,178 @@
+{
+  "files": [
+    {
+      "path": "animas/hana/status.json",
+      "content": "{\"company\": \"Acme\"}"
+    },
+    {
+      "path": "animas/hana/skills/Case-Tool.md",
+      "content": "---\nname: Case_Tool\ndescription: Native normalized collision\n---\nNative case body.\n"
+    },
+    {
+      "path": "animas/hana/skills/archived-skill.md",
+      "content": "---\nname: archived-skill\ndescription: Hidden by curator lifecycle\nlifecycle_state: archived\n---\nArchived body.\n"
+    },
+    {
+      "path": "animas/hana/skills/inferred.md",
+      "content": "# Inferred skill\n\nBody without frontmatter.\n"
+    },
+    {
+      "path": "animas/hana/skills/native-personal/SKILL.md",
+      "content": "---\nname: native-personal\ndescription: Personal skill body\n---\nPersonal body for active context.\n"
+    },
+    {
+      "path": "animas/hana/procedures/incident-runbook.md",
+      "content": "---\nname: incident-runbook\ndescription: Procedure description\n---\nProcedure body for active context.\n"
+    },
+    {
+      "path": "common_skills/common-tool/SKILL.md",
+      "content": "---\nname: common-tool\ndescription: Common skill body\n---\nCommon body for active context.\n"
+    },
+    {
+      "path": "common_skills/team/nested-tool/SKILL.md",
+      "content": "---\nname: nested-tool\ndescription: Nested common skill\n---\nNested common body.\n"
+    },
+    {
+      "path": "companies/Acme/skills/company-tool/SKILL.md",
+      "content": "---\nname: company-tool\ndescription: Company skill body\n---\nCompany body for active context.\n"
+    },
+    {
+      "path": "ext_a/CASE_TOOL/SKILL.md",
+      "content": "---\nname: case_tool\ndescription: External normalized collision\n---\nExternal case body, shadowed by native.\n"
+    },
+    {
+      "path": "ext_a/same-tool/SKILL.md",
+      "content": "---\nname: same-tool\ndescription: Identical copy in two roots\n---\nSame external body.\n"
+    },
+    {
+      "path": "ext_b/same-tool/SKILL.md",
+      "content": "---\nname: same-tool\ndescription: Identical copy in two roots\n---\nSame external body.\n"
+    },
+    {
+      "path": "ext_a/diff-tool/SKILL.md",
+      "content": "---\nname: diff-tool\ndescription: First differing copy\n---\nDiff body from ext_a.\n"
+    },
+    {
+      "path": "ext_b/diff-tool/SKILL.md",
+      "content": "---\nname: diff-tool\ndescription: Second differing copy\n---\nDiff body from ext_b.\n"
+    },
+    {
+      "path": "ext_a/Alpha_Tool/SKILL.md",
+      "content": "---\nname: Alpha_Tool\ndescription: Alpha from ext_a\n---\nAlpha ext_a body.\n"
+    },
+    {
+      "path": "ext_b/alpha-tool/SKILL.md",
+      "content": "---\nname: alpha-tool\ndescription: Alpha from ext_b\n---\nAlpha ext_b body.\n"
+    },
+    {
+      "path": "ext_a/pointer-tool/SKILL.md",
+      "content": "---\nname: pointer-tool\ndescription: Pointer candidate from ext_a\nskill_policy:\n  use_mode: candidate_hint\n---\nPointer tool body should not be injected.\n"
+    },
+    {
+      "path": "ext_a/invalid-tool/SKILL.md",
+      "content": "---\nname: invalid-tool\ndescription: Invalid trust enum should be skipped\ntrust_level: bogus\n---\nInvalid body.\n"
+    },
+    {
+      "path": "ext_a/not-a-skill/README.md",
+      "content": "no SKILL.md here\n"
+    },
+    {
+      "path": "ext_b/only-ext-b/SKILL.md",
+      "content": "---\nname: only-ext-b\ndescription: Only in ext_b\n---\nOnly ext_b body.\n"
+    },
+    {
+      "path": "ext_b/denied-skill/SKILL.md",
+      "content": "---\nname: denied-skill\ndescription: Denied origin skill\n---\nDenied body.\n"
+    },
+    {
+      "path": "ext_c/only-ext-c/SKILL.md",
+      "content": "---\nname: only-ext-c\ndescription: Only in lowest priority root\n---\nLowest priority root body.\n"
+    },
+    {
+      "path": "ext_c/.hidden-skill/SKILL.md",
+      "content": "---\nname: hidden-skill\ndescription: Hidden child directory\n---\nHidden body.\n"
+    },
+    {
+      "path": "ext_disabled/disabled-tool/SKILL.md",
+      "content": "---\nname: disabled-tool\ndescription: Disabled root skill\n---\nDisabled body.\n"
+    },
+    {
+      "path": "targets/linked-skill/SKILL.md",
+      "content": "---\nname: linked-skill\ndescription: Symlinked external directory\n---\nLinked skill body.\n"
+    }
+  ],
+  "symlinks": [
+    {
+      "path": "ext_c/linked-skill",
+      "target": "../targets/linked-skill"
+    }
+  ],
+  "external_roots": [
+    {
+      "path": "ext_a",
+      "engine": "claude",
+      "enabled": true,
+      "trust_level": "trusted"
+    },
+    {
+      "path": "ext_b",
+      "engine": "codex",
+      "enabled": true,
+      "trust_level": "trusted"
+    },
+    {
+      "path": "ext_c",
+      "engine": "grok",
+      "enabled": true,
+      "trust_level": "community"
+    },
+    {
+      "path": "ext_disabled",
+      "engine": "agents",
+      "enabled": false,
+      "trust_level": "trusted"
+    }
+  ],
+  "permissions": {
+    "file_roots_denied": [
+      "ext_b/denied-skill"
+    ]
+  },
+  "active_refs": [
+    "skills/native-personal/SKILL.md",
+    "common_skills/common-tool/SKILL.md",
+    "companies/Acme/skills/company-tool/SKILL.md",
+    "external/claude/same-tool/SKILL.md",
+    "external/grok/only-ext-c/SKILL.md",
+    "external/claude/pointer-tool/SKILL.md",
+    "external/grok/linked-skill/SKILL.md",
+    "inferred",
+    "incident-runbook"
+  ],
+  "resolve_refs": [
+    "Case_Tool",
+    "Case-Tool",
+    "skills/Case-Tool.md",
+    "skills/inferred.md",
+    "inferred",
+    "common_skills/common-tool/SKILL.md",
+    "common_skills/team/nested-tool/SKILL.md",
+    "companies/Acme/skills/company-tool/SKILL.md",
+    "companies/Other/skills/company-tool/SKILL.md",
+    "external/claude/same-tool/SKILL.md",
+    "external/codex/same-tool/SKILL.md",
+    "external/grok/only-ext-c/SKILL.md",
+    "external/grok/linked-skill/SKILL.md",
+    "external/claude/Alpha_Tool/SKILL.md",
+    "external/claude/alpha-tool/SKILL.md",
+    "external/codex/denied-skill/SKILL.md",
+    "denied-skill",
+    "nested-tool",
+    "incident-runbook",
+    "archived-skill",
+    "../skills/native-personal/SKILL.md",
+    "skills/missing/SKILL.md",
+    "external/claude/.hidden-skill/SKILL.md",
+    "disabled-tool"
+  ]
+}

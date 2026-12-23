@@ -1,0 +1,24 @@
+{
+  "locale": "ja",
+  "animas": {
+    "alice": {
+      "supervisor": "boss",
+      "aliases": [
+        "アリス"
+      ]
+    },
+    "bob": {
+      "supervisor": "alice",
+      "aliases": [
+        "ボブ"
+      ]
+    },
+    "carol": {
+      "supervisor": "boss",
+      "aliases": [
+        "キャロル"
+      ]
+    },
+    "boss": {}
+  }
+}

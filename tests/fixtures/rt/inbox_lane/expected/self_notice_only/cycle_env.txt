@@ -1,0 +1,2 @@
+ANIMAWORKS_BOARD_REPLY_CHANNELS=
+ANIMAWORKS_RUN_TRIGGERS=[{"id": "20260102_020000_000001", "from": "hana", "type": "message"}, {"id": "20260102_020000_000002", "from": "hana", "type": "message"}]

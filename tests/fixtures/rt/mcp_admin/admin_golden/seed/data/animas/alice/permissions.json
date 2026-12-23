@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "file_roots": [
+    "/"
+  ],
+  "file_roots_readonly": [
+    "/opt/readonly"
+  ],
+  "file_roots_denied": [
+    "<WORKSPACE>/denied"
+  ],
+  "commands": {
+    "allow_all": false,
+    "allow": [
+      "git status"
+    ],
+    "deny": [
+      "rm -rf"
+    ]
+  },
+  "external_tools": {
+    "allow_all": true,
+    "allow": [
+      "browser"
+    ],
+    "deny": [
+      "legacy"
+    ]
+  },
+  "tool_creation": {
+    "personal": true,
+    "shared": true
+  }
+}

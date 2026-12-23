@@ -1,0 +1,32 @@
+{
+  "locale": "ja",
+  "animas": {
+    "alice": {
+      "supervisor": "boss",
+      "aliases": [
+        "アリス"
+      ]
+    },
+    "bob": {
+      "supervisor": "alice",
+      "aliases": [
+        "ボブ"
+      ]
+    }
+  },
+  "external_messaging": {
+    "preferred_channel": "slack",
+    "user_aliases": {
+      "boss": {
+        "slack_user_id": "U12345678",
+        "outbound_dm": true
+      }
+    }
+  },
+  "credentials": {
+    "slack": {
+      "type": "api_key",
+      "api_key": "xoxb-placeholder"
+    }
+  }
+}

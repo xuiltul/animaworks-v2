@@ -1,0 +1,30 @@
+{
+  "animas": 3,
+  "expired": 1,
+  "protected": 2,
+  "quarantined": 1,
+  "deleted_expired": 1,
+  "deleted_processed": 1,
+  "deleted_quarantine": 1,
+  "errors": 0,
+  "per_anima": {
+    "alpha": {
+      "expired": 1,
+      "protected": 2,
+      "quarantined": 1,
+      "deleted_expired": 0,
+      "deleted_processed": 0,
+      "deleted_quarantine": 0,
+      "errors": 0
+    },
+    "beta": {
+      "expired": 0,
+      "protected": 0,
+      "quarantined": 0,
+      "deleted_expired": 1,
+      "deleted_processed": 1,
+      "deleted_quarantine": 1,
+      "errors": 0
+    }
+  }
+}

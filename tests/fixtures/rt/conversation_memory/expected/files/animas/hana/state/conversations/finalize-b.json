@@ -1,0 +1,7 @@
+{
+  "anima_name": "hana",
+  "turns": [],
+  "compressed_summary": "Release verification\n\nChecked rollback steps and confirmed the service was healthy.",
+  "compressed_turn_count": 3,
+  "last_finalized_turn_index": 0
+}

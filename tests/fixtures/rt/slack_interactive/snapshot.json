@@ -1,0 +1,767 @@
+{
+  "approve": {
+    "interaction_map": "{\n  \"entries\": {\n    \"cb-approve\": {\n      \"resolved\": true,\n      \"request\": {\n        \"callback_id\": \"cb-approve\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\",\n          \"comment\"\n        ],\n        \"allowed_users\": {\n          \"slack\": [\n            \"U_ALICE\"\n          ]\n        },\n        \"metadata\": {\n          \"ticket\": \"T-1\"\n        },\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-approve\",\n        \"message_ts\": {\n          \"slack\": \"100.0.1\"\n        }\n      },\n      \"result\": {\n        \"callback_id\": \"cb-approve\",\n        \"decision\": \"approve\",\n        \"actor\": \"alice\",\n        \"source\": \"slack\",\n        \"comment\": \"\",\n        \"resolved_at\": \"2026-02-02T19:05:06.123456Z\"\n      }\n    },\n    \"cb-reject\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-reject\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"design_gate\",\n        \"options\": [\n          \"approve\",\n          \"reject\"\n        ],\n        \"allowed_users\": {},\n        \"metadata\": {},\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-reject\",\n        \"message_ts\": {\n          \"slack\": \"100.0.2\"\n        }\n      },\n      \"result\": null\n    },\n    \"cb-comment\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-comment\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\",\n          \"comment\"\n        ],\n        \"allowed_users\": {\n          \"slack\": [\n            \"U_CAROL\"\n          ]\n        },\n        \"metadata\": {\n          \"ticket\": \"T-3\"\n        },\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-comment\",\n        \"message_ts\": {\n          \"slack\": \"100.0.3\"\n        }\n      },\n      \"result\": null\n    },\n    \"cb-wrong\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-wrong\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\"\n        ],\n        \"allowed_users\": {\n          \"slack\": [\n            \"U_ALICE\"\n          ]\n        },\n        \"metadata\": {},\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-wrong\",\n        \"message_ts\": {\n          \"slack\": \"100.0.4\"\n        }\n      },\n      \"result\": null\n    },\n    \"cb-expired\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-expired\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\"\n        ],\n        \"allowed_users\": {},\n        \"metadata\": {},\n        \"created_at\": \"2026-01-20T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-expired\",\n        \"message_ts\": {\n          \"slack\": \"100.0.5\"\n        }\n      },\n      \"result\": null\n    }\n  }\n}",
+    "inbox": {
+      "<DATA>/shared/inbox/sakura/20260203_040506_123456.json": "{\n  \"id\": \"20260203_040506_123456\",\n  \"thread_id\": \"20260203_040506_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:alice\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[Interactive / approval]\\nalice が approve しました\\ncallback_id: cb-approve\\nsource: slack\\n\\nこの承認依頼は回答済みです。state/current_state.md に本件の承認待ち・human blockerエントリが残っている場合は、この決定を反映してエントリを閉じるか更新してください。本件について人間への再通知(call_human)を行わないでください。\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:06.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"interaction:cb-approve\",\n  \"external_user_id\": \"alice\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+    },
+    "timeline": {},
+    "activity": {
+      "<DATA>/animas/sakura/activity_log/2026-02-03.jsonl": "{\"ts\": \"2026-02-03T04:05:06.123456+09:00\", \"type\": \"human_reply\", \"content\": \"approve\", \"via\": \"slack\", \"meta\": {\"callback_id\": \"cb-approve\", \"decision\": \"approve\"}, \"from\": \"alice\"}\n"
+    },
+    "recorded": [
+      {
+        "method": "chat.update",
+        "params": {
+          "channel": "C_HUMAN",
+          "ts": "100.0.1",
+          "text": "alice が approve しました",
+          "blocks": [
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "alice が approve しました"
+              }
+            }
+          ]
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      }
+    ]
+  },
+  "reject": {
+    "interaction_map": "{\n  \"entries\": {\n    \"cb-approve\": {\n      \"resolved\": true,\n      \"request\": {\n        \"callback_id\": \"cb-approve\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\",\n          \"comment\"\n        ],\n        \"allowed_users\": {\n          \"slack\": [\n            \"U_ALICE\"\n          ]\n        },\n        \"metadata\": {\n          \"ticket\": \"T-1\"\n        },\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-approve\",\n        \"message_ts\": {\n          \"slack\": \"100.0.1\"\n        }\n      },\n      \"result\": {\n        \"callback_id\": \"cb-approve\",\n        \"decision\": \"approve\",\n        \"actor\": \"alice\",\n        \"source\": \"slack\",\n        \"comment\": \"\",\n        \"resolved_at\": \"2026-02-02T19:05:06.123456Z\"\n      }\n    },\n    \"cb-reject\": {\n      \"resolved\": true,\n      \"request\": {\n        \"callback_id\": \"cb-reject\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"design_gate\",\n        \"options\": [\n          \"approve\",\n          \"reject\"\n        ],\n        \"allowed_users\": {},\n        \"metadata\": {},\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-reject\",\n        \"message_ts\": {\n          \"slack\": \"100.0.2\"\n        }\n      },\n      \"result\": {\n        \"callback_id\": \"cb-reject\",\n        \"decision\": \"reject\",\n        \"actor\": \"bob\",\n        \"source\": \"slack\",\n        \"comment\": \"\",\n        \"resolved_at\": \"2026-02-02T19:05:07.123456Z\"\n      }\n    },\n    \"cb-comment\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-comment\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\",\n          \"comment\"\n        ],\n        \"allowed_users\": {\n          \"slack\": [\n            \"U_CAROL\"\n          ]\n        },\n        \"metadata\": {\n          \"ticket\": \"T-3\"\n        },\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-comment\",\n        \"message_ts\": {\n          \"slack\": \"100.0.3\"\n        }\n      },\n      \"result\": null\n    },\n    \"cb-wrong\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-wrong\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\"\n        ],\n        \"allowed_users\": {\n          \"slack\": [\n            \"U_ALICE\"\n          ]\n        },\n        \"metadata\": {},\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-wrong\",\n        \"message_ts\": {\n          \"slack\": \"100.0.4\"\n        }\n      },\n      \"result\": null\n    },\n    \"cb-expired\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-expired\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\"\n        ],\n        \"allowed_users\": {},\n        \"metadata\": {},\n        \"created_at\": \"2026-01-20T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-expired\",\n        \"message_ts\": {\n          \"slack\": \"100.0.5\"\n        }\n      },\n      \"result\": null\n    }\n  }\n}",
+    "inbox": {
+      "<DATA>/shared/inbox/sakura/20260203_040506_123456.json": "{\n  \"id\": \"20260203_040506_123456\",\n  \"thread_id\": \"20260203_040506_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:alice\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[Interactive / approval]\\nalice が approve しました\\ncallback_id: cb-approve\\nsource: slack\\n\\nこの承認依頼は回答済みです。state/current_state.md に本件の承認待ち・human blockerエントリが残っている場合は、この決定を反映してエントリを閉じるか更新してください。本件について人間への再通知(call_human)を行わないでください。\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:06.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"interaction:cb-approve\",\n  \"external_user_id\": \"alice\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sakura/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:bob\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[Interactive / design_gate]\\nbob が reject しました\\ncallback_id: cb-reject\\nsource: slack\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"interaction:cb-reject\",\n  \"external_user_id\": \"bob\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+    },
+    "timeline": {},
+    "activity": {
+      "<DATA>/animas/sakura/activity_log/2026-02-03.jsonl": "{\"ts\": \"2026-02-03T04:05:06.123456+09:00\", \"type\": \"human_reply\", \"content\": \"approve\", \"via\": \"slack\", \"meta\": {\"callback_id\": \"cb-approve\", \"decision\": \"approve\"}, \"from\": \"alice\"}\n{\"ts\": \"2026-02-03T04:05:07.123456+09:00\", \"type\": \"human_reply\", \"content\": \"reject\", \"via\": \"slack\", \"meta\": {\"callback_id\": \"cb-reject\", \"decision\": \"reject\"}, \"from\": \"bob\"}\n"
+    },
+    "recorded": [
+      {
+        "method": "chat.update",
+        "params": {
+          "channel": "C_HUMAN",
+          "ts": "100.0.1",
+          "text": "alice が approve しました",
+          "blocks": [
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "alice が approve しました"
+              }
+            }
+          ]
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      },
+      {
+        "method": "chat.update",
+        "params": {
+          "channel": "C_HUMAN",
+          "ts": "100.0.2",
+          "text": "bob が reject しました",
+          "blocks": [
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "bob が reject しました"
+              }
+            }
+          ]
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      }
+    ]
+  },
+  "comment_modal_open": {
+    "interaction_map": "{\n  \"entries\": {\n    \"cb-approve\": {\n      \"resolved\": true,\n      \"request\": {\n        \"callback_id\": \"cb-approve\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\",\n          \"comment\"\n        ],\n        \"allowed_users\": {\n          \"slack\": [\n            \"U_ALICE\"\n          ]\n        },\n        \"metadata\": {\n          \"ticket\": \"T-1\"\n        },\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-approve\",\n        \"message_ts\": {\n          \"slack\": \"100.0.1\"\n        }\n      },\n      \"result\": {\n        \"callback_id\": \"cb-approve\",\n        \"decision\": \"approve\",\n        \"actor\": \"alice\",\n        \"source\": \"slack\",\n        \"comment\": \"\",\n        \"resolved_at\": \"2026-02-02T19:05:06.123456Z\"\n      }\n    },\n    \"cb-reject\": {\n      \"resolved\": true,\n      \"request\": {\n        \"callback_id\": \"cb-reject\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"design_gate\",\n        \"options\": [\n          \"approve\",\n          \"reject\"\n        ],\n        \"allowed_users\": {},\n        \"metadata\": {},\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-reject\",\n        \"message_ts\": {\n          \"slack\": \"100.0.2\"\n        }\n      },\n      \"result\": {\n        \"callback_id\": \"cb-reject\",\n        \"decision\": \"reject\",\n        \"actor\": \"bob\",\n        \"source\": \"slack\",\n        \"comment\": \"\",\n        \"resolved_at\": \"2026-02-02T19:05:07.123456Z\"\n      }\n    },\n    \"cb-comment\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-comment\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\",\n          \"comment\"\n        ],\n        \"allowed_users\": {\n          \"slack\": [\n            \"U_CAROL\"\n          ]\n        },\n        \"metadata\": {\n          \"ticket\": \"T-3\"\n        },\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-comment\",\n        \"message_ts\": {\n          \"slack\": \"100.0.3\"\n        }\n      },\n      \"result\": null\n    },\n    \"cb-wrong\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-wrong\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\"\n        ],\n        \"allowed_users\": {\n          \"slack\": [\n            \"U_ALICE\"\n          ]\n        },\n        \"metadata\": {},\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-wrong\",\n        \"message_ts\": {\n          \"slack\": \"100.0.4\"\n        }\n      },\n      \"result\": null\n    },\n    \"cb-expired\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-expired\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\"\n        ],\n        \"allowed_users\": {},\n        \"metadata\": {},\n        \"created_at\": \"2026-01-20T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-expired\",\n        \"message_ts\": {\n          \"slack\": \"100.0.5\"\n        }\n      },\n      \"result\": null\n    }\n  }\n}",
+    "inbox": {
+      "<DATA>/shared/inbox/sakura/20260203_040506_123456.json": "{\n  \"id\": \"20260203_040506_123456\",\n  \"thread_id\": \"20260203_040506_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:alice\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[Interactive / approval]\\nalice が approve しました\\ncallback_id: cb-approve\\nsource: slack\\n\\nこの承認依頼は回答済みです。state/current_state.md に本件の承認待ち・human blockerエントリが残っている場合は、この決定を反映してエントリを閉じるか更新してください。本件について人間への再通知(call_human)を行わないでください。\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:06.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"interaction:cb-approve\",\n  \"external_user_id\": \"alice\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sakura/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:bob\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[Interactive / design_gate]\\nbob が reject しました\\ncallback_id: cb-reject\\nsource: slack\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"interaction:cb-reject\",\n  \"external_user_id\": \"bob\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+    },
+    "timeline": {},
+    "activity": {
+      "<DATA>/animas/sakura/activity_log/2026-02-03.jsonl": "{\"ts\": \"2026-02-03T04:05:06.123456+09:00\", \"type\": \"human_reply\", \"content\": \"approve\", \"via\": \"slack\", \"meta\": {\"callback_id\": \"cb-approve\", \"decision\": \"approve\"}, \"from\": \"alice\"}\n{\"ts\": \"2026-02-03T04:05:07.123456+09:00\", \"type\": \"human_reply\", \"content\": \"reject\", \"via\": \"slack\", \"meta\": {\"callback_id\": \"cb-reject\", \"decision\": \"reject\"}, \"from\": \"bob\"}\n"
+    },
+    "recorded": [
+      {
+        "method": "chat.update",
+        "params": {
+          "channel": "C_HUMAN",
+          "ts": "100.0.1",
+          "text": "alice が approve しました",
+          "blocks": [
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "alice が approve しました"
+              }
+            }
+          ]
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      },
+      {
+        "method": "chat.update",
+        "params": {
+          "channel": "C_HUMAN",
+          "ts": "100.0.2",
+          "text": "bob が reject しました",
+          "blocks": [
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "bob が reject しました"
+              }
+            }
+          ]
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      },
+      {
+        "method": "views.open",
+        "params": {
+          "trigger_id": "trigger-comment",
+          "view": {
+            "type": "modal",
+            "callback_id": "aw_interact_comment:cb-comment",
+            "title": {
+              "type": "plain_text",
+              "text": "コメント"
+            },
+            "submit": {
+              "type": "plain_text",
+              "text": "送信"
+            },
+            "blocks": [
+              {
+                "type": "input",
+                "block_id": "comment_input",
+                "element": {
+                  "type": "plain_text_input",
+                  "action_id": "comment_text",
+                  "multiline": true
+                },
+                "label": {
+                  "type": "plain_text",
+                  "text": "コメント"
+                }
+              }
+            ]
+          }
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      }
+    ]
+  },
+  "comment_modal_submit": {
+    "interaction_map": "{\n  \"entries\": {\n    \"cb-approve\": {\n      \"resolved\": true,\n      \"request\": {\n        \"callback_id\": \"cb-approve\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\",\n          \"comment\"\n        ],\n        \"allowed_users\": {\n          \"slack\": [\n            \"U_ALICE\"\n          ]\n        },\n        \"metadata\": {\n          \"ticket\": \"T-1\"\n        },\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-approve\",\n        \"message_ts\": {\n          \"slack\": \"100.0.1\"\n        }\n      },\n      \"result\": {\n        \"callback_id\": \"cb-approve\",\n        \"decision\": \"approve\",\n        \"actor\": \"alice\",\n        \"source\": \"slack\",\n        \"comment\": \"\",\n        \"resolved_at\": \"2026-02-02T19:05:06.123456Z\"\n      }\n    },\n    \"cb-reject\": {\n      \"resolved\": true,\n      \"request\": {\n        \"callback_id\": \"cb-reject\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"design_gate\",\n        \"options\": [\n          \"approve\",\n          \"reject\"\n        ],\n        \"allowed_users\": {},\n        \"metadata\": {},\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-reject\",\n        \"message_ts\": {\n          \"slack\": \"100.0.2\"\n        }\n      },\n      \"result\": {\n        \"callback_id\": \"cb-reject\",\n        \"decision\": \"reject\",\n        \"actor\": \"bob\",\n        \"source\": \"slack\",\n        \"comment\": \"\",\n        \"resolved_at\": \"2026-02-02T19:05:07.123456Z\"\n      }\n    },\n    \"cb-comment\": {\n      \"resolved\": true,\n      \"request\": {\n        \"callback_id\": \"cb-comment\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\",\n          \"comment\"\n        ],\n        \"allowed_users\": {\n          \"slack\": [\n            \"U_CAROL\"\n          ]\n        },\n        \"metadata\": {\n          \"ticket\": \"T-3\"\n        },\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-comment\",\n        \"message_ts\": {\n          \"slack\": \"100.0.3\"\n        }\n      },\n      \"result\": {\n        \"callback_id\": \"cb-comment\",\n        \"decision\": \"comment\",\n        \"actor\": \"carol\",\n        \"source\": \"slack\",\n        \"comment\": \"needs more tests\",\n        \"resolved_at\": \"2026-02-02T19:05:09.123456Z\"\n      }\n    },\n    \"cb-wrong\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-wrong\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\"\n        ],\n        \"allowed_users\": {\n          \"slack\": [\n            \"U_ALICE\"\n          ]\n        },\n        \"metadata\": {},\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-wrong\",\n        \"message_ts\": {\n          \"slack\": \"100.0.4\"\n        }\n      },\n      \"result\": null\n    },\n    \"cb-expired\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-expired\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\"\n        ],\n        \"allowed_users\": {},\n        \"metadata\": {},\n        \"created_at\": \"2026-01-20T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-expired\",\n        \"message_ts\": {\n          \"slack\": \"100.0.5\"\n        }\n      },\n      \"result\": null\n    }\n  }\n}",
+    "inbox": {
+      "<DATA>/shared/inbox/sakura/20260203_040506_123456.json": "{\n  \"id\": \"20260203_040506_123456\",\n  \"thread_id\": \"20260203_040506_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:alice\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[Interactive / approval]\\nalice が approve しました\\ncallback_id: cb-approve\\nsource: slack\\n\\nこの承認依頼は回答済みです。state/current_state.md に本件の承認待ち・human blockerエントリが残っている場合は、この決定を反映してエントリを閉じるか更新してください。本件について人間への再通知(call_human)を行わないでください。\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:06.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"interaction:cb-approve\",\n  \"external_user_id\": \"alice\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sakura/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:bob\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[Interactive / design_gate]\\nbob が reject しました\\ncallback_id: cb-reject\\nsource: slack\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"interaction:cb-reject\",\n  \"external_user_id\": \"bob\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sakura/20260203_040509_123456.json": "{\n  \"id\": \"20260203_040509_123456\",\n  \"thread_id\": \"20260203_040509_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:carol\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[Interactive / approval]\\ncarol が comment しました\\ncallback_id: cb-comment\\nsource: slack\\ncomment: needs more tests\\n\\nこの承認依頼は回答済みです。state/current_state.md に本件の承認待ち・human blockerエントリが残っている場合は、この決定を反映してエントリを閉じるか更新してください。本件について人間への再通知(call_human)を行わないでください。\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:09.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"interaction:cb-comment\",\n  \"external_user_id\": \"carol\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+    },
+    "timeline": {},
+    "activity": {
+      "<DATA>/animas/sakura/activity_log/2026-02-03.jsonl": "{\"ts\": \"2026-02-03T04:05:06.123456+09:00\", \"type\": \"human_reply\", \"content\": \"approve\", \"via\": \"slack\", \"meta\": {\"callback_id\": \"cb-approve\", \"decision\": \"approve\"}, \"from\": \"alice\"}\n{\"ts\": \"2026-02-03T04:05:07.123456+09:00\", \"type\": \"human_reply\", \"content\": \"reject\", \"via\": \"slack\", \"meta\": {\"callback_id\": \"cb-reject\", \"decision\": \"reject\"}, \"from\": \"bob\"}\n{\"ts\": \"2026-02-03T04:05:09.123456+09:00\", \"type\": \"human_reply\", \"content\": \"comment: needs more tests\", \"via\": \"slack\", \"meta\": {\"callback_id\": \"cb-comment\", \"decision\": \"comment\"}, \"from\": \"carol\"}\n"
+    },
+    "recorded": [
+      {
+        "method": "chat.update",
+        "params": {
+          "channel": "C_HUMAN",
+          "ts": "100.0.1",
+          "text": "alice が approve しました",
+          "blocks": [
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "alice が approve しました"
+              }
+            }
+          ]
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      },
+      {
+        "method": "chat.update",
+        "params": {
+          "channel": "C_HUMAN",
+          "ts": "100.0.2",
+          "text": "bob が reject しました",
+          "blocks": [
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "bob が reject しました"
+              }
+            }
+          ]
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      },
+      {
+        "method": "views.open",
+        "params": {
+          "trigger_id": "trigger-comment",
+          "view": {
+            "type": "modal",
+            "callback_id": "aw_interact_comment:cb-comment",
+            "title": {
+              "type": "plain_text",
+              "text": "コメント"
+            },
+            "submit": {
+              "type": "plain_text",
+              "text": "送信"
+            },
+            "blocks": [
+              {
+                "type": "input",
+                "block_id": "comment_input",
+                "element": {
+                  "type": "plain_text_input",
+                  "action_id": "comment_text",
+                  "multiline": true
+                },
+                "label": {
+                  "type": "plain_text",
+                  "text": "コメント"
+                }
+              }
+            ]
+          }
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      }
+    ]
+  },
+  "unknown": {
+    "interaction_map": "{\n  \"entries\": {\n    \"cb-approve\": {\n      \"resolved\": true,\n      \"request\": {\n        \"callback_id\": \"cb-approve\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\",\n          \"comment\"\n        ],\n        \"allowed_users\": {\n          \"slack\": [\n            \"U_ALICE\"\n          ]\n        },\n        \"metadata\": {\n          \"ticket\": \"T-1\"\n        },\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-approve\",\n        \"message_ts\": {\n          \"slack\": \"100.0.1\"\n        }\n      },\n      \"result\": {\n        \"callback_id\": \"cb-approve\",\n        \"decision\": \"approve\",\n        \"actor\": \"alice\",\n        \"source\": \"slack\",\n        \"comment\": \"\",\n        \"resolved_at\": \"2026-02-02T19:05:06.123456Z\"\n      }\n    },\n    \"cb-reject\": {\n      \"resolved\": true,\n      \"request\": {\n        \"callback_id\": \"cb-reject\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"design_gate\",\n        \"options\": [\n          \"approve\",\n          \"reject\"\n        ],\n        \"allowed_users\": {},\n        \"metadata\": {},\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-reject\",\n        \"message_ts\": {\n          \"slack\": \"100.0.2\"\n        }\n      },\n      \"result\": {\n        \"callback_id\": \"cb-reject\",\n        \"decision\": \"reject\",\n        \"actor\": \"bob\",\n        \"source\": \"slack\",\n        \"comment\": \"\",\n        \"resolved_at\": \"2026-02-02T19:05:07.123456Z\"\n      }\n    },\n    \"cb-comment\": {\n      \"resolved\": true,\n      \"request\": {\n        \"callback_id\": \"cb-comment\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\",\n          \"comment\"\n        ],\n        \"allowed_users\": {\n          \"slack\": [\n            \"U_CAROL\"\n          ]\n        },\n        \"metadata\": {\n          \"ticket\": \"T-3\"\n        },\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-comment\",\n        \"message_ts\": {\n          \"slack\": \"100.0.3\"\n        }\n      },\n      \"result\": {\n        \"callback_id\": \"cb-comment\",\n        \"decision\": \"comment\",\n        \"actor\": \"carol\",\n        \"source\": \"slack\",\n        \"comment\": \"needs more tests\",\n        \"resolved_at\": \"2026-02-02T19:05:09.123456Z\"\n      }\n    },\n    \"cb-wrong\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-wrong\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\"\n        ],\n        \"allowed_users\": {\n          \"slack\": [\n            \"U_ALICE\"\n          ]\n        },\n        \"metadata\": {},\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-wrong\",\n        \"message_ts\": {\n          \"slack\": \"100.0.4\"\n        }\n      },\n      \"result\": null\n    },\n    \"cb-expired\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-expired\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\"\n        ],\n        \"allowed_users\": {},\n        \"metadata\": {},\n        \"created_at\": \"2026-01-20T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-expired\",\n        \"message_ts\": {\n          \"slack\": \"100.0.5\"\n        }\n      },\n      \"result\": null\n    }\n  }\n}",
+    "inbox": {
+      "<DATA>/shared/inbox/sakura/20260203_040506_123456.json": "{\n  \"id\": \"20260203_040506_123456\",\n  \"thread_id\": \"20260203_040506_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:alice\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[Interactive / approval]\\nalice が approve しました\\ncallback_id: cb-approve\\nsource: slack\\n\\nこの承認依頼は回答済みです。state/current_state.md に本件の承認待ち・human blockerエントリが残っている場合は、この決定を反映してエントリを閉じるか更新してください。本件について人間への再通知(call_human)を行わないでください。\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:06.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"interaction:cb-approve\",\n  \"external_user_id\": \"alice\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sakura/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:bob\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[Interactive / design_gate]\\nbob が reject しました\\ncallback_id: cb-reject\\nsource: slack\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"interaction:cb-reject\",\n  \"external_user_id\": \"bob\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sakura/20260203_040509_123456.json": "{\n  \"id\": \"20260203_040509_123456\",\n  \"thread_id\": \"20260203_040509_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:carol\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[Interactive / approval]\\ncarol が comment しました\\ncallback_id: cb-comment\\nsource: slack\\ncomment: needs more tests\\n\\nこの承認依頼は回答済みです。state/current_state.md に本件の承認待ち・human blockerエントリが残っている場合は、この決定を反映してエントリを閉じるか更新してください。本件について人間への再通知(call_human)を行わないでください。\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:09.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"interaction:cb-comment\",\n  \"external_user_id\": \"carol\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+    },
+    "timeline": {},
+    "activity": {
+      "<DATA>/animas/sakura/activity_log/2026-02-03.jsonl": "{\"ts\": \"2026-02-03T04:05:06.123456+09:00\", \"type\": \"human_reply\", \"content\": \"approve\", \"via\": \"slack\", \"meta\": {\"callback_id\": \"cb-approve\", \"decision\": \"approve\"}, \"from\": \"alice\"}\n{\"ts\": \"2026-02-03T04:05:07.123456+09:00\", \"type\": \"human_reply\", \"content\": \"reject\", \"via\": \"slack\", \"meta\": {\"callback_id\": \"cb-reject\", \"decision\": \"reject\"}, \"from\": \"bob\"}\n{\"ts\": \"2026-02-03T04:05:09.123456+09:00\", \"type\": \"human_reply\", \"content\": \"comment: needs more tests\", \"via\": \"slack\", \"meta\": {\"callback_id\": \"cb-comment\", \"decision\": \"comment\"}, \"from\": \"carol\"}\n"
+    },
+    "recorded": [
+      {
+        "method": "chat.update",
+        "params": {
+          "channel": "C_HUMAN",
+          "ts": "100.0.1",
+          "text": "alice が approve しました",
+          "blocks": [
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "alice が approve しました"
+              }
+            }
+          ]
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      },
+      {
+        "method": "chat.update",
+        "params": {
+          "channel": "C_HUMAN",
+          "ts": "100.0.2",
+          "text": "bob が reject しました",
+          "blocks": [
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "bob が reject しました"
+              }
+            }
+          ]
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      },
+      {
+        "method": "views.open",
+        "params": {
+          "trigger_id": "trigger-comment",
+          "view": {
+            "type": "modal",
+            "callback_id": "aw_interact_comment:cb-comment",
+            "title": {
+              "type": "plain_text",
+              "text": "コメント"
+            },
+            "submit": {
+              "type": "plain_text",
+              "text": "送信"
+            },
+            "blocks": [
+              {
+                "type": "input",
+                "block_id": "comment_input",
+                "element": {
+                  "type": "plain_text_input",
+                  "action_id": "comment_text",
+                  "multiline": true
+                },
+                "label": {
+                  "type": "plain_text",
+                  "text": "コメント"
+                }
+              }
+            ]
+          }
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      },
+      {
+        "method": "chat.postEphemeral",
+        "params": {
+          "channel": "C_HUMAN",
+          "user": "U_ALICE",
+          "text": "この承認リクエストが見つかりません（登録に失敗した可能性があります。送信元のanimaに再送を依頼してください）"
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      }
+    ]
+  },
+  "expired": {
+    "interaction_map": "{\n  \"entries\": {\n    \"cb-approve\": {\n      \"resolved\": true,\n      \"request\": {\n        \"callback_id\": \"cb-approve\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\",\n          \"comment\"\n        ],\n        \"allowed_users\": {\n          \"slack\": [\n            \"U_ALICE\"\n          ]\n        },\n        \"metadata\": {\n          \"ticket\": \"T-1\"\n        },\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-approve\",\n        \"message_ts\": {\n          \"slack\": \"100.0.1\"\n        }\n      },\n      \"result\": {\n        \"callback_id\": \"cb-approve\",\n        \"decision\": \"approve\",\n        \"actor\": \"alice\",\n        \"source\": \"slack\",\n        \"comment\": \"\",\n        \"resolved_at\": \"2026-02-02T19:05:06.123456Z\"\n      }\n    },\n    \"cb-reject\": {\n      \"resolved\": true,\n      \"request\": {\n        \"callback_id\": \"cb-reject\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"design_gate\",\n        \"options\": [\n          \"approve\",\n          \"reject\"\n        ],\n        \"allowed_users\": {},\n        \"metadata\": {},\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-reject\",\n        \"message_ts\": {\n          \"slack\": \"100.0.2\"\n        }\n      },\n      \"result\": {\n        \"callback_id\": \"cb-reject\",\n        \"decision\": \"reject\",\n        \"actor\": \"bob\",\n        \"source\": \"slack\",\n        \"comment\": \"\",\n        \"resolved_at\": \"2026-02-02T19:05:07.123456Z\"\n      }\n    },\n    \"cb-comment\": {\n      \"resolved\": true,\n      \"request\": {\n        \"callback_id\": \"cb-comment\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\",\n          \"comment\"\n        ],\n        \"allowed_users\": {\n          \"slack\": [\n            \"U_CAROL\"\n          ]\n        },\n        \"metadata\": {\n          \"ticket\": \"T-3\"\n        },\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-comment\",\n        \"message_ts\": {\n          \"slack\": \"100.0.3\"\n        }\n      },\n      \"result\": {\n        \"callback_id\": \"cb-comment\",\n        \"decision\": \"comment\",\n        \"actor\": \"carol\",\n        \"source\": \"slack\",\n        \"comment\": \"needs more tests\",\n        \"resolved_at\": \"2026-02-02T19:05:09.123456Z\"\n      }\n    },\n    \"cb-wrong\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-wrong\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\"\n        ],\n        \"allowed_users\": {\n          \"slack\": [\n            \"U_ALICE\"\n          ]\n        },\n        \"metadata\": {},\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-wrong\",\n        \"message_ts\": {\n          \"slack\": \"100.0.4\"\n        }\n      },\n      \"result\": null\n    },\n    \"cb-expired\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-expired\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\"\n        ],\n        \"allowed_users\": {},\n        \"metadata\": {},\n        \"created_at\": \"2026-01-20T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-expired\",\n        \"message_ts\": {\n          \"slack\": \"100.0.5\"\n        }\n      },\n      \"result\": null\n    }\n  }\n}",
+    "inbox": {
+      "<DATA>/shared/inbox/sakura/20260203_040506_123456.json": "{\n  \"id\": \"20260203_040506_123456\",\n  \"thread_id\": \"20260203_040506_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:alice\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[Interactive / approval]\\nalice が approve しました\\ncallback_id: cb-approve\\nsource: slack\\n\\nこの承認依頼は回答済みです。state/current_state.md に本件の承認待ち・human blockerエントリが残っている場合は、この決定を反映してエントリを閉じるか更新してください。本件について人間への再通知(call_human)を行わないでください。\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:06.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"interaction:cb-approve\",\n  \"external_user_id\": \"alice\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sakura/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:bob\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[Interactive / design_gate]\\nbob が reject しました\\ncallback_id: cb-reject\\nsource: slack\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"interaction:cb-reject\",\n  \"external_user_id\": \"bob\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sakura/20260203_040509_123456.json": "{\n  \"id\": \"20260203_040509_123456\",\n  \"thread_id\": \"20260203_040509_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:carol\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[Interactive / approval]\\ncarol が comment しました\\ncallback_id: cb-comment\\nsource: slack\\ncomment: needs more tests\\n\\nこの承認依頼は回答済みです。state/current_state.md に本件の承認待ち・human blockerエントリが残っている場合は、この決定を反映してエントリを閉じるか更新してください。本件について人間への再通知(call_human)を行わないでください。\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:09.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"interaction:cb-comment\",\n  \"external_user_id\": \"carol\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+    },
+    "timeline": {},
+    "activity": {
+      "<DATA>/animas/sakura/activity_log/2026-02-03.jsonl": "{\"ts\": \"2026-02-03T04:05:06.123456+09:00\", \"type\": \"human_reply\", \"content\": \"approve\", \"via\": \"slack\", \"meta\": {\"callback_id\": \"cb-approve\", \"decision\": \"approve\"}, \"from\": \"alice\"}\n{\"ts\": \"2026-02-03T04:05:07.123456+09:00\", \"type\": \"human_reply\", \"content\": \"reject\", \"via\": \"slack\", \"meta\": {\"callback_id\": \"cb-reject\", \"decision\": \"reject\"}, \"from\": \"bob\"}\n{\"ts\": \"2026-02-03T04:05:09.123456+09:00\", \"type\": \"human_reply\", \"content\": \"comment: needs more tests\", \"via\": \"slack\", \"meta\": {\"callback_id\": \"cb-comment\", \"decision\": \"comment\"}, \"from\": \"carol\"}\n"
+    },
+    "recorded": [
+      {
+        "method": "chat.update",
+        "params": {
+          "channel": "C_HUMAN",
+          "ts": "100.0.1",
+          "text": "alice が approve しました",
+          "blocks": [
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "alice が approve しました"
+              }
+            }
+          ]
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      },
+      {
+        "method": "chat.update",
+        "params": {
+          "channel": "C_HUMAN",
+          "ts": "100.0.2",
+          "text": "bob が reject しました",
+          "blocks": [
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "bob が reject しました"
+              }
+            }
+          ]
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      },
+      {
+        "method": "views.open",
+        "params": {
+          "trigger_id": "trigger-comment",
+          "view": {
+            "type": "modal",
+            "callback_id": "aw_interact_comment:cb-comment",
+            "title": {
+              "type": "plain_text",
+              "text": "コメント"
+            },
+            "submit": {
+              "type": "plain_text",
+              "text": "送信"
+            },
+            "blocks": [
+              {
+                "type": "input",
+                "block_id": "comment_input",
+                "element": {
+                  "type": "plain_text_input",
+                  "action_id": "comment_text",
+                  "multiline": true
+                },
+                "label": {
+                  "type": "plain_text",
+                  "text": "コメント"
+                }
+              }
+            ]
+          }
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      },
+      {
+        "method": "chat.postEphemeral",
+        "params": {
+          "channel": "C_HUMAN",
+          "user": "U_ALICE",
+          "text": "この承認リクエストが見つかりません（登録に失敗した可能性があります。送信元のanimaに再送を依頼してください）"
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      },
+      {
+        "method": "chat.postEphemeral",
+        "params": {
+          "channel": "C_HUMAN",
+          "user": "U_ALICE",
+          "text": "この承認リクエストは期限切れです"
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      }
+    ]
+  },
+  "wrong_user": {
+    "interaction_map": "{\n  \"entries\": {\n    \"cb-approve\": {\n      \"resolved\": true,\n      \"request\": {\n        \"callback_id\": \"cb-approve\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\",\n          \"comment\"\n        ],\n        \"allowed_users\": {\n          \"slack\": [\n            \"U_ALICE\"\n          ]\n        },\n        \"metadata\": {\n          \"ticket\": \"T-1\"\n        },\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-approve\",\n        \"message_ts\": {\n          \"slack\": \"100.0.1\"\n        }\n      },\n      \"result\": {\n        \"callback_id\": \"cb-approve\",\n        \"decision\": \"approve\",\n        \"actor\": \"alice\",\n        \"source\": \"slack\",\n        \"comment\": \"\",\n        \"resolved_at\": \"2026-02-02T19:05:06.123456Z\"\n      }\n    },\n    \"cb-reject\": {\n      \"resolved\": true,\n      \"request\": {\n        \"callback_id\": \"cb-reject\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"design_gate\",\n        \"options\": [\n          \"approve\",\n          \"reject\"\n        ],\n        \"allowed_users\": {},\n        \"metadata\": {},\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-reject\",\n        \"message_ts\": {\n          \"slack\": \"100.0.2\"\n        }\n      },\n      \"result\": {\n        \"callback_id\": \"cb-reject\",\n        \"decision\": \"reject\",\n        \"actor\": \"bob\",\n        \"source\": \"slack\",\n        \"comment\": \"\",\n        \"resolved_at\": \"2026-02-02T19:05:07.123456Z\"\n      }\n    },\n    \"cb-comment\": {\n      \"resolved\": true,\n      \"request\": {\n        \"callback_id\": \"cb-comment\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\",\n          \"comment\"\n        ],\n        \"allowed_users\": {\n          \"slack\": [\n            \"U_CAROL\"\n          ]\n        },\n        \"metadata\": {\n          \"ticket\": \"T-3\"\n        },\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-comment\",\n        \"message_ts\": {\n          \"slack\": \"100.0.3\"\n        }\n      },\n      \"result\": {\n        \"callback_id\": \"cb-comment\",\n        \"decision\": \"comment\",\n        \"actor\": \"carol\",\n        \"source\": \"slack\",\n        \"comment\": \"needs more tests\",\n        \"resolved_at\": \"2026-02-02T19:05:09.123456Z\"\n      }\n    },\n    \"cb-wrong\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-wrong\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\"\n        ],\n        \"allowed_users\": {\n          \"slack\": [\n            \"U_ALICE\"\n          ]\n        },\n        \"metadata\": {},\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-wrong\",\n        \"message_ts\": {\n          \"slack\": \"100.0.4\"\n        }\n      },\n      \"result\": null\n    },\n    \"cb-expired\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-expired\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\"\n        ],\n        \"allowed_users\": {},\n        \"metadata\": {},\n        \"created_at\": \"2026-01-20T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-expired\",\n        \"message_ts\": {\n          \"slack\": \"100.0.5\"\n        }\n      },\n      \"result\": null\n    }\n  }\n}",
+    "inbox": {
+      "<DATA>/shared/inbox/sakura/20260203_040506_123456.json": "{\n  \"id\": \"20260203_040506_123456\",\n  \"thread_id\": \"20260203_040506_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:alice\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[Interactive / approval]\\nalice が approve しました\\ncallback_id: cb-approve\\nsource: slack\\n\\nこの承認依頼は回答済みです。state/current_state.md に本件の承認待ち・human blockerエントリが残っている場合は、この決定を反映してエントリを閉じるか更新してください。本件について人間への再通知(call_human)を行わないでください。\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:06.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"interaction:cb-approve\",\n  \"external_user_id\": \"alice\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sakura/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:bob\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[Interactive / design_gate]\\nbob が reject しました\\ncallback_id: cb-reject\\nsource: slack\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"interaction:cb-reject\",\n  \"external_user_id\": \"bob\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sakura/20260203_040509_123456.json": "{\n  \"id\": \"20260203_040509_123456\",\n  \"thread_id\": \"20260203_040509_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:carol\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[Interactive / approval]\\ncarol が comment しました\\ncallback_id: cb-comment\\nsource: slack\\ncomment: needs more tests\\n\\nこの承認依頼は回答済みです。state/current_state.md に本件の承認待ち・human blockerエントリが残っている場合は、この決定を反映してエントリを閉じるか更新してください。本件について人間への再通知(call_human)を行わないでください。\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:09.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"interaction:cb-comment\",\n  \"external_user_id\": \"carol\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+    },
+    "timeline": {},
+    "activity": {
+      "<DATA>/animas/sakura/activity_log/2026-02-03.jsonl": "{\"ts\": \"2026-02-03T04:05:06.123456+09:00\", \"type\": \"human_reply\", \"content\": \"approve\", \"via\": \"slack\", \"meta\": {\"callback_id\": \"cb-approve\", \"decision\": \"approve\"}, \"from\": \"alice\"}\n{\"ts\": \"2026-02-03T04:05:07.123456+09:00\", \"type\": \"human_reply\", \"content\": \"reject\", \"via\": \"slack\", \"meta\": {\"callback_id\": \"cb-reject\", \"decision\": \"reject\"}, \"from\": \"bob\"}\n{\"ts\": \"2026-02-03T04:05:09.123456+09:00\", \"type\": \"human_reply\", \"content\": \"comment: needs more tests\", \"via\": \"slack\", \"meta\": {\"callback_id\": \"cb-comment\", \"decision\": \"comment\"}, \"from\": \"carol\"}\n"
+    },
+    "recorded": [
+      {
+        "method": "chat.update",
+        "params": {
+          "channel": "C_HUMAN",
+          "ts": "100.0.1",
+          "text": "alice が approve しました",
+          "blocks": [
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "alice が approve しました"
+              }
+            }
+          ]
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      },
+      {
+        "method": "chat.update",
+        "params": {
+          "channel": "C_HUMAN",
+          "ts": "100.0.2",
+          "text": "bob が reject しました",
+          "blocks": [
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "bob が reject しました"
+              }
+            }
+          ]
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      },
+      {
+        "method": "views.open",
+        "params": {
+          "trigger_id": "trigger-comment",
+          "view": {
+            "type": "modal",
+            "callback_id": "aw_interact_comment:cb-comment",
+            "title": {
+              "type": "plain_text",
+              "text": "コメント"
+            },
+            "submit": {
+              "type": "plain_text",
+              "text": "送信"
+            },
+            "blocks": [
+              {
+                "type": "input",
+                "block_id": "comment_input",
+                "element": {
+                  "type": "plain_text_input",
+                  "action_id": "comment_text",
+                  "multiline": true
+                },
+                "label": {
+                  "type": "plain_text",
+                  "text": "コメント"
+                }
+              }
+            ]
+          }
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      },
+      {
+        "method": "chat.postEphemeral",
+        "params": {
+          "channel": "C_HUMAN",
+          "user": "U_ALICE",
+          "text": "この承認リクエストが見つかりません（登録に失敗した可能性があります。送信元のanimaに再送を依頼してください）"
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      },
+      {
+        "method": "chat.postEphemeral",
+        "params": {
+          "channel": "C_HUMAN",
+          "user": "U_ALICE",
+          "text": "この承認リクエストは期限切れです"
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      },
+      {
+        "method": "chat.postEphemeral",
+        "params": {
+          "channel": "C_HUMAN",
+          "user": "U_BOB",
+          "text": "この操作の権限がありません"
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      }
+    ]
+  },
+  "already_resolved": {
+    "interaction_map": "{\n  \"entries\": {\n    \"cb-approve\": {\n      \"resolved\": true,\n      \"request\": {\n        \"callback_id\": \"cb-approve\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\",\n          \"comment\"\n        ],\n        \"allowed_users\": {\n          \"slack\": [\n            \"U_ALICE\"\n          ]\n        },\n        \"metadata\": {\n          \"ticket\": \"T-1\"\n        },\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-approve\",\n        \"message_ts\": {\n          \"slack\": \"100.0.1\"\n        }\n      },\n      \"result\": {\n        \"callback_id\": \"cb-approve\",\n        \"decision\": \"approve\",\n        \"actor\": \"alice\",\n        \"source\": \"slack\",\n        \"comment\": \"\",\n        \"resolved_at\": \"2026-02-02T19:05:06.123456Z\"\n      }\n    },\n    \"cb-reject\": {\n      \"resolved\": true,\n      \"request\": {\n        \"callback_id\": \"cb-reject\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"design_gate\",\n        \"options\": [\n          \"approve\",\n          \"reject\"\n        ],\n        \"allowed_users\": {},\n        \"metadata\": {},\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-reject\",\n        \"message_ts\": {\n          \"slack\": \"100.0.2\"\n        }\n      },\n      \"result\": {\n        \"callback_id\": \"cb-reject\",\n        \"decision\": \"reject\",\n        \"actor\": \"bob\",\n        \"source\": \"slack\",\n        \"comment\": \"\",\n        \"resolved_at\": \"2026-02-02T19:05:07.123456Z\"\n      }\n    },\n    \"cb-comment\": {\n      \"resolved\": true,\n      \"request\": {\n        \"callback_id\": \"cb-comment\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\",\n          \"comment\"\n        ],\n        \"allowed_users\": {\n          \"slack\": [\n            \"U_CAROL\"\n          ]\n        },\n        \"metadata\": {\n          \"ticket\": \"T-3\"\n        },\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-comment\",\n        \"message_ts\": {\n          \"slack\": \"100.0.3\"\n        }\n      },\n      \"result\": {\n        \"callback_id\": \"cb-comment\",\n        \"decision\": \"comment\",\n        \"actor\": \"carol\",\n        \"source\": \"slack\",\n        \"comment\": \"needs more tests\",\n        \"resolved_at\": \"2026-02-02T19:05:09.123456Z\"\n      }\n    },\n    \"cb-wrong\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-wrong\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\"\n        ],\n        \"allowed_users\": {\n          \"slack\": [\n            \"U_ALICE\"\n          ]\n        },\n        \"metadata\": {},\n        \"created_at\": \"2026-02-03T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-wrong\",\n        \"message_ts\": {\n          \"slack\": \"100.0.4\"\n        }\n      },\n      \"result\": null\n    },\n    \"cb-expired\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-expired\",\n        \"anima_name\": \"sakura\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"reject\"\n        ],\n        \"allowed_users\": {},\n        \"metadata\": {},\n        \"created_at\": \"2026-01-20T04:00:00+00:00\",\n        \"approval_token\": \"tok-cb-expired\",\n        \"message_ts\": {\n          \"slack\": \"100.0.5\"\n        }\n      },\n      \"result\": null\n    }\n  }\n}",
+    "inbox": {
+      "<DATA>/shared/inbox/sakura/20260203_040506_123456.json": "{\n  \"id\": \"20260203_040506_123456\",\n  \"thread_id\": \"20260203_040506_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:alice\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[Interactive / approval]\\nalice が approve しました\\ncallback_id: cb-approve\\nsource: slack\\n\\nこの承認依頼は回答済みです。state/current_state.md に本件の承認待ち・human blockerエントリが残っている場合は、この決定を反映してエントリを閉じるか更新してください。本件について人間への再通知(call_human)を行わないでください。\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:06.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"interaction:cb-approve\",\n  \"external_user_id\": \"alice\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sakura/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:bob\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[Interactive / design_gate]\\nbob が reject しました\\ncallback_id: cb-reject\\nsource: slack\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"interaction:cb-reject\",\n  \"external_user_id\": \"bob\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sakura/20260203_040509_123456.json": "{\n  \"id\": \"20260203_040509_123456\",\n  \"thread_id\": \"20260203_040509_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:carol\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[Interactive / approval]\\ncarol が comment しました\\ncallback_id: cb-comment\\nsource: slack\\ncomment: needs more tests\\n\\nこの承認依頼は回答済みです。state/current_state.md に本件の承認待ち・human blockerエントリが残っている場合は、この決定を反映してエントリを閉じるか更新してください。本件について人間への再通知(call_human)を行わないでください。\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:09.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"interaction:cb-comment\",\n  \"external_user_id\": \"carol\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+    },
+    "timeline": {},
+    "activity": {
+      "<DATA>/animas/sakura/activity_log/2026-02-03.jsonl": "{\"ts\": \"2026-02-03T04:05:06.123456+09:00\", \"type\": \"human_reply\", \"content\": \"approve\", \"via\": \"slack\", \"meta\": {\"callback_id\": \"cb-approve\", \"decision\": \"approve\"}, \"from\": \"alice\"}\n{\"ts\": \"2026-02-03T04:05:07.123456+09:00\", \"type\": \"human_reply\", \"content\": \"reject\", \"via\": \"slack\", \"meta\": {\"callback_id\": \"cb-reject\", \"decision\": \"reject\"}, \"from\": \"bob\"}\n{\"ts\": \"2026-02-03T04:05:09.123456+09:00\", \"type\": \"human_reply\", \"content\": \"comment: needs more tests\", \"via\": \"slack\", \"meta\": {\"callback_id\": \"cb-comment\", \"decision\": \"comment\"}, \"from\": \"carol\"}\n"
+    },
+    "recorded": [
+      {
+        "method": "chat.update",
+        "params": {
+          "channel": "C_HUMAN",
+          "ts": "100.0.1",
+          "text": "alice が approve しました",
+          "blocks": [
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "alice が approve しました"
+              }
+            }
+          ]
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      },
+      {
+        "method": "chat.update",
+        "params": {
+          "channel": "C_HUMAN",
+          "ts": "100.0.2",
+          "text": "bob が reject しました",
+          "blocks": [
+            {
+              "type": "section",
+              "text": {
+                "type": "mrkdwn",
+                "text": "bob が reject しました"
+              }
+            }
+          ]
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      },
+      {
+        "method": "views.open",
+        "params": {
+          "trigger_id": "trigger-comment",
+          "view": {
+            "type": "modal",
+            "callback_id": "aw_interact_comment:cb-comment",
+            "title": {
+              "type": "plain_text",
+              "text": "コメント"
+            },
+            "submit": {
+              "type": "plain_text",
+              "text": "送信"
+            },
+            "blocks": [
+              {
+                "type": "input",
+                "block_id": "comment_input",
+                "element": {
+                  "type": "plain_text_input",
+                  "action_id": "comment_text",
+                  "multiline": true
+                },
+                "label": {
+                  "type": "plain_text",
+                  "text": "コメント"
+                }
+              }
+            ]
+          }
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      },
+      {
+        "method": "chat.postEphemeral",
+        "params": {
+          "channel": "C_HUMAN",
+          "user": "U_ALICE",
+          "text": "この承認リクエストが見つかりません（登録に失敗した可能性があります。送信元のanimaに再送を依頼してください）"
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      },
+      {
+        "method": "chat.postEphemeral",
+        "params": {
+          "channel": "C_HUMAN",
+          "user": "U_ALICE",
+          "text": "この承認リクエストは期限切れです"
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      },
+      {
+        "method": "chat.postEphemeral",
+        "params": {
+          "channel": "C_HUMAN",
+          "user": "U_BOB",
+          "text": "この操作の権限がありません"
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      },
+      {
+        "method": "chat.postEphemeral",
+        "params": {
+          "channel": "C_HUMAN",
+          "user": "U_ALICE",
+          "text": "既に回答済みです"
+        },
+        "headers": [
+          "authorization",
+          "content-type"
+        ]
+      }
+    ]
+  }
+}

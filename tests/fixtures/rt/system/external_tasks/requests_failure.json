@@ -1,0 +1,43 @@
+[
+  {
+    "method": "CLI",
+    "path": "gh auth status",
+    "query": "",
+    "body": "",
+    "header_names": []
+  },
+  {
+    "method": "CLI",
+    "path": "gh search prs --review-requested=@me --state=open --json number,title,url,createdAt,updatedAt,repository --limit 30",
+    "query": "",
+    "body": "",
+    "header_names": []
+  },
+  {
+    "method": "CLI",
+    "path": "gh search issues --assignee=@me --state=open --json number,title,url,createdAt,updatedAt,repository --limit 30",
+    "query": "",
+    "body": "",
+    "header_names": []
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth.test",
+    "query": "",
+    "body": "",
+    "header_names": [
+      "authorization",
+      "content-type"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/v2/my/tasks",
+    "query": "status=open",
+    "body": "",
+    "header_names": [
+      "accept",
+      "x-chatworktoken"
+    ]
+  }
+]

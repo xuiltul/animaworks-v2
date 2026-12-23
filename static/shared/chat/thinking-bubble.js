@@ -1,12 +1,12 @@
 // ── Thinking Bubble ─────────────────────────────
-// While a chat reply streams, the reply bubble shows what the Anima is doing:
-// bouncing dots, the current step, elapsed time, a sweeping bar and the list
-// of finished (✓) / current (●) steps. When the reply text starts, the same
-// bubble becomes the reply and the steps fold into "Steps n ▸" below it.
+// While a chat reply streams, the reply bubble stays quiet: three dots and,
+// after 10 seconds, elapsed time. Text shown before a tool call stays faint
+// above the dots until the final reply arrives. Finished replies keep their
+// step list folded under the bubble, toggled from the action button.
 //
 // State lives on the streaming message (`msg.think`), so every re-render of
 // the chat rebuilds the same bubble. Everything here is DOM-free except the
-// elapsed-time ticker and the delegated click handlers at the bottom.
+// elapsed-time ticker and the fallback image listener at the bottom.
 import { t } from "../i18n.js";
 import { escapeHtml } from "../html-utils.js";
 import { faceUrl } from "./emotion-face.js";
@@ -34,8 +34,20 @@ const _KIND_BY_TOOL = new Map(
 );
 
 let _thinkSeq = 0;
-/** Bubble ids whose step list the user collapsed (survives re-renders). */
-const _collapsed = new Set();
+/** Work-list keys left open by the user (survives re-renders). */
+const _openWork = new Set();
+
+/** Remember whether a reply's work list is open across re-renders. */
+export function setWorkOpen(key, open) {
+  if (!key) return;
+  if (open) _openWork.add(key);
+  else _openWork.delete(key);
+}
+
+/** Whether a reply's work list should render open. */
+export function isWorkOpen(key) {
+  return Boolean(key) && _openWork.has(key);
+}
 
 // ── Pure helpers ────────────────────────────────
 
@@ -380,45 +392,53 @@ function _stepHtml(step, { withDetail = false, lazy = false, toolUseId = "", too
 }
 
 /**
- * Tools-zone HTML for a streaming bubble: the thinking UI while no reply text
- * exists, nothing once the reply streams.
+ * Tools-zone HTML for a streaming bubble: quiet dots while thinking (the last
+ * shown text stays faint above them), nothing once the reply streams.
  */
 export function renderThinkZone(msg) {
   if (!isThinking(msg)) return "";
   const think = msg.think;
-  const collapsed = _collapsed.has(think.id);
-  const elapsed = formatElapsed((Date.now() - think.startedAt) / 1000);
-  const steps = think.steps.map(s => _stepHtml(s)).join("");
+  const seconds = (Date.now() - think.startedAt) / 1000;
+  const showElapsed = seconds >= 10;
+  let lastSay = null;
+  for (let i = think.steps.length - 1; i >= 0; i--) {
+    if (think.steps[i].kind === "say") {
+      lastSay = think.steps[i];
+      break;
+    }
+  }
+  const saidHtml = lastSay
+    ? `<div class="think-said" aria-hidden="true">${escapeHtml(lastSay.text)}</div>`
+    : "";
+  const timeHtml = `<span class="think-time" data-since="${think.startedAt}"${showElapsed ? "" : " hidden"}>` +
+    `${showElapsed ? formatElapsed(seconds) : ""}</span>`;
   _ensureTicker();
-  return `<div class="think${collapsed ? " collapsed" : ""}" data-think-id="${escapeHtml(think.id)}" role="button" tabindex="0"` +
-    ` aria-expanded="${collapsed ? "false" : "true"}" title="${escapeHtml(t("chat.think.toggle_hint"))}">` +
-    `<div class="think-top"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>` +
-    `<span class="think-now" aria-live="polite">${escapeHtml(currentLabel(msg))}</span>` +
-    `<span class="think-time" data-since="${think.startedAt}">${elapsed}</span></div>` +
-    `<div class="think-bar" aria-hidden="true"><i></i></div>` +
-    `<ul class="steps">${steps}</ul>` +
-    `<div class="think-foot"><span>${escapeHtml(t("chat.think.steps", { count: stepCount(think) }))}</span>` +
-    `<button type="button" class="think-stop" data-think-stop>${escapeHtml(t("chat.think.stop"))}</button></div>` +
-    `</div>`;
+  return `<div class="think" data-think-id="${escapeHtml(think.id)}" role="status" aria-live="off"` +
+    ` aria-label="${escapeHtml(t("chat.think.writing"))}">` +
+    `${saidHtml}<div class="think-top" aria-hidden="true">` +
+    `<span class="dots"><i></i><i></i><i></i></span>${timeHtml}</div></div>`;
 }
 
-function _foldHtml(steps, count, lazyDetails = null) {
+function _foldHtml(steps, lazyDetails = null, workKey = "") {
   const lazyAttrs = lazyDetails
     ? ` data-lazy-tool-calls="true" data-message-ts="${escapeHtml(lazyDetails.messageTs)}"` +
       ` data-anima="${escapeHtml(lazyDetails.animaName)}" data-thread-id="${escapeHtml(lazyDetails.threadId)}"`
     : "";
-  return `<details class="think-fold"${lazyAttrs}><summary>${escapeHtml(t("chat.think.steps", { count }))}</summary>` +
+  const keyAttrs = workKey
+    ? ` data-work-key="${escapeHtml(workKey)}"${isWorkOpen(workKey) ? " open" : ""}`
+    : "";
+  return `<details class="think-fold"${keyAttrs}${lazyAttrs}><summary></summary>` +
     `<ul class="steps">${steps}</ul></details>`;
 }
 
-/** Folded "Steps n ▸" list under a finished reply ("" when nothing was done). */
+/** Folded work list under a finished reply ("" when nothing was done). */
 export function renderStepsFold(msg) {
   const think = msg?.think;
   if (!think || !think.steps.some(s => s.kind !== "think")) return "";
-  return _foldHtml(think.steps.map(s => _stepHtml(s)).join(""), stepCount(think));
+  return _foldHtml(think.steps.map(s => _stepHtml(s)).join(""), null, think.id);
 }
 
-/** "Steps n ▸" for a history message, replacing the old Tool Calls group. */
+/** Work list for a history message, lazily loaded on open. */
 export function renderHistorySteps(toolCalls, {
   truncateLen = RESULT_MAX,
   interimTexts = [],
@@ -448,7 +468,8 @@ export function renderHistorySteps(toolCalls, {
   const lazyDetails = lazy && calls.length > 0
     ? { messageTs, animaName, threadId }
     : null;
-  return _foldHtml(html, calls.length + says.length, lazyDetails);
+  const key = `${animaName || ""}:${threadId || "default"}:${messageTs || ""}`;
+  return _foldHtml(html, lazyDetails, key);
 }
 
 /**
@@ -497,8 +518,19 @@ function _tick() {
   }
   const now = Date.now();
   for (const el of els) {
-    const text = formatElapsed((now - Number(el.dataset.since)) / 1000);
-    if (el.textContent !== text) el.textContent = text;
+    const seconds = (now - Number(el.dataset.since)) / 1000;
+    if (seconds >= 10) {
+      const text = formatElapsed(seconds);
+      if (el.textContent !== text) el.textContent = text;
+      if (el.hidden) el.hidden = false;
+      el.removeAttribute("hidden");
+    } else {
+      if (el.textContent) el.textContent = "";
+      if (!el.hidden) {
+        el.hidden = true;
+        el.setAttribute("hidden", "");
+      }
+    }
   }
 }
 
@@ -507,38 +539,14 @@ function _ensureTicker() {
   _tickTimer = setInterval(_tick, TICK_MS);
 }
 
-function _toggle(el) {
-  const id = el.dataset.thinkId;
-  const collapsed = !el.classList.contains("collapsed");
-  el.classList.toggle("collapsed", collapsed);
-  el.setAttribute("aria-expanded", collapsed ? "false" : "true");
-  if (collapsed) _collapsed.add(id); else _collapsed.delete(id);
-}
-
 /**
- * Bind delegated handlers on a messages container (idempotent): tap the
- * bubble to open/close the steps, "Stop" to abort the stream.
+ * Mark the messages container as having the thinking handlers bound. The
+ * streaming bubble no longer toggles or stops on click; the finished work list
+ * is opened from the reply actions.
  */
-export function bindThinkingHandlers(container, { onStop } = {}) {
+export function bindThinkingHandlers(container) {
   if (!container || container.dataset.thinkBound) return;
   container.dataset.thinkBound = "1";
-  container.addEventListener("click", (e) => {
-    if (e.target.closest("[data-think-stop]")) {
-      e.preventDefault();
-      e.stopPropagation();
-      onStop?.();
-      return;
-    }
-    const think = e.target.closest(".think[data-think-id]");
-    if (think) _toggle(think);
-  });
-  container.addEventListener("keydown", (e) => {
-    if (e.key !== "Enter" && e.key !== " ") return;
-    const think = e.target.closest?.(".think[data-think-id]");
-    if (!think || e.target !== think) return;
-    e.preventDefault();
-    _toggle(think);
-  });
 }
 
 if (typeof document !== "undefined" && !globalThis.__awThinkFallbackBound) {

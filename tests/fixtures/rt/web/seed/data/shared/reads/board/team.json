@@ -1,0 +1,1 @@
+{"stream": "board/team", "readers": {"human:human": {"upto_id": "t2", "upto_ts": "2026-12-20T07:35:00+09:00", "updated_at": "2026-12-20T07:36:00+09:00"}, "human:alice": {"upto_id": "t1", "upto_ts": "2026-12-20T07:30:00+09:00", "updated_at": "2026-12-20T07:31:00+09:00"}}, "picked": {"human:human": ["t2"]}}

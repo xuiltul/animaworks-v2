@@ -1,0 +1,480 @@
+{
+  "clock": "2026-12-19T09:00:00+00:00",
+  "action": {
+    "method": "pause_claims",
+    "anima": "alpha",
+    "paused": false
+  },
+  "result": null,
+  "tables": {
+    "tasks": [
+      {
+        "anima": "alpha",
+        "task_id": "task-1",
+        "entry_json": {
+          "task_id": "task-1",
+          "ts": "2026-12-19T09:00:00+00:00",
+          "source": "human",
+          "original_instruction": "root",
+          "assignee": "alpha",
+          "status": "in_progress",
+          "summary": "summary task-1",
+          "relay_chain": [],
+          "updated_at": "2026-12-19T09:00:00+00:00",
+          "meta": {
+            "custom": {
+              "nested": 1
+            },
+            "note": "attempt meta",
+            "flag": false
+          }
+        },
+        "input_json": {
+          "task_id": "task-1",
+          "instruction": "root input",
+          "reply_to": "task-1"
+        },
+        "ready": 0,
+        "current_attempt": "00000000000000000000000000000000",
+        "archived": 0
+      },
+      {
+        "anima": "alpha",
+        "task_id": "batch-a",
+        "entry_json": {
+          "task_id": "batch-a",
+          "ts": "2026-12-19T09:00:00+00:00",
+          "source": "human",
+          "original_instruction": "batch serial a",
+          "assignee": "alpha",
+          "status": "in_progress",
+          "summary": "summary batch-a",
+          "relay_chain": [],
+          "updated_at": "2026-12-19T09:00:00+00:00",
+          "meta": {}
+        },
+        "input_json": {
+          "task_id": "batch-a",
+          "instruction": "batch serial a",
+          "batch_id": "batch-1"
+        },
+        "ready": 0,
+        "current_attempt": "00000000000000000000000000000001",
+        "archived": 0
+      },
+      {
+        "anima": "alpha",
+        "task_id": "par-a",
+        "entry_json": {
+          "task_id": "par-a",
+          "ts": "2026-12-19T09:00:00+00:00",
+          "source": "human",
+          "original_instruction": "parallel a",
+          "assignee": "alpha",
+          "status": "in_progress",
+          "summary": "summary par-a",
+          "relay_chain": [],
+          "updated_at": "2026-12-19T09:00:00+00:00",
+          "meta": {}
+        },
+        "input_json": {
+          "task_id": "par-a",
+          "instruction": "parallel a",
+          "batch_id": "batch-2",
+          "parallel": true
+        },
+        "ready": 0,
+        "current_attempt": "00000000000000000000000000000002",
+        "archived": 0
+      },
+      {
+        "anima": "alpha",
+        "task_id": "par-b",
+        "entry_json": {
+          "task_id": "par-b",
+          "ts": "2026-12-19T09:00:00+00:00",
+          "source": "human",
+          "original_instruction": "parallel b",
+          "assignee": "alpha",
+          "status": "in_progress",
+          "summary": "summary par-b",
+          "relay_chain": [],
+          "updated_at": "2026-12-19T09:00:00+00:00",
+          "meta": {}
+        },
+        "input_json": {
+          "task_id": "par-b",
+          "instruction": "parallel b",
+          "batch_id": "batch-2",
+          "parallel": true
+        },
+        "ready": 0,
+        "current_attempt": "00000000000000000000000000000003",
+        "archived": 0
+      },
+      {
+        "anima": "alpha",
+        "task_id": "task-2",
+        "entry_json": {
+          "task_id": "task-2",
+          "ts": "2026-12-19T09:00:00+00:00",
+          "source": "anima",
+          "original_instruction": "follow up",
+          "assignee": "alpha",
+          "status": "pending",
+          "summary": "summary task-2",
+          "relay_chain": [],
+          "updated_at": "2026-12-19T09:00:00+00:00",
+          "meta": {
+            "tag": "second"
+          }
+        },
+        "input_json": {
+          "task_id": "task-2",
+          "instruction": "follow up input",
+          "depends_on": [
+            "task-1"
+          ],
+          "reply_to": "task-1"
+        },
+        "ready": 1,
+        "current_attempt": null,
+        "archived": 0
+      },
+      {
+        "anima": "alpha",
+        "task_id": "task-wait-external",
+        "entry_json": {
+          "task_id": "task-wait-external",
+          "ts": "2026-12-19T09:00:00+00:00",
+          "source": "human",
+          "original_instruction": "wait external",
+          "assignee": "alpha",
+          "status": "pending",
+          "summary": "summary task-wait-external",
+          "relay_chain": [],
+          "updated_at": "2026-12-19T09:00:00+00:00",
+          "meta": {
+            "waiting_for": {
+              "kind": "external",
+              "ref": "job:0123456789abcdef0123456789abcdef"
+            }
+          }
+        },
+        "input_json": {
+          "task_id": "task-wait-external",
+          "instruction": "wait external input"
+        },
+        "ready": 0,
+        "current_attempt": null,
+        "archived": 0
+      },
+      {
+        "anima": "alpha",
+        "task_id": "task-wait-message",
+        "entry_json": {
+          "task_id": "task-wait-message",
+          "ts": "2026-12-19T09:00:00+00:00",
+          "source": "human",
+          "original_instruction": "wait message",
+          "assignee": "alpha",
+          "status": "pending",
+          "summary": "summary task-wait-message",
+          "relay_chain": [],
+          "updated_at": "2026-12-19T09:00:00+00:00",
+          "meta": {
+            "waiting_for": {
+              "kind": "message",
+              "ref": "thread-1"
+            }
+          }
+        },
+        "input_json": {
+          "task_id": "task-wait-message",
+          "instruction": "wait message input"
+        },
+        "ready": 0,
+        "current_attempt": null,
+        "archived": 0
+      },
+      {
+        "anima": "alpha",
+        "task_id": "task-wait-task",
+        "entry_json": {
+          "task_id": "task-wait-task",
+          "ts": "2026-12-19T09:00:00+00:00",
+          "source": "human",
+          "original_instruction": "wait task",
+          "assignee": "alpha",
+          "status": "pending",
+          "summary": "summary task-wait-task",
+          "relay_chain": [],
+          "updated_at": "2026-12-19T09:00:00+00:00",
+          "meta": {
+            "waiting_for": {
+              "kind": "task",
+              "ref": "task-1"
+            }
+          }
+        },
+        "input_json": {
+          "task_id": "task-wait-task",
+          "instruction": "wait task input"
+        },
+        "ready": 0,
+        "current_attempt": null,
+        "archived": 0
+      },
+      {
+        "anima": "alpha",
+        "task_id": "task-wait-time",
+        "entry_json": {
+          "task_id": "task-wait-time",
+          "ts": "2026-12-19T09:00:00+00:00",
+          "source": "human",
+          "original_instruction": "wait time",
+          "assignee": "alpha",
+          "status": "pending",
+          "summary": "summary task-wait-time",
+          "relay_chain": [],
+          "updated_at": "2026-12-19T09:00:00+00:00",
+          "meta": {
+            "waiting_for": {
+              "kind": "time",
+              "until": "2026-12-19T09:10:00+00:00"
+            }
+          }
+        },
+        "input_json": {
+          "task_id": "task-wait-time",
+          "instruction": "wait time input"
+        },
+        "ready": 0,
+        "current_attempt": null,
+        "archived": 0
+      },
+      {
+        "anima": "alpha",
+        "task_id": "batch-b",
+        "entry_json": {
+          "task_id": "batch-b",
+          "ts": "2026-12-19T09:00:00+00:00",
+          "source": "human",
+          "original_instruction": "batch serial b",
+          "assignee": "alpha",
+          "status": "pending",
+          "summary": "summary batch-b",
+          "relay_chain": [],
+          "updated_at": "2026-12-19T09:00:00+00:00",
+          "meta": {}
+        },
+        "input_json": {
+          "task_id": "batch-b",
+          "instruction": "batch serial b",
+          "batch_id": "batch-1"
+        },
+        "ready": 1,
+        "current_attempt": null,
+        "archived": 0
+      },
+      {
+        "anima": "alpha",
+        "task_id": "task-pending-export",
+        "entry_json": {
+          "task_id": "task-pending-export",
+          "ts": "2026-12-19T09:00:00+00:00",
+          "source": "human",
+          "original_instruction": "export pending",
+          "assignee": "alpha",
+          "status": "pending",
+          "summary": "summary task-pending-export",
+          "relay_chain": [],
+          "updated_at": "2026-12-19T09:00:00+00:00",
+          "meta": {}
+        },
+        "input_json": {
+          "task_id": "task-pending-export",
+          "instruction": "export payload",
+          "extra": [
+            1,
+            2
+          ]
+        },
+        "ready": 1,
+        "current_attempt": null,
+        "archived": 0
+      },
+      {
+        "anima": "alpha",
+        "task_id": "task-resume",
+        "entry_json": {
+          "task_id": "task-resume",
+          "ts": "2026-12-19T09:00:00+00:00",
+          "source": "human",
+          "original_instruction": "resumable",
+          "assignee": "alpha",
+          "status": "pending",
+          "summary": "summary task-resume",
+          "relay_chain": [],
+          "updated_at": "2026-12-19T09:00:00+00:00",
+          "meta": {}
+        },
+        "input_json": {
+          "task_id": "task-resume",
+          "instruction": "resume payload"
+        },
+        "ready": 1,
+        "current_attempt": null,
+        "archived": 0
+      },
+      {
+        "anima": "alpha",
+        "task_id": "task-fail",
+        "entry_json": {
+          "task_id": "task-fail",
+          "ts": "2026-12-19T09:00:00+00:00",
+          "source": "human",
+          "original_instruction": "update to failed",
+          "assignee": "alpha",
+          "status": "pending",
+          "summary": "summary task-fail",
+          "relay_chain": [],
+          "updated_at": "2026-12-19T09:00:00+00:00",
+          "meta": {}
+        },
+        "input_json": {
+          "task_id": "task-fail",
+          "instruction": "fail payload"
+        },
+        "ready": 0,
+        "current_attempt": null,
+        "archived": 0
+      },
+      {
+        "anima": "beta",
+        "task_id": "task-del",
+        "entry_json": {
+          "task_id": "task-del",
+          "ts": "2026-12-19T09:00:00+00:00",
+          "source": "anima",
+          "original_instruction": "delegated",
+          "assignee": "beta",
+          "status": "pending",
+          "summary": "summary task-del",
+          "relay_chain": [],
+          "updated_at": "2026-12-19T09:00:00+00:00",
+          "meta": {}
+        },
+        "input_json": {
+          "task_id": "task-del",
+          "instruction": "delegated payload"
+        },
+        "ready": 1,
+        "current_attempt": null,
+        "archived": 0
+      }
+    ],
+    "task_attempts": [
+      {
+        "token": "00000000000000000000000000000000",
+        "anima": "alpha",
+        "task_id": "task-1",
+        "number": 1,
+        "identity_json": {
+          "anima": "alpha",
+          "task_id": "task-1",
+          "token": "00000000000000000000000000000000",
+          "extra": "kept"
+        },
+        "started_at": "2026-12-19T09:00:00+00:00",
+        "ended_at": null,
+        "stop_kind": null,
+        "result_ref": null
+      },
+      {
+        "token": "00000000000000000000000000000001",
+        "anima": "alpha",
+        "task_id": "batch-a",
+        "number": 1,
+        "identity_json": {
+          "anima": "alpha",
+          "task_id": "batch-a"
+        },
+        "started_at": "2026-12-19T09:00:00+00:00",
+        "ended_at": null,
+        "stop_kind": null,
+        "result_ref": null
+      },
+      {
+        "token": "00000000000000000000000000000002",
+        "anima": "alpha",
+        "task_id": "par-a",
+        "number": 1,
+        "identity_json": {
+          "anima": "alpha",
+          "task_id": "par-a"
+        },
+        "started_at": "2026-12-19T09:00:00+00:00",
+        "ended_at": null,
+        "stop_kind": null,
+        "result_ref": null
+      },
+      {
+        "token": "00000000000000000000000000000003",
+        "anima": "alpha",
+        "task_id": "par-b",
+        "number": 1,
+        "identity_json": {
+          "anima": "alpha",
+          "task_id": "par-b"
+        },
+        "started_at": "2026-12-19T09:00:00+00:00",
+        "ended_at": null,
+        "stop_kind": null,
+        "result_ref": null
+      }
+    ],
+    "task_aliases": [],
+    "task_imports": [],
+    "task_wakeups": [],
+    "task_waits": [
+      {
+        "anima": "alpha",
+        "task_id": "task-wait-external",
+        "kind": "external",
+        "ref_anima": null,
+        "ref_task_id": "job:0123456789abcdef0123456789abcdef",
+        "until": null,
+        "created_at": "2026-12-19T09:00:00+00:00"
+      },
+      {
+        "anima": "alpha",
+        "task_id": "task-wait-task",
+        "kind": "task",
+        "ref_anima": "alpha",
+        "ref_task_id": "task-1",
+        "until": null,
+        "created_at": "2026-12-19T09:00:00+00:00"
+      },
+      {
+        "anima": "alpha",
+        "task_id": "task-wait-time",
+        "kind": "time",
+        "ref_anima": null,
+        "ref_task_id": null,
+        "until": "2026-12-19T09:10:00+00:00",
+        "created_at": "2026-12-19T09:00:00+00:00"
+      }
+    ],
+    "task_claim_control": [
+      {
+        "anima": "alpha",
+        "paused": 0
+      }
+    ],
+    "task_leases": [],
+    "task_delegation_keys": []
+  },
+  "activity": {},
+  "files": {}
+}

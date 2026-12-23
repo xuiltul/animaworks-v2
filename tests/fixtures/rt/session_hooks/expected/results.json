@@ -1,0 +1,46 @@
+{
+  "clear_all_engine_sessions": {
+    "returned": null,
+    "cleared": [
+      "animas/clear/shortterm/chat/codex_thread_id.txt",
+      "animas/clear/shortterm/chat/cursor_chat_id.txt",
+      "animas/clear/shortterm/chat/default/agy_session_id.txt",
+      "animas/clear/shortterm/chat/default/grok_session_id.txt",
+      "animas/clear/state/current_session_chat.json"
+    ],
+    "surviving": [
+      "animas/clear/shortterm/chat/thr-1/agy_session_id.txt",
+      "animas/clear/shortterm/chat/thr-1/codex_thread_id.txt",
+      "animas/clear/shortterm/chat/thr-1/cursor_chat_id.txt",
+      "animas/clear/shortterm/chat/thr-1/grok_session_id.txt",
+      "animas/clear/state/current_session_chat_thr-1.json"
+    ]
+  },
+  "compact_mode_s_shared": {
+    "returned": true
+  },
+  "guard_chat_sdk_session": {
+    "ceiling": {
+      "returned": null
+    },
+    "max_age": {
+      "returned": null
+    },
+    "under_both": {
+      "returned": {
+        "session_id": "sdk-keep",
+        "timestamp": "2026-12-20T09:50:00+09:00",
+        "created_at": "2026-12-20T09:50:00+09:00",
+        "updated_at": "2026-12-20T09:55:00+09:00",
+        "baseline_tokens": 1000,
+        "last_tokens": 30000,
+        "last_ratio": 0.3,
+        "model": "claude-test",
+        "swept_at": ""
+      }
+    }
+  },
+  "save_handoff_shortterm": {
+    "returned": null
+  }
+}

@@ -354,6 +354,9 @@ body[data-theme="dark"] {
   color: var(--aw-color-bg-primary);
   font-weight: 500;
 }
+/* The pulse animates the background, which would leave light text on a light tab. */
+.chat-anima-tabs-header .thread-tab.active.is-streaming { animation: none; }
+.chat-anima-tabs-header .thread-tab.active.is-streaming::before { background: currentColor; }
 
 .chat-pane-head-tools {
   margin-left: auto;
@@ -497,7 +500,8 @@ body[data-theme="dark"] {
 
 .aw-ptoast-stack {
   position: fixed;
-  top: 60px;
+  /* Below the pane header, whose buttons it would cover. */
+  top: 116px;
   right: 16px;
   z-index: 3000;
   display: grid;
@@ -579,6 +583,16 @@ body[data-theme="dark"] {
   padding: 6px 8px;
   border-radius: 22px;
 }
+.chat-input-form .chat-line-reply-slot {
+  order: -1;
+  flex: 1 1 100%;
+  min-width: 0;
+  margin: 0;
+}
+.chat-input-form .chat-input-wrap:has(.chat-line-reply-slot:not([hidden])) {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
 .chat-input-form .chat-input-actions { display: contents; }
 .chat-input-form .chat-input {
   order: 2;
@@ -610,6 +624,7 @@ body[data-theme="dark"] {
   order: 4;
   grid-column: auto;
   align-self: center;
+  min-width: 4.5rem;
   max-width: 7.5rem;
   height: 24px;
   font-size: 0.72rem;
@@ -620,13 +635,23 @@ body[data-theme="dark"] {
 .chat-input-form .chat-model-select:hover:not(:disabled),
 .chat-input-form .chat-model-select:active:not(:disabled) { border-color: var(--aw-color-border-medium); }
 .chat-input-form .voice-controls-slot { order: 5; }
+.chat-input-form .chat-queue-later-btn { order: 6; flex: none; min-height: 32px; border-radius: 16px; padding: 0 12px; }
+.chat-input-form .chat-queue-later-btn:disabled { display: none; }
 .chat-input-form .chat-send-btn { order: 6; }
 
+/* The note takes its own line; the text box still shares one line with the buttons. */
+@container (min-width: 340.02px) {
+  .chat-input-form .chat-input-wrap:has(.chat-line-reply-slot:not([hidden])) .chat-input { flex: 1 1 0; width: 0; }
+}
 /* Narrow panes (split view, phones): give the text box the room. */
 .chat-input-form { container-type: inline-size; }
 @container (max-width: 460px) {
-  .chat-input-form .chat-model-select { max-width: 3.2rem; }
+  .chat-input-form .chat-model-select { max-width: 5.5rem; }
   .chat-input-form .context-ring-label { font-size: 10px; }
+  /* Three buttons at once leave no room for the text, so it takes its own line. */
+  .chat-input-form .chat-input-wrap:has(.chat-queue-later-btn:not([hidden]):not(:disabled)) { flex-wrap: wrap; justify-content: flex-end; }
+  .chat-input-form .chat-input-wrap:has(.chat-queue-later-btn:not([hidden]):not(:disabled)) .chat-input { order: 0; flex: 1 0 100%; }
+  .chat-input-form .chat-input-wrap:has(.chat-queue-later-btn:not([hidden]):not(:disabled)) .chat-attach-btn { margin-right: auto; }
 }
 @container (max-width: 340px) {
   .chat-input-form .chat-input-wrap { flex-wrap: wrap; }

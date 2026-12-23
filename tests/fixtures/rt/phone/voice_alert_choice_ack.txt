@@ -1,0 +1,1 @@
+<Response><Say language="ja-JP">確認しました。電話を切ります。</Say><Hangup/></Response>

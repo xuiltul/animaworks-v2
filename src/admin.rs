@@ -35,6 +35,12 @@ fn bad(msg: impl Into<String>) -> (axum::http::StatusCode, Json<Value>) {
 fn missing() -> (axum::http::StatusCode, Json<Value>) {
     fail(axum::http::StatusCode::NOT_FOUND, "Anima not found")
 }
+fn missing_name(name: &str) -> (axum::http::StatusCode, Json<Value>) {
+    fail(
+        axum::http::StatusCode::NOT_FOUND,
+        format!("Anima not found: {name}"),
+    )
+}
 fn internal() -> (axum::http::StatusCode, Json<Value>) {
     fail(
         axum::http::StatusCode::INTERNAL_SERVER_ERROR,
@@ -68,13 +74,13 @@ fn anima_dir(
     let root = animas_root(a)?;
     let dir = root.join(name);
     if dir.is_symlink() {
-        return Err(missing());
+        return Err(missing_name(name));
     }
     if !dir.is_dir() || dir.parent() != Some(root.as_path()) {
-        return Err(missing());
+        return Err(missing_name(name));
     }
     if require_identity && !contains_file(&dir, "IDENTITY.md") {
-        return Err(missing());
+        return Err(missing_name(name));
     }
     Ok(dir)
 }
@@ -871,7 +877,24 @@ async fn disable(State(a): State<Shared>, Path(name): Path<String>) -> Out {
 
 async fn get_config(State(a): State<Shared>, Path(name): Path<String>) -> Out {
     let dir = anima_dir(&a, &name, false)?;
-    let status = read_optional(&dir, "status.json")?.ok_or_else(missing)?;
+    let config_path = a.root.join("config.json");
+    if config_path.is_file() {
+        let config = crate::rt::config::load_config(config_path).map_err(|_| internal())?;
+        if let Ok((resolved, _)) =
+            crate::rt::config::resolve_anima_config(&config, &name, Some(&dir))
+        {
+            let cfg = serde_json::to_value(&resolved).map_err(|_| internal())?;
+            let model = cfg.get("model").cloned().unwrap_or(Value::Null);
+            let mode = cfg.get("execution_mode").cloned().unwrap_or(Value::Null);
+            return Ok(Json(json!({
+                "anima": name,
+                "model": model,
+                "execution_mode": mode,
+                "config": cfg,
+            })));
+        }
+    }
+    let status = read_optional(&dir, "status.json")?.ok_or_else(|| missing_name(&name))?;
     let mut resolved: Map<String, Value> = serde_json::from_str(&status).map_err(|_| internal())?;
     resolved.retain(|key, _| {
         matches!(
@@ -924,6 +947,19 @@ async fn get_state(State(a): State<Shared>, Path(name): Path<String>) -> Out {
     ))
 }
 
+/// Enable/disable for the preview server. Runtime mode mounts `runtime_control` instead.
+pub fn enable_routes() -> Router<Shared> {
+    Router::new()
+        .route("/api/animas/{name}/enable", post(enable))
+        .route("/api/animas/{name}/disable", post(disable))
+}
+
+/// Read-only current-state document for the preview server. Runtime mode mounts its own
+/// handler in `runtime_control::router` instead.
+pub fn state_routes() -> Router<Shared> {
+    Router::new().route("/api/animas/{name}/state", get(get_state))
+}
+
 pub fn routes() -> Router<Shared> {
     Router::new()
         .route(
@@ -948,12 +984,9 @@ pub fn routes() -> Router<Shared> {
             axum::routing::put(put_background_model),
         )
         .route("/api/animas/{name}/role", axum::routing::put(put_role))
-        .route("/api/animas/{name}/enable", post(enable))
-        .route("/api/animas/{name}/disable", post(disable))
         .route("/api/animas/{name}/config", get(get_config))
         .route("/api/animas/{name}/cron", get(get_cron))
         .route("/api/animas/{name}/heartbeat", get(get_heartbeat))
-        .route("/api/animas/{name}/state", get(get_state))
 }
 
 #[cfg(test)]
@@ -977,11 +1010,24 @@ mod tests {
         .unwrap();
         let root = root.canonicalize().unwrap();
         Arc::new(App {
+            setup: crate::web_setup::SetupState::new(crate::auth::setup_complete_at_startup(&root)),
             root,
             state,
             people: Default::default(),
             db: Mutex::new(rusqlite::Connection::open_in_memory().unwrap()),
             auto: vec![],
+            internal_auth: Arc::new(crate::rt::internal_auth::InternalAuth::from_secret([0; 32])),
+            read_only: false,
+            chat: Default::default(),
+            events: Default::default(),
+            cli: None,
+            now: chrono::Utc::now,
+            static_config: crate::web::StaticConfig::default(),
+            startup: Default::default(),
+            c1b: Default::default(),
+            media_proxy: Default::default(),
+            voice: Default::default(),
+            system: Default::default(),
         })
     }
 

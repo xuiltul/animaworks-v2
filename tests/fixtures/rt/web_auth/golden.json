@@ -1,0 +1,609 @@
+{
+  "seed": "tests/fixtures/rt/web_auth/seed",
+  "cases": [
+    {
+      "id": "local-trust-auth-me",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "auth_mode": "local_trust",
+      "trust_localhost": true,
+      "client": [
+        "127.0.0.1",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": null,
+      "session_token": null,
+      "forwarded_for": null,
+      "status": 200,
+      "json": {
+        "username": "owner",
+        "display_name": "Owner User",
+        "bio": "bio",
+        "role": "owner",
+        "auth_mode": "local_trust",
+        "has_password": false
+      }
+    },
+    {
+      "id": "local-trust-remote-auth-me",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "auth_mode": "local_trust",
+      "trust_localhost": true,
+      "client": [
+        "192.168.1.20",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": null,
+      "session_token": null,
+      "forwarded_for": null,
+      "status": 200,
+      "json": {
+        "username": "owner",
+        "display_name": "Owner User",
+        "bio": "bio",
+        "role": "owner",
+        "auth_mode": "local_trust",
+        "has_password": false
+      }
+    },
+    {
+      "id": "localhost-trust-host-127",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "127.0.0.1",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": null,
+      "session_token": null,
+      "forwarded_for": null,
+      "status": 200,
+      "json": {
+        "username": "owner",
+        "display_name": "Owner User",
+        "bio": "bio",
+        "role": "owner",
+        "auth_mode": "password",
+        "has_password": false
+      }
+    },
+    {
+      "id": "localhost-trust-host-localhost",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "127.0.0.1",
+        50000
+      ],
+      "host": "localhost:18500",
+      "origin": null,
+      "session_token": null,
+      "forwarded_for": null,
+      "status": 200,
+      "json": {
+        "username": "owner",
+        "display_name": "Owner User",
+        "bio": "bio",
+        "role": "owner",
+        "auth_mode": "password",
+        "has_password": false
+      }
+    },
+    {
+      "id": "localhost-trust-host-private",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "127.0.0.1",
+        50000
+      ],
+      "host": "192.168.1.5:18500",
+      "origin": null,
+      "session_token": null,
+      "forwarded_for": null,
+      "status": 200,
+      "json": {
+        "username": "owner",
+        "display_name": "Owner User",
+        "bio": "bio",
+        "role": "owner",
+        "auth_mode": "password",
+        "has_password": false
+      }
+    },
+    {
+      "id": "localhost-trust-host-ipv6",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "127.0.0.1",
+        50000
+      ],
+      "host": "[::1]:18500",
+      "origin": null,
+      "session_token": null,
+      "forwarded_for": null,
+      "status": 200,
+      "json": {
+        "username": "owner",
+        "display_name": "Owner User",
+        "bio": "bio",
+        "role": "owner",
+        "auth_mode": "password",
+        "has_password": false
+      }
+    },
+    {
+      "id": "localhost-trust-host-evil",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "127.0.0.1",
+        50000
+      ],
+      "host": "evil.example",
+      "origin": null,
+      "session_token": null,
+      "forwarded_for": null,
+      "status": 401,
+      "json": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "id": "localhost-trust-origin-absent",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "127.0.0.1",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": null,
+      "session_token": null,
+      "forwarded_for": null,
+      "status": 200,
+      "json": {
+        "username": "owner",
+        "display_name": "Owner User",
+        "bio": "bio",
+        "role": "owner",
+        "auth_mode": "password",
+        "has_password": false
+      }
+    },
+    {
+      "id": "localhost-trust-origin-127",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "127.0.0.1",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_for": null,
+      "status": 200,
+      "json": {
+        "username": "owner",
+        "display_name": "Owner User",
+        "bio": "bio",
+        "role": "owner",
+        "auth_mode": "password",
+        "has_password": false
+      }
+    },
+    {
+      "id": "localhost-trust-origin-localhost",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "127.0.0.1",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://localhost:18500",
+      "session_token": null,
+      "forwarded_for": null,
+      "status": 200,
+      "json": {
+        "username": "owner",
+        "display_name": "Owner User",
+        "bio": "bio",
+        "role": "owner",
+        "auth_mode": "password",
+        "has_password": false
+      }
+    },
+    {
+      "id": "localhost-trust-origin-private",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "127.0.0.1",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://192.168.1.5:18500",
+      "session_token": null,
+      "forwarded_for": null,
+      "status": 200,
+      "json": {
+        "username": "owner",
+        "display_name": "Owner User",
+        "bio": "bio",
+        "role": "owner",
+        "auth_mode": "password",
+        "has_password": false
+      }
+    },
+    {
+      "id": "localhost-trust-origin-ipv6",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "127.0.0.1",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://[::1]:18500",
+      "session_token": null,
+      "forwarded_for": null,
+      "status": 200,
+      "json": {
+        "username": "owner",
+        "display_name": "Owner User",
+        "bio": "bio",
+        "role": "owner",
+        "auth_mode": "password",
+        "has_password": false
+      }
+    },
+    {
+      "id": "localhost-trust-origin-evil",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "127.0.0.1",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://evil.example",
+      "session_token": null,
+      "forwarded_for": null,
+      "status": 401,
+      "json": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "id": "localhost-trust-origin-null",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "127.0.0.1",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "null",
+      "session_token": null,
+      "forwarded_for": null,
+      "status": 401,
+      "json": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "id": "remote-auth-me-no-cookie",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "192.168.1.20",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": null,
+      "session_token": null,
+      "forwarded_for": null,
+      "status": 401,
+      "json": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "id": "remote-public-path",
+      "method": "GET",
+      "path": "/",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "192.168.1.20",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": null,
+      "session_token": null,
+      "forwarded_for": null,
+      "status": 200
+    },
+    {
+      "id": "remote-whitelist-health",
+      "method": "GET",
+      "path": "/api/system/health",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "192.168.1.20",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": null,
+      "session_token": null,
+      "forwarded_for": null,
+      "status": 200,
+      "json": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "session-valid",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "auth_mode": "password",
+      "trust_localhost": false,
+      "client": [
+        "127.0.0.1",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": null,
+      "session_token": "synthetic-valid-session-token",
+      "forwarded_for": null,
+      "status": 200,
+      "json": {
+        "username": "member",
+        "display_name": "Member User",
+        "bio": "member bio",
+        "role": "user",
+        "auth_mode": "password",
+        "has_password": true
+      }
+    },
+    {
+      "id": "session-invalid",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "auth_mode": "password",
+      "trust_localhost": false,
+      "client": [
+        "127.0.0.1",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": null,
+      "session_token": "synthetic-invalid-session-token",
+      "forwarded_for": null,
+      "status": 401,
+      "json": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "id": "session-orphan-user",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "auth_mode": "password",
+      "trust_localhost": false,
+      "client": [
+        "127.0.0.1",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": null,
+      "session_token": "synthetic-orphan-session-token",
+      "forwarded_for": null,
+      "status": 401,
+      "json": {
+        "error": "User not found"
+      }
+    },
+    {
+      "id": "xff-outside-client-via-local-proxy",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "127.0.0.1",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": null,
+      "session_token": null,
+      "forwarded_for": "203.0.113.9",
+      "status": 401,
+      "json": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "id": "xff-rightmost-untrusted-wins",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "127.0.0.1",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": null,
+      "session_token": null,
+      "forwarded_for": "127.0.0.1, 198.51.100.7",
+      "status": 401,
+      "json": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "id": "xff-only-trusted-hosts",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "127.0.0.1",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": null,
+      "session_token": null,
+      "forwarded_for": "127.0.0.1, ::1",
+      "status": 200,
+      "json": {
+        "username": "owner",
+        "display_name": "Owner User",
+        "bio": "bio",
+        "role": "owner",
+        "auth_mode": "password",
+        "has_password": false
+      }
+    },
+    {
+      "id": "xff-bracketed-ipv6-loopback",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "127.0.0.1",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": null,
+      "session_token": null,
+      "forwarded_for": "[::1]:4321",
+      "status": 200,
+      "json": {
+        "username": "owner",
+        "display_name": "Owner User",
+        "bio": "bio",
+        "role": "owner",
+        "auth_mode": "password",
+        "has_password": false
+      }
+    },
+    {
+      "id": "xff-not-an-ip",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "127.0.0.1",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": null,
+      "session_token": null,
+      "forwarded_for": "unknown",
+      "status": 401,
+      "json": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "id": "xff-ignored-from-untrusted-peer",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "192.168.1.20",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": null,
+      "session_token": null,
+      "forwarded_for": "127.0.0.1",
+      "status": 401,
+      "json": {
+        "error": "Unauthorized"
+      }
+    },
+    {
+      "id": "xff-outside-client-with-session",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "127.0.0.1",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": null,
+      "session_token": "synthetic-valid-session-token",
+      "forwarded_for": "203.0.113.9",
+      "status": 200,
+      "json": {
+        "username": "member",
+        "display_name": "Member User",
+        "bio": "member bio",
+        "role": "user",
+        "auth_mode": "password",
+        "has_password": true
+      }
+    },
+    {
+      "id": "xff-ipv6-peer-outside-client",
+      "method": "GET",
+      "path": "/api/auth/me",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "::1",
+        50000
+      ],
+      "host": "[::1]:18500",
+      "origin": null,
+      "session_token": null,
+      "forwarded_for": "203.0.113.9:5555",
+      "status": 401,
+      "json": {
+        "error": "Unauthorized"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"turns": [{"role": "human", "content": "thread hello", "timestamp": "2026-12-20T00:10:00+09:00"}, {"role": "assistant", "content": "thread reply", "timestamp": "2026-12-20T00:10:05+09:00", "tool_records": [{"tool_id": "t1", "tool_name": "read", "input_summary": "x", "result_summary": "ok", "is_error": false}]}], "total_turn_count": 2}

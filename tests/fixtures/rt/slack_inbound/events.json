@@ -1,0 +1,296 @@
+{
+  "base_time": "2026-02-03T04:05:06.123456+09:00",
+  "events": [
+    {
+      "case": "mapped_channel_message",
+      "handler": {
+        "kind": "shared"
+      },
+      "app": {
+        "name": "__shared__",
+        "app_id": "A_SHARED",
+        "bot_user_id": "U_SHARED"
+      },
+      "event": {
+        "type": "message",
+        "channel": "C_MAPPED",
+        "user": "U001",
+        "text": "Deploy status <@UEXT01> (<https://example.com|docs>) &amp; ok",
+        "ts": "1700000000.000100"
+      },
+      "expect": {
+        "handler_name": "__shared__",
+        "duplicate": false,
+        "inbox_message_ids": [
+          "20260203_040506_123456"
+        ],
+        "board_posts": 0,
+        "notification_routed": false
+      }
+    },
+    {
+      "case": "app_mention_per_anima_app",
+      "handler": {
+        "kind": "per_anima",
+        "anima": "sumire"
+      },
+      "app": {
+        "name": "__shared__",
+        "app_id": "A_SUMIRE",
+        "bot_user_id": "U_SUMIRE"
+      },
+      "event": {
+        "type": "app_mention",
+        "channel": "C_APP",
+        "user": "U002",
+        "text": "<@U_SUMIRE> please check status",
+        "ts": "1700000001.000200"
+      },
+      "expect": {
+        "handler_name": "sumire",
+        "duplicate": false,
+        "inbox_message_ids": [
+          "20260203_040507_123456"
+        ],
+        "board_posts": 0,
+        "notification_routed": false
+      }
+    },
+    {
+      "case": "dm",
+      "handler": {
+        "kind": "shared"
+      },
+      "app": {
+        "name": "__shared__",
+        "app_id": "A_SHARED",
+        "bot_user_id": "U_SHARED"
+      },
+      "event": {
+        "type": "message",
+        "channel": "D_DM01",
+        "user": "U003",
+        "text": "Hello DM",
+        "ts": "1700000002.000300"
+      },
+      "expect": {
+        "handler_name": "__shared__",
+        "duplicate": false,
+        "inbox_message_ids": [
+          "20260203_040508_123456"
+        ],
+        "board_posts": 0,
+        "notification_routed": false
+      }
+    },
+    {
+      "case": "thread_reply_to_notification",
+      "handler": {
+        "kind": "shared"
+      },
+      "app": {
+        "name": "__shared__",
+        "app_id": "A_SHARED",
+        "bot_user_id": "U_SHARED"
+      },
+      "event": {
+        "type": "message",
+        "channel": "C_NOTIF",
+        "user": "U004",
+        "text": "Thread reply *approved* _now_ ~old~ <@UEXT01>",
+        "ts": "1700000003.000400",
+        "thread_ts": "1700000000.000999"
+      },
+      "expect": {
+        "handler_name": "__shared__",
+        "duplicate": false,
+        "notification_routed": true,
+        "inbox_message_ids": [
+          "20260203_040509_123456"
+        ],
+        "board_posts": 0
+      }
+    },
+    {
+      "case": "board_mapped_channel_message",
+      "handler": {
+        "kind": "shared"
+      },
+      "app": {
+        "name": "__shared__",
+        "app_id": "A_SHARED",
+        "bot_user_id": "U_SHARED"
+      },
+      "event": {
+        "type": "message",
+        "channel": "C_BOARD",
+        "user": "U005",
+        "text": "Board update for team",
+        "ts": "1700000004.000500"
+      },
+      "expect": {
+        "handler_name": "__shared__",
+        "duplicate": false,
+        "board_posts": 1,
+        "inbox_message_ids": [
+          "20260203_040510_123456"
+        ],
+        "notification_routed": false
+      }
+    },
+    {
+      "case": "cloudtrail_routine_message",
+      "handler": {
+        "kind": "shared"
+      },
+      "app": {
+        "name": "__shared__",
+        "app_id": "A_SHARED",
+        "bot_user_id": "U_SHARED"
+      },
+      "event": {
+        "type": "message",
+        "channel": "C_CLOUD",
+        "user": "U_CLOUD",
+        "text": ":information_source: AWS API Call via CloudTrail | lambda-invoke-1 | Account: 123456789012",
+        "ts": "1700000005.000600"
+      },
+      "expect": {
+        "handler_name": "__shared__",
+        "duplicate": false,
+        "inbox_message_ids": [],
+        "board_posts": 0,
+        "notification_routed": false
+      }
+    },
+    {
+      "case": "duplicate_ts",
+      "handler": {
+        "kind": "shared"
+      },
+      "app": {
+        "name": "__shared__",
+        "app_id": "A_SHARED",
+        "bot_user_id": "U_SHARED"
+      },
+      "event": {
+        "type": "message",
+        "channel": "C_MAPPED",
+        "user": "U001",
+        "text": "Deploy status <@UEXT01> (<https://example.com|docs>) &amp; ok",
+        "ts": "1700000000.000100"
+      },
+      "expect": {
+        "handler_name": "__shared__",
+        "duplicate": true,
+        "inbox_message_ids": [],
+        "board_posts": 0,
+        "notification_routed": false
+      }
+    },
+    {
+      "case": "bot_message",
+      "handler": {
+        "kind": "shared"
+      },
+      "app": {
+        "name": "__shared__",
+        "app_id": "A_SHARED",
+        "bot_user_id": "U_SHARED"
+      },
+      "event": {
+        "type": "message",
+        "channel": "C_MAPPED",
+        "user": "U_SHARED",
+        "text": "Shared bot echo",
+        "ts": "1700000007.000800"
+      },
+      "expect": {
+        "handler_name": "__shared__",
+        "duplicate": false,
+        "inbox_message_ids": [],
+        "board_posts": 0,
+        "notification_routed": false
+      }
+    },
+    {
+      "case": "message_changed_subtype",
+      "handler": {
+        "kind": "shared"
+      },
+      "app": {
+        "name": "__shared__",
+        "app_id": "A_SHARED",
+        "bot_user_id": "U_SHARED"
+      },
+      "event": {
+        "type": "message",
+        "channel": "C_BOARD",
+        "user": "U005",
+        "text": "Edited text",
+        "ts": "1700000008.000900",
+        "subtype": "message_changed"
+      },
+      "expect": {
+        "handler_name": "__shared__",
+        "duplicate": false,
+        "inbox_message_ids": [],
+        "board_posts": 0,
+        "notification_routed": false
+      }
+    },
+    {
+      "case": "alias_user",
+      "handler": {
+        "kind": "shared"
+      },
+      "app": {
+        "name": "__shared__",
+        "app_id": "A_SHARED",
+        "bot_user_id": "U_SHARED"
+      },
+      "event": {
+        "type": "message",
+        "channel": "C_MAPPED",
+        "user": "U_ALICE",
+        "text": "Alias user says hello",
+        "ts": "1700000009.001000"
+      },
+      "expect": {
+        "handler_name": "__shared__",
+        "duplicate": false,
+        "inbox_message_ids": [
+          "20260203_040515_123456"
+        ],
+        "board_posts": 0,
+        "notification_routed": false
+      }
+    },
+    {
+      "case": "per_anima_bot_message_to_board",
+      "handler": {
+        "kind": "per_anima",
+        "anima": "sumire"
+      },
+      "app": {
+        "name": "__shared__",
+        "app_id": "A_SUMIRE",
+        "bot_user_id": "U_SUMIRE"
+      },
+      "event": {
+        "type": "message",
+        "channel": "C_BOARD",
+        "user": "U_SUMIRE",
+        "text": "Bot summary <@UEXT01>",
+        "ts": "1700000010.001100"
+      },
+      "expect": {
+        "handler_name": "sumire",
+        "duplicate": false,
+        "board_posts": 1,
+        "inbox_message_ids": [],
+        "notification_routed": false
+      }
+    }
+  ]
+}

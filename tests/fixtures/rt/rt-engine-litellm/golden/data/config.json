@@ -1,0 +1,27 @@
+{
+  "locale": "ja",
+  "system": {
+    "mode": "server",
+    "timezone": "Asia/Tokyo"
+  },
+  "credentials": {
+    "openai-proxy": {
+      "type": "api_key",
+      "api_key": "test-key",
+      "base_url": "http://golden.test/v1"
+    }
+  },
+  "animas": {
+    "golden": {}
+  },
+  "anima_defaults": {
+    "model": "openai/deepseek-v4.1-flash-1017",
+    "credential": "openai-proxy",
+    "max_tokens": 8192
+  },
+  "human_notification": {
+    "enabled": false,
+    "channels": [],
+    "web_ui": false
+  }
+}

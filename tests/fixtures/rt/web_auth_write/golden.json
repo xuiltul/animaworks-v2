@@ -1,0 +1,2455 @@
+{
+  "seed": "tests/fixtures/rt/web_auth_write/seed",
+  "clock": {
+    "local": "2026-12-20T12:00:00.123456",
+    "utc": "2026-12-20T12:00:00.123456Z"
+  },
+  "cases": [
+    {
+      "id": "login-local-trust",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth_mode": "local_trust",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"member\",\"password\":\"member-password\"}",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 400,
+      "response_body": "{\"error\":\"Authentication is not enabled\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"local_trust\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "login-password-too-long",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"member\",\"password\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 401,
+      "response_body": "{\"error\":\"Invalid credentials\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "login-unknown-user",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"ghost\",\"password\":\"whatever\"}",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 401,
+      "response_body": "{\"error\":\"Invalid credentials\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "login-owner-no-hash",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"owner\",\"password\":\"anything\"}",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 401,
+      "response_body": "{\"error\":\"Invalid credentials\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "login-owner-empty-hash",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"owner\",\"password\":\"anything\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "owner_patch": {
+          "password_hash": ""
+        }
+      },
+      "hook": null,
+      "clock": null,
+      "status": 401,
+      "response_body": "{\"error\":\"Invalid credentials\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": \"\",\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "login-wrong-password",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"member\",\"password\":\"wrong-password\"}",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 401,
+      "response_body": "{\"error\":\"Invalid credentials\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "login-success-member",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"member\",\"password\":\"member-password\"}",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 200,
+      "response_body": "{\"username\":\"member\",\"display_name\":\"Member User\",\"role\":\"user\"}",
+      "set_cookie": [
+        "session_token=<TOKEN>; HttpOnly; Max-Age=7776000; Path=/; SameSite=lax"
+      ],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"member\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"<SECRET_1>\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "login-success-member-https",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": "https",
+      "content_type": "application/json",
+      "body": "{\"username\":\"member\",\"password\":\"member-password\"}",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 200,
+      "response_body": "{\"username\":\"member\",\"display_name\":\"Member User\",\"role\":\"user\"}",
+      "set_cookie": [
+        "session_token=<TOKEN>; HttpOnly; Max-Age=7776000; Path=/; SameSite=lax; Secure"
+      ],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"member\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"<SECRET_1>\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "login-success-owner",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"owner\",\"password\":\"member-password\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "owner_patch": {
+          "password_hash": "$argon2id$v=19$m=65536,t=3,p=4$rjoeD/kV0f/jECHE731uSg$3d9KPBGpuXgX5JLPb8tTy1eieUUlbIfgb+GszWz5oUE"
+        }
+      },
+      "hook": null,
+      "clock": null,
+      "status": 200,
+      "response_body": "{\"username\":\"owner\",\"display_name\":\"Owner User\",\"role\":\"owner\"}",
+      "set_cookie": [
+        "session_token=<TOKEN>; HttpOnly; Max-Age=7776000; Path=/; SameSite=lax"
+      ],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": \"<HASH_1>\",\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_2>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"owner\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"<SECRET_1>\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "login-race-hash-changed",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"member\",\"password\":\"member-password\"}",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": "login_hash_changed",
+      "clock": null,
+      "status": 401,
+      "response_body": "{\"error\":\"Invalid credentials\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "login-race-user-removed",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"member\",\"password\":\"member-password\"}",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": "login_user_removed",
+      "clock": null,
+      "status": 401,
+      "response_body": "{\"error\":\"Invalid credentials\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "login-empty-body",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 422,
+      "response_body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "login-json-null",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "null",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 422,
+      "response_body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "login-text-plain",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "text/plain",
+      "body": "hello",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 422,
+      "response_body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"hello\"}]}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "login-form-urlencoded",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/x-www-form-urlencoded",
+      "body": "username=member&password=member-password",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 422,
+      "response_body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"username=member&password=member-password\"}]}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "login-missing-content-type",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": null,
+      "body": "{\"username\":\"member\",\"password\":\"member-password\"}",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 422,
+      "response_body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"{\\\"username\\\":\\\"member\\\",\\\"password\\\":\\\"member-password\\\"}\"}]}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "login-json-string",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "\"hi\"",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 422,
+      "response_body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"hi\"}]}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "login-json-array",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "[]",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 422,
+      "response_body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":[]}]}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "login-json-number",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "42",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 422,
+      "response_body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":42}]}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "login-json-bool",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "true",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 422,
+      "response_body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":true}]}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "login-missing-fields",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{}",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 422,
+      "response_body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"username\"],\"msg\":\"Field required\",\"input\":{}},{\"type\":\"missing\",\"loc\":[\"body\",\"password\"],\"msg\":\"Field required\",\"input\":{}}]}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "login-missing-password",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"member\"}",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 422,
+      "response_body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"password\"],\"msg\":\"Field required\",\"input\":{\"username\":\"member\"}}]}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "login-wrong-field-types",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":1,\"password\":[\"x\"]}",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 422,
+      "response_body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"username\"],\"msg\":\"Input should be a valid string\",\"input\":1},{\"type\":\"string_type\",\"loc\":[\"body\",\"password\"],\"msg\":\"Input should be a valid string\",\"input\":[\"x\"]}]}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "login-invalid-json-property",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{bad}",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 422,
+      "response_body": "{\"detail\":[{\"type\":\"json_invalid\",\"loc\":[\"body\",1],\"msg\":\"JSON decode error\",\"input\":{},\"ctx\":{\"error\":\"Expecting property name enclosed in double quotes\"}}]}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "login-invalid-json-whitespace",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "   ",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 422,
+      "response_body": "{\"detail\":[{\"type\":\"json_invalid\",\"loc\":[\"body\",3],\"msg\":\"JSON decode error\",\"input\":{},\"ctx\":{\"error\":\"Expecting value\"}}]}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "login-invalid-json-trailing",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"member\",\"password\":\"member-password\"}x",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 422,
+      "response_body": "{\"detail\":[{\"type\":\"json_invalid\",\"loc\":[\"body\",50],\"msg\":\"JSON decode error\",\"input\":{},\"ctx\":{\"error\":\"Extra data\"}}]}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "login-invalid-json-bad-literal",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "tru",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 422,
+      "response_body": "{\"detail\":[{\"type\":\"json_invalid\",\"loc\":[\"body\",0],\"msg\":\"JSON decode error\",\"input\":{},\"ctx\":{\"error\":\"Expecting value\"}}]}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "logout-local-trust-no-cookie",
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "auth_mode": "local_trust",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": null,
+      "body": "",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 200,
+      "response_body": "{\"status\":\"ok\"}",
+      "set_cookie": [
+        "session_token=\"\"; expires=Sun, 20 Dec 2026 12:00:00 GMT; Max-Age=0; Path=/; SameSite=lax"
+      ],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"local_trust\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "logout-session",
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "BTA6zCcQRb18XFyY0da7iNN3bKsJSkRxpp4cJZgv8_2H499EUQrWs4zVNW8iVeRu",
+      "forwarded_proto": null,
+      "content_type": null,
+      "body": "",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "BTA6zCcQRb18XFyY0da7iNN3bKsJSkRxpp4cJZgv8_2H499EUQrWs4zVNW8iVeRu",
+            "username": "member",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 200,
+      "response_body": "{\"status\":\"ok\"}",
+      "set_cookie": [
+        "session_token=\"\"; expires=Sun, 20 Dec 2026 12:00:00 GMT; Max-Age=0; Path=/; SameSite=lax"
+      ],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "logout-unknown-token",
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "lC_K1V9tPynKEIbhvTwA4fqJr1liCx8DPfnC8oUgpgiz4CeP9R8BCNres5AfHT23",
+      "forwarded_proto": null,
+      "content_type": null,
+      "body": "",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 401,
+      "response_body": "{\"error\":\"Unauthorized\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "users-list-owner-session",
+      "method": "GET",
+      "path": "/api/users",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": null,
+      "session_token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+      "forwarded_proto": null,
+      "content_type": null,
+      "body": "",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+            "username": "owner",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 200,
+      "response_body": "[{\"username\":\"owner\",\"display_name\":\"Owner User\",\"bio\":\"owner bio\",\"role\":\"owner\",\"created_at\":\"2026-12-01T00:00:00+09:00\"},{\"username\":\"member\",\"display_name\":\"Member User\",\"bio\":\"member bio\",\"role\":\"user\",\"created_at\":\"2026-12-01T00:00:00+09:00\"}]",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"owner\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "users-list-local-trust",
+      "method": "GET",
+      "path": "/api/users",
+      "auth_mode": "local_trust",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": null,
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": null,
+      "body": "",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 200,
+      "response_body": "[{\"username\":\"owner\",\"display_name\":\"Owner User\",\"bio\":\"owner bio\",\"role\":\"owner\",\"created_at\":\"2026-12-01T00:00:00+09:00\"},{\"username\":\"member\",\"display_name\":\"Member User\",\"bio\":\"member bio\",\"role\":\"user\",\"created_at\":\"2026-12-01T00:00:00+09:00\"}]",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"local_trust\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "users-list-unauthorized",
+      "method": "GET",
+      "path": "/api/users",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": null,
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": null,
+      "body": "",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 401,
+      "response_body": "{\"error\":\"Unauthorized\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "users-list-expired-session",
+      "method": "GET",
+      "path": "/api/users",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": null,
+      "session_token": "tvHqMsj7VY83Ck2RCUZWFO98jD2cB57Q2hCJCzCmRQzbn3-qe6k0MnOAdCxi0mX9",
+      "forwarded_proto": null,
+      "content_type": null,
+      "body": "",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "tvHqMsj7VY83Ck2RCUZWFO98jD2cB57Q2hCJCzCmRQzbn3-qe6k0MnOAdCxi0mX9",
+            "username": "member",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": {
+        "local": "2027-04-01T12:00:00.123456",
+        "utc": "2027-04-01T12:00:00.123456Z"
+      },
+      "status": 401,
+      "response_body": "{\"error\":\"Unauthorized\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "add-user-owner-success",
+      "method": "POST",
+      "path": "/api/users",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"alice\",\"display_name\":\"Alice Example\",\"password\":\"alice-password\",\"bio\":\"Alice bio\",\"role\":\"admin\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+            "username": "owner",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 200,
+      "response_body": "{\"status\":\"ok\",\"username\":\"alice\",\"display_name\":\"Alice Example\",\"role\":\"admin\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"multi_user\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    },\n    {\n      \"username\": \"alice\",\n      \"display_name\": \"Alice Example\",\n      \"bio\": \"Alice bio\",\n      \"password_hash\": \"<HASH_2>\",\n      \"role\": \"admin\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"owner\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {
+        "shared/users/alice/index.md": "# Alice Example\n\nAlice bio\n"
+      }
+    },
+    {
+      "id": "add-user-owner-defaults",
+      "method": "POST",
+      "path": "/api/users",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"bob\",\"password\":\"bob-password\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+            "username": "owner",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 200,
+      "response_body": "{\"status\":\"ok\",\"username\":\"bob\",\"display_name\":\"bob\",\"role\":\"user\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"multi_user\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    },\n    {\n      \"username\": \"bob\",\n      \"display_name\": \"bob\",\n      \"bio\": \"\",\n      \"password_hash\": \"<HASH_2>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"owner\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {
+        "shared/users/bob/index.md": "# bob\n"
+      }
+    },
+    {
+      "id": "add-user-empty-display-name",
+      "method": "POST",
+      "path": "/api/users",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"carol\",\"display_name\":\"\",\"password\":\"carol-password\",\"bio\":\"Carol bio\",\"role\":\"user\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+            "username": "owner",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 200,
+      "response_body": "{\"status\":\"ok\",\"username\":\"carol\",\"display_name\":\"carol\",\"role\":\"user\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"multi_user\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    },\n    {\n      \"username\": \"carol\",\n      \"display_name\": \"carol\",\n      \"bio\": \"Carol bio\",\n      \"password_hash\": \"<HASH_2>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"owner\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {
+        "shared/users/carol/index.md": "# carol\n\nCarol bio\n"
+      }
+    },
+    {
+      "id": "add-user-unicode",
+      "method": "POST",
+      "path": "/api/users",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"alice_unicode\",\"display_name\":\"追加 ユーザー\",\"password\":\"unicode-pass\",\"bio\":\"自己紹介\",\"role\":\"user\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+            "username": "owner",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 200,
+      "response_body": "{\"status\":\"ok\",\"username\":\"alice_unicode\",\"display_name\":\"追加 ユーザー\",\"role\":\"user\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"multi_user\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    },\n    {\n      \"username\": \"alice_unicode\",\n      \"display_name\": \"追加 ユーザー\",\n      \"bio\": \"自己紹介\",\n      \"password_hash\": \"<HASH_2>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"owner\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {
+        "shared/users/alice_unicode/index.md": "# 追加 ユーザー\n\n自己紹介\n"
+      }
+    },
+    {
+      "id": "add-user-newline-username",
+      "method": "POST",
+      "path": "/api/users",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"ab\\n\",\"password\":\"newline-pass\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+            "username": "owner",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 200,
+      "response_body": "{\"status\":\"ok\",\"username\":\"ab\\n\",\"display_name\":\"ab\\n\",\"role\":\"user\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"multi_user\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    },\n    {\n      \"username\": \"ab\\n\",\n      \"display_name\": \"ab\\n\",\n      \"bio\": \"\",\n      \"password_hash\": \"<HASH_2>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"owner\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {
+        "shared/users/ab\n/index.md": "# ab\n\n"
+      }
+    },
+    {
+      "id": "add-user-invalid-short",
+      "method": "POST",
+      "path": "/api/users",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"a\",\"password\":\"validpass\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+            "username": "owner",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 400,
+      "response_body": "{\"error\":\"Invalid username format. Use alphanumeric and underscore, 2-31 chars, starting with a letter.\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"owner\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "add-user-invalid-start-digit",
+      "method": "POST",
+      "path": "/api/users",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"1abc\",\"password\":\"validpass\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+            "username": "owner",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 400,
+      "response_body": "{\"error\":\"Invalid username format. Use alphanumeric and underscore, 2-31 chars, starting with a letter.\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"owner\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "add-user-invalid-long",
+      "method": "POST",
+      "path": "/api/users",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"password\":\"validpass\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+            "username": "owner",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 400,
+      "response_body": "{\"error\":\"Invalid username format. Use alphanumeric and underscore, 2-31 chars, starting with a letter.\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"owner\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "add-user-invalid-hyphen",
+      "method": "POST",
+      "path": "/api/users",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"ab-c\",\"password\":\"validpass\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+            "username": "owner",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 400,
+      "response_body": "{\"error\":\"Invalid username format. Use alphanumeric and underscore, 2-31 chars, starting with a letter.\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"owner\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "add-user-password-short",
+      "method": "POST",
+      "path": "/api/users",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"shortpw\",\"password\":\"abc\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+            "username": "owner",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 400,
+      "response_body": "{\"error\":\"Password must be at least 4 characters\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"owner\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "add-user-password-long",
+      "method": "POST",
+      "path": "/api/users",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"longpw\",\"password\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+            "username": "owner",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 400,
+      "response_body": "{\"error\":\"Password must be at most 128 characters\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"owner\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "add-user-duplicate-existing",
+      "method": "POST",
+      "path": "/api/users",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"member\",\"password\":\"validpass\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+            "username": "owner",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 409,
+      "response_body": "{\"error\":\"User 'member' already exists\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"owner\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "add-user-duplicate-race",
+      "method": "POST",
+      "path": "/api/users",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"racer\",\"password\":\"racer-password\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+            "username": "owner",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": "add_duplicate",
+      "clock": null,
+      "status": 409,
+      "response_body": "{\"error\":\"User 'racer' already exists\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    },\n    {\n      \"username\": \"racer\",\n      \"display_name\": \"Race User\",\n      \"bio\": \"\",\n      \"password_hash\": null,\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"owner\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "add-user-anima-dir-collision",
+      "method": "POST",
+      "path": "/api/users",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"anima_user\",\"password\":\"validpass\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+            "username": "owner",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 400,
+      "response_body": "{\"error\":\"Username 'anima_user' conflicts with an anima name\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"owner\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "add-user-anima-config-collision",
+      "method": "POST",
+      "path": "/api/users",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"config_anima\",\"password\":\"validpass\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+            "username": "owner",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 400,
+      "response_body": "{\"error\":\"Username 'config_anima' conflicts with an anima name\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"owner\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "add-user-forbidden-member",
+      "method": "POST",
+      "path": "/api/users",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "BTA6zCcQRb18XFyY0da7iNN3bKsJSkRxpp4cJZgv8_2H499EUQrWs4zVNW8iVeRu",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"newuser\",\"password\":\"validpass\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "BTA6zCcQRb18XFyY0da7iNN3bKsJSkRxpp4cJZgv8_2H499EUQrWs4zVNW8iVeRu",
+            "username": "member",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 403,
+      "response_body": "{\"error\":\"Only the owner can add users\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"member\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "add-user-forbidden-local-trust",
+      "method": "POST",
+      "path": "/api/users",
+      "auth_mode": "local_trust",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"newuser\",\"password\":\"validpass\"}",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 403,
+      "response_body": "{\"error\":\"Only the owner can add users\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"local_trust\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "add-user-422-missing",
+      "method": "POST",
+      "path": "/api/users",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"display_name\":\"No Password\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+            "username": "owner",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 422,
+      "response_body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"username\"],\"msg\":\"Field required\",\"input\":{\"display_name\":\"No Password\"}},{\"type\":\"missing\",\"loc\":[\"body\",\"password\"],\"msg\":\"Field required\",\"input\":{\"display_name\":\"No Password\"}}]}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"owner\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "add-user-422-role-invalid",
+      "method": "POST",
+      "path": "/api/users",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"validuser\",\"password\":\"validpass\",\"role\":\"superuser\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+            "username": "owner",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 422,
+      "response_body": "{\"detail\":[{\"type\":\"literal_error\",\"loc\":[\"body\",\"role\"],\"msg\":\"Input should be 'admin' or 'user'\",\"input\":\"superuser\",\"ctx\":{\"expected\":\"'admin' or 'user'\"}}]}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"owner\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "add-user-422-role-null",
+      "method": "POST",
+      "path": "/api/users",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":\"validuser\",\"password\":\"validpass\",\"role\":null}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+            "username": "owner",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 422,
+      "response_body": "{\"detail\":[{\"type\":\"literal_error\",\"loc\":[\"body\",\"role\"],\"msg\":\"Input should be 'admin' or 'user'\",\"input\":null,\"ctx\":{\"expected\":\"'admin' or 'user'\"}}]}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"owner\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "add-user-422-types",
+      "method": "POST",
+      "path": "/api/users",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"username\":123,\"display_name\":null,\"password\":true,\"bio\":[],\"role\":\"user\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+            "username": "owner",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 422,
+      "response_body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"username\"],\"msg\":\"Input should be a valid string\",\"input\":123},{\"type\":\"string_type\",\"loc\":[\"body\",\"display_name\"],\"msg\":\"Input should be a valid string\",\"input\":null},{\"type\":\"string_type\",\"loc\":[\"body\",\"password\"],\"msg\":\"Input should be a valid string\",\"input\":true},{\"type\":\"string_type\",\"loc\":[\"body\",\"bio\"],\"msg\":\"Input should be a valid string\",\"input\":[]}]}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"owner\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "delete-user-success",
+      "method": "DELETE",
+      "path": "/api/users/member",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+            "username": "owner",
+            "created_at": "2026-12-20T12:00:00.123456"
+          },
+          {
+            "token": "BTA6zCcQRb18XFyY0da7iNN3bKsJSkRxpp4cJZgv8_2H499EUQrWs4zVNW8iVeRu",
+            "username": "member",
+            "created_at": "2026-12-20T12:00:00.123456"
+          },
+          {
+            "token": "YhUmNZmrw9SswmP0iU39mXo4U-iwGFAC1tUZebGtF5fHYd4Z2-H3ZGzCnDtZnJnL",
+            "username": "member",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 200,
+      "response_body": "{\"status\":\"ok\",\"deleted\":\"member\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"owner\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "delete-user-forbidden-member",
+      "method": "DELETE",
+      "path": "/api/users/owner",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "BTA6zCcQRb18XFyY0da7iNN3bKsJSkRxpp4cJZgv8_2H499EUQrWs4zVNW8iVeRu",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "BTA6zCcQRb18XFyY0da7iNN3bKsJSkRxpp4cJZgv8_2H499EUQrWs4zVNW8iVeRu",
+            "username": "member",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 403,
+      "response_body": "{\"error\":\"Only the owner can delete users\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"member\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "delete-user-forbidden-local-trust",
+      "method": "DELETE",
+      "path": "/api/users/member",
+      "auth_mode": "local_trust",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 403,
+      "response_body": "{\"error\":\"Only the owner can delete users\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"local_trust\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "delete-user-self",
+      "method": "DELETE",
+      "path": "/api/users/owner",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+            "username": "owner",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 400,
+      "response_body": "{\"error\":\"Cannot delete yourself\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"owner\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "delete-user-not-found",
+      "method": "DELETE",
+      "path": "/api/users/ghost",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+            "username": "owner",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 404,
+      "response_body": "{\"error\":\"User 'ghost' not found\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"owner\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "delete-user-owner-account",
+      "method": "DELETE",
+      "path": "/api/users/owner",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "NWmhlMeEvLVJfwlyTlIoJ3wblA2-tFdASN11cEDXvta8zW5EdaowCU9gVR29vsUH",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "NWmhlMeEvLVJfwlyTlIoJ3wblA2-tFdASN11cEDXvta8zW5EdaowCU9gVR29vsUH",
+            "username": "boss",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ],
+        "users_append": [
+          {
+            "username": "boss",
+            "display_name": "Boss User",
+            "bio": "boss bio",
+            "password_hash": null,
+            "role": "owner",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 400,
+      "response_body": "{\"error\":\"Cannot delete the owner account\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    },\n    {\n      \"username\": \"boss\",\n      \"display_name\": \"Boss User\",\n      \"bio\": \"boss bio\",\n      \"password_hash\": null,\n      \"role\": \"owner\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"boss\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "change-password-local-trust-upgrade",
+      "method": "PUT",
+      "path": "/api/users/me/password",
+      "auth_mode": "local_trust",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"current_password\":\"\",\"new_password\":\"new-owner-pass\"}",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 200,
+      "response_body": "{\"status\":\"ok\"}",
+      "set_cookie": [
+        "session_token=<TOKEN>; HttpOnly; Max-Age=7776000; Path=/; SameSite=lax"
+      ],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": \"<HASH_1>\",\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_2>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"owner\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"<SECRET_1>\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "change-password-local-trust-upgrade-existing-hash",
+      "method": "PUT",
+      "path": "/api/users/me/password",
+      "auth_mode": "local_trust",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"current_password\":\"wrong-current\",\"new_password\":\"new-owner-pass\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "owner_patch": {
+          "password_hash": "$argon2id$v=19$m=65536,t=3,p=4$rjoeD/kV0f/jECHE731uSg$3d9KPBGpuXgX5JLPb8tTy1eieUUlbIfgb+GszWz5oUE"
+        }
+      },
+      "hook": null,
+      "clock": null,
+      "status": 200,
+      "response_body": "{\"status\":\"ok\"}",
+      "set_cookie": [
+        "session_token=<TOKEN>; HttpOnly; Max-Age=7776000; Path=/; SameSite=lax"
+      ],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": \"<HASH_1>\",\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_2>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"owner\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"<SECRET_1>\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "change-password-local-trust-no-owner",
+      "method": "PUT",
+      "path": "/api/users/me/password",
+      "auth_mode": "local_trust",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"current_password\":\"\",\"new_password\":\"newpass\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "remove_owner": true
+      },
+      "hook": null,
+      "clock": null,
+      "status": 401,
+      "response_body": "{\"error\":\"Not authenticated\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"local_trust\",\n  \"trust_localhost\": true,\n  \"owner\": null,\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "change-password-session-initially-set",
+      "method": "PUT",
+      "path": "/api/users/me/password",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"current_password\":\"ignored-current\",\"new_password\":\"owner-pass\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+            "username": "owner",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 200,
+      "response_body": "{\"status\":\"ok\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": \"<HASH_1>\",\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_2>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "change-password-success",
+      "method": "PUT",
+      "path": "/api/users/me/password",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "BTA6zCcQRb18XFyY0da7iNN3bKsJSkRxpp4cJZgv8_2H499EUQrWs4zVNW8iVeRu",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"current_password\":\"member-password\",\"new_password\":\"new-member-password\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "1qL5yfAXSgTK1wTDzCs1tc-yv5N8Fu7UCYDB0K8HMUSWJd3r5KM3wwB5NjCmWZNE",
+            "username": "owner",
+            "created_at": "2026-12-20T12:00:00.123456"
+          },
+          {
+            "token": "BTA6zCcQRb18XFyY0da7iNN3bKsJSkRxpp4cJZgv8_2H499EUQrWs4zVNW8iVeRu",
+            "username": "member",
+            "created_at": "2026-12-20T12:00:00.123456"
+          },
+          {
+            "token": "YhUmNZmrw9SswmP0iU39mXo4U-iwGFAC1tUZebGtF5fHYd4Z2-H3ZGzCnDtZnJnL",
+            "username": "member",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 200,
+      "response_body": "{\"status\":\"ok\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"owner\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "change-password-wrong-current",
+      "method": "PUT",
+      "path": "/api/users/me/password",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "BTA6zCcQRb18XFyY0da7iNN3bKsJSkRxpp4cJZgv8_2H499EUQrWs4zVNW8iVeRu",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"current_password\":\"wrong-password\",\"new_password\":\"newpass\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "BTA6zCcQRb18XFyY0da7iNN3bKsJSkRxpp4cJZgv8_2H499EUQrWs4zVNW8iVeRu",
+            "username": "member",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 401,
+      "response_body": "{\"error\":\"Current password is incorrect\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"member\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "change-password-short-new",
+      "method": "PUT",
+      "path": "/api/users/me/password",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "BTA6zCcQRb18XFyY0da7iNN3bKsJSkRxpp4cJZgv8_2H499EUQrWs4zVNW8iVeRu",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"current_password\":\"member-password\",\"new_password\":\"abc\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "BTA6zCcQRb18XFyY0da7iNN3bKsJSkRxpp4cJZgv8_2H499EUQrWs4zVNW8iVeRu",
+            "username": "member",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 400,
+      "response_body": "{\"error\":\"New password must be at least 4 characters\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"member\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "change-password-long-new",
+      "method": "PUT",
+      "path": "/api/users/me/password",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "BTA6zCcQRb18XFyY0da7iNN3bKsJSkRxpp4cJZgv8_2H499EUQrWs4zVNW8iVeRu",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"current_password\":\"member-password\",\"new_password\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "BTA6zCcQRb18XFyY0da7iNN3bKsJSkRxpp4cJZgv8_2H499EUQrWs4zVNW8iVeRu",
+            "username": "member",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 400,
+      "response_body": "{\"error\":\"New password must be at most 128 characters\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"member\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "change-password-race-hash-changed",
+      "method": "PUT",
+      "path": "/api/users/me/password",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "BTA6zCcQRb18XFyY0da7iNN3bKsJSkRxpp4cJZgv8_2H499EUQrWs4zVNW8iVeRu",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"current_password\":\"member-password\",\"new_password\":\"newpass\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "BTA6zCcQRb18XFyY0da7iNN3bKsJSkRxpp4cJZgv8_2H499EUQrWs4zVNW8iVeRu",
+            "username": "member",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": "change_password_hash_changed",
+      "clock": null,
+      "status": 401,
+      "response_body": "{\"error\":\"Current password is incorrect\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"member\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "change-password-race-user-removed",
+      "method": "PUT",
+      "path": "/api/users/me/password",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "BTA6zCcQRb18XFyY0da7iNN3bKsJSkRxpp4cJZgv8_2H499EUQrWs4zVNW8iVeRu",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"current_password\":\"member-password\",\"new_password\":\"newpass\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "BTA6zCcQRb18XFyY0da7iNN3bKsJSkRxpp4cJZgv8_2H499EUQrWs4zVNW8iVeRu",
+            "username": "member",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": "change_password_user_removed",
+      "clock": null,
+      "status": 404,
+      "response_body": "{\"error\":\"User not found\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"member\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "change-password-422-missing",
+      "method": "PUT",
+      "path": "/api/users/me/password",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "BTA6zCcQRb18XFyY0da7iNN3bKsJSkRxpp4cJZgv8_2H499EUQrWs4zVNW8iVeRu",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"current_password\":\"x\"}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "BTA6zCcQRb18XFyY0da7iNN3bKsJSkRxpp4cJZgv8_2H499EUQrWs4zVNW8iVeRu",
+            "username": "member",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 422,
+      "response_body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"new_password\"],\"msg\":\"Field required\",\"input\":{\"current_password\":\"x\"}}]}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"member\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "change-password-422-types",
+      "method": "PUT",
+      "path": "/api/users/me/password",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": "BTA6zCcQRb18XFyY0da7iNN3bKsJSkRxpp4cJZgv8_2H499EUQrWs4zVNW8iVeRu",
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{\"current_password\":1,\"new_password\":null}",
+      "session_ttl_days": 90,
+      "prepare": {
+        "sessions": [
+          {
+            "token": "BTA6zCcQRb18XFyY0da7iNN3bKsJSkRxpp4cJZgv8_2H499EUQrWs4zVNW8iVeRu",
+            "username": "member",
+            "created_at": "2026-12-20T12:00:00.123456"
+          }
+        ]
+      },
+      "hook": null,
+      "clock": null,
+      "status": 422,
+      "response_body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"current_password\"],\"msg\":\"Input should be a valid string\",\"input\":1},{\"type\":\"string_type\",\"loc\":[\"body\",\"new_password\"],\"msg\":\"Input should be a valid string\",\"input\":null}]}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {\n    \"<TOKEN_1>\": {\n      \"username\": \"member\",\n      \"created_at\": \"2026-12-20T12:00:00.123456\"\n    }\n  },\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "setup-api-complete",
+      "method": "GET",
+      "path": "/api/setup/status",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": null,
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": null,
+      "body": "",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 403,
+      "response_body": "{\"error\":\"Setup already completed\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "setup-api-complete-post",
+      "method": "POST",
+      "path": "/api/setup/complete",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": "http://127.0.0.1:18500",
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": "application/json",
+      "body": "{}",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 403,
+      "response_body": "{\"error\":\"Setup already completed\"}",
+      "set_cookie": [],
+      "location": null,
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "setup-redirect",
+      "method": "GET",
+      "path": "/setup",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": null,
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": null,
+      "body": "",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 307,
+      "response_body": "",
+      "set_cookie": [],
+      "location": "/",
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    },
+    {
+      "id": "setup-redirect-nested",
+      "method": "GET",
+      "path": "/setup/complete",
+      "auth_mode": "password",
+      "trust_localhost": true,
+      "client": [
+        "203.0.113.9",
+        50000
+      ],
+      "host": "127.0.0.1:18500",
+      "origin": null,
+      "session_token": null,
+      "forwarded_proto": null,
+      "content_type": null,
+      "body": "",
+      "session_ttl_days": 90,
+      "prepare": {},
+      "hook": null,
+      "clock": null,
+      "status": 307,
+      "response_body": "",
+      "set_cookie": [],
+      "location": "/",
+      "auth": "{\n  \"auth_mode\": \"password\",\n  \"trust_localhost\": true,\n  \"owner\": {\n    \"username\": \"owner\",\n    \"display_name\": \"Owner User\",\n    \"bio\": \"owner bio\",\n    \"password_hash\": null,\n    \"role\": \"owner\",\n    \"created_at\": \"2026-12-01T00:00:00+09:00\"\n  },\n  \"users\": [\n    {\n      \"username\": \"member\",\n      \"display_name\": \"Member User\",\n      \"bio\": \"member bio\",\n      \"password_hash\": \"<HASH_1>\",\n      \"role\": \"user\",\n      \"created_at\": \"2026-12-01T00:00:00+09:00\"\n    }\n  ],\n  \"token_version\": 1,\n  \"sessions\": {},\n  \"secret_key\": \"\"\n}",
+      "profiles": {}
+    }
+  ]
+}

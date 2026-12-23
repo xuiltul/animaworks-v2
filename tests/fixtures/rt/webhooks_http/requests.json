@@ -1,0 +1,184 @@
+{
+  "base_time": "2026-02-03T04:05:06.123456+09:00",
+  "steps": [
+    {
+      "name": "slack_url_verification",
+      "path": "/api/webhooks/slack/events",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Slack-Request-Timestamp": "1770059106",
+        "X-Slack-Signature": "v0=ignored-for-url-verification"
+      },
+      "body": "{\"type\":\"url_verification\",\"challenge\":\"challenge-placeholder\"}"
+    },
+    {
+      "name": "slack_valid_mapped_message",
+      "path": "/api/webhooks/slack/events",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Slack-Request-Timestamp": "1770059106",
+        "X-Slack-Signature": "v0=6aa479269c07711c768e9a3422cd9c4e6f97fd1665b1218799bb3a499ef42314"
+      },
+      "body": "{\"type\":\"event_callback\",\"api_app_id\":\"A_SHARED\",\"event\":{\"type\":\"message\",\"channel\":\"C_MAPPED\",\"user\":\"U100\",\"text\":\"Deploy status update &amp; ok\",\"ts\":\"1700000100.000100\"}}"
+    },
+    {
+      "name": "slack_valid_per_anima_message",
+      "path": "/api/webhooks/slack/events",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Slack-Request-Timestamp": "1770059106",
+        "X-Slack-Signature": "v0=f979c1134e8f13401127495ee0d59a23cef5c23c81979ab9341dd3b74bf42101"
+      },
+      "body": "{\"type\":\"event_callback\",\"api_app_id\":\"A_SUMIRE\",\"event\":{\"type\":\"message\",\"channel\":\"C_APP\",\"user\":\"U101\",\"text\":\"<@U_SUMIRE> check status\",\"ts\":\"1700000101.000200\"}}"
+    },
+    {
+      "name": "slack_bad_signature",
+      "path": "/api/webhooks/slack/events",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Slack-Request-Timestamp": "1770059106",
+        "X-Slack-Signature": "v0=deadbeef"
+      },
+      "body": "{\"type\":\"event_callback\",\"api_app_id\":\"A_SHARED\",\"event\":{\"type\":\"message\",\"channel\":\"C_MAPPED\",\"user\":\"U102\",\"text\":\"should not deliver\",\"ts\":\"1700000102.000300\"}}"
+    },
+    {
+      "name": "slack_stale_timestamp",
+      "path": "/api/webhooks/slack/events",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Slack-Request-Timestamp": "1770058805",
+        "X-Slack-Signature": "v0=46432826ae1881b8f6743aafb8256c0d832e2b40a5e0d4805ec74b437463dabb"
+      },
+      "body": "{\"type\":\"event_callback\",\"api_app_id\":\"A_SHARED\",\"event\":{\"type\":\"message\",\"channel\":\"C_MAPPED\",\"user\":\"U103\",\"text\":\"stale should not deliver\",\"ts\":\"1700000103.000400\"}}"
+    },
+    {
+      "name": "slack_retry_header_duplicate",
+      "path": "/api/webhooks/slack/events",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Slack-Request-Timestamp": "1770059106",
+        "X-Slack-Signature": "v0=6aa479269c07711c768e9a3422cd9c4e6f97fd1665b1218799bb3a499ef42314",
+        "X-Slack-Retry-Num": "1",
+        "X-Slack-Retry-Reason": "http_timeout"
+      },
+      "body": "{\"type\":\"event_callback\",\"api_app_id\":\"A_SHARED\",\"event\":{\"type\":\"message\",\"channel\":\"C_MAPPED\",\"user\":\"U100\",\"text\":\"Deploy status update &amp; ok\",\"ts\":\"1700000100.000100\"}}"
+    },
+    {
+      "name": "slack_bad_json",
+      "path": "/api/webhooks/slack/events",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Slack-Request-Timestamp": "1770059106",
+        "X-Slack-Signature": "v0=ignored-before-parse"
+      },
+      "body": "not-json"
+    },
+    {
+      "name": "slack_disabled",
+      "path": "/api/webhooks/slack/events",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Slack-Request-Timestamp": "1770059106",
+        "X-Slack-Signature": "v0=20fb18251e6ded61f849e75a7de8dfdbf111fc92ed5d010b546d5cbcb3d39160"
+      },
+      "body": "{\"type\":\"event_callback\",\"api_app_id\":\"A_SHARED\",\"event\":{\"type\":\"message\",\"channel\":\"C_MAPPED\",\"user\":\"U104\",\"text\":\"disabled should not deliver\",\"ts\":\"1700000104.000500\"}}",
+      "config": {
+        "animas": {
+          "sakura": {},
+          "sumire": {}
+        },
+        "external_messaging": {
+          "preferred_channel": "slack",
+          "slack": {
+            "enabled": false,
+            "mode": "socket",
+            "anima_mapping": {
+              "C_MAPPED": "sakura"
+            },
+            "default_anima": "",
+            "app_id_mapping": {
+              "A_SUMIRE": "sumire"
+            }
+          },
+          "chatwork": {
+            "enabled": true,
+            "anima_mapping": {
+              "R_CHAT": "sakura"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "chatwork_valid_message",
+      "path": "/api/webhooks/chatwork",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-ChatWorkWebhookSignature": "gzLJTvBecBh0TzMj1pealWd+T+8S58OFq8vRElxql3k="
+      },
+      "body": "{\"webhook_event_type\":\"message_created\",\"webhook_event\":{\"room_id\":\"R_CHAT\",\"message_id\":\"cw-msg-1\",\"body\":\"証明書パスワード: abcd12345 です\",\"account\":{\"account_id\":\"cw-acc-1\"}}}"
+    },
+    {
+      "name": "chatwork_bad_signature",
+      "path": "/api/webhooks/chatwork",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-ChatWorkWebhookSignature": "bad-signature"
+      },
+      "body": "{\"webhook_event_type\":\"message_created\",\"webhook_event\":{\"room_id\":\"R_CHAT\",\"message_id\":\"cw-msg-bad-sig\",\"body\":\"should not deliver\",\"account\":{\"account_id\":\"cw-acc-2\"}}}"
+    },
+    {
+      "name": "chatwork_bad_json",
+      "path": "/api/webhooks/chatwork",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-ChatWorkWebhookSignature": "2DEGWHxMAohCG6K/Q0osOAQRfd9DiB2H7JHOSa//GW8="
+      },
+      "body": "not-json"
+    },
+    {
+      "name": "chatwork_duplicate",
+      "path": "/api/webhooks/chatwork",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-ChatWorkWebhookSignature": "gzLJTvBecBh0TzMj1pealWd+T+8S58OFq8vRElxql3k="
+      },
+      "body": "{\"webhook_event_type\":\"message_created\",\"webhook_event\":{\"room_id\":\"R_CHAT\",\"message_id\":\"cw-msg-1\",\"body\":\"証明書パスワード: abcd12345 です\",\"account\":{\"account_id\":\"cw-acc-1\"}}}"
+    },
+    {
+      "name": "chatwork_disabled",
+      "path": "/api/webhooks/chatwork",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-ChatWorkWebhookSignature": "4TTszZVI5aQFy5GV/QefvFfN0jBsTX2IyAUE1Jt7gfY="
+      },
+      "body": "{\"webhook_event_type\":\"message_created\",\"webhook_event\":{\"room_id\":\"R_CHAT\",\"message_id\":\"cw-msg-2\",\"body\":\"disabled should not deliver\",\"account\":{\"account_id\":\"cw-acc-3\"}}}",
+      "config": {
+        "animas": {
+          "sakura": {},
+          "sumire": {}
+        },
+        "external_messaging": {
+          "preferred_channel": "slack",
+          "slack": {
+            "enabled": false,
+            "mode": "socket",
+            "anima_mapping": {
+              "C_MAPPED": "sakura"
+            },
+            "default_anima": "",
+            "app_id_mapping": {
+              "A_SUMIRE": "sumire"
+            }
+          },
+          "chatwork": {
+            "enabled": false,
+            "anima_mapping": {
+              "R_CHAT": "sakura"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

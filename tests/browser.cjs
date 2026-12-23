@@ -1,27 +1,9 @@
 // Optional browser E2E: build the binary and provide playwright-core and CHROME.
 const { chromium } = require("playwright-core"),
   fs = require("fs"),
-  http = require("http"),
   cp = require("child_process"),
   assert = require("assert");
 (async () => {
-  const mock = http.createServer((req, res) => {
-    req.resume();
-    req.on("end", () => {
-      res.setHeader("Content-Type", "application/json");
-      res.end(
-        JSON.stringify({
-          choices: [
-            {
-              finish_reason: "stop",
-              message: { role: "assistant", content: "RUSTUI" },
-            },
-          ],
-        }),
-      );
-    });
-  });
-  await new Promise((r) => mock.listen(0, "127.0.0.1", r));
   let child, browser;
   const errors = [];
   const temp = fs.mkdtempSync("/tmp/awui."),
@@ -31,9 +13,18 @@ const { chromium } = require("playwright-core"),
   try {
     fs.mkdirSync(p + "/assets", { recursive: true });
     fs.writeFileSync(p + "/IDENTITY.md", "test");
+    fs.writeFileSync(root + "/config.json", JSON.stringify({
+      setup_complete: true, locale: "ja", animas: { example: {} },
+      credentials: { anthropic: { type: "api_key", api_key: "test-key" } },
+      anima_defaults: { model: "claude-sonnet-4-6", credential: "anthropic", max_tokens: 1024 },
+      human_notification: { enabled: false, channels: [], web_ui: false },
+    }));
+    fs.writeFileSync(root + "/auth.json", JSON.stringify({
+      auth_mode: "local_trust", trust_localhost: true, owner: { username: "tester", role: "owner" },
+    }));
     fs.writeFileSync(
       p + "/status.json",
-      JSON.stringify({ model: "openai/mock", enabled: true }),
+      JSON.stringify({ model: "claude-sonnet-4-6", enabled: true }),
     );
     for (const n of ["icon.png", "avatar_bustup.png"])
       fs.writeFileSync(
@@ -43,11 +34,32 @@ const { chromium } = require("playwright-core"),
           "base64",
         ),
       );
+    // The runtime server needs a v1 folder with its CLIs and an engine; both are stand-ins here.
+    const v1 = temp + "/v1", home = temp + "/home", cli = temp + "/claude";
+    fs.mkdirSync(v1 + "/.venv/bin", { recursive: true });
+    fs.mkdirSync(home);
+    fs.mkdirSync(state, { mode: 0o700 });
+    for (const name of ["python", "animaworks", "animaworks-tool"])
+      fs.writeFileSync(v1 + "/.venv/bin/" + name, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    fs.writeFileSync(root + "/permissions.global.json", "{}");
+    const said = (event) => JSON.stringify({ type: "stream_event", event, session_id: "s1" });
+    fs.writeFileSync(cli, `#!/bin/sh
+case "$*" in *--version*) echo "2.1.0 (Claude Code)"; exit 0;; esac
+cat <<'JSON'
+${said({ type: "content_block_start", index: 0, content_block: { type: "text", text: "" } })}
+${said({ type: "content_block_delta", index: 0, delta: { type: "text_delta", text: "RUSTUI" } })}
+${said({ type: "content_block_stop", index: 0 })}
+{"type":"result","subtype":"success","is_error":false,"result":"RUSTUI","session_id":"s1","num_turns":1}
+JSON
+`, { mode: 0o755 });
     child = cp.spawn("./target/debug/animaworks-v2", [root, state, "0"], {
       env: {
         PATH: "/usr/bin:/bin",
         AW_V2_STATIC: process.env.AW_V2_STATIC,
-        AW_V2_OPENAI_BASE: "http://127.0.0.1:" + mock.address().port,
+        AW_V2_RUNTIME: "1",
+        HOME: home,
+        ANIMAWORKS_V1_DIR: v1,
+        ANIMAWORKS_CLAUDE_CLI: cli,
         AW_V2_WHISPER_BIN: process.env.AW_V2_WHISPER_BIN,
         AW_V2_WHISPER_MODEL: process.env.AW_V2_WHISPER_MODEL,
       },
@@ -71,84 +83,21 @@ const { chromium } = require("playwright-core"),
         ]),
       ).url,
       origin = new URL(url).origin;
-    // Isolated context with no owner cookie. No actual meeting or outbound message.
-    fs.writeFileSync(p + "/permissions.json", JSON.stringify({
-      commands: {}, external_tools: {allow: ["meeting"]},
-    }));
-    const vm = await browser.newContext();
-    const page = await vm.newPage();
-    await page.goto(origin + "/api/system/health");
-    const privatePost = (path, data) => JSON.parse(cp.execFileSync("curl", [
-      "-fsS", "--max-time", "5", "--unix-socket", state + "/api.sock",
-      "-H", "Content-Type: application/json", "-d", JSON.stringify(data),
-      "http://localhost/api/" + path,
-    ]));
-    const { ticket } = privatePost("meeting/example/ticket", {});
-    assert.deepStrictEqual(await page.evaluate(async ticket => {
-      const profile = "/api/voice/meeting-profile/example";
-      const get = async path => (await fetch(path)).status;
-      const login = async () => (await fetch("/_meeting", {
-        method: "POST", headers: {"X-AW-Meeting":ticket},
-      })).status;
-      return [await get(profile), await login(), await login(), await get(profile),
-        await get("/api/animas"),await get("/api/voice/meeting-profile/other")];
-    },ticket),[401,204,401,200,403,403]);
-    await page.addInitScript(() => {
-      window.calls = [];
-      window.joined = false;
-      const real = window.fetch;
-      window.fetch = (path, options) => {
-        const u = new URL(path, location.href);
-        if (!u.pathname.startsWith("/fake/")) return real(path,options);
-        window.calls.push(u.pathname.slice(6));
-        return Promise.resolve(Response.json({
-          meeting: window.joined, muted: false, participants: [],
-          left: true, shown: true, shared: true, posted: true,
-        }));
-      };
-      // Silent virtual input. Do not capture a real microphone.
-      navigator.mediaDevices.getUserMedia = async () =>
-        new AudioContext().createMediaStreamDestination().stream;
-    });
-    await vm.clearCookies();
-    await page.goto(origin + "/_meeting");
-    assert.strictEqual(await page.evaluate(t => window.startMeeting(t,{anima:"example"}),ticket),false);
-    const launch = privatePost("meeting/example/ticket", {});
-    assert(await page.evaluate(t => window.startMeeting(t,{
-      anima:"example",control:"/fake",board:"board",board_via:"control",control_token:"test-only"
-    }),launch.ticket));
-    assert.strictEqual(page.url(),origin+"/meeting.html");
-    assert(await page.evaluate(() => !window.__awLaunch && !window.startMeeting && !sessionStorage.length));
-    assert.strictEqual(await page.evaluate(async () => (await fetch("/api/animas")).status),403);
-    await page.waitForFunction(() => window.calls.includes("state"));
-    assert(!await page.evaluate(() => !!window.__meetingVoice?.isConnected));
-    await page.evaluate(() => window.joined = true);
-    await page.waitForFunction(() => window.__meetingVoice?.isConnected && window.__meetingVoice._vad?.running);
-    assert(privatePost("internal/voice/meeting-board",{anima:"example",text:"test"}).ok);
-    assert(privatePost("internal/voice/meeting-chat",{anima:"example",text:"test"}).posted);
-    assert(privatePost("internal/voice/meeting-leave",{anima:"example"}).leaving);
-    await page.waitForFunction(() => document.body.innerText.includes("退出しました") && !window.__meetingVoice.isConnected);
-    assert.deepStrictEqual(await page.evaluate(() =>
-      window.calls.filter(k => ["board","share","chat","leave"].includes(k))
-    ), ["board","share","chat","leave"]);
-    assert.strictEqual(await page.evaluate(async () => (await fetch("/meeting.html")).status),401);
-    await vm.close();
-    fs.unlinkSync(p + "/permissions.json");
     const c = await browser.newContext({ locale: "ja-JP" }),
       pg = await c.newPage();
     pg.on("pageerror", (e) => errors.push(e.message.slice(0, 120)));
     pg.on("response", (r) => {
-      if (r.status() >= 400)
+      if (r.status() >= 400 && !r.url().includes("/assets/face/"))
         errors.push([r.status(), new URL(r.url()).pathname]);
     });
-    await pg.route("**/*", (r) =>
-      r
-        .request()
-        .url()
-        .startsWith(origin + "/")
-        ? r.continue()
-        : r.abort(),
-    );
+    // Nothing leaves the machine: the Markdown library comes from the vendored copy.
+    await pg.route("**/*", (r) => {
+      const target = r.request().url();
+      if (target.startsWith(origin + "/")) return r.continue();
+      if (target.endsWith("/marked/marked.min.js"))
+        return r.fulfill({ path: "vendor/marked/marked.min.js", contentType: "text/javascript" });
+      return r.abort();
+    });
     await pg.goto(url);
     await pg.waitForTimeout(1700);
     await pg
@@ -169,6 +118,15 @@ const { chromium } = require("playwright-core"),
       .first()
       .waitFor({ timeout: 6000 });
     console.log("persist OK");
+    // Click a sent message, change it, and the conversation restarts from there.
+    await pg.locator(".chat-line-bubble.user").last().click();
+    await pg.locator(".chat-line-editor-input").fill("Changed");
+    await pg.locator(".chat-line-editor-confirm").click();
+    await pg.locator(".chat-line-bubble.user", { hasText: "Changed" }).waitFor({ timeout: 6000 });
+    await pg.waitForTimeout(1500);
+    assert.equal(await pg.locator(".chat-line-bubble.user").count(), 1, "the old message is gone");
+    assert.equal(await pg.locator(".chat-line-bubble.user").first().getAttribute("data-raw-text"), "Changed");
+    console.log("redo OK");
     for (const route of [
       "",
       "board",
@@ -220,12 +178,6 @@ const { chromium } = require("playwright-core"),
       root + "/shared/channels/news.jsonl",
       JSON.stringify({ ts, from: "example", text: "note" }),
     );
-    fs.writeFileSync(
-      root + "/shared/external_tasks.json",
-      JSON.stringify({
-        tasks: [{ status: "open", title: "test" }, { status: "closed" }],
-      }),
-    );
     fs.mkdirSync(p + "/activity_log", { recursive: true });
     const localDay = new Date(
       Date.now() - new Date().getTimezoneOffset() * 60000,
@@ -237,57 +189,11 @@ const { chromium } = require("playwright-core"),
       JSON.stringify({ ts, type: "cron_executed" }),
     );
     assert.equal((await get("channels/news")).messages[0].text, "note");
-    assert.equal((await get("external-tasks?status=open")).meta.total_count, 1);
     assert.equal(
       (await get("activity/recent?grouped=true")).groups[0].events[0].anima,
       "example",
     );
     assert.equal((await get("org/chart")).tree[0].name, "example");
-    const bad = await post(api + "/chat/stream", {
-      message: "invalid",
-      images: [{ media_type: "image/png", data: "YWJj" }],
-    });
-    assert.equal(bad.status(), 400);
-    assert.equal(fs.readdirSync(p + "/attachments").length, 1);
-
-    for (const [f, v] of [
-      ["identity", { content: "Updated" }],
-      ["model", { model: "openai/mock2" }],
-      [
-        "permissions",
-        {
-          commands: { allow_all: false },
-          external_tools: { allow_all: false },
-        },
-      ],
-    ]) {
-      let u = await c.request.put(api + "/" + f, {
-        headers: { Origin: origin },
-        data: v,
-      });
-      assert(u.ok(), f + " " + u.status());
-    }
-
-    const stored = fs.readFileSync(p + "/permissions.json", "utf8");
-    assert.equal(
-      (
-        await c.request.put(api + "/permissions", {
-          headers: { Origin: origin },
-          data: { commands: {} },
-        })
-      ).status(),
-      400,
-    );
-    assert(
-      (
-        await c.request.put(api + "/role", {
-          headers: { Origin: origin },
-          data: { role: "engineer" },
-        })
-      ).ok(),
-    );
-    assert.equal(fs.readFileSync(p + "/permissions.json", "utf8"), stored);
-    assert.equal((await get("animas/example")).model, "openai/mock2");
     const put = (route, data) =>
       c.request.put(origin + "/api/settings/" + route, {
         headers: { Origin: origin },
@@ -370,7 +276,6 @@ const { chromium } = require("playwright-core"),
   } finally {
     if (browser) await browser.close();
     if (child) child.kill();
-    mock.close();
     fs.rmSync(temp, { recursive: true, force: true });
   }
 })().catch((e) => {

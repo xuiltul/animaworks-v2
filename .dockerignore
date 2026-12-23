@@ -5,3 +5,5 @@
 !tests/
 !vendor/
 !templates/
+!assets/
+!scripts/

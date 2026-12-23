@@ -1,0 +1,19 @@
+{
+  "id": "20260102_030405_123456",
+  "thread_id": "q1",
+  "reply_to": "q1",
+  "from_person": "alice",
+  "to_person": "alice",
+  "type": "message",
+  "content": "answer",
+  "attachments": [],
+  "intent": "report",
+  "timestamp": "2026-01-02T03:04:05.123456+09:00",
+  "source": "anima",
+  "source_message_id": "",
+  "external_user_id": "",
+  "external_channel_id": "",
+  "external_thread_ts": "",
+  "origin_chain": [],
+  "meta": {}
+}

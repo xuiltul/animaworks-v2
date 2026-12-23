@@ -5,6 +5,7 @@ import { t } from "/shared/i18n.js";
 import { basePath } from "/shared/base-path.js";
 import { escapeHtml } from "/shared/html-utils.js";
 import { renderSafeMarkdown } from "../modules/state.js";
+import { linkedFileUrl } from "/shared/chat/linked-file.js";
 import { CHAT_FILE_DOWNLOAD_ICON, chatFileBadge, formatChatFileSize } from "/shared/image-input.js";
 
 const MAX_TEXT_CHARS = 2 * 1024 * 1024;
@@ -216,10 +217,12 @@ export function initFileViewer() {
     const card = event.target.closest?.("[data-chat-file-preview]");
     if (!card) return;
     if (event.target.closest?.(".chat-file-card-download")) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return; // the link's own new tab or download
     event.preventDefault();
     openFileViewer({
       anima: card.dataset.anima || "",
       storedName: card.dataset.storedName || "",
+      path: card.dataset.path || "",
       name: card.dataset.name || "file",
       size: Number(card.dataset.size) || 0,
       kind: card.dataset.kind || "other",
@@ -503,18 +506,19 @@ async function _renderPdf(body, viewer, url, name) {
  * Open the full-screen file viewer.
  * @param {object} options
  * @param {string} options.anima
- * @param {string} options.storedName
+ * @param {string} [options.storedName] - Name of a chat attachment
+ * @param {string} [options.path] - Server path of a file the anima linked instead
  * @param {string} options.name
  * @param {number} options.size
  * @param {string} options.kind
  */
-export function openFileViewer({ anima, storedName, name, size, kind } = {}) {
-  if (!anima || !storedName) return;
+export function openFileViewer({ anima, storedName, path, name, size, kind } = {}) {
+  if (!anima || !(storedName || path)) return;
   _activeViewer?.close();
 
   const safeName = String(name || "file");
-  const url = _attachmentUrl(anima, storedName);
-  const previewUrl = _previewUrl(anima, storedName);
+  const url = path ? basePath + linkedFileUrl(anima, path) : _attachmentUrl(anima, storedName);
+  const previewUrl = path ? basePath + linkedFileUrl(anima, path, { preview: true }) : _previewUrl(anima, storedName);
   const overlay = document.createElement("div");
   overlay.className = "chat-file-viewer-overlay";
   overlay.setAttribute("role", "dialog");
@@ -537,7 +541,7 @@ export function openFileViewer({ anima, storedName, name, size, kind } = {}) {
     + `<span class="chat-file-card-badge chat-file-kind-${escapeHtml(kind || "other")}">`
     + `${escapeHtml(chatFileBadge({ name: safeName }, kind))}</span>`
     + `<span class="chat-file-viewer-filename">${escapeHtml(safeName)}</span>`
-    + `<span class="chat-file-viewer-size">${escapeHtml(formatChatFileSize(size))}</span></div>`
+    + (size ? `<span class="chat-file-viewer-size">${escapeHtml(formatChatFileSize(size))}</span>` : "") + `</div>`
     + `<div class="chat-file-viewer-actions">`
     + `<a class="chat-file-viewer-download" href="${escapeHtml(url)}" download="${escapeHtml(safeName)}" `
     + `title="${escapeHtml(t("chat.file_viewer.download"))}" aria-label="${escapeHtml(t("chat.file_viewer.download"))}">`
@@ -581,7 +585,24 @@ export function openFileViewer({ anima, storedName, name, size, kind } = {}) {
   };
 
   const render = async () => {
+    if (path) {
+      // Media, frames and pdf.js would only show their own blank or broken state.
+      const head = await fetch(url, { headers: { Range: "bytes=0-0" }, credentials: "same-origin" });
+      if (head.status === 404) throw new Error(t("chat.file_viewer.not_found"));
+      if (viewer.closed) return;
+    }
     switch (kind) {
+      case "image":
+        body.innerHTML = `<img class="chat-file-viewer-media" src="${escapeHtml(url)}?inline=1" alt="${escapeHtml(safeName)}">`;
+        break;
+      case "audio":
+      case "video":
+        body.innerHTML = `<${kind} class="chat-file-viewer-media" controls playsinline autoplay src="${escapeHtml(url)}?inline=1"></${kind}>`;
+        break;
+      case "html":
+        body.innerHTML = `<p class="chat-file-viewer-note">${escapeHtml(t("chat.file_viewer.html_static"))}</p>`
+          + `<iframe class="chat-file-viewer-html" sandbox="" src="${escapeHtml(url)}?inline=1" title="${escapeHtml(safeName)}"></iframe>`;
+        break;
       case "markdown":
         await _renderMarkdown(body, url);
         break;

@@ -1,0 +1,5 @@
+{
+  "enabled": false,
+  "background_model": "old-bg",
+  "background_credential": "openai"
+}

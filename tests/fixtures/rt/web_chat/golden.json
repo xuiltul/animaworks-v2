@@ -1,0 +1,1612 @@
+{
+  "seed": "tests/fixtures/rt/web_chat/seed",
+  "cases": [
+    {
+      "id": "validation-empty-body",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {},
+      "script": [],
+      "status": 422,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"message\"],\"msg\":\"Field required\",\"input\":{}}]}",
+      "ipc_calls": [],
+      "saved_files": []
+    },
+    {
+      "id": "validation-multiple-types",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": 1,
+        "from_person": null,
+        "intent": 0,
+        "images": "bad",
+        "files": [],
+        "resume": 1,
+        "last_event_id": 2,
+        "thread_id": 3,
+        "model": 4
+      },
+      "script": [],
+      "status": 422,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"message\"],\"msg\":\"Input should be a valid string\",\"input\":1},{\"type\":\"string_type\",\"loc\":[\"body\",\"from_person\"],\"msg\":\"Input should be a valid string\",\"input\":null},{\"type\":\"string_type\",\"loc\":[\"body\",\"intent\"],\"msg\":\"Input should be a valid string\",\"input\":0},{\"type\":\"list_type\",\"loc\":[\"body\",\"images\"],\"msg\":\"Input should be a valid list\",\"input\":\"bad\"},{\"type\":\"string_type\",\"loc\":[\"body\",\"resume\"],\"msg\":\"Input should be a valid string\",\"input\":1},{\"type\":\"string_type\",\"loc\":[\"body\",\"last_event_id\"],\"msg\":\"Input should be a valid string\",\"input\":2},{\"type\":\"string_type\",\"loc\":[\"body\",\"thread_id\"],\"msg\":\"Input should be a valid string\",\"input\":3},{\"type\":\"string_type\",\"loc\":[\"body\",\"model\"],\"msg\":\"Input should be a valid string\",\"input\":4}]}",
+      "ipc_calls": [],
+      "saved_files": []
+    },
+    {
+      "id": "validation-files-invalid-items",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "x",
+        "images": [
+          {
+            "data": "aGk="
+          }
+        ],
+        "files": [
+          {}
+        ]
+      },
+      "script": [],
+      "status": 422,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"images\",0,\"media_type\"],\"msg\":\"Field required\",\"input\":{\"data\":\"aGk=\"}},{\"type\":\"missing\",\"loc\":[\"body\",\"files\",0,\"name\"],\"msg\":\"Field required\",\"input\":{}},{\"type\":\"missing\",\"loc\":[\"body\",\"files\",0,\"media_type\"],\"msg\":\"Field required\",\"input\":{}},{\"type\":\"missing\",\"loc\":[\"body\",\"files\",0,\"data\"],\"msg\":\"Field required\",\"input\":{}}]}",
+      "ipc_calls": [],
+      "saved_files": []
+    },
+    {
+      "id": "unknown-anima",
+      "method": "POST",
+      "path": "/api/animas/nobody/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "hi"
+      },
+      "script": [],
+      "status": 404,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":\"Anima not found: nobody\"}",
+      "ipc_calls": [],
+      "saved_files": []
+    },
+    {
+      "id": "message-too-large",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": {
+          "__repeat__": [
+            "x",
+            10485761
+          ]
+        }
+      },
+      "script": [],
+      "status": 413,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":\"メッセージが大きすぎます（10MB / 上限10MB）\"}",
+      "ipc_calls": [],
+      "saved_files": []
+    },
+    {
+      "id": "model-unknown",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "hi",
+        "model": "openai/unknown-model"
+      },
+      "script": [],
+      "status": 422,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":\"unknown model override 'openai/unknown-model'\"}",
+      "ipc_calls": [],
+      "saved_files": []
+    },
+    {
+      "id": "model-too-long",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "hi",
+        "model": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "script": [],
+      "status": 422,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":\"model too long (129 chars, max 128): aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...\"}",
+      "ipc_calls": [],
+      "saved_files": []
+    },
+    {
+      "id": "model-no-credential",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "hi",
+        "model": "mistral/missing"
+      },
+      "script": [],
+      "status": 422,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":\"no credential configured for model override 'mistral/missing'\"}",
+      "ipc_calls": [],
+      "saved_files": []
+    },
+    {
+      "id": "model-valid-mode-prefix",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "hi",
+        "model": "A:openai/target-only"
+      },
+      "script": [
+        {
+          "kind": "done",
+          "result": {
+            "response": "ok",
+            "cycle_result": {
+              "summary": "target model ok",
+              "emotion": "neutral"
+            }
+          }
+        }
+      ],
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "body_text": "id: stream000000000000000001:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000001\"}\n\nid: stream000000000000000001:1\nevent: done\ndata: {\"summary\": \"target model ok\", \"emotion\": \"neutral\"}\n\n",
+      "raw_sse": "id: stream000000000000000001:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000001\"}\n\nid: stream000000000000000001:1\nevent: done\ndata: {\"summary\": \"target model ok\", \"emotion\": \"neutral\"}\n\n",
+      "ipc_calls": [
+        {
+          "anima_name": "alice",
+          "method": "process_message",
+          "params": {
+            "message": "hi",
+            "from_person": "owner",
+            "intent": "",
+            "stream": true,
+            "images": [],
+            "attachment_paths": [],
+            "thread_id": "default",
+            "model": "A:openai/target-only"
+          }
+        }
+      ],
+      "saved_files": []
+    },
+    {
+      "id": "model-valid-models-json",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "hi",
+        "model": "custom/chat-model"
+      },
+      "script": [
+        {
+          "kind": "done",
+          "result": {
+            "response": "ok",
+            "cycle_result": {
+              "summary": "catalog model ok",
+              "emotion": "neutral"
+            }
+          }
+        }
+      ],
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "body_text": "id: stream000000000000000002:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000002\"}\n\nid: stream000000000000000002:1\nevent: done\ndata: {\"summary\": \"catalog model ok\", \"emotion\": \"neutral\"}\n\n",
+      "raw_sse": "id: stream000000000000000002:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000002\"}\n\nid: stream000000000000000002:1\nevent: done\ndata: {\"summary\": \"catalog model ok\", \"emotion\": \"neutral\"}\n\n",
+      "ipc_calls": [
+        {
+          "anima_name": "alice",
+          "method": "process_message",
+          "params": {
+            "message": "hi",
+            "from_person": "owner",
+            "intent": "",
+            "stream": true,
+            "images": [],
+            "attachment_paths": [],
+            "thread_id": "default",
+            "model": "custom/chat-model"
+          }
+        }
+      ],
+      "saved_files": []
+    },
+    {
+      "id": "model-valid-bob-fallback",
+      "method": "POST",
+      "path": "/api/animas/bob/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "hi",
+        "model": "A:openai/bob-target"
+      },
+      "script": [
+        {
+          "kind": "done",
+          "result": {
+            "response": "ok",
+            "cycle_result": {
+              "summary": "bob fallback ok",
+              "emotion": "neutral"
+            }
+          }
+        }
+      ],
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "body_text": "id: stream000000000000000003:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000003\"}\n\nid: stream000000000000000003:1\nevent: done\ndata: {\"summary\": \"bob fallback ok\", \"emotion\": \"neutral\"}\n\n",
+      "raw_sse": "id: stream000000000000000003:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000003\"}\n\nid: stream000000000000000003:1\nevent: done\ndata: {\"summary\": \"bob fallback ok\", \"emotion\": \"neutral\"}\n\n",
+      "ipc_calls": [
+        {
+          "anima_name": "bob",
+          "method": "process_message",
+          "params": {
+            "message": "hi",
+            "from_person": "owner",
+            "intent": "",
+            "stream": true,
+            "images": [],
+            "attachment_paths": [],
+            "thread_id": "default",
+            "model": "A:openai/bob-target"
+          }
+        }
+      ],
+      "saved_files": []
+    },
+    {
+      "id": "model-whitespace",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "hi",
+        "model": "   "
+      },
+      "script": [
+        {
+          "kind": "done",
+          "result": {
+            "response": "ok",
+            "cycle_result": {
+              "summary": "blank model ok",
+              "emotion": "neutral"
+            }
+          }
+        }
+      ],
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "body_text": "id: stream000000000000000004:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000004\"}\n\nid: stream000000000000000004:1\nevent: done\ndata: {\"summary\": \"blank model ok\", \"emotion\": \"neutral\"}\n\n",
+      "raw_sse": "id: stream000000000000000004:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000004\"}\n\nid: stream000000000000000004:1\nevent: done\ndata: {\"summary\": \"blank model ok\", \"emotion\": \"neutral\"}\n\n",
+      "ipc_calls": [
+        {
+          "anima_name": "alice",
+          "method": "process_message",
+          "params": {
+            "message": "hi",
+            "from_person": "owner",
+            "intent": "",
+            "stream": true,
+            "images": [],
+            "attachment_paths": [],
+            "thread_id": "default",
+            "model": "   "
+          }
+        }
+      ],
+      "saved_files": []
+    },
+    {
+      "id": "files-images",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "see attachments",
+        "intent": "attach",
+        "thread_id": "thread-files",
+        "images": [
+          {
+            "data": "cG5nLWJ5dGVz",
+            "media_type": "image/png"
+          },
+          {
+            "data": "anBlZy1ieXRlcw==",
+            "media_type": "image/jpeg"
+          }
+        ],
+        "files": [
+          {
+            "name": "notes.txt",
+            "media_type": "text/plain",
+            "data": "c21hbGwgbm90ZSBib2R5Cg=="
+          },
+          {
+            "name": "..\\report?.txt",
+            "media_type": "text/plain",
+            "data": "UlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlI="
+          }
+        ]
+      },
+      "script": [
+        {
+          "kind": "done",
+          "result": {
+            "response": "saved",
+            "cycle_result": {
+              "summary": "attachments saved",
+              "emotion": "neutral"
+            }
+          }
+        }
+      ],
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "body_text": "id: stream000000000000000005:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000005\", \"files\": [{\"name\": \"notes.txt\", \"path\": \"attachments/20261220_120000_0_notes.txt\", \"size\": 16, \"media_type\": \"text/plain\"}, {\"name\": \"report?.txt\", \"path\": \"attachments/20261220_120000_1_report?.txt\", \"size\": 2048, \"media_type\": \"text/plain\"}]}\n\nid: stream000000000000000005:1\nevent: done\ndata: {\"summary\": \"attachments saved\", \"emotion\": \"neutral\"}\n\n",
+      "raw_sse": "id: stream000000000000000005:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000005\", \"files\": [{\"name\": \"notes.txt\", \"path\": \"attachments/20261220_120000_0_notes.txt\", \"size\": 16, \"media_type\": \"text/plain\"}, {\"name\": \"report?.txt\", \"path\": \"attachments/20261220_120000_1_report?.txt\", \"size\": 2048, \"media_type\": \"text/plain\"}]}\n\nid: stream000000000000000005:1\nevent: done\ndata: {\"summary\": \"attachments saved\", \"emotion\": \"neutral\"}\n\n",
+      "ipc_calls": [
+        {
+          "anima_name": "alice",
+          "method": "process_message",
+          "params": {
+            "message": "see attachments\n\n[添付ファイル]\n- notes.txt（text/plain, 16 B）: attachments/20261220_120000_0_notes.txt\n- report?.txt（text/plain, 2.0 KB）: attachments/20261220_120000_1_report?.txt",
+            "from_person": "owner",
+            "intent": "attach",
+            "stream": true,
+            "images": [
+              {
+                "data": "cG5nLWJ5dGVz",
+                "media_type": "image/png"
+              },
+              {
+                "data": "anBlZy1ieXRlcw==",
+                "media_type": "image/jpeg"
+              }
+            ],
+            "attachment_paths": [
+              "attachments/20261220_120000_0.png",
+              "attachments/20261220_120000_1.jpeg",
+              "attachments/20261220_120000_0_notes.txt",
+              "attachments/20261220_120000_1_report?.txt"
+            ],
+            "thread_id": "thread-files",
+            "model": null,
+            "display_message": "see attachments",
+            "files": [
+              {
+                "name": "notes.txt",
+                "path": "attachments/20261220_120000_0_notes.txt",
+                "size": 16,
+                "media_type": "text/plain"
+              },
+              {
+                "name": "report?.txt",
+                "path": "attachments/20261220_120000_1_report?.txt",
+                "size": 2048,
+                "media_type": "text/plain"
+              }
+            ]
+          }
+        }
+      ],
+      "saved_files": [
+        {
+          "path": "animas/alice/attachments/20261220_120000_0.png",
+          "text": "png-bytes"
+        },
+        {
+          "path": "animas/alice/attachments/20261220_120000_0_notes.txt",
+          "text": "small note body\n"
+        },
+        {
+          "path": "animas/alice/attachments/20261220_120000_1.jpeg",
+          "text": "jpeg-bytes"
+        },
+        {
+          "path": "animas/alice/attachments/20261220_120000_1_report?.txt",
+          "text": "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR"
+        }
+      ]
+    },
+    {
+      "id": "files-invalid-base64",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "bad",
+        "files": [
+          {
+            "name": "bad.bin",
+            "media_type": "application/octet-stream",
+            "data": "!!!"
+          }
+        ]
+      },
+      "script": [],
+      "status": 400,
+      "content_type": "application/json",
+      "body_text": "{\"error\":\"ファイル「bad.bin」のデータを読み取れませんでした\"}",
+      "ipc_calls": [],
+      "saved_files": []
+    },
+    {
+      "id": "files-empty",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "empty",
+        "files": [
+          {
+            "name": "empty.bin",
+            "media_type": "application/octet-stream",
+            "data": ""
+          }
+        ]
+      },
+      "script": [],
+      "status": 400,
+      "content_type": "application/json",
+      "body_text": "{\"error\":\"空のファイル「empty.bin」は添付できません\"}",
+      "ipc_calls": [],
+      "saved_files": []
+    },
+    {
+      "id": "files-too-many",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "many",
+        "files": [
+          {
+            "name": "f0.txt",
+            "media_type": "text/plain",
+            "data": "aGk="
+          },
+          {
+            "name": "f1.txt",
+            "media_type": "text/plain",
+            "data": "aGk="
+          },
+          {
+            "name": "f2.txt",
+            "media_type": "text/plain",
+            "data": "aGk="
+          },
+          {
+            "name": "f3.txt",
+            "media_type": "text/plain",
+            "data": "aGk="
+          },
+          {
+            "name": "f4.txt",
+            "media_type": "text/plain",
+            "data": "aGk="
+          },
+          {
+            "name": "f5.txt",
+            "media_type": "text/plain",
+            "data": "aGk="
+          },
+          {
+            "name": "f6.txt",
+            "media_type": "text/plain",
+            "data": "aGk="
+          },
+          {
+            "name": "f7.txt",
+            "media_type": "text/plain",
+            "data": "aGk="
+          },
+          {
+            "name": "f8.txt",
+            "media_type": "text/plain",
+            "data": "aGk="
+          },
+          {
+            "name": "f9.txt",
+            "media_type": "text/plain",
+            "data": "aGk="
+          },
+          {
+            "name": "f10.txt",
+            "media_type": "text/plain",
+            "data": "aGk="
+          }
+        ]
+      },
+      "script": [],
+      "status": 413,
+      "content_type": "application/json",
+      "body_text": "{\"error\":\"添付ファイルは10個までです\"}",
+      "ipc_calls": [],
+      "saved_files": []
+    },
+    {
+      "id": "images-unsupported",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "image",
+        "images": [
+          {
+            "data": "aGk=",
+            "media_type": "image/bmp"
+          }
+        ]
+      },
+      "script": [],
+      "status": 413,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":\"未対応の画像形式です: image/bmp\"}",
+      "ipc_calls": [],
+      "saved_files": []
+    },
+    {
+      "id": "plain-reply",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "こんにちは \"world\"",
+        "intent": "chat"
+      },
+      "script": [
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "text_delta",
+            "text": "こんにちは"
+          }
+        },
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "text_delta",
+            "text": " \"world\""
+          }
+        },
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "cycle_done",
+            "cycle_result": {
+              "summary": "こんにちは \"world\"",
+              "thinking_text": "internal",
+              "tool_call_records": [
+                {
+                  "tool_name": "Bash"
+                }
+              ],
+              "tokens": 7
+            }
+          }
+        }
+      ],
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "body_text": "id: stream000000000000000006:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000006\"}\n\nid: stream000000000000000006:1\nevent: text_delta\ndata: {\"text\": \"こんにちは\"}\n\nid: stream000000000000000006:2\nevent: text_delta\ndata: {\"text\": \" \\\"world\\\"\"}\n\nid: stream000000000000000006:3\nevent: done\ndata: {\"summary\": \"こんにちは \\\"world\\\"\", \"tokens\": 7, \"emotion\": \"neutral\", \"thinking_summary\": \"internal\"}\n\n",
+      "raw_sse": "id: stream000000000000000006:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000006\"}\n\nid: stream000000000000000006:1\nevent: text_delta\ndata: {\"text\": \"こんにちは\"}\n\nid: stream000000000000000006:2\nevent: text_delta\ndata: {\"text\": \" \\\"world\\\"\"}\n\nid: stream000000000000000006:3\nevent: done\ndata: {\"summary\": \"こんにちは \\\"world\\\"\", \"tokens\": 7, \"emotion\": \"neutral\", \"thinking_summary\": \"internal\"}\n\n",
+      "ipc_calls": [
+        {
+          "anima_name": "alice",
+          "method": "process_message",
+          "params": {
+            "message": "こんにちは \"world\"",
+            "from_person": "owner",
+            "intent": "chat",
+            "stream": true,
+            "images": [],
+            "attachment_paths": [],
+            "thread_id": "default",
+            "model": null
+          }
+        }
+      ],
+      "saved_files": []
+    },
+    {
+      "id": "emotion-notification",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "emotion please"
+      },
+      "script": [
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "notification_sent",
+            "data": {
+              "title": "notice"
+            }
+          }
+        },
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "thinking_start"
+          }
+        },
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "thinking_delta",
+            "text": "secret thinking"
+          }
+        },
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "thinking_end"
+          }
+        },
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "cycle_done",
+            "cycle_result": {
+              "summary": "Hello smile<!-- emotion: {\"emotion\": \"smile\"} -->",
+              "thinking_text": "secret thinking",
+              "tool_call_records": [
+                {
+                  "x": 1
+                }
+              ],
+              "extra_key": "kept"
+            }
+          }
+        }
+      ],
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "body_text": "id: stream000000000000000007:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000007\"}\n\nid: stream000000000000000007:1\nevent: thinking_start\ndata: {}\n\nid: stream000000000000000007:2\nevent: thinking_delta\ndata: {\"text\": \"secret thinking\"}\n\nid: stream000000000000000007:3\nevent: thinking_end\ndata: {}\n\nid: stream000000000000000007:4\nevent: done\ndata: {\"summary\": \"Hello smile\", \"extra_key\": \"kept\", \"emotion\": \"smile\", \"thinking_summary\": \"secret thinking\"}\n\n",
+      "raw_sse": "id: stream000000000000000007:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000007\"}\n\nid: stream000000000000000007:1\nevent: thinking_start\ndata: {}\n\nid: stream000000000000000007:2\nevent: thinking_delta\ndata: {\"text\": \"secret thinking\"}\n\nid: stream000000000000000007:3\nevent: thinking_end\ndata: {}\n\nid: stream000000000000000007:4\nevent: done\ndata: {\"summary\": \"Hello smile\", \"extra_key\": \"kept\", \"emotion\": \"smile\", \"thinking_summary\": \"secret thinking\"}\n\n",
+      "ipc_calls": [
+        {
+          "anima_name": "alice",
+          "method": "process_message",
+          "params": {
+            "message": "emotion please",
+            "from_person": "owner",
+            "intent": "",
+            "stream": true,
+            "images": [],
+            "attachment_paths": [],
+            "thread_id": "default",
+            "model": null
+          }
+        }
+      ],
+      "saved_files": []
+    },
+    {
+      "id": "emotion-fallback",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "fallback emotion"
+      },
+      "script": [
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "cycle_done",
+            "cycle_result": {
+              "summary": "Fallback<!-- emotion: {broken \"emotion\": \"laugh\"} -->"
+            }
+          }
+        }
+      ],
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "body_text": "id: stream000000000000000008:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000008\"}\n\nid: stream000000000000000008:1\nevent: done\ndata: {\"summary\": \"Fallback\", \"emotion\": \"laugh\", \"thinking_summary\": null}\n\n",
+      "raw_sse": "id: stream000000000000000008:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000008\"}\n\nid: stream000000000000000008:1\nevent: done\ndata: {\"summary\": \"Fallback\", \"emotion\": \"laugh\", \"thinking_summary\": null}\n\n",
+      "ipc_calls": [
+        {
+          "anima_name": "alice",
+          "method": "process_message",
+          "params": {
+            "message": "fallback emotion",
+            "from_person": "owner",
+            "intent": "",
+            "stream": true,
+            "images": [],
+            "attachment_paths": [],
+            "thread_id": "default",
+            "model": null
+          }
+        }
+      ],
+      "saved_files": []
+    },
+    {
+      "id": "emotion-invalid",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "invalid emotion"
+      },
+      "script": [
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "cycle_done",
+            "cycle_result": {
+              "summary": "Odd<!-- emotion: {\"emotion\": \"weird\"} -->"
+            }
+          }
+        }
+      ],
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "body_text": "id: stream000000000000000009:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000009\"}\n\nid: stream000000000000000009:1\nevent: done\ndata: {\"summary\": \"Odd\", \"emotion\": \"neutral\", \"thinking_summary\": null}\n\n",
+      "raw_sse": "id: stream000000000000000009:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000009\"}\n\nid: stream000000000000000009:1\nevent: done\ndata: {\"summary\": \"Odd\", \"emotion\": \"neutral\", \"thinking_summary\": null}\n\n",
+      "ipc_calls": [
+        {
+          "anima_name": "alice",
+          "method": "process_message",
+          "params": {
+            "message": "invalid emotion",
+            "from_person": "owner",
+            "intent": "",
+            "stream": true,
+            "images": [],
+            "attachment_paths": [],
+            "thread_id": "default",
+            "model": null
+          }
+        }
+      ],
+      "saved_files": []
+    },
+    {
+      "id": "tool-events",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "run tools"
+      },
+      "script": [
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "text_delta",
+            "text": "tool run"
+          }
+        },
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "tool_start",
+            "tool_name": "Bash",
+            "tool_id": "call-1",
+            "input": {
+              "command": "ls -la",
+              "verbose": true,
+              "count": 2
+            }
+          }
+        },
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "tool_detail",
+            "tool_id": "call-1",
+            "tool_name": "Bash",
+            "detail": "listing"
+          }
+        },
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "tool_end",
+            "tool_id": "call-1",
+            "tool_name": "Bash",
+            "record": {
+              "result_summary": "ok",
+              "input_summary": "ls -la",
+              "is_error": false
+            }
+          }
+        },
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "context_update",
+            "context_usage_ratio": 0.5,
+            "input_tokens": 100,
+            "context_window": 200,
+            "threshold": 0.8
+          }
+        },
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "heartbeat_relay_start",
+            "message": "heartbeat start"
+          }
+        },
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "heartbeat_relay",
+            "text": "hb text"
+          }
+        },
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "heartbeat_relay_done"
+          }
+        },
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "compression_start"
+          }
+        },
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "compression_end"
+          }
+        },
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "chain_start",
+            "chain": "main"
+          }
+        },
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "bootstrap_start"
+          }
+        },
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "bootstrap_busy",
+            "message": "busy text"
+          }
+        },
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "bootstrap_complete"
+          }
+        },
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "mystery",
+            "x": 1
+          }
+        },
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "keepalive"
+          }
+        },
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "error",
+            "message": "soft error",
+            "code": "SOFT"
+          }
+        },
+        {
+          "kind": "chunk_str",
+          "text": "raw text"
+        },
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "text_delta",
+            "text": " done"
+          }
+        },
+        {
+          "kind": "done",
+          "result": {
+            "response": "fallback response",
+            "cycle_result": {
+              "summary": "Emotion done<!-- emotion: {\"emotion\": \"troubled\"} -->",
+              "emotion": "old",
+              "thinking_text": "persisted",
+              "tool_call_records": [
+                {
+                  "keep": true
+                }
+              ],
+              "final_key": "yes"
+            }
+          }
+        }
+      ],
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "body_text": "id: stream000000000000000010:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000010\"}\n\nid: stream000000000000000010:1\nevent: text_delta\ndata: {\"text\": \"tool run\"}\n\nid: stream000000000000000010:2\nevent: tool_start\ndata: {\"tool_name\": \"Bash\", \"tool_id\": \"call-1\", \"input_summary\": \"ls -la\"}\n\nid: stream000000000000000010:3\nevent: tool_detail\ndata: {\"tool_id\": \"call-1\", \"tool_name\": \"Bash\", \"detail\": \"listing\"}\n\nid: stream000000000000000010:4\nevent: tool_end\ndata: {\"tool_id\": \"call-1\", \"tool_name\": \"Bash\", \"result_summary\": \"ok\", \"input_summary\": \"ls -la\"}\n\nid: stream000000000000000010:5\nevent: context_update\ndata: {\"context_usage_ratio\": 0.5, \"input_tokens\": 100, \"context_window\": 200, \"threshold\": 0.8}\n\nid: stream000000000000000010:6\nevent: heartbeat_relay_start\ndata: {\"message\": \"heartbeat start\"}\n\nid: stream000000000000000010:7\nevent: heartbeat_relay\ndata: {\"text\": \"hb text\"}\n\nid: stream000000000000000010:8\nevent: heartbeat_relay_done\ndata: {}\n\nid: stream000000000000000010:9\nevent: compression_start\ndata: {}\n\nid: stream000000000000000010:10\nevent: compression_end\ndata: {}\n\nid: stream000000000000000010:11\nevent: chain_start\ndata: {\"chain\": \"main\"}\n\nid: stream000000000000000010:12\nevent: bootstrap\ndata: {\"status\": \"started\"}\n\nid: stream000000000000000010:13\nevent: bootstrap\ndata: {\"status\": \"busy\", \"message\": \"busy text\"}\n\nid: stream000000000000000010:14\nevent: bootstrap\ndata: {\"status\": \"completed\"}\n\nid: stream000000000000000010:15\nevent: error\ndata: {\"message\": \"soft error\", \"code\": \"SOFT\"}\n\nid: stream000000000000000010:16\nevent: text_delta\ndata: {\"text\": \"raw text\"}\n\nid: stream000000000000000010:17\nevent: text_delta\ndata: {\"text\": \" done\"}\n\nid: stream000000000000000010:18\nevent: done\ndata: {\"summary\": \"Emotion done\", \"emotion\": \"troubled\", \"thinking_text\": \"persisted\", \"tool_call_records\": [{\"keep\": true}], \"final_key\": \"yes\"}\n\n",
+      "raw_sse": "id: stream000000000000000010:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000010\"}\n\nid: stream000000000000000010:1\nevent: text_delta\ndata: {\"text\": \"tool run\"}\n\nid: stream000000000000000010:2\nevent: tool_start\ndata: {\"tool_name\": \"Bash\", \"tool_id\": \"call-1\", \"input_summary\": \"ls -la\"}\n\nid: stream000000000000000010:3\nevent: tool_detail\ndata: {\"tool_id\": \"call-1\", \"tool_name\": \"Bash\", \"detail\": \"listing\"}\n\nid: stream000000000000000010:4\nevent: tool_end\ndata: {\"tool_id\": \"call-1\", \"tool_name\": \"Bash\", \"result_summary\": \"ok\", \"input_summary\": \"ls -la\"}\n\nid: stream000000000000000010:5\nevent: context_update\ndata: {\"context_usage_ratio\": 0.5, \"input_tokens\": 100, \"context_window\": 200, \"threshold\": 0.8}\n\nid: stream000000000000000010:6\nevent: heartbeat_relay_start\ndata: {\"message\": \"heartbeat start\"}\n\nid: stream000000000000000010:7\nevent: heartbeat_relay\ndata: {\"text\": \"hb text\"}\n\nid: stream000000000000000010:8\nevent: heartbeat_relay_done\ndata: {}\n\nid: stream000000000000000010:9\nevent: compression_start\ndata: {}\n\nid: stream000000000000000010:10\nevent: compression_end\ndata: {}\n\nid: stream000000000000000010:11\nevent: chain_start\ndata: {\"chain\": \"main\"}\n\nid: stream000000000000000010:12\nevent: bootstrap\ndata: {\"status\": \"started\"}\n\nid: stream000000000000000010:13\nevent: bootstrap\ndata: {\"status\": \"busy\", \"message\": \"busy text\"}\n\nid: stream000000000000000010:14\nevent: bootstrap\ndata: {\"status\": \"completed\"}\n\nid: stream000000000000000010:15\nevent: error\ndata: {\"message\": \"soft error\", \"code\": \"SOFT\"}\n\nid: stream000000000000000010:16\nevent: text_delta\ndata: {\"text\": \"raw text\"}\n\nid: stream000000000000000010:17\nevent: text_delta\ndata: {\"text\": \" done\"}\n\nid: stream000000000000000010:18\nevent: done\ndata: {\"summary\": \"Emotion done\", \"emotion\": \"troubled\", \"thinking_text\": \"persisted\", \"tool_call_records\": [{\"keep\": true}], \"final_key\": \"yes\"}\n\n",
+      "ipc_calls": [
+        {
+          "anima_name": "alice",
+          "method": "process_message",
+          "params": {
+            "message": "run tools",
+            "from_person": "owner",
+            "intent": "",
+            "stream": true,
+            "images": [],
+            "attachment_paths": [],
+            "thread_id": "default",
+            "model": null
+          }
+        }
+      ],
+      "saved_files": []
+    },
+    {
+      "id": "leaked-thinking",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "think please"
+      },
+      "script": [
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "cycle_done",
+            "cycle_result": {
+              "summary": "<think>secret</think>Final",
+              "tool_call_records": []
+            }
+          }
+        }
+      ],
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "body_text": "id: stream000000000000000011:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000011\"}\n\nid: stream000000000000000011:1\nevent: done\ndata: {\"summary\": \"Final\", \"emotion\": \"neutral\", \"thinking_summary\": \"secret\"}\n\n",
+      "raw_sse": "id: stream000000000000000011:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000011\"}\n\nid: stream000000000000000011:1\nevent: done\ndata: {\"summary\": \"Final\", \"emotion\": \"neutral\", \"thinking_summary\": \"secret\"}\n\n",
+      "ipc_calls": [
+        {
+          "anima_name": "alice",
+          "method": "process_message",
+          "params": {
+            "message": "think please",
+            "from_person": "owner",
+            "intent": "",
+            "stream": true,
+            "images": [],
+            "attachment_paths": [],
+            "thread_id": "default",
+            "model": null
+          }
+        }
+      ],
+      "saved_files": []
+    },
+    {
+      "id": "orphan-close",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "orphan close"
+      },
+      "script": [
+        {
+          "kind": "chunk_str",
+          "text": "visible "
+        },
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "cycle_done",
+            "cycle_result": {
+              "summary": "Visible</think> tail"
+            }
+          }
+        }
+      ],
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "body_text": "id: stream000000000000000012:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000012\"}\n\nid: stream000000000000000012:1\nevent: text_delta\ndata: {\"text\": \"visible \"}\n\nid: stream000000000000000012:2\nevent: done\ndata: {\"summary\": \"Visibletail\", \"emotion\": \"neutral\", \"thinking_summary\": null}\n\n",
+      "raw_sse": "id: stream000000000000000012:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000012\"}\n\nid: stream000000000000000012:1\nevent: text_delta\ndata: {\"text\": \"visible \"}\n\nid: stream000000000000000012:2\nevent: done\ndata: {\"summary\": \"Visibletail\", \"emotion\": \"neutral\", \"thinking_summary\": null}\n\n",
+      "ipc_calls": [
+        {
+          "anima_name": "alice",
+          "method": "process_message",
+          "params": {
+            "message": "orphan close",
+            "from_person": "owner",
+            "intent": "",
+            "stream": true,
+            "images": [],
+            "attachment_paths": [],
+            "thread_id": "default",
+            "model": null
+          }
+        }
+      ],
+      "saved_files": []
+    },
+    {
+      "id": "error-item",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "error item"
+      },
+      "script": [
+        {
+          "kind": "error",
+          "message": "runner exploded"
+        }
+      ],
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "body_text": "id: stream000000000000000013:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000013\"}\n\nid: stream000000000000000013:1\nevent: error\ndata: {\"code\": \"IPC_ERROR\", \"message\": \"Stream error: runner exploded\"}\n\n",
+      "raw_sse": "id: stream000000000000000013:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000013\"}\n\nid: stream000000000000000013:1\nevent: error\ndata: {\"code\": \"IPC_ERROR\", \"message\": \"Stream error: runner exploded\"}\n\n",
+      "ipc_calls": [
+        {
+          "anima_name": "alice",
+          "method": "process_message",
+          "params": {
+            "message": "error item",
+            "from_person": "owner",
+            "intent": "",
+            "stream": true,
+            "images": [],
+            "attachment_paths": [],
+            "thread_id": "default",
+            "model": null
+          }
+        }
+      ],
+      "saved_files": []
+    },
+    {
+      "id": "ipc-raise",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "ipc raise"
+      },
+      "script": [
+        {
+          "kind": "raise_ipc",
+          "message": "IPC client not connected"
+        }
+      ],
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "body_text": "id: stream000000000000000014:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000014\"}\n\nid: stream000000000000000014:1\nevent: error\ndata: {\"code\": \"IPC_ERROR\", \"message\": \"IPC client not connected\"}\n\n",
+      "raw_sse": "id: stream000000000000000014:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000014\"}\n\nid: stream000000000000000014:1\nevent: error\ndata: {\"code\": \"IPC_ERROR\", \"message\": \"IPC client not connected\"}\n\n",
+      "ipc_calls": [
+        {
+          "anima_name": "alice",
+          "method": "process_message",
+          "params": {
+            "message": "ipc raise",
+            "from_person": "owner",
+            "intent": "",
+            "stream": true,
+            "images": [],
+            "attachment_paths": [],
+            "thread_id": "default",
+            "model": null
+          }
+        }
+      ],
+      "saved_files": []
+    },
+    {
+      "id": "value-raise",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "value raise"
+      },
+      "script": [
+        {
+          "kind": "raise_value",
+          "message": "bad value"
+        }
+      ],
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "body_text": "id: stream000000000000000015:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000015\"}\n\nid: stream000000000000000015:1\nevent: error\ndata: {\"code\": \"IPC_ERROR\", \"message\": \"bad value\"}\n\n",
+      "raw_sse": "id: stream000000000000000015:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000015\"}\n\nid: stream000000000000000015:1\nevent: error\ndata: {\"code\": \"IPC_ERROR\", \"message\": \"bad value\"}\n\n",
+      "ipc_calls": [
+        {
+          "anima_name": "alice",
+          "method": "process_message",
+          "params": {
+            "message": "value raise",
+            "from_person": "owner",
+            "intent": "",
+            "stream": true,
+            "images": [],
+            "attachment_paths": [],
+            "thread_id": "default",
+            "model": null
+          }
+        }
+      ],
+      "saved_files": []
+    },
+    {
+      "id": "timeout",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "timeout"
+      },
+      "script": [
+        {
+          "kind": "raise_timeout",
+          "message": ""
+        }
+      ],
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "body_text": "id: stream000000000000000016:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000016\"}\n\nid: stream000000000000000016:1\nevent: error\ndata: {\"code\": \"IPC_TIMEOUT\", \"message\": \"応答がタイムアウトしました\"}\n\n",
+      "raw_sse": "id: stream000000000000000016:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000016\"}\n\nid: stream000000000000000016:1\nevent: error\ndata: {\"code\": \"IPC_TIMEOUT\", \"message\": \"応答がタイムアウトしました\"}\n\n",
+      "ipc_calls": [
+        {
+          "anima_name": "alice",
+          "method": "process_message",
+          "params": {
+            "message": "timeout",
+            "from_person": "owner",
+            "intent": "",
+            "stream": true,
+            "images": [],
+            "attachment_paths": [],
+            "thread_id": "default",
+            "model": null
+          }
+        }
+      ],
+      "saved_files": []
+    },
+    {
+      "id": "anima-not-found",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "no anima"
+      },
+      "script": [
+        {
+          "kind": "raise_anima",
+          "message": "Anima not found: alice"
+        }
+      ],
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "body_text": "id: stream000000000000000017:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000017\"}\n\nid: stream000000000000000017:1\nevent: error\ndata: {\"code\": \"ANIMA_NOT_FOUND\", \"message\": \"Anima not found: alice\"}\n\n",
+      "raw_sse": "id: stream000000000000000017:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000017\"}\n\nid: stream000000000000000017:1\nevent: error\ndata: {\"code\": \"ANIMA_NOT_FOUND\", \"message\": \"Anima not found: alice\"}\n\n",
+      "ipc_calls": [
+        {
+          "anima_name": "alice",
+          "method": "process_message",
+          "params": {
+            "message": "no anima",
+            "from_person": "owner",
+            "intent": "",
+            "stream": true,
+            "images": [],
+            "attachment_paths": [],
+            "thread_id": "default",
+            "model": null
+          }
+        }
+      ],
+      "saved_files": []
+    },
+    {
+      "id": "runtime-restarting",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "restart"
+      },
+      "script": [
+        {
+          "kind": "raise_runtime",
+          "message": "Process restarting: alice"
+        }
+      ],
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "body_text": "id: stream000000000000000018:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000018\"}\n\nid: stream000000000000000018:1\nevent: error\ndata: {\"code\": \"ANIMA_RESTARTING\", \"message\": \"Animaが再起動中です。しばらく待ってから再試行してください。\"}\n\n",
+      "raw_sse": "id: stream000000000000000018:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000018\"}\n\nid: stream000000000000000018:1\nevent: error\ndata: {\"code\": \"ANIMA_RESTARTING\", \"message\": \"Animaが再起動中です。しばらく待ってから再試行してください。\"}\n\n",
+      "ipc_calls": [
+        {
+          "anima_name": "alice",
+          "method": "process_message",
+          "params": {
+            "message": "restart",
+            "from_person": "owner",
+            "intent": "",
+            "stream": true,
+            "images": [],
+            "attachment_paths": [],
+            "thread_id": "default",
+            "model": null
+          }
+        }
+      ],
+      "saved_files": []
+    },
+    {
+      "id": "runtime-not-connected",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "not connected"
+      },
+      "script": [
+        {
+          "kind": "raise_runtime",
+          "message": "Not connected"
+        }
+      ],
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "body_text": "id: stream000000000000000019:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000019\"}\n\nid: stream000000000000000019:1\nevent: error\ndata: {\"code\": \"ANIMA_UNAVAILABLE\", \"message\": \"Animaのプロセスに接続できません。再起動中の可能性があります。\"}\n\n",
+      "raw_sse": "id: stream000000000000000019:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000019\"}\n\nid: stream000000000000000019:1\nevent: error\ndata: {\"code\": \"ANIMA_UNAVAILABLE\", \"message\": \"Animaのプロセスに接続できません。再起動中の可能性があります。\"}\n\n",
+      "ipc_calls": [
+        {
+          "anima_name": "alice",
+          "method": "process_message",
+          "params": {
+            "message": "not connected",
+            "from_person": "owner",
+            "intent": "",
+            "stream": true,
+            "images": [],
+            "attachment_paths": [],
+            "thread_id": "default",
+            "model": null
+          }
+        }
+      ],
+      "saved_files": []
+    },
+    {
+      "id": "runtime-connection-closed",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "closed"
+      },
+      "script": [
+        {
+          "kind": "raise_runtime",
+          "message": "Connection closed during stream"
+        }
+      ],
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "body_text": "id: stream000000000000000020:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000020\"}\n\nid: stream000000000000000020:1\nevent: error\ndata: {\"code\": \"CONNECTION_LOST\", \"message\": \"通信が切断されました。再試行してください。\"}\n\n",
+      "raw_sse": "id: stream000000000000000020:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000020\"}\n\nid: stream000000000000000020:1\nevent: error\ndata: {\"code\": \"CONNECTION_LOST\", \"message\": \"通信が切断されました。再試行してください。\"}\n\n",
+      "ipc_calls": [
+        {
+          "anima_name": "alice",
+          "method": "process_message",
+          "params": {
+            "message": "closed",
+            "from_person": "owner",
+            "intent": "",
+            "stream": true,
+            "images": [],
+            "attachment_paths": [],
+            "thread_id": "default",
+            "model": null
+          }
+        }
+      ],
+      "saved_files": []
+    },
+    {
+      "id": "runtime-protocol",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "protocol"
+      },
+      "script": [
+        {
+          "kind": "raise_runtime",
+          "message": "IPC protocol error: bad"
+        }
+      ],
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "body_text": "id: stream000000000000000021:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000021\"}\n\nid: stream000000000000000021:1\nevent: error\ndata: {\"code\": \"IPC_PROTOCOL_ERROR\", \"message\": \"通信エラーが発生しました。再試行してください。\"}\n\n",
+      "raw_sse": "id: stream000000000000000021:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000021\"}\n\nid: stream000000000000000021:1\nevent: error\ndata: {\"code\": \"IPC_PROTOCOL_ERROR\", \"message\": \"通信エラーが発生しました。再試行してください。\"}\n\n",
+      "ipc_calls": [
+        {
+          "anima_name": "alice",
+          "method": "process_message",
+          "params": {
+            "message": "protocol",
+            "from_person": "owner",
+            "intent": "",
+            "stream": true,
+            "images": [],
+            "attachment_paths": [],
+            "thread_id": "default",
+            "model": null
+          }
+        }
+      ],
+      "saved_files": []
+    },
+    {
+      "id": "runtime-other",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "runtime other"
+      },
+      "script": [
+        {
+          "kind": "raise_runtime",
+          "message": "boom"
+        }
+      ],
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "body_text": "id: stream000000000000000022:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000022\"}\n\nid: stream000000000000000022:1\nevent: error\ndata: {\"code\": \"STREAM_ERROR\", \"message\": \"内部エラーが発生しました。再試行してください。\"}\n\n",
+      "raw_sse": "id: stream000000000000000022:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000022\"}\n\nid: stream000000000000000022:1\nevent: error\ndata: {\"code\": \"STREAM_ERROR\", \"message\": \"内部エラーが発生しました。再試行してください。\"}\n\n",
+      "ipc_calls": [
+        {
+          "anima_name": "alice",
+          "method": "process_message",
+          "params": {
+            "message": "runtime other",
+            "from_person": "owner",
+            "intent": "",
+            "stream": true,
+            "images": [],
+            "attachment_paths": [],
+            "thread_id": "default",
+            "model": null
+          }
+        }
+      ],
+      "saved_files": []
+    },
+    {
+      "id": "generic-exception",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "generic"
+      },
+      "script": [
+        {
+          "kind": "raise_generic",
+          "message": "boom2"
+        }
+      ],
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "body_text": "id: stream000000000000000023:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000023\"}\n\nid: stream000000000000000023:1\nevent: error\ndata: {\"code\": \"STREAM_ERROR\", \"message\": \"Internal server error\"}\n\n",
+      "raw_sse": "id: stream000000000000000023:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000023\"}\n\nid: stream000000000000000023:1\nevent: error\ndata: {\"code\": \"STREAM_ERROR\", \"message\": \"Internal server error\"}\n\n",
+      "ipc_calls": [
+        {
+          "anima_name": "alice",
+          "method": "process_message",
+          "params": {
+            "message": "generic",
+            "from_person": "owner",
+            "intent": "",
+            "stream": true,
+            "images": [],
+            "attachment_paths": [],
+            "thread_id": "default",
+            "model": null
+          }
+        }
+      ],
+      "saved_files": []
+    },
+    {
+      "id": "incomplete",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "partial"
+      },
+      "script": [
+        {
+          "kind": "chunk",
+          "value": {
+            "type": "text_delta",
+            "text": "partial"
+          }
+        }
+      ],
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "body_text": "id: stream000000000000000024:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000024\"}\n\nid: stream000000000000000024:1\nevent: text_delta\ndata: {\"text\": \"partial\"}\n\nid: stream000000000000000024:2\nevent: error\ndata: {\"code\": \"STREAM_INCOMPLETE\", \"message\": \"ストリームが予期せず終了しました。再試行してください。\"}\n\n",
+      "raw_sse": "id: stream000000000000000024:0\nevent: stream_start\ndata: {\"response_id\": \"stream000000000000000024\"}\n\nid: stream000000000000000024:1\nevent: text_delta\ndata: {\"text\": \"partial\"}\n\nid: stream000000000000000024:2\nevent: error\ndata: {\"code\": \"STREAM_INCOMPLETE\", \"message\": \"ストリームが予期せず終了しました。再試行してください。\"}\n\n",
+      "ipc_calls": [
+        {
+          "anima_name": "alice",
+          "method": "process_message",
+          "params": {
+            "message": "partial",
+            "from_person": "owner",
+            "intent": "",
+            "stream": true,
+            "images": [],
+            "attachment_paths": [],
+            "thread_id": "default",
+            "model": null
+          }
+        }
+      ],
+      "saved_files": []
+    },
+    {
+      "id": "resume-from-event-id",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "resume please",
+        "resume": "stream000000000000000010",
+        "last_event_id": "stream000000000000000010:2"
+      },
+      "script": [],
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "body_text": "id: stream000000000000000010:3\nevent: tool_detail\ndata: {\"tool_id\": \"call-1\", \"tool_name\": \"Bash\", \"detail\": \"listing\"}\n\nid: stream000000000000000010:4\nevent: tool_end\ndata: {\"tool_id\": \"call-1\", \"tool_name\": \"Bash\", \"result_summary\": \"ok\", \"input_summary\": \"ls -la\"}\n\nid: stream000000000000000010:5\nevent: context_update\ndata: {\"context_usage_ratio\": 0.5, \"input_tokens\": 100, \"context_window\": 200, \"threshold\": 0.8}\n\nid: stream000000000000000010:6\nevent: heartbeat_relay_start\ndata: {\"message\": \"heartbeat start\"}\n\nid: stream000000000000000010:7\nevent: heartbeat_relay\ndata: {\"text\": \"hb text\"}\n\nid: stream000000000000000010:8\nevent: heartbeat_relay_done\ndata: {}\n\nid: stream000000000000000010:9\nevent: compression_start\ndata: {}\n\nid: stream000000000000000010:10\nevent: compression_end\ndata: {}\n\nid: stream000000000000000010:11\nevent: chain_start\ndata: {\"chain\": \"main\"}\n\nid: stream000000000000000010:12\nevent: bootstrap\ndata: {\"status\": \"started\"}\n\nid: stream000000000000000010:13\nevent: bootstrap\ndata: {\"status\": \"busy\", \"message\": \"busy text\"}\n\nid: stream000000000000000010:14\nevent: bootstrap\ndata: {\"status\": \"completed\"}\n\nid: stream000000000000000010:15\nevent: error\ndata: {\"message\": \"soft error\", \"code\": \"SOFT\"}\n\nid: stream000000000000000010:16\nevent: text_delta\ndata: {\"text\": \"raw text\"}\n\nid: stream000000000000000010:17\nevent: text_delta\ndata: {\"text\": \" done\"}\n\nid: stream000000000000000010:18\nevent: done\ndata: {\"summary\": \"Emotion done\", \"emotion\": \"troubled\", \"thinking_text\": \"persisted\", \"tool_call_records\": [{\"keep\": true}], \"final_key\": \"yes\"}\n\n",
+      "raw_sse": "id: stream000000000000000010:3\nevent: tool_detail\ndata: {\"tool_id\": \"call-1\", \"tool_name\": \"Bash\", \"detail\": \"listing\"}\n\nid: stream000000000000000010:4\nevent: tool_end\ndata: {\"tool_id\": \"call-1\", \"tool_name\": \"Bash\", \"result_summary\": \"ok\", \"input_summary\": \"ls -la\"}\n\nid: stream000000000000000010:5\nevent: context_update\ndata: {\"context_usage_ratio\": 0.5, \"input_tokens\": 100, \"context_window\": 200, \"threshold\": 0.8}\n\nid: stream000000000000000010:6\nevent: heartbeat_relay_start\ndata: {\"message\": \"heartbeat start\"}\n\nid: stream000000000000000010:7\nevent: heartbeat_relay\ndata: {\"text\": \"hb text\"}\n\nid: stream000000000000000010:8\nevent: heartbeat_relay_done\ndata: {}\n\nid: stream000000000000000010:9\nevent: compression_start\ndata: {}\n\nid: stream000000000000000010:10\nevent: compression_end\ndata: {}\n\nid: stream000000000000000010:11\nevent: chain_start\ndata: {\"chain\": \"main\"}\n\nid: stream000000000000000010:12\nevent: bootstrap\ndata: {\"status\": \"started\"}\n\nid: stream000000000000000010:13\nevent: bootstrap\ndata: {\"status\": \"busy\", \"message\": \"busy text\"}\n\nid: stream000000000000000010:14\nevent: bootstrap\ndata: {\"status\": \"completed\"}\n\nid: stream000000000000000010:15\nevent: error\ndata: {\"message\": \"soft error\", \"code\": \"SOFT\"}\n\nid: stream000000000000000010:16\nevent: text_delta\ndata: {\"text\": \"raw text\"}\n\nid: stream000000000000000010:17\nevent: text_delta\ndata: {\"text\": \" done\"}\n\nid: stream000000000000000010:18\nevent: done\ndata: {\"summary\": \"Emotion done\", \"emotion\": \"troubled\", \"thinking_text\": \"persisted\", \"tool_call_records\": [{\"keep\": true}], \"final_key\": \"yes\"}\n\n",
+      "ipc_calls": [],
+      "saved_files": []
+    },
+    {
+      "id": "resume-from-header",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {
+        "Last-Event-ID": "stream000000000000000006:0"
+      },
+      "body": {
+        "message": "resume header",
+        "resume": "stream000000000000000006"
+      },
+      "script": [],
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "body_text": "id: stream000000000000000006:1\nevent: text_delta\ndata: {\"text\": \"こんにちは\"}\n\nid: stream000000000000000006:2\nevent: text_delta\ndata: {\"text\": \" \\\"world\\\"\"}\n\nid: stream000000000000000006:3\nevent: done\ndata: {\"summary\": \"こんにちは \\\"world\\\"\", \"tokens\": 7, \"emotion\": \"neutral\", \"thinking_summary\": \"internal\"}\n\n",
+      "raw_sse": "id: stream000000000000000006:1\nevent: text_delta\ndata: {\"text\": \"こんにちは\"}\n\nid: stream000000000000000006:2\nevent: text_delta\ndata: {\"text\": \" \\\"world\\\"\"}\n\nid: stream000000000000000006:3\nevent: done\ndata: {\"summary\": \"こんにちは \\\"world\\\"\", \"tokens\": 7, \"emotion\": \"neutral\", \"thinking_summary\": \"internal\"}\n\n",
+      "ipc_calls": [],
+      "saved_files": []
+    },
+    {
+      "id": "resume-missing-stream",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "resume missing",
+        "resume": "synthetic-missing-stream"
+      },
+      "script": [],
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "body_text": "event: error\ndata: {\"code\": \"STREAM_NOT_FOUND\", \"message\": \"ストリームが見つからないか、アクセスが拒否されました\"}\n\n",
+      "raw_sse": "event: error\ndata: {\"code\": \"STREAM_NOT_FOUND\", \"message\": \"ストリームが見つからないか、アクセスが拒否されました\"}\n\n",
+      "ipc_calls": [],
+      "saved_files": []
+    },
+    {
+      "id": "resume-wrong-anima",
+      "method": "POST",
+      "path": "/api/animas/bob/chat/stream",
+      "headers": {},
+      "body": {
+        "message": "resume wrong",
+        "resume": "stream000000000000000006"
+      },
+      "script": [],
+      "status": 200,
+      "content_type": "text/event-stream; charset=utf-8",
+      "body_text": "event: error\ndata: {\"code\": \"STREAM_NOT_FOUND\", \"message\": \"ストリームが見つからないか、アクセスが拒否されました\"}\n\n",
+      "raw_sse": "event: error\ndata: {\"code\": \"STREAM_NOT_FOUND\", \"message\": \"ストリームが見つからないか、アクセスが拒否されました\"}\n\n",
+      "ipc_calls": [],
+      "saved_files": []
+    },
+    {
+      "id": "progress-completed-tool",
+      "method": "GET",
+      "path": "/api/animas/alice/stream/stream000000000000000010/progress",
+      "headers": {},
+      "body": null,
+      "script": [],
+      "status": 200,
+      "content_type": "application/json",
+      "body_text": "{\"response_id\":\"stream000000000000000010\",\"anima_name\":\"alice\",\"status\":\"complete\",\"full_text\":\"Emotion done\",\"active_tool\":null,\"tool_history\":[{\"tool_name\":\"Bash\",\"tool_id\":\"call-1\",\"started_at\":1797735600000,\"input_summary\":\"ls -la\",\"detail\":\"listing\",\"completed\":true,\"duration_ms\":0,\"result_summary\":\"ok\"}],\"last_event_id\":\"stream000000000000000010:18\",\"event_count\":19,\"emotion\":\"troubled\"}",
+      "ipc_calls": [],
+      "saved_files": []
+    },
+    {
+      "id": "progress-missing",
+      "method": "GET",
+      "path": "/api/animas/alice/stream/synthetic-missing/progress",
+      "headers": {},
+      "body": null,
+      "script": [],
+      "status": 404,
+      "content_type": "application/json",
+      "body_text": "{\"error\":\"Stream not found\"}",
+      "ipc_calls": [],
+      "saved_files": []
+    },
+    {
+      "id": "active-none",
+      "method": "GET",
+      "path": "/api/animas/alice/stream/active",
+      "headers": {},
+      "body": null,
+      "script": [],
+      "status": 200,
+      "content_type": "application/json",
+      "body_text": "{\"active\":false}",
+      "ipc_calls": [],
+      "saved_files": []
+    }
+  ]
+}

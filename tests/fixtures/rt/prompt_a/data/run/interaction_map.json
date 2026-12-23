@@ -1,0 +1,131 @@
+{
+  "entries": {
+    "cb-approval-001": {
+      "resolved": true,
+      "request": {
+        "callback_id": "cb-approval-001",
+        "anima_name": "mika",
+        "category": "approval",
+        "options": [
+          "approve",
+          "reject"
+        ],
+        "allowed_users": {},
+        "metadata": {
+          "topic": "fixture"
+        },
+        "created_at": "2026-03-14T06:00:00+00:00",
+        "approval_token": "tok-cb-approval-001",
+        "message_ts": {}
+      },
+      "result": {
+        "callback_id": "cb-approval-001",
+        "decision": "approve",
+        "actor": "alice",
+        "source": "slack",
+        "comment": "",
+        "resolved_at": "2026-03-14T07:00:00+00:00"
+      }
+    },
+    "cb-design-001": {
+      "resolved": true,
+      "request": {
+        "callback_id": "cb-design-001",
+        "anima_name": "mika",
+        "category": "design_gate",
+        "options": [
+          "approve",
+          "reject"
+        ],
+        "allowed_users": {},
+        "metadata": {
+          "topic": "fixture"
+        },
+        "created_at": "2026-03-14T07:00:00+00:00",
+        "approval_token": "tok-cb-design-001",
+        "message_ts": {}
+      },
+      "result": {
+        "callback_id": "cb-design-001",
+        "decision": "option_a",
+        "actor": "bob",
+        "source": "cli",
+        "comment": "",
+        "resolved_at": "2026-03-14T08:00:00+00:00"
+      }
+    },
+    "cb-taro-001": {
+      "resolved": true,
+      "request": {
+        "callback_id": "cb-taro-001",
+        "anima_name": "taro",
+        "category": "approval",
+        "options": [
+          "approve",
+          "reject"
+        ],
+        "allowed_users": {},
+        "metadata": {
+          "topic": "fixture"
+        },
+        "created_at": "2026-03-14T08:00:00+00:00",
+        "approval_token": "tok-cb-taro-001",
+        "message_ts": {}
+      },
+      "result": {
+        "callback_id": "cb-taro-001",
+        "decision": "reject",
+        "actor": "carol",
+        "source": "discord",
+        "comment": "",
+        "resolved_at": "2026-03-14T09:00:00+00:00"
+      }
+    },
+    "cb-open-001": {
+      "resolved": false,
+      "request": {
+        "callback_id": "cb-open-001",
+        "anima_name": "mika",
+        "category": "approval",
+        "options": [
+          "approve",
+          "reject"
+        ],
+        "allowed_users": {},
+        "metadata": {
+          "topic": "fixture"
+        },
+        "created_at": "2026-03-14T09:00:00+00:00",
+        "approval_token": "tok-cb-open-001",
+        "message_ts": {}
+      }
+    },
+    "cb-old-001": {
+      "resolved": true,
+      "request": {
+        "callback_id": "cb-old-001",
+        "anima_name": "mika",
+        "category": "approval",
+        "options": [
+          "approve",
+          "reject"
+        ],
+        "allowed_users": {},
+        "metadata": {
+          "topic": "fixture"
+        },
+        "created_at": "2026-03-08T23:00:00+00:00",
+        "approval_token": "tok-cb-old-001",
+        "message_ts": {}
+      },
+      "result": {
+        "callback_id": "cb-old-001",
+        "decision": "approve",
+        "actor": "dave",
+        "source": "slack",
+        "comment": "",
+        "resolved_at": "2026-03-09T00:00:00+00:00"
+      }
+    }
+  }
+}

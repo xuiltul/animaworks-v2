@@ -1,0 +1,6 @@
+{
+  "custom/chat-model": {
+    "mode": "A",
+    "credential": "openai"
+  }
+}

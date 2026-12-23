@@ -1,0 +1,5 @@
+{"type":"tool_start","tool_name":"Read","tool_id":"tool-1"}
+{"type":"tool_detail","tool_id":"tool-1","tool_name":"Read","detail":"/x"}
+{"type":"tool_end","tool_id":"tool-1","tool_name":"Read"}
+{"type":"text_delta","text":"The file says hi."}
+{"type":"cycle_done","cycle_result":{"trigger":"message:alice","action":"responded","stop_kind":"normal","summary":"The file says hi.","reason":"","thinking_text":"","session_type":"chat","thread_id":"default","request_id":"<REQUEST_ID>","tool_session_id":"<TOOL_SESSION_ID>","duration_ms":0,"timestamp":"<TIMESTAMP>","context_usage_ratio":0.0,"context_window":128000,"context_threshold":0.6728,"total_turns":2,"truncated":false,"tool_call_records":[{"tool_name":"Read","tool_id":"tool-1","input_summary":"{'file_path': '/x'}","result_summary":"hello","is_error":false}],"fallback_safe":false,"images":[],"cron_skill_rejections":[],"cron_skill_warnings":[],"error_category":null,"usage":null}}

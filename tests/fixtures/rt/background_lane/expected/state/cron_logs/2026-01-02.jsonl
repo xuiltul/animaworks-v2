@@ -1,0 +1,5 @@
+{"timestamp": "2026-01-02T01:30:00+09:00", "task": "daily_report", "event": "fired"}
+{"timestamp": "2026-01-02T01:40:00+09:00", "task": "daily_report", "summary": "レポートを作成した", "duration_ms": 1200, "skill_rejections": []}
+{"timestamp": "2026-01-02T02:00:00+09:00", "task": "sync_docs", "event": "failed", "exit_code": 2, "reason": "command exited with 2", "schedule": "0 2 * * *"}
+{"timestamp": "2026-01-02T02:30:00+09:00", "task": "sync_docs", "event": "skipped", "reason": "already running"}
+{"timestamp": "2026-01-02T03:04:05.123456+09:00", "task": "daily-brief", "summary": "Cron synthetic cycle", "duration_ms": 50, "skill_rejections": []}

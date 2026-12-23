@@ -1,0 +1,5 @@
+{
+  "model": "openai/deepseek-v4.1-flash-1017",
+  "credential": "openai-proxy",
+  "thinking_effort": "high"
+}

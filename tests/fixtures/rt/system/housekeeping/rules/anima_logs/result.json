@@ -1,0 +1,18 @@
+{
+  "deleted_files": 2,
+  "capped_files": 1,
+  "freed_bytes": 157286420,
+  "skipped_open": 0,
+  "per_anima": {
+    "alpha": {
+      "deleted_files": 1,
+      "capped_files": 0,
+      "freed_bytes": 20
+    },
+    "beta": {
+      "deleted_files": 1,
+      "capped_files": 1,
+      "freed_bytes": 157286400
+    }
+  }
+}

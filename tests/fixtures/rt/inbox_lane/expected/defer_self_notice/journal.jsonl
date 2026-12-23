@@ -1,0 +1,3 @@
+{"ev":"start","trigger":"inbox:kaito","from":"kaito","session_id":"","ts":"2026-01-02T03:04:05+09:00"}
+{"ev":"text","t":"Inbox synthetic cycle","ts":"2026-01-02T03:04:05+09:00"}
+{"ev":"done","summary":"Inbox synthetic cycle","ts":"2026-01-02T03:04:05+09:00"}

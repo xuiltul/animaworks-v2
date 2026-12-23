@@ -1,0 +1,122 @@
+{
+  "entries": {
+    "cb-approve": {
+      "resolved": false,
+      "request": {
+        "callback_id": "cb-approve",
+        "anima_name": "sakura",
+        "category": "approval",
+        "options": [
+          "approve",
+          "reject",
+          "comment"
+        ],
+        "allowed_users": {
+          "slack": [
+            "U_ALICE"
+          ]
+        },
+        "metadata": {
+          "ticket": "T-1"
+        },
+        "created_at": "2026-02-03T04:00:00+00:00",
+        "approval_token": "tok-cb-approve",
+        "message_ts": {
+          "slack": "100.0.1"
+        }
+      },
+      "result": null
+    },
+    "cb-reject": {
+      "resolved": false,
+      "request": {
+        "callback_id": "cb-reject",
+        "anima_name": "sakura",
+        "category": "design_gate",
+        "options": [
+          "approve",
+          "reject"
+        ],
+        "allowed_users": {},
+        "metadata": {},
+        "created_at": "2026-02-03T04:00:00+00:00",
+        "approval_token": "tok-cb-reject",
+        "message_ts": {
+          "slack": "100.0.2"
+        }
+      },
+      "result": null
+    },
+    "cb-comment": {
+      "resolved": false,
+      "request": {
+        "callback_id": "cb-comment",
+        "anima_name": "sakura",
+        "category": "approval",
+        "options": [
+          "approve",
+          "reject",
+          "comment"
+        ],
+        "allowed_users": {
+          "slack": [
+            "U_CAROL"
+          ]
+        },
+        "metadata": {
+          "ticket": "T-3"
+        },
+        "created_at": "2026-02-03T04:00:00+00:00",
+        "approval_token": "tok-cb-comment",
+        "message_ts": {
+          "slack": "100.0.3"
+        }
+      },
+      "result": null
+    },
+    "cb-wrong": {
+      "resolved": false,
+      "request": {
+        "callback_id": "cb-wrong",
+        "anima_name": "sakura",
+        "category": "approval",
+        "options": [
+          "approve",
+          "reject"
+        ],
+        "allowed_users": {
+          "slack": [
+            "U_ALICE"
+          ]
+        },
+        "metadata": {},
+        "created_at": "2026-02-03T04:00:00+00:00",
+        "approval_token": "tok-cb-wrong",
+        "message_ts": {
+          "slack": "100.0.4"
+        }
+      },
+      "result": null
+    },
+    "cb-expired": {
+      "resolved": false,
+      "request": {
+        "callback_id": "cb-expired",
+        "anima_name": "sakura",
+        "category": "approval",
+        "options": [
+          "approve",
+          "reject"
+        ],
+        "allowed_users": {},
+        "metadata": {},
+        "created_at": "2026-01-20T04:00:00+00:00",
+        "approval_token": "tok-cb-expired",
+        "message_ts": {
+          "slack": "100.0.5"
+        }
+      },
+      "result": null
+    }
+  }
+}

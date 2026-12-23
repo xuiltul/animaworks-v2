@@ -1,0 +1,998 @@
+{
+  "cron": [
+    {
+      "id": "basic_quotes_comments",
+      "tasks": [
+        {
+          "name": "朝の挨拶",
+          "schedule": "0 9 * * *",
+          "type": "command",
+          "description": "description: 朝の挨拶",
+          "command": "\"echo hello\"",
+          "tool": null,
+          "args": null,
+          "skills": [],
+          "skip_pattern": "hello",
+          "trigger_heartbeat": false
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "tool_args_skills",
+      "tasks": [
+        {
+          "name": "ツール実行",
+          "schedule": "*/10 * * * *",
+          "type": "command",
+          "description": "",
+          "command": null,
+          "tool": "notify",
+          "args": {
+            "channel": "general",
+            "count": 3
+          },
+          "skills": [
+            "skill/a",
+            "skill/b"
+          ],
+          "skip_pattern": null,
+          "trigger_heartbeat": false
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "llm_code_block",
+      "tasks": [
+        {
+          "name": "コード付き",
+          "schedule": "0 9 * * 1-5",
+          "type": "llm",
+          "description": "Here is code:\n```bash\necho hi\n```",
+          "command": null,
+          "tool": null,
+          "args": null,
+          "skills": [],
+          "skip_pattern": null,
+          "trigger_heartbeat": true
+        }
+      ],
+      "warnings": [
+        "Cron task 'コード付き' is type=llm but contains a code block. If the command is deterministic, use type=command instead."
+      ]
+    },
+    {
+      "id": "empty_schedule_command",
+      "tasks": [
+        {
+          "name": "空のスケジュール",
+          "schedule": "",
+          "type": "command",
+          "description": "",
+          "command": "echo hi",
+          "tool": null,
+          "args": null,
+          "skills": [],
+          "skip_pattern": null,
+          "trigger_heartbeat": true
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "invalid_skip_pattern",
+      "tasks": [
+        {
+          "name": "壊れたスキップ",
+          "schedule": "5 4 * * *",
+          "type": "llm",
+          "description": "description line",
+          "command": null,
+          "tool": null,
+          "args": null,
+          "skills": [],
+          "skip_pattern": null,
+          "trigger_heartbeat": true
+        }
+      ],
+      "warnings": [
+        "Invalid skip_pattern for task 壊れたスキップ: unterminated character set at position 0"
+      ]
+    },
+    {
+      "id": "invalid_args_yaml",
+      "tasks": [
+        {
+          "name": "args壊れ",
+          "schedule": "0 1 * * *",
+          "type": "llm",
+          "description": "",
+          "command": null,
+          "tool": null,
+          "args": null,
+          "skills": [],
+          "skip_pattern": null,
+          "trigger_heartbeat": true
+        }
+      ],
+      "warnings": [
+        "Failed to parse args YAML for task args壊れ: while parsing a flow sequence\n  in \"<unicode string>\", line 2, column 8:\n      key: [unclosed\n           ^\nexpected ',' or ']', but got '<stream end>'\n  in \"<unicode string>\", line 2, column 17:\n      key: [unclosed\n                    ^"
+      ]
+    },
+    {
+      "id": "invalid_skills_yaml",
+      "tasks": [
+        {
+          "name": "skills壊れ",
+          "schedule": "0 2 * * *",
+          "type": "llm",
+          "description": "",
+          "command": null,
+          "tool": null,
+          "args": null,
+          "skills": [],
+          "skip_pattern": null,
+          "trigger_heartbeat": true
+        }
+      ],
+      "warnings": [
+        "Failed to parse skills YAML for task skills壊れ: while parsing a flow sequence\n  in \"<unicode string>\", line 1, column 9:\n    skills: [unclosed\n            ^\nexpected ',' or ']', but got '<stream end>'\n  in \"<unicode string>\", line 1, column 18:\n    skills: [unclosed\n                     ^"
+      ]
+    },
+    {
+      "id": "skills_flow_list",
+      "tasks": [
+        {
+          "name": "skillsフロー",
+          "schedule": "0 2 * * *",
+          "type": "llm",
+          "description": "",
+          "command": null,
+          "tool": null,
+          "args": null,
+          "skills": [
+            "alpha",
+            "beta"
+          ],
+          "skip_pattern": null,
+          "trigger_heartbeat": true
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "skip_quotes_hash",
+      "tasks": [
+        {
+          "name": "スキップ",
+          "schedule": "0 3 * * *",
+          "type": "llm",
+          "description": "",
+          "command": null,
+          "tool": null,
+          "args": null,
+          "skills": [],
+          "skip_pattern": "x#y",
+          "trigger_heartbeat": false
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "list_prefix_html_comment",
+      "tasks": [
+        {
+          "name": "実タスク",
+          "schedule": "7 8 * * 1-5",
+          "type": "command",
+          "description": "",
+          "command": "/bin/true",
+          "tool": null,
+          "args": null,
+          "skills": [],
+          "skip_pattern": null,
+          "trigger_heartbeat": true
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "multiline_description",
+      "tasks": [
+        {
+          "name": "説明タスク",
+          "schedule": "30 12 * * *",
+          "type": "llm",
+          "description": "Line one\nLine two\n\nAfter blank",
+          "command": null,
+          "tool": null,
+          "args": null,
+          "skills": [],
+          "skip_pattern": null,
+          "trigger_heartbeat": true
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "posix_dow_nested_args",
+      "tasks": [
+        {
+          "name": "曜日",
+          "schedule": "0 6 * * 0-4",
+          "type": "command",
+          "description": "",
+          "command": null,
+          "tool": "run",
+          "args": {
+            "a": 1,
+            "nested": {
+              "b": true
+            }
+          },
+          "skills": [],
+          "skip_pattern": null,
+          "trigger_heartbeat": true
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "quoted_trigger_false",
+      "tasks": [
+        {
+          "name": "引用トリガー",
+          "schedule": "0 7 * * *",
+          "type": "llm",
+          "description": "",
+          "command": null,
+          "tool": null,
+          "args": null,
+          "skills": [],
+          "skip_pattern": null,
+          "trigger_heartbeat": true
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "invalid_cron_and_quoted_skip",
+      "tasks": [
+        {
+          "name": "不正な cron",
+          "schedule": "61 9 * * *",
+          "type": "command",
+          "description": "",
+          "command": "echo bad",
+          "tool": null,
+          "args": null,
+          "skills": [],
+          "skip_pattern": null,
+          "trigger_heartbeat": true
+        },
+        {
+          "name": "引用スキップ",
+          "schedule": "0 4 * * *",
+          "type": "llm",
+          "description": "",
+          "command": null,
+          "tool": null,
+          "args": null,
+          "skills": [],
+          "skip_pattern": "a\"b",
+          "trigger_heartbeat": true
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "id": "mixed_inline_comments",
+      "tasks": [
+        {
+          "name": "mixed fields",
+          "schedule": "0 11 * * *",
+          "type": "llm",
+          "description": "",
+          "command": null,
+          "tool": "t",
+          "args": null,
+          "skills": [],
+          "skip_pattern": "\"x",
+          "trigger_heartbeat": false
+        }
+      ],
+      "warnings": []
+    }
+  ],
+  "strip": [
+    {
+      "id": "comments_and_fence",
+      "output": "Before\n\n\nAfter\n"
+    },
+    {
+      "id": "nested_markers",
+      "output": "## Real\nschedule: 0 9 * * *\n\nText\n"
+    },
+    {
+      "id": "no_docs",
+      "output": "## Plain\nschedule: 15 10 * * *\n"
+    }
+  ],
+  "heartbeat": [
+    {
+      "id": "section_japanese_cross_midnight",
+      "start": 22,
+      "end": 6
+    },
+    {
+      "id": "section_kansu_daytime",
+      "start": 9,
+      "end": 17
+    },
+    {
+      "id": "label_active_hours_full_day",
+      "start": 0,
+      "end": 24
+    },
+    {
+      "id": "section_korean",
+      "start": 7,
+      "end": 20
+    },
+    {
+      "id": "label_japanese_invalid_end",
+      "start": null,
+      "end": null
+    },
+    {
+      "id": "heading_boundary_no_range",
+      "start": null,
+      "end": null
+    }
+  ],
+  "schedules": [
+    {
+      "index": 0,
+      "schedule": "0 9 * * *",
+      "valid": true,
+      "trigger": {
+        "repr": "cron[month='*', day='*', day_of_week='*', hour='9', minute='0']",
+        "fields": [
+          {
+            "name": "year",
+            "expr": "*",
+            "is_default": true
+          },
+          {
+            "name": "month",
+            "expr": "*",
+            "is_default": false
+          },
+          {
+            "name": "day",
+            "expr": "*",
+            "is_default": false
+          },
+          {
+            "name": "week",
+            "expr": "*",
+            "is_default": true
+          },
+          {
+            "name": "day_of_week",
+            "expr": "*",
+            "is_default": false
+          },
+          {
+            "name": "hour",
+            "expr": "9",
+            "is_default": false
+          },
+          {
+            "name": "minute",
+            "expr": "0",
+            "is_default": false
+          },
+          {
+            "name": "second",
+            "expr": "0",
+            "is_default": true
+          }
+        ]
+      },
+      "warnings": []
+    },
+    {
+      "index": 1,
+      "schedule": "*/5 * * * *",
+      "valid": true,
+      "trigger": {
+        "repr": "cron[month='*', day='*', day_of_week='*', hour='*', minute='*/5']",
+        "fields": [
+          {
+            "name": "year",
+            "expr": "*",
+            "is_default": true
+          },
+          {
+            "name": "month",
+            "expr": "*",
+            "is_default": false
+          },
+          {
+            "name": "day",
+            "expr": "*",
+            "is_default": false
+          },
+          {
+            "name": "week",
+            "expr": "*",
+            "is_default": true
+          },
+          {
+            "name": "day_of_week",
+            "expr": "*",
+            "is_default": false
+          },
+          {
+            "name": "hour",
+            "expr": "*",
+            "is_default": false
+          },
+          {
+            "name": "minute",
+            "expr": "*/5",
+            "is_default": false
+          },
+          {
+            "name": "second",
+            "expr": "0",
+            "is_default": true
+          }
+        ]
+      },
+      "warnings": []
+    },
+    {
+      "index": 2,
+      "schedule": "0,30 8-18 * * 1-5",
+      "valid": true,
+      "trigger": {
+        "repr": "cron[month='*', day='*', day_of_week='0-4', hour='8-18', minute='0,30']",
+        "fields": [
+          {
+            "name": "year",
+            "expr": "*",
+            "is_default": true
+          },
+          {
+            "name": "month",
+            "expr": "*",
+            "is_default": false
+          },
+          {
+            "name": "day",
+            "expr": "*",
+            "is_default": false
+          },
+          {
+            "name": "week",
+            "expr": "*",
+            "is_default": true
+          },
+          {
+            "name": "day_of_week",
+            "expr": "0-4",
+            "is_default": false
+          },
+          {
+            "name": "hour",
+            "expr": "8-18",
+            "is_default": false
+          },
+          {
+            "name": "minute",
+            "expr": "0,30",
+            "is_default": false
+          },
+          {
+            "name": "second",
+            "expr": "0",
+            "is_default": true
+          }
+        ]
+      },
+      "warnings": []
+    },
+    {
+      "index": 3,
+      "schedule": "15 10 * * 0-4",
+      "valid": true,
+      "trigger": {
+        "repr": "cron[month='*', day='*', day_of_week='6,0-3', hour='10', minute='15']",
+        "fields": [
+          {
+            "name": "year",
+            "expr": "*",
+            "is_default": true
+          },
+          {
+            "name": "month",
+            "expr": "*",
+            "is_default": false
+          },
+          {
+            "name": "day",
+            "expr": "*",
+            "is_default": false
+          },
+          {
+            "name": "week",
+            "expr": "*",
+            "is_default": true
+          },
+          {
+            "name": "day_of_week",
+            "expr": "6,0-3",
+            "is_default": false
+          },
+          {
+            "name": "hour",
+            "expr": "10",
+            "is_default": false
+          },
+          {
+            "name": "minute",
+            "expr": "15",
+            "is_default": false
+          },
+          {
+            "name": "second",
+            "expr": "0",
+            "is_default": true
+          }
+        ]
+      },
+      "warnings": []
+    },
+    {
+      "index": 4,
+      "schedule": "15 10 * * 0,6",
+      "valid": true,
+      "trigger": {
+        "repr": "cron[month='*', day='*', day_of_week='6,5', hour='10', minute='15']",
+        "fields": [
+          {
+            "name": "year",
+            "expr": "*",
+            "is_default": true
+          },
+          {
+            "name": "month",
+            "expr": "*",
+            "is_default": false
+          },
+          {
+            "name": "day",
+            "expr": "*",
+            "is_default": false
+          },
+          {
+            "name": "week",
+            "expr": "*",
+            "is_default": true
+          },
+          {
+            "name": "day_of_week",
+            "expr": "6,5",
+            "is_default": false
+          },
+          {
+            "name": "hour",
+            "expr": "10",
+            "is_default": false
+          },
+          {
+            "name": "minute",
+            "expr": "15",
+            "is_default": false
+          },
+          {
+            "name": "second",
+            "expr": "0",
+            "is_default": true
+          }
+        ]
+      },
+      "warnings": []
+    },
+    {
+      "index": 5,
+      "schedule": "0 0 * * 7",
+      "valid": true,
+      "trigger": {
+        "repr": "cron[month='*', day='*', day_of_week='6', hour='0', minute='0']",
+        "fields": [
+          {
+            "name": "year",
+            "expr": "*",
+            "is_default": true
+          },
+          {
+            "name": "month",
+            "expr": "*",
+            "is_default": false
+          },
+          {
+            "name": "day",
+            "expr": "*",
+            "is_default": false
+          },
+          {
+            "name": "week",
+            "expr": "*",
+            "is_default": true
+          },
+          {
+            "name": "day_of_week",
+            "expr": "6",
+            "is_default": false
+          },
+          {
+            "name": "hour",
+            "expr": "0",
+            "is_default": false
+          },
+          {
+            "name": "minute",
+            "expr": "0",
+            "is_default": false
+          },
+          {
+            "name": "second",
+            "expr": "0",
+            "is_default": true
+          }
+        ]
+      },
+      "warnings": []
+    },
+    {
+      "index": 6,
+      "schedule": "0 0 * * 1-5/2",
+      "valid": true,
+      "trigger": {
+        "repr": "cron[month='*', day='*', day_of_week='0,2,4', hour='0', minute='0']",
+        "fields": [
+          {
+            "name": "year",
+            "expr": "*",
+            "is_default": true
+          },
+          {
+            "name": "month",
+            "expr": "*",
+            "is_default": false
+          },
+          {
+            "name": "day",
+            "expr": "*",
+            "is_default": false
+          },
+          {
+            "name": "week",
+            "expr": "*",
+            "is_default": true
+          },
+          {
+            "name": "day_of_week",
+            "expr": "0,2,4",
+            "is_default": false
+          },
+          {
+            "name": "hour",
+            "expr": "0",
+            "is_default": false
+          },
+          {
+            "name": "minute",
+            "expr": "0",
+            "is_default": false
+          },
+          {
+            "name": "second",
+            "expr": "0",
+            "is_default": true
+          }
+        ]
+      },
+      "warnings": []
+    },
+    {
+      "index": 7,
+      "schedule": "0 0 * * */2",
+      "valid": true,
+      "trigger": {
+        "repr": "cron[month='*', day='*', day_of_week='*/2', hour='0', minute='0']",
+        "fields": [
+          {
+            "name": "year",
+            "expr": "*",
+            "is_default": true
+          },
+          {
+            "name": "month",
+            "expr": "*",
+            "is_default": false
+          },
+          {
+            "name": "day",
+            "expr": "*",
+            "is_default": false
+          },
+          {
+            "name": "week",
+            "expr": "*",
+            "is_default": true
+          },
+          {
+            "name": "day_of_week",
+            "expr": "*/2",
+            "is_default": false
+          },
+          {
+            "name": "hour",
+            "expr": "0",
+            "is_default": false
+          },
+          {
+            "name": "minute",
+            "expr": "0",
+            "is_default": false
+          },
+          {
+            "name": "second",
+            "expr": "0",
+            "is_default": true
+          }
+        ]
+      },
+      "warnings": []
+    },
+    {
+      "index": 8,
+      "schedule": "0 0 29 2 *",
+      "valid": true,
+      "trigger": {
+        "repr": "cron[month='2', day='29', day_of_week='*', hour='0', minute='0']",
+        "fields": [
+          {
+            "name": "year",
+            "expr": "*",
+            "is_default": true
+          },
+          {
+            "name": "month",
+            "expr": "2",
+            "is_default": false
+          },
+          {
+            "name": "day",
+            "expr": "29",
+            "is_default": false
+          },
+          {
+            "name": "week",
+            "expr": "*",
+            "is_default": true
+          },
+          {
+            "name": "day_of_week",
+            "expr": "*",
+            "is_default": false
+          },
+          {
+            "name": "hour",
+            "expr": "0",
+            "is_default": false
+          },
+          {
+            "name": "minute",
+            "expr": "0",
+            "is_default": false
+          },
+          {
+            "name": "second",
+            "expr": "0",
+            "is_default": true
+          }
+        ]
+      },
+      "warnings": []
+    },
+    {
+      "index": 9,
+      "schedule": "0 0 * * SUN",
+      "valid": false,
+      "trigger": null,
+      "warnings": [
+        "Invalid cron expression: '0 0 * * SUN'"
+      ]
+    },
+    {
+      "index": 10,
+      "schedule": " 0 9 * * * ",
+      "valid": true,
+      "trigger": {
+        "repr": "cron[month='*', day='*', day_of_week='*', hour='9', minute='0']",
+        "fields": [
+          {
+            "name": "year",
+            "expr": "*",
+            "is_default": true
+          },
+          {
+            "name": "month",
+            "expr": "*",
+            "is_default": false
+          },
+          {
+            "name": "day",
+            "expr": "*",
+            "is_default": false
+          },
+          {
+            "name": "week",
+            "expr": "*",
+            "is_default": true
+          },
+          {
+            "name": "day_of_week",
+            "expr": "*",
+            "is_default": false
+          },
+          {
+            "name": "hour",
+            "expr": "9",
+            "is_default": false
+          },
+          {
+            "name": "minute",
+            "expr": "0",
+            "is_default": false
+          },
+          {
+            "name": "second",
+            "expr": "0",
+            "is_default": true
+          }
+        ]
+      },
+      "warnings": []
+    },
+    {
+      "index": 11,
+      "schedule": "",
+      "valid": false,
+      "trigger": null,
+      "warnings": [
+        "Empty schedule expression"
+      ]
+    },
+    {
+      "index": 12,
+      "schedule": "   ",
+      "valid": false,
+      "trigger": null,
+      "warnings": [
+        "Empty schedule expression"
+      ]
+    },
+    {
+      "index": 13,
+      "schedule": "not a cron",
+      "valid": false,
+      "trigger": null,
+      "warnings": [
+        "Invalid cron expression: 'not a cron'"
+      ]
+    },
+    {
+      "index": 14,
+      "schedule": "0 9 * *",
+      "valid": false,
+      "trigger": null,
+      "warnings": [
+        "Invalid cron expression: '0 9 * *'"
+      ]
+    },
+    {
+      "index": 15,
+      "schedule": "0 9 * * * *",
+      "valid": false,
+      "trigger": null,
+      "warnings": [
+        "Invalid cron expression: '0 9 * * * *'"
+      ]
+    },
+    {
+      "index": 16,
+      "schedule": "60 9 * * *",
+      "valid": false,
+      "trigger": null,
+      "warnings": [
+        "Failed to create CronTrigger from '60 9 * * *': Error validating expression '60': the last value (60) is higher than the maximum value (59)"
+      ]
+    },
+    {
+      "index": 17,
+      "schedule": "0 25 * * *",
+      "valid": false,
+      "trigger": null,
+      "warnings": [
+        "Failed to create CronTrigger from '0 25 * * *': Error validating expression '25': the last value (25) is higher than the maximum value (23)"
+      ]
+    },
+    {
+      "index": 18,
+      "schedule": "*/0 * * * *",
+      "valid": false,
+      "trigger": null,
+      "warnings": [
+        "Failed to create CronTrigger from '*/0 * * * *': Increment must be higher than 0"
+      ]
+    },
+    {
+      "index": 19,
+      "schedule": "0 0 31 2 *",
+      "valid": true,
+      "trigger": {
+        "repr": "cron[month='2', day='31', day_of_week='*', hour='0', minute='0']",
+        "fields": [
+          {
+            "name": "year",
+            "expr": "*",
+            "is_default": true
+          },
+          {
+            "name": "month",
+            "expr": "2",
+            "is_default": false
+          },
+          {
+            "name": "day",
+            "expr": "31",
+            "is_default": false
+          },
+          {
+            "name": "week",
+            "expr": "*",
+            "is_default": true
+          },
+          {
+            "name": "day_of_week",
+            "expr": "*",
+            "is_default": false
+          },
+          {
+            "name": "hour",
+            "expr": "0",
+            "is_default": false
+          },
+          {
+            "name": "minute",
+            "expr": "0",
+            "is_default": false
+          },
+          {
+            "name": "second",
+            "expr": "0",
+            "is_default": true
+          }
+        ]
+      },
+      "warnings": []
+    }
+  ]
+}

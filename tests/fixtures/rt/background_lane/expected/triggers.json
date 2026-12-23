@@ -1,0 +1,18 @@
+[
+  {
+    "scenario": "heartbeat",
+    "trigger": "heartbeat",
+    "thread_id": "default",
+    "model": "claude-sonnet-4-6",
+    "action": "responded",
+    "summary": "Heartbeat synthetic cycle"
+  },
+  {
+    "scenario": "cron",
+    "trigger": "cron:daily-brief",
+    "thread_id": "cron-daily-brief",
+    "model": "claude-sonnet-4-6",
+    "action": "responded",
+    "summary": "Cron synthetic cycle"
+  }
+]

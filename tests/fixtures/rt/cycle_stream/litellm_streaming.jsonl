@@ -1,0 +1,4 @@
+{"type":"text_delta","text":"golden final"}
+{"type":"text_delta","text":" answer"}
+{"type":"context_update","context_usage_ratio":0.8,"input_tokens":160000,"context_window":200000,"threshold":0.5}
+{"type":"done","full_text":"golden final answer","result_message":null,"tool_call_records":[],"usage":{"input_tokens":160000,"output_tokens":1,"cache_read_tokens":2000,"cache_write_tokens":1000},"stop_kind":"normal","truncated":false}

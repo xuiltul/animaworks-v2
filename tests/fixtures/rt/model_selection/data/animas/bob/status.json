@@ -1,0 +1,11 @@
+{
+  "model": "codex/gpt-6.1-sol",
+  "execution_mode": "C",
+  "credential": "openai",
+  "fallback_models": [
+    "y:agy/gemini-4-neon",
+    "x:grok/grok-4.7",
+    "a:openai/deepseek-v4.1-flash-1017",
+    "s:claude-sonnet-5-5"
+  ]
+}

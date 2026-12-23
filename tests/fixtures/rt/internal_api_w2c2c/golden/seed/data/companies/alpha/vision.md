@@ -1,0 +1,1 @@
+Alpha Worksの理念。

@@ -1,0 +1,1289 @@
+{
+  "fixture": "tests/fixtures/rt/web_assets_a2a",
+  "cases": [
+    {
+      "id": "proxy-ok-png",
+      "section": "proxy",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "GET",
+          "target": "/api/media/proxy?url=http%3A%2F%2F127.0.0.1%3A<HTTP_PORT>%2Fpng",
+          "xff": "203.0.113.21"
+        }
+      ],
+      "responses": [
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "image/png",
+            "cache-control": "public, max-age=300",
+            "x-content-type-options": "nosniff"
+          },
+          "body_b64": "iVBORw0KGgpnb2xkZW4tcG5nLXBheWxvYWQ="
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "proxy-ok-jpeg",
+      "section": "proxy",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "GET",
+          "target": "/api/media/proxy?url=http%3A%2F%2F127.0.0.1%3A<HTTP_PORT>%2Fjpeg",
+          "xff": "203.0.113.22"
+        }
+      ],
+      "responses": [
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "image/jpeg",
+            "cache-control": "public, max-age=300",
+            "x-content-type-options": "nosniff"
+          },
+          "body_b64": "/9j/Z29sZGVuLWpwZWctcGF5bG9hZA=="
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "proxy-redirect",
+      "section": "proxy",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "GET",
+          "target": "/api/media/proxy?url=http%3A%2F%2F127.0.0.1%3A<HTTP_PORT>%2Fredirect",
+          "xff": "203.0.113.23"
+        }
+      ],
+      "responses": [
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "image/png",
+            "cache-control": "public, max-age=300",
+            "x-content-type-options": "nosniff"
+          },
+          "body_b64": "iVBORw0KGgpnb2xkZW4tcG5nLXBheWxvYWQ="
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "proxy-redirect-loop",
+      "section": "proxy",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "GET",
+          "target": "/api/media/proxy?url=http%3A%2F%2F127.0.0.1%3A<HTTP_PORT>%2Floop",
+          "xff": "203.0.113.33"
+        }
+      ],
+      "responses": [
+        {
+          "status": 508,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJUb28gbWFueSByZWRpcmVjdHMifQ=="
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "proxy-redirect-nolocation",
+      "section": "proxy",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "GET",
+          "target": "/api/media/proxy?url=http%3A%2F%2F127.0.0.1%3A<HTTP_PORT>%2Fredirect-nolocation",
+          "xff": "203.0.113.34"
+        }
+      ],
+      "responses": [
+        {
+          "status": 502,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJJbnZhbGlkIHJlZGlyZWN0IGxvY2F0aW9uIn0="
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "proxy-redirect-private",
+      "section": "proxy",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "GET",
+          "target": "/api/media/proxy?url=http%3A%2F%2F127.0.0.1%3A<HTTP_PORT>%2Fredirect-private",
+          "xff": "203.0.113.35"
+        }
+      ],
+      "responses": [
+        {
+          "status": 400,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJCbG9ja2VkIHByaXZhdGUvbG9jYWwgYWRkcmVzcyJ9"
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "proxy-redirect-disallowed",
+      "section": "proxy",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "GET",
+          "target": "/api/media/proxy?url=http%3A%2F%2F127.0.0.1%3A<HTTP_PORT>%2Fredirect-disallowed",
+          "xff": "203.0.113.36"
+        }
+      ],
+      "responses": [
+        {
+          "status": 403,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJIb3N0IGlzIG5vdCBpbiBhbGxvd2xpc3QifQ=="
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "proxy-invalid-host",
+      "section": "proxy",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "GET",
+          "target": "/api/media/proxy?url=https%3A%2F%2F",
+          "xff": "203.0.113.37"
+        }
+      ],
+      "responses": [
+        {
+          "status": 400,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJJbnZhbGlkIFVSTCBob3N0In0="
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "proxy-empty-url",
+      "section": "proxy",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "GET",
+          "target": "/api/media/proxy?url=",
+          "xff": "203.0.113.38"
+        }
+      ],
+      "responses": [
+        {
+          "status": 400,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJPbmx5IEhUVFBTIFVSTHMgYXJlIGFsbG93ZWQifQ=="
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "proxy-missing-url",
+      "section": "proxy",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "GET",
+          "target": "/api/media/proxy",
+          "xff": "203.0.113.39"
+        }
+      ],
+      "responses": [
+        {
+          "status": 422,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOlt7InR5cGUiOiJtaXNzaW5nIiwibG9jIjpbInF1ZXJ5IiwidXJsIl0sIm1zZyI6IkZpZWxkIHJlcXVpcmVkIiwiaW5wdXQiOm51bGx9XX0="
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "proxy-non-image",
+      "section": "proxy",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "GET",
+          "target": "/api/media/proxy?url=http%3A%2F%2F127.0.0.1%3A<HTTP_PORT>%2Fnonimage",
+          "xff": "203.0.113.24"
+        }
+      ],
+      "responses": [
+        {
+          "status": 415,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJVbnN1cHBvcnRlZCBtZWRpYSB0eXBlIn0="
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "proxy-invalid-payload",
+      "section": "proxy",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "GET",
+          "target": "/api/media/proxy?url=http%3A%2F%2F127.0.0.1%3A<HTTP_PORT>%2Fbadpayload",
+          "xff": "203.0.113.25"
+        }
+      ],
+      "responses": [
+        {
+          "status": 415,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJJbnZhbGlkIGltYWdlIHBheWxvYWQifQ=="
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "proxy-content-type-mismatch",
+      "section": "proxy",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "GET",
+          "target": "/api/media/proxy?url=http%3A%2F%2F127.0.0.1%3A<HTTP_PORT>%2Fmismatch",
+          "xff": "203.0.113.26"
+        }
+      ],
+      "responses": [
+        {
+          "status": 415,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJDb250ZW50IHR5cGUgbWlzbWF0Y2gifQ=="
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "proxy-too-large",
+      "section": "proxy",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "GET",
+          "target": "/api/media/proxy?url=http%3A%2F%2F127.0.0.1%3A<HTTP_PORT>%2Fhuge",
+          "xff": "203.0.113.27"
+        }
+      ],
+      "responses": [
+        {
+          "status": 413,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJJbWFnZSB0b28gbGFyZ2UifQ=="
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "proxy-disallowed-host",
+      "section": "proxy",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "GET",
+          "target": "/api/media/proxy?url=https%3A%2F%2F8.8.8.8%2Fa.png",
+          "xff": "203.0.113.28"
+        }
+      ],
+      "responses": [
+        {
+          "status": 403,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJIb3N0IGlzIG5vdCBpbiBhbGxvd2xpc3QifQ=="
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "proxy-private-ip",
+      "section": "proxy",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "GET",
+          "target": "/api/media/proxy?url=https%3A%2F%2F10.0.0.1%2Fa.png",
+          "xff": "203.0.113.29"
+        }
+      ],
+      "responses": [
+        {
+          "status": 400,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJCbG9ja2VkIHByaXZhdGUvbG9jYWwgYWRkcmVzcyJ9"
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "proxy-bad-scheme",
+      "section": "proxy",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "GET",
+          "target": "/api/media/proxy?url=http%3A%2F%2F8.8.8.8%2Fa.png",
+          "xff": "203.0.113.30"
+        }
+      ],
+      "responses": [
+        {
+          "status": 400,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJPbmx5IEhUVFBTIFVSTHMgYXJlIGFsbG93ZWQifQ=="
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "proxy-upstream-404",
+      "section": "proxy",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "GET",
+          "target": "/api/media/proxy?url=http%3A%2F%2F127.0.0.1%3A<HTTP_PORT>%2Fupstream404",
+          "xff": "203.0.113.31"
+        }
+      ],
+      "responses": [
+        {
+          "status": 404,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJVcHN0cmVhbSBpbWFnZSBmZXRjaCBmYWlsZWQifQ=="
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "proxy-timeout",
+      "section": "proxy",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "GET",
+          "target": "/api/media/proxy?url=http%3A%2F%2F127.0.0.1%3A<HTTP_PORT>%2Fslow",
+          "xff": "203.0.113.32"
+        }
+      ],
+      "responses": [
+        {
+          "status": 502,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJGYWlsZWQgdG8gZmV0Y2ggdXBzdHJlYW0gaW1hZ2U6ICJ9"
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "proxy-rate-limit",
+      "section": "proxy",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "GET",
+          "target": "/api/media/proxy?url=http%3A%2F%2F127.0.0.1%3A<HTTP_PORT>%2Fpng",
+          "xff": "203.0.113.50"
+        },
+        {
+          "method": "GET",
+          "target": "/api/media/proxy?url=http%3A%2F%2F127.0.0.1%3A<HTTP_PORT>%2Fpng",
+          "xff": "203.0.113.50"
+        },
+        {
+          "method": "GET",
+          "target": "/api/media/proxy?url=http%3A%2F%2F127.0.0.1%3A<HTTP_PORT>%2Fpng",
+          "xff": "203.0.113.50"
+        }
+      ],
+      "responses": [
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "image/png",
+            "cache-control": "public, max-age=300",
+            "x-content-type-options": "nosniff"
+          },
+          "body_b64": "iVBORw0KGgpnb2xkZW4tcG5nLXBheWxvYWQ="
+        },
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "image/png",
+            "cache-control": "public, max-age=300",
+            "x-content-type-options": "nosniff"
+          },
+          "body_b64": "iVBORw0KGgpnb2xkZW4tcG5nLXBheWxvYWQ="
+        },
+        {
+          "status": 429,
+          "headers": {
+            "content-type": "application/json",
+            "retry-after": "60"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJUb28gbWFueSByZXF1ZXN0cyJ9"
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "upload-ok",
+      "section": "upload",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/upload-fullbody",
+          "xff": "203.0.113.40",
+          "multipart": {
+            "boundary": "----animaworks-golden-boundary",
+            "include_file": true,
+            "filename": "upload.png",
+            "file_b64": "iVBORw0KGgp1cGxvYWRlZC1wbmctZGF0YQ==",
+            "file_content_type": "image/png",
+            "image_style": null
+          }
+        }
+      ],
+      "responses": [
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJwYXRoIjoiPERBVEE+L2FuaW1hcy9hbGljZS9hc3NldHMvYXZhdGFyX2Z1bGxib2R5LnBuZyIsInVybCI6Ii9hcGkvYW5pbWFzL2FsaWNlL2Fzc2V0cy9hdmF0YXJfZnVsbGJvZHkucG5nIiwiZmlsZW5hbWUiOiJhdmF0YXJfZnVsbGJvZHkucG5nIn0="
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/alice/assets",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/assets/avatar_fullbody.png",
+          "body_b64": "iVBORw0KGgp1cGxvYWRlZC1wbmctZGF0YQ=="
+        },
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "upload-ok-realistic",
+      "section": "upload",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/upload-fullbody",
+          "xff": "203.0.113.40",
+          "multipart": {
+            "boundary": "----animaworks-golden-boundary",
+            "include_file": true,
+            "filename": "upload.jpg",
+            "file_b64": "/9j/Z29sZGVuLWpwZWctcGF5bG9hZA==",
+            "file_content_type": "image/jpeg",
+            "image_style": "realistic"
+          }
+        }
+      ],
+      "responses": [
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJwYXRoIjoiPERBVEE+L2FuaW1hcy9hbGljZS9hc3NldHMvYXZhdGFyX2Z1bGxib2R5X3JlYWxpc3RpYy5wbmciLCJ1cmwiOiIvYXBpL2FuaW1hcy9hbGljZS9hc3NldHMvYXZhdGFyX2Z1bGxib2R5X3JlYWxpc3RpYy5wbmciLCJmaWxlbmFtZSI6ImF2YXRhcl9mdWxsYm9keV9yZWFsaXN0aWMucG5nIn0="
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/alice/assets",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/assets/avatar_fullbody_realistic.png",
+          "body_b64": "/9j/Z29sZGVuLWpwZWctcGF5bG9hZA=="
+        },
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "upload-not-image",
+      "section": "upload",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/upload-fullbody",
+          "xff": "203.0.113.40",
+          "multipart": {
+            "boundary": "----animaworks-golden-boundary",
+            "include_file": true,
+            "filename": "upload.txt",
+            "file_b64": "bm90LWFuLWltYWdlLXVwbG9hZA==",
+            "file_content_type": "text/plain",
+            "image_style": null
+          }
+        }
+      ],
+      "responses": [
+        {
+          "status": 400,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJPbmx5IFBORyBvciBKUEVHIHVwbG9hZHMgYXJlIHN1cHBvcnRlZCJ9"
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/alice/assets",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "upload-too-large",
+      "section": "upload",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/upload-fullbody",
+          "xff": "203.0.113.40",
+          "multipart": {
+            "boundary": "----animaworks-golden-boundary",
+            "include_file": true,
+            "filename": "large.png",
+            "file_size": 20971521,
+            "fill_byte": 120,
+            "file_content_type": "application/octet-stream",
+            "image_style": null
+          }
+        }
+      ],
+      "responses": [
+        {
+          "status": 413,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJGaWxlIHRvbyBsYXJnZSAobWF4IDIwIE1CKSJ9"
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/alice/assets",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "upload-no-field",
+      "section": "upload",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/upload-fullbody",
+          "xff": "203.0.113.40",
+          "multipart": {
+            "boundary": "----animaworks-golden-boundary",
+            "include_file": false,
+            "image_style": "anime"
+          }
+        }
+      ],
+      "responses": [
+        {
+          "status": 422,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOlt7InR5cGUiOiJtaXNzaW5nIiwibG9jIjpbImJvZHkiLCJmaWxlIl0sIm1zZyI6IkZpZWxkIHJlcXVpcmVkIiwiaW5wdXQiOm51bGx9XX0="
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "upload-unknown-anima",
+      "section": "upload",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/ghost/assets/upload-fullbody",
+          "xff": "203.0.113.40",
+          "multipart": {
+            "boundary": "----animaworks-golden-boundary",
+            "include_file": true,
+            "filename": "upload.png",
+            "file_b64": "iVBORw0KGgp1cGxvYWRlZC1wbmctZGF0YQ==",
+            "file_content_type": "image/png",
+            "image_style": null
+          }
+        }
+      ],
+      "responses": [
+        {
+          "status": 404,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJBbmltYSBub3QgZm91bmQ6IGdob3N0In0="
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "remake-get-no-preview",
+      "section": "remake",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "GET",
+          "target": "/api/animas/alice/assets/remake-preview",
+          "xff": "203.0.113.60"
+        }
+      ],
+      "responses": [
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJwcmV2aWV3cyI6W10sImJhY2t1cF9pZCI6bnVsbH0="
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "remake-get-with-preview",
+      "section": "remake",
+      "prepare": [
+        {
+          "path": "animas/alice/assets/_preview_a.png",
+          "body_b64": "cHJldmlldy1h"
+        },
+        {
+          "path": "animas/alice/assets/_preview_b.png",
+          "body_b64": "cHJldmlldy1i"
+        },
+        {
+          "path": "animas/alice/assets/avatar_fullbody.png",
+          "body_b64": "Y3VycmVudC1ib2R5"
+        },
+        {
+          "path": "animas/alice/assets_backup_001/avatar_fullbody.png",
+          "body_b64": "b2xkLWJvZHktMQ=="
+        },
+        {
+          "path": "animas/alice/assets_backup_002/avatar_fullbody.png",
+          "body_b64": "b2xkLWJvZHktMg=="
+        },
+        {
+          "path": "animas/alice/assets_backup_002/extra.txt",
+          "body_b64": "a2VlcC1leHRyYQ=="
+        },
+        {
+          "path": "animas/alice/assets_backup_002/_preview_old.png",
+          "body_b64": "b2xkLXByZXZpZXc="
+        }
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "target": "/api/animas/alice/assets/remake-preview",
+          "xff": "203.0.113.61"
+        }
+      ],
+      "responses": [
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJwcmV2aWV3cyI6WyJfcHJldmlld19hLnBuZyIsIl9wcmV2aWV3X2IucG5nIl0sImJhY2t1cF9pZCI6ImFzc2V0c19iYWNrdXBfMDAyIn0="
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/alice/assets",
+        "animas/alice/assets_backup_001",
+        "animas/alice/assets_backup_002",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/assets/_preview_a.png",
+          "body_b64": "cHJldmlldy1h"
+        },
+        {
+          "path": "animas/alice/assets/_preview_b.png",
+          "body_b64": "cHJldmlldy1i"
+        },
+        {
+          "path": "animas/alice/assets/avatar_fullbody.png",
+          "body_b64": "Y3VycmVudC1ib2R5"
+        },
+        {
+          "path": "animas/alice/assets_backup_001/avatar_fullbody.png",
+          "body_b64": "b2xkLWJvZHktMQ=="
+        },
+        {
+          "path": "animas/alice/assets_backup_002/_preview_old.png",
+          "body_b64": "b2xkLXByZXZpZXc="
+        },
+        {
+          "path": "animas/alice/assets_backup_002/avatar_fullbody.png",
+          "body_b64": "b2xkLWJvZHktMg=="
+        },
+        {
+          "path": "animas/alice/assets_backup_002/extra.txt",
+          "body_b64": "a2VlcC1leHRyYQ=="
+        },
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "remake-delete-no-preview",
+      "section": "remake",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "DELETE",
+          "target": "/api/animas/bob/assets/remake-preview",
+          "xff": "203.0.113.62"
+        }
+      ],
+      "responses": [
+        {
+          "status": 404,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJObyBiYWNrdXAgZm91bmQgdG8gcmVzdG9yZSJ9"
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    },
+    {
+      "id": "remake-delete-with-preview",
+      "section": "remake",
+      "prepare": [
+        {
+          "path": "animas/alice/assets/_preview_a.png",
+          "body_b64": "cHJldmlldy1h"
+        },
+        {
+          "path": "animas/alice/assets/_preview_b.png",
+          "body_b64": "cHJldmlldy1i"
+        },
+        {
+          "path": "animas/alice/assets/avatar_fullbody.png",
+          "body_b64": "Y3VycmVudC1ib2R5"
+        },
+        {
+          "path": "animas/alice/assets_backup_001/avatar_fullbody.png",
+          "body_b64": "b2xkLWJvZHktMQ=="
+        },
+        {
+          "path": "animas/alice/assets_backup_002/avatar_fullbody.png",
+          "body_b64": "b2xkLWJvZHktMg=="
+        },
+        {
+          "path": "animas/alice/assets_backup_002/extra.txt",
+          "body_b64": "a2VlcC1leHRyYQ=="
+        },
+        {
+          "path": "animas/alice/assets_backup_002/_preview_old.png",
+          "body_b64": "b2xkLXByZXZpZXc="
+        },
+        {
+          "path": "animas/alice/assets/drop_me.txt",
+          "body_b64": "ZHJvcA=="
+        },
+        {
+          "path": "animas/alice/assets/_preview_c.png",
+          "body_b64": "cHJldmlldy1j"
+        }
+      ],
+      "requests": [
+        {
+          "method": "DELETE",
+          "target": "/api/animas/alice/assets/remake-preview",
+          "xff": "203.0.113.63"
+        }
+      ],
+      "responses": [
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJzdGF0dXMiOiJyZXN0b3JlZCIsImJhY2t1cF91c2VkIjoiYXNzZXRzX2JhY2t1cF8wMDIifQ=="
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/alice/assets",
+        "animas/alice/assets_backup_001",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/assets/avatar_fullbody.png",
+          "body_b64": "b2xkLWJvZHktMg=="
+        },
+        {
+          "path": "animas/alice/assets/extra.txt",
+          "body_b64": "a2VlcC1leHRyYQ=="
+        },
+        {
+          "path": "animas/alice/assets_backup_001/avatar_fullbody.png",
+          "body_b64": "b2xkLWJvZHktMQ=="
+        },
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ]
+    }
+  ]
+}

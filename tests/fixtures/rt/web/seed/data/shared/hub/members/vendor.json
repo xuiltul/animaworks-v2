@@ -1,0 +1,1 @@
+{"id": "vendor", "display_name": "Vendor Bot", "kind": "vendor_bot", "company": "acme", "enabled": true, "token_sha256": "", "message_route": {"type": "poll"}, "expect_every": null}

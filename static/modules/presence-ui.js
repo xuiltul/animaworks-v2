@@ -29,6 +29,8 @@ function _ensureQueue() {
   });
   const stack = document.getElementById("awToastStack");
   if (stack) attachFaceFallback(stack, () => "");
+  // A toast that beat its conversation onto the screen has nothing left to say.
+  presence.subscribe(() => _queue.dismissAnimas(presence.visibleSet()));
   return _queue;
 }
 

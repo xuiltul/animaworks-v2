@@ -1,0 +1,7073 @@
+{
+  "seed_auth_secret_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "seed_empty_dirs": [
+    "companies/alpha/credentials",
+    "companies/alpha/knowledge",
+    "companies/alpha/shared",
+    "companies/alpha/skills"
+  ],
+  "seed_symlinks": {
+    "companies/alpha/animas/alice": "../../../animas/alice",
+    "companies/alpha/animas/bob": "../../../animas/alice",
+    "shared/linked.txt": "target.txt"
+  },
+  "cases": [
+    {
+      "name": "assign_new",
+      "method": "POST",
+      "path": "/api/internal/company/assign",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"anima_names\":[\"carol\"],\"company_name\":\"alpha\"}",
+      "prelude_files": {},
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 200,
+      "raw_body": "{\"lines\":[\"ASSIGN carol -> alpha\"]}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol/status.json.lock",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/carol",
+          "type": "symlink",
+          "target": "../../../animas/carol"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {
+        "animas/carol/status.json": "{\n  \"enabled\": true,\n  \"company\": \"alpha\"\n}\n",
+        "animas/carol/status.json.lock": ""
+      }
+    },
+    {
+      "name": "assign_reassign",
+      "method": "POST",
+      "path": "/api/internal/company/assign",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"anima_names\":[\"carol\"],\"company_name\":\"alpha\"}",
+      "prelude_files": {
+        "animas/carol/status.json": "{\"company\": \"beta\", \"enabled\": true}\n",
+        "companies/beta/company.json": "{\n  \"name\": \"beta\",\n  \"display_name\": \"Beta Works\",\n  \"created_at\": \"2026-01-01T00:00:00+00:00\"\n}\n"
+      },
+      "prelude_symlinks": {
+        "companies/beta/animas/carol": "../../../animas/carol"
+      },
+      "prelude_dirs": [
+        "companies/beta/animas"
+      ],
+      "status": 200,
+      "raw_body": "{\"lines\":[\"ASSIGN carol -> alpha\"]}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol/status.json.lock",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/carol",
+          "type": "symlink",
+          "target": "../../../animas/carol"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "companies/beta",
+          "type": "dir"
+        },
+        {
+          "path": "companies/beta/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/beta/company.json",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {
+        "animas/carol/status.json": "{\n  \"company\": \"alpha\",\n  \"enabled\": true\n}\n",
+        "animas/carol/status.json.lock": ""
+      }
+    },
+    {
+      "name": "assign_already_assigned",
+      "method": "POST",
+      "path": "/api/internal/company/assign",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"anima_names\":[\"alice\"],\"company_name\":\"alpha\"}",
+      "prelude_files": {},
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 200,
+      "raw_body": "{\"lines\":[\"SKIP assign alice: already assigned to alpha\"]}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "assign_repair_wrong_link",
+      "method": "POST",
+      "path": "/api/internal/company/assign",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"anima_names\":[\"bob\"],\"company_name\":\"alpha\"}",
+      "prelude_files": {},
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 200,
+      "raw_body": "{\"lines\":[\"ASSIGN bob -> alpha\"]}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob/status.json.lock",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/bob"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {
+        "animas/bob/status.json.lock": ""
+      }
+    },
+    {
+      "name": "assign_unassign",
+      "method": "POST",
+      "path": "/api/internal/company/assign",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"anima_names\":[\"alice\"],\"unassign\":true}",
+      "prelude_files": {},
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 200,
+      "raw_body": "{\"lines\":[\"UNASSIGN alice (from alpha)\"]}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/alice/status.json.lock",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {
+        "animas/alice/status.json": "{\n  \"enabled\": true\n}\n",
+        "animas/alice/status.json.lock": ""
+      }
+    },
+    {
+      "name": "assign_already_unassigned",
+      "method": "POST",
+      "path": "/api/internal/company/assign",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"anima_names\":[\"carol\"],\"unassign\":true}",
+      "prelude_files": {},
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 200,
+      "raw_body": "{\"lines\":[\"SKIP unassign carol: already unassigned\"]}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "assign_both",
+      "method": "POST",
+      "path": "/api/internal/company/assign",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"anima_names\":[\"carol\"],\"company_name\":\"alpha\",\"unassign\":true}",
+      "prelude_files": {},
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 400,
+      "raw_body": "{\"detail\":\"Specify exactly one of company_name or unassign\"}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "assign_neither",
+      "method": "POST",
+      "path": "/api/internal/company/assign",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"anima_names\":[\"carol\"]}",
+      "prelude_files": {},
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 400,
+      "raw_body": "{\"detail\":\"Specify exactly one of company_name or unassign\"}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "assign_empty",
+      "method": "POST",
+      "path": "/api/internal/company/assign",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"anima_names\":[],\"company_name\":\"alpha\"}",
+      "prelude_files": {},
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 400,
+      "raw_body": "{\"detail\":\"At least one Anima name is required\"}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "assign_duplicate_names",
+      "method": "POST",
+      "path": "/api/internal/company/assign",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"anima_names\":[\"carol\",\"carol\"],\"company_name\":\"alpha\"}",
+      "prelude_files": {},
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 200,
+      "raw_body": "{\"lines\":[\"ASSIGN carol -> alpha\"]}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol/status.json.lock",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/carol",
+          "type": "symlink",
+          "target": "../../../animas/carol"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {
+        "animas/carol/status.json": "{\n  \"enabled\": true,\n  \"company\": \"alpha\"\n}\n",
+        "animas/carol/status.json.lock": ""
+      }
+    },
+    {
+      "name": "assign_unknown_anima",
+      "method": "POST",
+      "path": "/api/internal/company/assign",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"anima_names\":[\"ghost\"],\"company_name\":\"alpha\"}",
+      "prelude_files": {},
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 400,
+      "raw_body": "{\"detail\":\"Anima not found: ghost\"}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "assign_unknown_company",
+      "method": "POST",
+      "path": "/api/internal/company/assign",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"anima_names\":[\"carol\"],\"company_name\":\"gamma\"}",
+      "prelude_files": {},
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 400,
+      "raw_body": "{\"detail\":\"Company not found: gamma\"}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "assign_invalid_company",
+      "method": "POST",
+      "path": "/api/internal/company/assign",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"anima_names\":[\"carol\"],\"company_name\":\"Bad Name\"}",
+      "prelude_files": {},
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 400,
+      "raw_body": "{\"detail\":\"Invalid company name: 'Bad Name'\"}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "assign_invalid_anima",
+      "method": "POST",
+      "path": "/api/internal/company/assign",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"anima_names\":[\"../bad\"],\"company_name\":\"alpha\"}",
+      "prelude_files": {},
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 400,
+      "raw_body": "{\"detail\":\"Invalid Anima name: '../bad'\"}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "assign_anima_caller",
+      "method": "POST",
+      "path": "/api/internal/company/assign",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"anima_names\":[\"carol\"],\"company_name\":\"alpha\"}",
+      "prelude_files": {},
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 403,
+      "raw_body": "{\"detail\":\"Operator authentication required\"}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "assign_body_missing",
+      "method": "POST",
+      "path": "/api/internal/company/assign",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"company_name\":\"alpha\"}",
+      "prelude_files": {},
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 422,
+      "raw_body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"anima_names\"],\"msg\":\"Field required\",\"input\":{\"company_name\":\"alpha\"}}]}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "assign_body_wrong_type",
+      "method": "POST",
+      "path": "/api/internal/company/assign",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"anima_names\":\"carol\",\"company_name\":\"alpha\"}",
+      "prelude_files": {},
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 422,
+      "raw_body": "{\"detail\":[{\"type\":\"list_type\",\"loc\":[\"body\",\"anima_names\"],\"msg\":\"Input should be a valid list\",\"input\":\"carol\"}]}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "split_dry_run",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":\"<DATA>/manifests/create.json\",\"execute\":false}",
+      "prelude_files": {
+        "manifests/create.json": "{\n  \"companies\": [\n    {\n      \"name\": \"beta\",\n      \"display_name\": \"Beta Works\",\n      \"members\": [\n        \"alice\",\n        \"carol\"\n      ],\n      \"adopt\": [\n        {\n          \"path\": \"shared/report.md\"\n        },\n        {\n          \"path\": \"shared/dataset.txt\",\n          \"dest\": \"shared\",\n          \"symlink\": false\n        },\n        {\n          \"path\": \"shared/bundle\",\n          \"dest\": \"skills\",\n          \"symlink\": true\n        }\n      ]\n    }\n  ]\n}\n"
+      },
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 200,
+      "raw_body": "{\"lines\":[\"DRY-RUN CREATE beta\",\"DRY-RUN ASSIGN alice -> beta\",\"DRY-RUN ASSIGN carol -> beta\",\"DRY-RUN ADOPT shared/report.md -> companies/beta/shared/report.md\",\"DRY-RUN ADOPT shared/dataset.txt -> companies/beta/shared/dataset.txt\",\"DRY-RUN ADOPT shared/bundle -> companies/beta/skills/bundle\"]}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "manifests",
+          "type": "dir"
+        },
+        {
+          "path": "manifests/create.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "split_execute",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":\"<DATA>/manifests/create.json\",\"execute\":true}",
+      "prelude_files": {
+        "manifests/create.json": "{\n  \"companies\": [\n    {\n      \"name\": \"beta\",\n      \"display_name\": \"Beta Works\",\n      \"members\": [\n        \"alice\",\n        \"carol\"\n      ],\n      \"adopt\": [\n        {\n          \"path\": \"shared/report.md\"\n        },\n        {\n          \"path\": \"shared/dataset.txt\",\n          \"dest\": \"shared\",\n          \"symlink\": false\n        },\n        {\n          \"path\": \"shared/bundle\",\n          \"dest\": \"skills\",\n          \"symlink\": true\n        }\n      ]\n    }\n  ]\n}\n"
+      },
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 200,
+      "raw_body": "{\"lines\":[\"CREATE beta\",\"ASSIGN alice -> beta\",\"ASSIGN carol -> beta\",\"ADOPT shared/report.md -> companies/beta/shared/report.md\",\"ADOPT shared/dataset.txt -> companies/beta/shared/dataset.txt\",\"ADOPT shared/bundle -> companies/beta/skills/bundle\"]}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/alice/status.json.lock",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol/status.json.lock",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "backup",
+          "type": "dir"
+        },
+        {
+          "path": "backup/company-adopt-20260101T180405123456Z",
+          "type": "dir"
+        },
+        {
+          "path": "backup/company-adopt-20260101T180405123456Z/shared",
+          "type": "dir"
+        },
+        {
+          "path": "backup/company-adopt-20260101T180405123456Z/shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "backup/company-adopt-20260101T180405123456Z/shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "backup/company-adopt-20260101T180405123456Z/shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "backup/company-adopt-20260101T180405123456Z/shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "backup/company-adopt-20260101T180405123456Z/shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "backup/company-adopt-20260101T180405123456Z/shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "companies/beta",
+          "type": "dir"
+        },
+        {
+          "path": "companies/beta/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/beta/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/beta/animas/carol",
+          "type": "symlink",
+          "target": "../../../animas/carol"
+        },
+        {
+          "path": "companies/beta/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/beta/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/beta/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/beta/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/beta/shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "companies/beta/shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "companies/beta/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/beta/skills/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "companies/beta/skills/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "companies/beta/skills/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "companies/beta/skills/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "companies/beta/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "manifests",
+          "type": "dir"
+        },
+        {
+          "path": "manifests/create.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "symlink",
+          "target": "../companies/beta/skills/bundle"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "symlink",
+          "target": "../companies/beta/shared/report.md"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {
+        "animas/alice/status.json": "{\n  \"company\": \"beta\",\n  \"enabled\": true\n}\n",
+        "animas/alice/status.json.lock": "",
+        "animas/carol/status.json": "{\n  \"enabled\": true,\n  \"company\": \"beta\"\n}\n",
+        "animas/carol/status.json.lock": "",
+        "backup/company-adopt-20260101T180405123456Z/shared/bundle/data.txt": "bundle data\n",
+        "backup/company-adopt-20260101T180405123456Z/shared/bundle/nested/note.txt": "nested note\n",
+        "backup/company-adopt-20260101T180405123456Z/shared/dataset.txt": "dataset\n",
+        "backup/company-adopt-20260101T180405123456Z/shared/report.md": "# Report\n",
+        "companies/beta/company.json": "{\n  \"name\": \"beta\",\n  \"display_name\": \"Beta Works\",\n  \"created_at\": \"2026-01-01T18:04:05.123456+00:00\"\n}\n",
+        "companies/beta/shared/dataset.txt": "dataset\n",
+        "companies/beta/shared/report.md": "# Report\n",
+        "companies/beta/skills/bundle/data.txt": "bundle data\n",
+        "companies/beta/skills/bundle/nested/note.txt": "nested note\n",
+        "companies/beta/vision.md": "Beta Worksの理念。要記入\n",
+        "shared/bundle/data.txt": null,
+        "shared/bundle/nested/note.txt": null,
+        "shared/dataset.txt": null,
+        "shared/report.md": null
+      }
+    },
+    {
+      "name": "split_skip_all",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":\"<DATA>/manifests/skip.json\",\"execute\":true}",
+      "prelude_files": {
+        "companies/alpha/knowledge/report.md": "# Report\n",
+        "manifests/skip.json": "{\n  \"companies\": [\n    {\n      \"name\": \"alpha\",\n      \"display_name\": \"Alpha Works\",\n      \"members\": [\n        \"alice\"\n      ],\n      \"adopt\": [\n        {\n          \"path\": \"shared/report.md\",\n          \"dest\": \"knowledge\"\n        }\n      ]\n    }\n  ]\n}\n"
+      },
+      "prelude_symlinks": {
+        "shared/report.md": "../companies/alpha/knowledge/report.md"
+      },
+      "prelude_dirs": [],
+      "status": 200,
+      "raw_body": "{\"lines\":[\"SKIP create alpha: already exists\",\"SKIP assign alice: already assigned to alpha\",\"SKIP adopt shared/report.md: already moved to companies/alpha/knowledge/report.md\"]}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge/report.md",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "manifests",
+          "type": "dir"
+        },
+        {
+          "path": "manifests/skip.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "symlink",
+          "target": "../companies/alpha/knowledge/report.md"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "split_yaml_bools",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":\"<DATA>/manifests/bools.yaml\",\"execute\":true}",
+      "prelude_files": {
+        "manifests/bools.yaml": "companies:\n  - name: beta\n    display_name: YAML Beta\n    members: [carol]\n    adopt:\n      - path: shared/report.md\n        dest: knowledge\n        symlink: yes\n      - path: shared/dataset.txt\n        dest: shared\n        symlink: no\n"
+      },
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 200,
+      "raw_body": "{\"lines\":[\"CREATE beta\",\"ASSIGN carol -> beta\",\"ADOPT shared/report.md -> companies/beta/knowledge/report.md\",\"ADOPT shared/dataset.txt -> companies/beta/shared/dataset.txt\"]}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol/status.json.lock",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "backup",
+          "type": "dir"
+        },
+        {
+          "path": "backup/company-adopt-20260101T180405123456Z",
+          "type": "dir"
+        },
+        {
+          "path": "backup/company-adopt-20260101T180405123456Z/shared",
+          "type": "dir"
+        },
+        {
+          "path": "backup/company-adopt-20260101T180405123456Z/shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "backup/company-adopt-20260101T180405123456Z/shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "companies/beta",
+          "type": "dir"
+        },
+        {
+          "path": "companies/beta/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/beta/animas/carol",
+          "type": "symlink",
+          "target": "../../../animas/carol"
+        },
+        {
+          "path": "companies/beta/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/beta/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/beta/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/beta/knowledge/report.md",
+          "type": "file"
+        },
+        {
+          "path": "companies/beta/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/beta/shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "companies/beta/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/beta/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "manifests",
+          "type": "dir"
+        },
+        {
+          "path": "manifests/bools.yaml",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "symlink",
+          "target": "../companies/beta/knowledge/report.md"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {
+        "animas/carol/status.json": "{\n  \"enabled\": true,\n  \"company\": \"beta\"\n}\n",
+        "animas/carol/status.json.lock": "",
+        "backup/company-adopt-20260101T180405123456Z/shared/dataset.txt": "dataset\n",
+        "backup/company-adopt-20260101T180405123456Z/shared/report.md": "# Report\n",
+        "companies/beta/company.json": "{\n  \"name\": \"beta\",\n  \"display_name\": \"YAML Beta\",\n  \"created_at\": \"2026-01-01T18:04:05.123456+00:00\"\n}\n",
+        "companies/beta/knowledge/report.md": "# Report\n",
+        "companies/beta/shared/dataset.txt": "dataset\n",
+        "companies/beta/vision.md": "YAML Betaの理念。要記入\n",
+        "shared/dataset.txt": null,
+        "shared/report.md": null
+      }
+    },
+    {
+      "name": "split_yaml_quoted_yes",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":\"<DATA>/manifests/quoted.yaml\",\"execute\":false}",
+      "prelude_files": {
+        "manifests/quoted.yaml": "companies:\n  - name: beta\n    adopt:\n      - path: shared/report.md\n        symlink: \"yes\"\n"
+      },
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 400,
+      "raw_body": "{\"detail\":\"symlink in adopt entry 0 for beta must be a boolean\"}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "manifests",
+          "type": "dir"
+        },
+        {
+          "path": "manifests/quoted.yaml",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "split_manifest_missing_file",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":\"<DATA>/manifests/missing.json\",\"execute\":false}",
+      "prelude_files": {},
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 400,
+      "raw_body": "{\"detail\":\"Failed to read split manifest <DATA>/manifests/missing.json: [Errno 2] No such file or directory: '<DATA>/manifests/missing.json'\"}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "split_manifest_invalid_json",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":\"<DATA>/manifests/broken.json\",\"execute\":false}",
+      "prelude_files": {
+        "manifests/broken.json": "{broken\n"
+      },
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 400,
+      "raw_body": "{\"detail\":\"Invalid JSON manifest <DATA>/manifests/broken.json: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\"}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "manifests",
+          "type": "dir"
+        },
+        {
+          "path": "manifests/broken.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "split_manifest_invalid_yaml",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":\"<DATA>/manifests/broken.yaml\",\"execute\":false}",
+      "prelude_files": {
+        "manifests/broken.yaml": "companies:\n  - name: beta\n    members: [alice\n"
+      },
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 400,
+      "raw_body": "{\"detail\":\"Invalid YAML manifest <DATA>/manifests/broken.yaml: while parsing a flow sequence\\n  in \\\"<unicode string>\\\", line 3, column 14:\\n        members: [alice\\n                 ^\\nexpected ',' or ']', but got '<stream end>'\\n  in \\\"<unicode string>\\\", line 4, column 1:\\n    \\n    ^\"}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "manifests",
+          "type": "dir"
+        },
+        {
+          "path": "manifests/broken.yaml",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "split_manifest_root_list",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":\"<DATA>/manifests/root.json\",\"execute\":false}",
+      "prelude_files": {
+        "manifests/root.json": "[]\n"
+      },
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 400,
+      "raw_body": "{\"detail\":\"Split manifest must contain a 'companies' list\"}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "manifests",
+          "type": "dir"
+        },
+        {
+          "path": "manifests/root.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "split_manifest_companies_object",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":\"<DATA>/manifests/companies.json\",\"execute\":false}",
+      "prelude_files": {
+        "manifests/companies.json": "{\n  \"companies\": {}\n}\n"
+      },
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 400,
+      "raw_body": "{\"detail\":\"Split manifest must contain a 'companies' list\"}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "manifests",
+          "type": "dir"
+        },
+        {
+          "path": "manifests/companies.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "split_manifest_entry_not_object",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":\"<DATA>/manifests/entry.json\",\"execute\":false}",
+      "prelude_files": {
+        "manifests/entry.json": "{\n  \"companies\": [\n    \"beta\"\n  ]\n}\n"
+      },
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 400,
+      "raw_body": "{\"detail\":\"Manifest company entry 0 must be an object\"}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "manifests",
+          "type": "dir"
+        },
+        {
+          "path": "manifests/entry.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "split_manifest_invalid_name",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":\"<DATA>/manifests/name.json\",\"execute\":false}",
+      "prelude_files": {
+        "manifests/name.json": "{\n  \"companies\": [\n    {\n      \"name\": \"Bad Name\"\n    }\n  ]\n}\n"
+      },
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 400,
+      "raw_body": "{\"detail\":\"Invalid company name: 'Bad Name'\"}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "manifests",
+          "type": "dir"
+        },
+        {
+          "path": "manifests/name.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "split_manifest_duplicate_name",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":\"<DATA>/manifests/duplicate.json\",\"execute\":false}",
+      "prelude_files": {
+        "manifests/duplicate.json": "{\n  \"companies\": [\n    {\n      \"name\": \"beta\"\n    },\n    {\n      \"name\": \"beta\"\n    }\n  ]\n}\n"
+      },
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 400,
+      "raw_body": "{\"detail\":\"Duplicate company in manifest: beta\"}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "manifests",
+          "type": "dir"
+        },
+        {
+          "path": "manifests/duplicate.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "split_manifest_display_not_string",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":\"<DATA>/manifests/display.json\",\"execute\":false}",
+      "prelude_files": {
+        "manifests/display.json": "{\n  \"companies\": [\n    {\n      \"name\": \"beta\",\n      \"display_name\": 123\n    }\n  ]\n}\n"
+      },
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 400,
+      "raw_body": "{\"detail\":\"display_name for beta must be a string\"}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "manifests",
+          "type": "dir"
+        },
+        {
+          "path": "manifests/display.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "split_manifest_members_not_list",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":\"<DATA>/manifests/members.json\",\"execute\":false}",
+      "prelude_files": {
+        "manifests/members.json": "{\n  \"companies\": [\n    {\n      \"name\": \"beta\",\n      \"members\": \"alice\"\n    }\n  ]\n}\n"
+      },
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 400,
+      "raw_body": "{\"detail\":\"members for beta must be a list of Anima names\"}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "manifests",
+          "type": "dir"
+        },
+        {
+          "path": "manifests/members.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "split_manifest_member_not_string",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":\"<DATA>/manifests/member.json\",\"execute\":false}",
+      "prelude_files": {
+        "manifests/member.json": "{\n  \"companies\": [\n    {\n      \"name\": \"beta\",\n      \"members\": [\n        123\n      ]\n    }\n  ]\n}\n"
+      },
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 400,
+      "raw_body": "{\"detail\":\"members for beta must be a list of Anima names\"}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "manifests",
+          "type": "dir"
+        },
+        {
+          "path": "manifests/member.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "split_manifest_adopt_not_list",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":\"<DATA>/manifests/adopt.json\",\"execute\":false}",
+      "prelude_files": {
+        "manifests/adopt.json": "{\n  \"companies\": [\n    {\n      \"name\": \"beta\",\n      \"adopt\": {}\n    }\n  ]\n}\n"
+      },
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 400,
+      "raw_body": "{\"detail\":\"adopt for beta must be a list\"}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "manifests",
+          "type": "dir"
+        },
+        {
+          "path": "manifests/adopt.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "split_manifest_adopt_entry_not_object",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":\"<DATA>/manifests/adopt_entry.json\",\"execute\":false}",
+      "prelude_files": {
+        "manifests/adopt_entry.json": "{\n  \"companies\": [\n    {\n      \"name\": \"beta\",\n      \"adopt\": [\n        \"shared/report.md\"\n      ]\n    }\n  ]\n}\n"
+      },
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 400,
+      "raw_body": "{\"detail\":\"adopt entry 0 for beta requires a path\"}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "manifests",
+          "type": "dir"
+        },
+        {
+          "path": "manifests/adopt_entry.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "split_manifest_adopt_missing_path",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":\"<DATA>/manifests/adopt_path.json\",\"execute\":false}",
+      "prelude_files": {
+        "manifests/adopt_path.json": "{\n  \"companies\": [\n    {\n      \"name\": \"beta\",\n      \"adopt\": [\n        {\n          \"dest\": \"knowledge\"\n        }\n      ]\n    }\n  ]\n}\n"
+      },
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 400,
+      "raw_body": "{\"detail\":\"adopt entry 0 for beta requires a path\"}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "manifests",
+          "type": "dir"
+        },
+        {
+          "path": "manifests/adopt_path.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "split_manifest_dest_not_string",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":\"<DATA>/manifests/dest.json\",\"execute\":false}",
+      "prelude_files": {
+        "manifests/dest.json": "{\n  \"companies\": [\n    {\n      \"name\": \"beta\",\n      \"adopt\": [\n        {\n          \"path\": \"shared/report.md\",\n          \"dest\": 123\n        }\n      ]\n    }\n  ]\n}\n"
+      },
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 400,
+      "raw_body": "{\"detail\":\"dest in adopt entry 0 for beta must be a string\"}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "manifests",
+          "type": "dir"
+        },
+        {
+          "path": "manifests/dest.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "split_manifest_invalid_dest",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":\"<DATA>/manifests/bad_dest.json\",\"execute\":false}",
+      "prelude_files": {
+        "manifests/bad_dest.json": "{\n  \"companies\": [\n    {\n      \"name\": \"beta\",\n      \"adopt\": [\n        {\n          \"path\": \"shared/report.md\",\n          \"dest\": \"bad\"\n        }\n      ]\n    }\n  ]\n}\n"
+      },
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 400,
+      "raw_body": "{\"detail\":\"Invalid adoption destination 'bad'; choose one of: ., credentials, knowledge, shared, skills\"}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "manifests",
+          "type": "dir"
+        },
+        {
+          "path": "manifests/bad_dest.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "split_manifest_symlink_not_bool",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":\"<DATA>/manifests/symlink.json\",\"execute\":false}",
+      "prelude_files": {
+        "manifests/symlink.json": "{\n  \"companies\": [\n    {\n      \"name\": \"beta\",\n      \"adopt\": [\n        {\n          \"path\": \"shared/report.md\",\n          \"symlink\": \"yes\"\n        }\n      ]\n    }\n  ]\n}\n"
+      },
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 400,
+      "raw_body": "{\"detail\":\"symlink in adopt entry 0 for beta must be a boolean\"}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "manifests",
+          "type": "dir"
+        },
+        {
+          "path": "manifests/symlink.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "split_unexpected_symlink",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":\"<DATA>/manifests/link.json\",\"execute\":true}",
+      "prelude_files": {
+        "manifests/link.json": "{\n  \"companies\": [\n    {\n      \"name\": \"alpha\",\n      \"adopt\": [\n        {\n          \"path\": \"shared/linked.txt\"\n        }\n      ]\n    }\n  ]\n}\n"
+      },
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 409,
+      "raw_body": "{\"detail\":\"Adoption source is an unexpected symlink: <DATA>/shared/linked.txt\",\"completed_lines\":[\"SKIP create alpha: already exists\"]}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "manifests",
+          "type": "dir"
+        },
+        {
+          "path": "manifests/link.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "split_invalid_dangling_symlink",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":\"<DATA>/manifests/dangling.json\",\"execute\":true}",
+      "prelude_files": {
+        "manifests/dangling.json": "{\n  \"companies\": [\n    {\n      \"name\": \"alpha\",\n      \"adopt\": [\n        {\n          \"path\": \"shared/dangling.txt\"\n        }\n      ]\n    }\n  ]\n}\n"
+      },
+      "prelude_symlinks": {
+        "shared/dangling.txt": "missing.txt"
+      },
+      "prelude_dirs": [],
+      "status": 409,
+      "raw_body": "{\"detail\":\"Invalid adoption symlink <DATA>/shared/dangling.txt: [Errno 2] No such file or directory: '<DATA>/shared/missing.txt'\",\"completed_lines\":[\"SKIP create alpha: already exists\"]}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "manifests",
+          "type": "dir"
+        },
+        {
+          "path": "manifests/dangling.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dangling.txt",
+          "type": "symlink",
+          "target": "missing.txt"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "split_adopt_destination_exists",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":\"<DATA>/manifests/exists.json\",\"execute\":true}",
+      "prelude_files": {
+        "companies/alpha/knowledge/dataset.txt": "existing\n",
+        "manifests/exists.json": "{\n  \"companies\": [\n    {\n      \"name\": \"alpha\",\n      \"adopt\": [\n        {\n          \"path\": \"shared/dataset.txt\",\n          \"dest\": \"knowledge\"\n        }\n      ]\n    }\n  ]\n}\n"
+      },
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 409,
+      "raw_body": "{\"detail\":\"Adoption destination already exists: <DATA>/companies/alpha/knowledge/dataset.txt\",\"completed_lines\":[\"SKIP create alpha: already exists\"]}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "manifests",
+          "type": "dir"
+        },
+        {
+          "path": "manifests/exists.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "split_adopt_missing_source",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":\"<DATA>/manifests/missing_src.json\",\"execute\":true}",
+      "prelude_files": {
+        "manifests/missing_src.json": "{\n  \"companies\": [\n    {\n      \"name\": \"alpha\",\n      \"adopt\": [\n        {\n          \"path\": \"shared/missing.txt\"\n        }\n      ]\n    }\n  ]\n}\n"
+      },
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 409,
+      "raw_body": "{\"detail\":\"Adoption source not found: <DATA>/shared/missing.txt\",\"completed_lines\":[\"SKIP create alpha: already exists\"]}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "manifests",
+          "type": "dir"
+        },
+        {
+          "path": "manifests/missing_src.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "split_adopt_data_dir",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":\"<DATA>/manifests/data_dir.json\",\"execute\":true}",
+      "prelude_files": {
+        "manifests/data_dir.json": "{\n  \"companies\": [\n    {\n      \"name\": \"alpha\",\n      \"adopt\": [\n        {\n          \"path\": \".\"\n        }\n      ]\n    }\n  ]\n}\n"
+      },
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 409,
+      "raw_body": "{\"detail\":\"The data directory itself cannot be adopted\",\"completed_lines\":[\"SKIP create alpha: already exists\"]}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "manifests",
+          "type": "dir"
+        },
+        {
+          "path": "manifests/data_dir.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "split_mid_execute_failure",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":\"<DATA>/manifests/mid.json\",\"execute\":true}",
+      "prelude_files": {
+        "manifests/mid.json": "{\n  \"companies\": [\n    {\n      \"name\": \"beta\",\n      \"display_name\": \"Beta Works\",\n      \"members\": [\n        \"ghost\"\n      ]\n    }\n  ]\n}\n"
+      },
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 409,
+      "raw_body": "{\"detail\":\"Anima not found: ghost\",\"completed_lines\":[\"CREATE beta\"]}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "companies/beta",
+          "type": "dir"
+        },
+        {
+          "path": "companies/beta/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/beta/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/beta/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/beta/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/beta/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/beta/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "manifests",
+          "type": "dir"
+        },
+        {
+          "path": "manifests/mid.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {
+        "companies/beta/company.json": "{\n  \"name\": \"beta\",\n  \"display_name\": \"Beta Works\",\n  \"created_at\": \"2026-01-01T18:04:05.123456+00:00\"\n}\n",
+        "companies/beta/vision.md": "Beta Worksの理念。要記入\n"
+      }
+    },
+    {
+      "name": "split_body_missing",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"execute\":false}",
+      "prelude_files": {},
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 422,
+      "raw_body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"manifest_path\"],\"msg\":\"Field required\",\"input\":{\"execute\":false}}]}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    },
+    {
+      "name": "split_body_wrong_type",
+      "method": "POST",
+      "path": "/api/internal/company/split",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "Content-Type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "body": "{\"manifest_path\":123,\"execute\":false}",
+      "prelude_files": {},
+      "prelude_symlinks": {},
+      "prelude_dirs": [],
+      "status": 422,
+      "raw_body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"manifest_path\"],\"msg\":\"Input should be a valid string\",\"input\":123}]}",
+      "tree": [
+        {
+          "path": "animas",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice",
+          "type": "dir"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/bob",
+          "type": "dir"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "type": "file"
+        },
+        {
+          "path": "animas/carol",
+          "type": "dir"
+        },
+        {
+          "path": "animas/carol/status.json",
+          "type": "file"
+        },
+        {
+          "path": "auth.json",
+          "type": "file"
+        },
+        {
+          "path": "companies",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/animas/alice",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/animas/bob",
+          "type": "symlink",
+          "target": "../../../animas/alice"
+        },
+        {
+          "path": "companies/alpha/company.json",
+          "type": "file"
+        },
+        {
+          "path": "companies/alpha/credentials",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/knowledge",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/shared",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/skills",
+          "type": "dir"
+        },
+        {
+          "path": "companies/alpha/vision.md",
+          "type": "file"
+        },
+        {
+          "path": "config.json",
+          "type": "file"
+        },
+        {
+          "path": "shared",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/data.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/bundle/nested",
+          "type": "dir"
+        },
+        {
+          "path": "shared/bundle/nested/note.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/dataset.txt",
+          "type": "file"
+        },
+        {
+          "path": "shared/linked.txt",
+          "type": "symlink",
+          "target": "target.txt"
+        },
+        {
+          "path": "shared/report.md",
+          "type": "file"
+        },
+        {
+          "path": "shared/target.txt",
+          "type": "file"
+        }
+      ],
+      "changed_files": {}
+    }
+  ]
+}

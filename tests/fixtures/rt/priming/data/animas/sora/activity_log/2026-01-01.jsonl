@@ -1,0 +1,2 @@
+{"ts": "2026-01-01T23:00:00+09:00", "type": "channel_post", "content": "Old channel post outside the one-day scan", "summary": "general: old news", "from": "sora", "channel": "general"}
+{"ts": "2026-01-01T23:30:00+09:00", "type": "human_notify", "content": "Old human notice outside the one-day scan", "via": "slack"}

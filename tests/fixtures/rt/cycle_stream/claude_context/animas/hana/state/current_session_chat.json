@@ -1,0 +1,1 @@
+{"session_id": "sess-golden", "timestamp": "<TIMESTAMP>", "created_at": "<TIMESTAMP>", "updated_at": "<TIMESTAMP>", "baseline_tokens": 8000, "last_tokens": 11500, "last_ratio": 0.0575, "model": "claude-sonnet-4-6", "swept_at": ""}

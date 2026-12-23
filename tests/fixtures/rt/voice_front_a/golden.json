@@ -1,0 +1,345 @@
+{
+  "tool_schemas": {
+    "ask_anima": {
+      "type": "function",
+      "function": {
+        "name": "ask_anima",
+        "description": "時間のかかる作業・ツール実行・記憶の検索保存・タスク化・調査・実装などを、自分自身の本体（フルエージェント）に依頼する。会話で即答できないことはこれで依頼する。挨拶・お礼・雑談・意見や感想・自分で即答できる質問には使わない。実行中の依頼がある間は新しい依頼をせず、完了を待つ。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "本体に依頼する内容（自然言語）"
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      }
+    },
+    "localized_ask_anima": {
+      "type": "function",
+      "function": {
+        "name": "ask_anima",
+        "description": "時間のかかる作業・ツール実行・記憶の検索保存・タスク化・調査・実装などを、自分自身の本体（フルエージェント）に依頼する。会話で即答できないことはこれで依頼する。挨拶・お礼・雑談・意見や感想・自分で即答できる質問には使わない。実行中の依頼がある間は新しい依頼をせず、完了を待つ。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "本体に依頼する内容（自然言語）"
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      }
+    },
+    "meeting_leave": {
+      "type": "function",
+      "function": {
+        "name": "meeting_leave",
+        "description": "出席中の会議から退出する。会議から抜けるように頼まれたときに使う。ひとことあいさつを返すと、その声が終わってから退出する。本体への依頼は要らない。",
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        }
+      }
+    },
+    "read_memory": {
+      "type": "function",
+      "function": {
+        "name": "read_memory",
+        "description": "自分の記憶（知識ノート・日々の出来事の記録・手順）を読む。query を空にすると最近の出来事を返す。query を指定するとその語を含む記憶の抜粋を返す。読み取り専用。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "思い出したい話題のキーワード（任意）"
+            }
+          },
+          "required": []
+        }
+      }
+    }
+  },
+  "emotion_cases": [
+    {
+      "input": "",
+      "expected": "neutral"
+    },
+    {
+      "input": "こんにちは",
+      "expected": "neutral"
+    },
+    {
+      "input": "こんにちは <!-- emotion: {\"emotion\": \"smile\"} -->",
+      "expected": "smile"
+    },
+    {
+      "input": "こんにちは\n<!-- emotion: {\n  \"emotion\": \"laugh\"\n} -->",
+      "expected": "laugh"
+    },
+    {
+      "input": "<!-- emotion: {\"emotion\": \"neutral\"} -->",
+      "expected": "neutral"
+    },
+    {
+      "input": "<!-- emotion: {\"emotion\": \"troubled\"} -->",
+      "expected": "troubled"
+    },
+    {
+      "input": "<!-- emotion: {\"emotion\": \"surprised\"} -->",
+      "expected": "surprised"
+    },
+    {
+      "input": "<!-- emotion: {\"emotion\": \"thinking\"} -->",
+      "expected": "thinking"
+    },
+    {
+      "input": "<!-- emotion: {\"emotion\": \"embarrassed\"} -->",
+      "expected": "embarrassed"
+    },
+    {
+      "input": "<!-- emotion: {\"emotion\": \"unknown\"} -->",
+      "expected": "neutral"
+    },
+    {
+      "input": "<!-- emotion: {broken \"emotion\": \"smile\"} -->",
+      "expected": "smile"
+    },
+    {
+      "input": "こんにちは <!-- emotion: {\"emotion\": \"thinking\"} ",
+      "expected": "thinking"
+    },
+    {
+      "input": "<!-- emotion: {\"emotion\": \"smile\"} --> text <!-- emotion: {\"emotion\": \"laugh\"} -->",
+      "expected": "smile"
+    }
+  ],
+  "repeat_cases": [
+    {
+      "text": "",
+      "window": 30,
+      "expected": false
+    },
+    {
+      "text": "short",
+      "window": 30,
+      "expected": false
+    },
+    {
+      "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "window": 30,
+      "expected": true
+    },
+    {
+      "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "window": 30,
+      "expected": true
+    },
+    {
+      "text": "                                                                                                    ",
+      "window": 30,
+      "expected": false
+    },
+    {
+      "text": "abcdef",
+      "window": 3,
+      "expected": false
+    },
+    {
+      "text": "abcabcabcabcabcabcabcabcabcabc",
+      "window": 3,
+      "expected": true
+    },
+    {
+      "text": "xxxxxxxxxxyyyyyyyyyy",
+      "window": 5,
+      "expected": true
+    },
+    {
+      "text": "あいうあいうあいうあいうあいうあいうあいうあいうあいうあいう",
+      "window": 3,
+      "expected": true
+    },
+    {
+      "text": "ああああああああああああああああああああああああああああああああああああああああいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいい",
+      "window": 30,
+      "expected": true
+    },
+    {
+      "text": "abcabc",
+      "window": 3,
+      "expected": true
+    },
+    {
+      "text": "abcab",
+      "window": 3,
+      "expected": false
+    },
+    {
+      "text": "abcdef",
+      "window": 0,
+      "expected": false
+    }
+  ],
+  "memory_tree": [
+    {
+      "path": "episodes/2026-12-20.md",
+      "content": "---\ntitle: ep20\n---\nepisode line 01: 今日の出来事 1\nepisode line 02: 今日の出来事 2\nepisode line 03: 今日の出来事 3\nepisode line 04: 今日の出来事 4\nepisode line 05: 今日の出来事 5\nepisode line 06: 今日の出来事 6\nepisode line 07: 今日の出来事 7\nepisode line 08: 今日の出来事 8\nepisode line 09: 今日の出来事 9\nepisode line 10: 今日の出来事 10\nepisode line 11: 今日の出来事 11\nepisode line 12: 今日の出来事 12\nepisode line 13: 今日の出来事 13\nepisode line 14: 今日の出来事 14\nepisode line 15: 今日の出来事 15\n",
+      "mtime": 1700000700
+    },
+    {
+      "path": "episodes/2026-12-19.md",
+      "content": "alpha old episode\n",
+      "mtime": 1700000800
+    },
+    {
+      "path": "episodes/recovered_1.md",
+      "content": "recovered episode should not win\n",
+      "mtime": 1700000001
+    },
+    {
+      "path": "episodes/notes.txt",
+      "content": "ignored non-markdown\n",
+      "mtime": 1700000000
+    },
+    {
+      "path": "knowledge/k1.md",
+      "content": "---\r\ntitle: k1\r\n---\r\nKnowledge Alpha\r\nAlpha again\r\n",
+      "mtime": 1700000100
+    },
+    {
+      "path": "knowledge/k2.md",
+      "content": "K2 ああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ",
+      "mtime": 1700000200
+    },
+    {
+      "path": "knowledge/k3.md",
+      "content": "K3 body",
+      "mtime": 1700000300
+    },
+    {
+      "path": "knowledge/k4.md",
+      "content": "K4 body",
+      "mtime": 1700000400
+    },
+    {
+      "path": "knowledge/topics/beta.md",
+      "content": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBalpha beta CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "mtime": 1700000500
+    },
+    {
+      "path": "knowledge/archive/old.md",
+      "content": "archiveterm alpha archived\n",
+      "mtime": 1700000600
+    },
+    {
+      "path": "procedures/proc1.md",
+      "content": "## Raw notes: alpha noise\n### Raw notes: also noise\nalpha procedure\n",
+      "mtime": 1700000900
+    },
+    {
+      "path": "procedures/proc2.md",
+      "content": "alpha latest procedure\n",
+      "mtime": 1700000950
+    }
+  ],
+  "memory_cases": [
+    {
+      "query": "",
+      "max_chars": 1800,
+      "page": 0,
+      "output": "## 最近の出来事 (2026-12-20.md)\nepisode line 01: 今日の出来事 1\nepisode line 02: 今日の出来事 2\nepisode line 03: 今日の出来事 3\nepisode line 04: 今日の出来事 4\nepisode line 05: 今日の出来事 5\nepisode line 06: 今日の出来事 6\nepisode line 07: 今日の出来事 7\nepisode line 08: 今日の出来事 8\nepisode line 09: 今日の出来事 9\nepisode line 10: 今日の出来事 10\nepisode line 11: 今日の出来事 11\nepisode line 12: 今日の出来事 12\nepisode line 13: 今日の出来事 13\nepisode line 14: 今日の出来事 14\nepisode line 15: 今日の出来事 15\n\n## 知っていること (beta.md)\nBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\n\n## 知っていること (k4.md)\nK4 body\n\n## 知っていること (k3.md)\nK3 body"
+    },
+    {
+      "query": "",
+      "max_chars": 1800,
+      "page": 1,
+      "output": "## 最近の出来事 (2026-12-20.md)\nepisode line 01: 今日の出来事 1\nepisode line 02: 今日の出来事 2\nepisode line 03: 今日の出来事 3\nepisode line 04: 今日の出来事 4\nepisode line 05: 今日の出来事 5\nepisode line 06: 今日の出来事 6\nepisode line 07: 今日の出来事 7\nepisode line 08: 今日の出来事 8\nepisode line 09: 今日の出来事 9\nepisode line 10: 今日の出来事 10\nepisode line 11: 今日の出来事 11\nepisode line 12: 今日の出来事 12\nepisode line 13: 今日の出来事 13\nepisode line 14: 今日の出来事 14\nepisode line 15: 今日の出来事 15\n\n## 知っていること (k2.md)\nK2 あああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ\n\n## 知っていること (k1.md)\nKnowledge Alpha\nAlpha again\n\n## 知っていること (beta.md)\nBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+    },
+    {
+      "query": "",
+      "max_chars": 120,
+      "page": 0,
+      "output": "## 最近の出来事 (2026-12-20.md)\nline 13: 今日の出来事 13\nepisode line 14: 今日の出来事 14\nepisode line 15: 今日の出来事 15\n\n## 知っていること (beta.md)"
+    },
+    {
+      "query": "",
+      "max_chars": 120,
+      "page": 1,
+      "output": "## 最近の出来事 (2026-12-20.md)\n今日の出来事 10\nepisode line 11: 今日の出来事 11\nepisode line 12: 今日の出来事 12\nepisode \n\n## 知っていること (k2.md)\nK"
+    },
+    {
+      "query": "",
+      "max_chars": 120,
+      "page": 2,
+      "output": "## 最近の出来事 (2026-12-20.md)\n 7\nepisode line 08: 今日の出来事 8\nepisode line 09: 今日の出来事 9\nepisode line 10: \n\n## 知っていること (k4.md)\nK"
+    },
+    {
+      "query": "",
+      "max_chars": 120,
+      "page": 3,
+      "output": "## 最近の出来事 (2026-12-20.md)\nsode line 05: 今日の出来事 5\nepisode line 06: 今日の出来事 6\nepisode line 07: 今日の出来事\n\n## 知っていること (k1.md)\nK"
+    },
+    {
+      "query": "",
+      "max_chars": 120,
+      "page": 4,
+      "output": "## 最近の出来事 (2026-12-20.md)\nine 02: 今日の出来事 2\nepisode line 03: 今日の出来事 3\nepisode line 04: 今日の出来事 4\nepi\n\n## 知っていること (k3.md)\nK"
+    },
+    {
+      "query": "alpha",
+      "max_chars": 1800,
+      "page": 0,
+      "output": "## procedures/proc2.md\nalpha latest procedure\n\n## procedures/proc1.md\nalpha procedure\n\n## episodes/2026-12-19.md\nalpha old episode\n\n## knowledge/topics/beta.md\nBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBalpha beta CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+    },
+    {
+      "query": "alpha",
+      "max_chars": 80,
+      "page": 0,
+      "output": "## procedures/proc2.md\nalpha latest procedure\n\n## procedures/proc1.md\nalpha proc"
+    },
+    {
+      "query": "alpha beta",
+      "max_chars": 1800,
+      "page": 0,
+      "output": "## procedures/proc2.md\nalpha latest procedure\n\n## procedures/proc1.md\nalpha procedure\n\n## episodes/2026-12-19.md\nalpha old episode\n\n## knowledge/topics/beta.md\nBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBalpha beta CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+    },
+    {
+      "query": "beta",
+      "max_chars": 1800,
+      "page": 0,
+      "output": "## knowledge/topics/beta.md\nBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBalpha beta CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+    },
+    {
+      "query": "no-such-term",
+      "max_chars": 1800,
+      "page": 0,
+      "output": "（「no-such-term」に関する記憶は見つからなかった）"
+    },
+    {
+      "query": "  missing  ",
+      "max_chars": 1800,
+      "page": 0,
+      "output": "（「missing」に関する記憶は見つからなかった）"
+    },
+    {
+      "query": "archiveterm",
+      "max_chars": 1800,
+      "page": 0,
+      "output": "（「archiveterm」に関する記憶は見つからなかった）"
+    },
+    {
+      "query": "noise",
+      "max_chars": 1800,
+      "page": 0,
+      "output": "（「noise」に関する記憶は見つからなかった）"
+    }
+  ]
+}

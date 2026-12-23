@@ -1,0 +1,4 @@
+{"ts": "2026-01-02T03:04:05.123456+09:00", "type": "message_sent", "content": "hello from alice", "summary": "→ bob: hello from alice", "meta": {"from_type": "anima", "message_id": "deliv-1", "intent": "report", "trigger_id": "trig-1"}, "to": "bob"}
+{"ts": "2026-01-02T03:04:05.123456+09:00", "type": "message_sent", "content": "generated id message", "summary": "→ carol: generated id message", "meta": {"from_type": "anima", "message_id": "20260102_030405_123456"}, "to": "carol"}
+{"ts": "2026-01-02T03:04:05.123456+09:00", "type": "message_sent", "content": "question?", "summary": "→ bob: question?", "meta": {"from_type": "anima", "message_id": "q1"}, "to": "bob"}
+{"ts": "2026-01-02T03:04:05.123456+09:00", "type": "message_sent", "content": "answer", "summary": "→ alice: answer", "meta": {"from_type": "anima", "message_id": "20260102_030405_123456", "intent": "report", "reply_to": "q1"}, "to": "alice"}

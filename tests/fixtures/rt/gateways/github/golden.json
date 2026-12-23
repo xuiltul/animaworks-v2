@@ -1,0 +1,1230 @@
+{
+  "config": {
+    "enabled": true,
+    "repos": [
+      "acme/demo"
+    ],
+    "dispatcher_anima": "rin",
+    "bot_login": "code-review-bot",
+    "reviewer_login": "reviewer-bot",
+    "quiet_seconds": 180.0,
+    "drop_bot_noise": true
+  },
+  "steps": [
+    {
+      "name": "ping",
+      "event": "ping",
+      "payload": {
+        "zen": "Keep it logically awesome.",
+        "hook_id": 1
+      },
+      "flush": true,
+      "state_raw": null,
+      "inbox": {}
+    },
+    {
+      "name": "pr_opened_notified",
+      "event": "pull_request",
+      "payload": {
+        "action": "opened",
+        "number": 101,
+        "repository": {
+          "full_name": "acme/demo",
+          "name": "demo",
+          "owner": {
+            "login": "acme"
+          }
+        },
+        "pull_request": {
+          "number": 101,
+          "title": "Add login flow",
+          "body": "<!-- review -->\nSummary line\n_You are interacting with an AI system._\nDetails 日本語",
+          "draft": false,
+          "head": {
+            "sha": "1111111111111111111111111111111111111111",
+            "ref": "feature-101"
+          },
+          "user": {
+            "login": "alice"
+          },
+          "html_url": "https://github.com/acme/demo/pull/101"
+        },
+        "sender": {
+          "login": "alice"
+        }
+      },
+      "flush": true,
+      "state_raw": "{\n \"prs\": {\n  \"acme/demo#101\": {\n   \"notified\": {\n    \"push\": \"1111111111111111111111111111111111111111\"\n   },\n   \"sha\": \"1111111111111111111111111111111111111111\",\n   \"title\": \"Add login flow\"\n  }\n }\n}\n",
+      "inbox": {
+        "rin": [
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: opened\n- 起点: alice\n- URL: https://github.com/acme/demo/pull/101\n\n本文（先頭500文字）:\nSummary line\nDetails 日本語",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "push",
+              "key": "acme/demo#101:push:111111111111"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "pr_opened_pending_hold",
+      "event": "pull_request",
+      "payload": {
+        "action": "opened",
+        "number": 102,
+        "repository": {
+          "full_name": "acme/demo",
+          "name": "demo",
+          "owner": {
+            "login": "acme"
+          }
+        },
+        "pull_request": {
+          "number": 102,
+          "title": "Fix cache bug",
+          "body": "Initial attempt",
+          "draft": false,
+          "head": {
+            "sha": "2222222222222222222222222222222222222222",
+            "ref": "feature-102"
+          },
+          "user": {
+            "login": "bob"
+          },
+          "html_url": "https://github.com/acme/demo/pull/102"
+        },
+        "sender": {
+          "login": "bob"
+        }
+      },
+      "flush": false,
+      "state_raw": "{\n \"prs\": {\n  \"acme/demo#101\": {\n   \"notified\": {\n    \"push\": \"1111111111111111111111111111111111111111\"\n   },\n   \"sha\": \"1111111111111111111111111111111111111111\",\n   \"title\": \"Add login flow\"\n  },\n  \"acme/demo#102\": {\n   \"notified\": {},\n   \"sha\": \"2222222222222222222222222222222222222222\",\n   \"title\": \"Fix cache bug\"\n  }\n }\n}\n",
+      "inbox": {
+        "rin": [
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: opened\n- 起点: alice\n- URL: https://github.com/acme/demo/pull/101\n\n本文（先頭500文字）:\nSummary line\nDetails 日本語",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "push",
+              "key": "acme/demo#101:push:111111111111"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "pr_synchronize_within_window",
+      "event": "pull_request",
+      "payload": {
+        "action": "synchronize",
+        "number": 102,
+        "repository": {
+          "full_name": "acme/demo",
+          "name": "demo",
+          "owner": {
+            "login": "acme"
+          }
+        },
+        "pull_request": {
+          "number": 102,
+          "title": "Fix cache bug v2",
+          "body": "Updated attempt\nwith more detail",
+          "draft": false,
+          "head": {
+            "sha": "3333333333333333333333333333333333333333",
+            "ref": "feature-102"
+          },
+          "user": {
+            "login": "bob"
+          },
+          "html_url": "https://github.com/acme/demo/pull/102"
+        },
+        "sender": {
+          "login": "bob"
+        }
+      },
+      "flush": true,
+      "state_raw": "{\n \"prs\": {\n  \"acme/demo#101\": {\n   \"notified\": {\n    \"push\": \"1111111111111111111111111111111111111111\"\n   },\n   \"sha\": \"1111111111111111111111111111111111111111\",\n   \"title\": \"Add login flow\"\n  },\n  \"acme/demo#102\": {\n   \"notified\": {\n    \"push\": \"3333333333333333333333333333333333333333\"\n   },\n   \"sha\": \"3333333333333333333333333333333333333333\",\n   \"title\": \"Fix cache bug v2\"\n  }\n }\n}\n",
+      "inbox": {
+        "rin": [
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: opened\n- 起点: alice\n- URL: https://github.com/acme/demo/pull/101\n\n本文（先頭500文字）:\nSummary line\nDetails 日本語",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "push",
+              "key": "acme/demo#101:push:111111111111"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#102 Fix cache bug v2\n- イベント: synchronize\n- 起点: bob\n- URL: https://github.com/acme/demo/pull/102\n\n本文（先頭500文字）:\nUpdated attempt\nwith more detail",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "push",
+              "key": "acme/demo#102:push:333333333333"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "review_submitted",
+      "event": "pull_request_review",
+      "payload": {
+        "action": "submitted",
+        "repository": {
+          "full_name": "acme/demo",
+          "name": "demo",
+          "owner": {
+            "login": "acme"
+          }
+        },
+        "pull_request": {
+          "number": 101,
+          "title": "Add login flow",
+          "body": "pr body",
+          "draft": false,
+          "head": {
+            "sha": "1111111111111111111111111111111111111111",
+            "ref": "feature-101"
+          },
+          "user": {
+            "login": "alice"
+          },
+          "html_url": "https://github.com/acme/demo/pull/101"
+        },
+        "review": {
+          "id": 9001,
+          "user": {
+            "login": "carol"
+          },
+          "body": "Looks good\nPlease add test <!-- hidden -->",
+          "state": "COMMENTED",
+          "html_url": "https://github.com/acme/demo/pull/101#pullrequestreview-9001"
+        }
+      },
+      "flush": true,
+      "state_raw": "{\n \"prs\": {\n  \"acme/demo#101\": {\n   \"notified\": {\n    \"push\": \"1111111111111111111111111111111111111111\",\n    \"review:9001\": \"1111111111111111111111111111111111111111\"\n   },\n   \"sha\": \"1111111111111111111111111111111111111111\",\n   \"title\": \"Add login flow\"\n  },\n  \"acme/demo#102\": {\n   \"notified\": {\n    \"push\": \"3333333333333333333333333333333333333333\"\n   },\n   \"sha\": \"3333333333333333333333333333333333333333\",\n   \"title\": \"Fix cache bug v2\"\n  }\n }\n}\n",
+      "inbox": {
+        "rin": [
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: opened\n- 起点: alice\n- URL: https://github.com/acme/demo/pull/101\n\n本文（先頭500文字）:\nSummary line\nDetails 日本語",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "push",
+              "key": "acme/demo#101:push:111111111111"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#102 Fix cache bug v2\n- イベント: synchronize\n- 起点: bob\n- URL: https://github.com/acme/demo/pull/102\n\n本文（先頭500文字）:\nUpdated attempt\nwith more detail",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "push",
+              "key": "acme/demo#102:push:333333333333"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: review:COMMENTED\n- 起点: carol\n- URL: https://github.com/acme/demo/pull/101#pullrequestreview-9001\n\n本文（先頭500文字）:\nLooks good\nPlease add test",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "review",
+              "key": "acme/demo#101:review:9001:111111111111"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "issue_comment",
+      "event": "issue_comment",
+      "payload": {
+        "action": "created",
+        "repository": {
+          "full_name": "acme/demo",
+          "name": "demo",
+          "owner": {
+            "login": "acme"
+          }
+        },
+        "issue": {
+          "number": 101,
+          "title": "Add login flow",
+          "pull_request": {
+            "url": "https://api.github.com/repos/acme/demo/pulls/101"
+          }
+        },
+        "comment": {
+          "id": 9002,
+          "user": {
+            "login": "dave"
+          },
+          "body": "Issue comment body",
+          "html_url": "https://github.com/acme/demo/pull/101#issuecomment-9002"
+        }
+      },
+      "flush": true,
+      "state_raw": "{\n \"prs\": {\n  \"acme/demo#101\": {\n   \"notified\": {\n    \"push\": \"1111111111111111111111111111111111111111\",\n    \"review:9001\": \"1111111111111111111111111111111111111111\",\n    \"comment:9002\": \"1111111111111111111111111111111111111111\"\n   },\n   \"sha\": \"1111111111111111111111111111111111111111\",\n   \"title\": \"Add login flow\"\n  },\n  \"acme/demo#102\": {\n   \"notified\": {\n    \"push\": \"3333333333333333333333333333333333333333\"\n   },\n   \"sha\": \"3333333333333333333333333333333333333333\",\n   \"title\": \"Fix cache bug v2\"\n  }\n }\n}\n",
+      "inbox": {
+        "rin": [
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: opened\n- 起点: alice\n- URL: https://github.com/acme/demo/pull/101\n\n本文（先頭500文字）:\nSummary line\nDetails 日本語",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "push",
+              "key": "acme/demo#101:push:111111111111"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#102 Fix cache bug v2\n- イベント: synchronize\n- 起点: bob\n- URL: https://github.com/acme/demo/pull/102\n\n本文（先頭500文字）:\nUpdated attempt\nwith more detail",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "push",
+              "key": "acme/demo#102:push:333333333333"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: review:COMMENTED\n- 起点: carol\n- URL: https://github.com/acme/demo/pull/101#pullrequestreview-9001\n\n本文（先頭500文字）:\nLooks good\nPlease add test",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "review",
+              "key": "acme/demo#101:review:9001:111111111111"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: issue-comment\n- 起点: dave\n- URL: https://github.com/acme/demo/pull/101#issuecomment-9002\n\n本文（先頭500文字）:\nIssue comment body",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "comment",
+              "key": "acme/demo#101:comment:9002:111111111111"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "pr_review_comment",
+      "event": "pull_request_review_comment",
+      "payload": {
+        "action": "created",
+        "repository": {
+          "full_name": "acme/demo",
+          "name": "demo",
+          "owner": {
+            "login": "acme"
+          }
+        },
+        "pull_request": {
+          "number": 101,
+          "title": "Add login flow",
+          "head": {
+            "sha": "1111111111111111111111111111111111111111"
+          }
+        },
+        "comment": {
+          "id": 9003,
+          "user": {
+            "login": "erin"
+          },
+          "body": "Review comment body",
+          "html_url": "https://github.com/acme/demo/pull/101#discussion_r9003"
+        }
+      },
+      "flush": true,
+      "state_raw": "{\n \"prs\": {\n  \"acme/demo#101\": {\n   \"notified\": {\n    \"push\": \"1111111111111111111111111111111111111111\",\n    \"review:9001\": \"1111111111111111111111111111111111111111\",\n    \"comment:9002\": \"1111111111111111111111111111111111111111\",\n    \"comment:9003\": \"1111111111111111111111111111111111111111\"\n   },\n   \"sha\": \"1111111111111111111111111111111111111111\",\n   \"title\": \"Add login flow\"\n  },\n  \"acme/demo#102\": {\n   \"notified\": {\n    \"push\": \"3333333333333333333333333333333333333333\"\n   },\n   \"sha\": \"3333333333333333333333333333333333333333\",\n   \"title\": \"Fix cache bug v2\"\n  }\n }\n}\n",
+      "inbox": {
+        "rin": [
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: opened\n- 起点: alice\n- URL: https://github.com/acme/demo/pull/101\n\n本文（先頭500文字）:\nSummary line\nDetails 日本語",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "push",
+              "key": "acme/demo#101:push:111111111111"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#102 Fix cache bug v2\n- イベント: synchronize\n- 起点: bob\n- URL: https://github.com/acme/demo/pull/102\n\n本文（先頭500文字）:\nUpdated attempt\nwith more detail",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "push",
+              "key": "acme/demo#102:push:333333333333"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: review:COMMENTED\n- 起点: carol\n- URL: https://github.com/acme/demo/pull/101#pullrequestreview-9001\n\n本文（先頭500文字）:\nLooks good\nPlease add test",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "review",
+              "key": "acme/demo#101:review:9001:111111111111"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: issue-comment\n- 起点: dave\n- URL: https://github.com/acme/demo/pull/101#issuecomment-9002\n\n本文（先頭500文字）:\nIssue comment body",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "comment",
+              "key": "acme/demo#101:comment:9002:111111111111"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: review-comment\n- 起点: erin\n- URL: https://github.com/acme/demo/pull/101#discussion_r9003\n\n本文（先頭500文字）:\nReview comment body",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "comment",
+              "key": "acme/demo#101:comment:9003:111111111111"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "workflow_run_failure",
+      "event": "workflow_run",
+      "payload": {
+        "action": "completed",
+        "repository": {
+          "full_name": "acme/demo",
+          "name": "demo",
+          "owner": {
+            "login": "acme"
+          }
+        },
+        "workflow_run": {
+          "id": 77,
+          "name": "CI Tests",
+          "conclusion": "failure",
+          "head_sha": "1111111111111111111111111111111111111111",
+          "html_url": "https://github.com/acme/demo/actions/runs/77",
+          "pull_requests": [
+            {
+              "number": 101,
+              "head": {
+                "sha": "1111111111111111111111111111111111111111"
+              }
+            },
+            {
+              "number": 103,
+              "head": {
+                "sha": "3333333333333333333333333333333333333333"
+              }
+            }
+          ]
+        }
+      },
+      "flush": true,
+      "state_raw": "{\n \"prs\": {\n  \"acme/demo#101\": {\n   \"notified\": {\n    \"push\": \"1111111111111111111111111111111111111111\",\n    \"review:9001\": \"1111111111111111111111111111111111111111\",\n    \"comment:9002\": \"1111111111111111111111111111111111111111\",\n    \"comment:9003\": \"1111111111111111111111111111111111111111\",\n    \"ci\": \"1111111111111111111111111111111111111111\"\n   },\n   \"sha\": \"1111111111111111111111111111111111111111\",\n   \"title\": \"Add login flow\"\n  },\n  \"acme/demo#102\": {\n   \"notified\": {\n    \"push\": \"3333333333333333333333333333333333333333\"\n   },\n   \"sha\": \"3333333333333333333333333333333333333333\",\n   \"title\": \"Fix cache bug v2\"\n  }\n }\n}\n",
+      "inbox": {
+        "rin": [
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: opened\n- 起点: alice\n- URL: https://github.com/acme/demo/pull/101\n\n本文（先頭500文字）:\nSummary line\nDetails 日本語",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "push",
+              "key": "acme/demo#101:push:111111111111"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#102 Fix cache bug v2\n- イベント: synchronize\n- 起点: bob\n- URL: https://github.com/acme/demo/pull/102\n\n本文（先頭500文字）:\nUpdated attempt\nwith more detail",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "push",
+              "key": "acme/demo#102:push:333333333333"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: review:COMMENTED\n- 起点: carol\n- URL: https://github.com/acme/demo/pull/101#pullrequestreview-9001\n\n本文（先頭500文字）:\nLooks good\nPlease add test",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "review",
+              "key": "acme/demo#101:review:9001:111111111111"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: issue-comment\n- 起点: dave\n- URL: https://github.com/acme/demo/pull/101#issuecomment-9002\n\n本文（先頭500文字）:\nIssue comment body",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "comment",
+              "key": "acme/demo#101:comment:9002:111111111111"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: review-comment\n- 起点: erin\n- URL: https://github.com/acme/demo/pull/101#discussion_r9003\n\n本文（先頭500文字）:\nReview comment body",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "comment",
+              "key": "acme/demo#101:comment:9003:111111111111"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: workflow_run\n- 起点: unknown\n- URL: https://github.com/acme/demo/actions/runs/77\n- CI: CI Tests (FAILURE)\n\n本文（先頭500文字）:\n",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "ci",
+              "key": "acme/demo#101:ci:111111111111"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "bot_noise_dropped",
+      "event": "issue_comment",
+      "payload": {
+        "action": "created",
+        "repository": {
+          "full_name": "acme/demo",
+          "name": "demo",
+          "owner": {
+            "login": "acme"
+          }
+        },
+        "issue": {
+          "number": 101,
+          "title": "Add login flow",
+          "pull_request": {
+            "url": "https://api.github.com/repos/acme/demo/pulls/101"
+          }
+        },
+        "comment": {
+          "id": 9004,
+          "user": {
+            "login": "dependabot[bot]"
+          },
+          "body": "Review thread resolved.",
+          "html_url": "https://github.com/acme/demo/pull/101#issuecomment-9004"
+        }
+      },
+      "flush": true,
+      "state_raw": "{\n \"prs\": {\n  \"acme/demo#101\": {\n   \"notified\": {\n    \"push\": \"1111111111111111111111111111111111111111\",\n    \"review:9001\": \"1111111111111111111111111111111111111111\",\n    \"comment:9002\": \"1111111111111111111111111111111111111111\",\n    \"comment:9003\": \"1111111111111111111111111111111111111111\",\n    \"ci\": \"1111111111111111111111111111111111111111\"\n   },\n   \"sha\": \"1111111111111111111111111111111111111111\",\n   \"title\": \"Add login flow\"\n  },\n  \"acme/demo#102\": {\n   \"notified\": {\n    \"push\": \"3333333333333333333333333333333333333333\"\n   },\n   \"sha\": \"3333333333333333333333333333333333333333\",\n   \"title\": \"Fix cache bug v2\"\n  }\n }\n}\n",
+      "inbox": {
+        "rin": [
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: opened\n- 起点: alice\n- URL: https://github.com/acme/demo/pull/101\n\n本文（先頭500文字）:\nSummary line\nDetails 日本語",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "push",
+              "key": "acme/demo#101:push:111111111111"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#102 Fix cache bug v2\n- イベント: synchronize\n- 起点: bob\n- URL: https://github.com/acme/demo/pull/102\n\n本文（先頭500文字）:\nUpdated attempt\nwith more detail",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "push",
+              "key": "acme/demo#102:push:333333333333"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: review:COMMENTED\n- 起点: carol\n- URL: https://github.com/acme/demo/pull/101#pullrequestreview-9001\n\n本文（先頭500文字）:\nLooks good\nPlease add test",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "review",
+              "key": "acme/demo#101:review:9001:111111111111"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: issue-comment\n- 起点: dave\n- URL: https://github.com/acme/demo/pull/101#issuecomment-9002\n\n本文（先頭500文字）:\nIssue comment body",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "comment",
+              "key": "acme/demo#101:comment:9002:111111111111"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: review-comment\n- 起点: erin\n- URL: https://github.com/acme/demo/pull/101#discussion_r9003\n\n本文（先頭500文字）:\nReview comment body",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "comment",
+              "key": "acme/demo#101:comment:9003:111111111111"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: workflow_run\n- 起点: unknown\n- URL: https://github.com/acme/demo/actions/runs/77\n- CI: CI Tests (FAILURE)\n\n本文（先頭500文字）:\n",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "ci",
+              "key": "acme/demo#101:ci:111111111111"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "configured_bot_dropped",
+      "event": "pull_request_review",
+      "payload": {
+        "action": "submitted",
+        "repository": {
+          "full_name": "acme/demo",
+          "name": "demo",
+          "owner": {
+            "login": "acme"
+          }
+        },
+        "pull_request": {
+          "number": 101,
+          "title": "Add login flow",
+          "body": "pr body",
+          "draft": false,
+          "head": {
+            "sha": "1111111111111111111111111111111111111111",
+            "ref": "feature-101"
+          },
+          "user": {
+            "login": "alice"
+          },
+          "html_url": "https://github.com/acme/demo/pull/101"
+        },
+        "review": {
+          "id": 9001,
+          "user": {
+            "login": "code-review-bot"
+          },
+          "body": "Automated review",
+          "state": "COMMENTED",
+          "html_url": "https://github.com/acme/demo/pull/101#pullrequestreview-9001"
+        }
+      },
+      "flush": true,
+      "state_raw": "{\n \"prs\": {\n  \"acme/demo#101\": {\n   \"notified\": {\n    \"push\": \"1111111111111111111111111111111111111111\",\n    \"review:9001\": \"1111111111111111111111111111111111111111\",\n    \"comment:9002\": \"1111111111111111111111111111111111111111\",\n    \"comment:9003\": \"1111111111111111111111111111111111111111\",\n    \"ci\": \"1111111111111111111111111111111111111111\"\n   },\n   \"sha\": \"1111111111111111111111111111111111111111\",\n   \"title\": \"Add login flow\"\n  },\n  \"acme/demo#102\": {\n   \"notified\": {\n    \"push\": \"3333333333333333333333333333333333333333\"\n   },\n   \"sha\": \"3333333333333333333333333333333333333333\",\n   \"title\": \"Fix cache bug v2\"\n  }\n }\n}\n",
+      "inbox": {
+        "rin": [
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: opened\n- 起点: alice\n- URL: https://github.com/acme/demo/pull/101\n\n本文（先頭500文字）:\nSummary line\nDetails 日本語",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "push",
+              "key": "acme/demo#101:push:111111111111"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#102 Fix cache bug v2\n- イベント: synchronize\n- 起点: bob\n- URL: https://github.com/acme/demo/pull/102\n\n本文（先頭500文字）:\nUpdated attempt\nwith more detail",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "push",
+              "key": "acme/demo#102:push:333333333333"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: review:COMMENTED\n- 起点: carol\n- URL: https://github.com/acme/demo/pull/101#pullrequestreview-9001\n\n本文（先頭500文字）:\nLooks good\nPlease add test",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "review",
+              "key": "acme/demo#101:review:9001:111111111111"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: issue-comment\n- 起点: dave\n- URL: https://github.com/acme/demo/pull/101#issuecomment-9002\n\n本文（先頭500文字）:\nIssue comment body",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "comment",
+              "key": "acme/demo#101:comment:9002:111111111111"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: review-comment\n- 起点: erin\n- URL: https://github.com/acme/demo/pull/101#discussion_r9003\n\n本文（先頭500文字）:\nReview comment body",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "comment",
+              "key": "acme/demo#101:comment:9003:111111111111"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: workflow_run\n- 起点: unknown\n- URL: https://github.com/acme/demo/actions/runs/77\n- CI: CI Tests (FAILURE)\n\n本文（先頭500文字）:\n",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "ci",
+              "key": "acme/demo#101:ci:111111111111"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "pr_closed",
+      "event": "pull_request",
+      "payload": {
+        "action": "closed",
+        "number": 101,
+        "repository": {
+          "full_name": "acme/demo",
+          "name": "demo",
+          "owner": {
+            "login": "acme"
+          }
+        },
+        "pull_request": {
+          "number": 101,
+          "title": "Add login flow",
+          "body": "closed body",
+          "draft": false,
+          "head": {
+            "sha": "1111111111111111111111111111111111111111",
+            "ref": "feature-101"
+          },
+          "user": {
+            "login": "alice"
+          },
+          "html_url": "https://github.com/acme/demo/pull/101"
+        },
+        "sender": {
+          "login": "alice"
+        }
+      },
+      "flush": true,
+      "state_raw": "{\n \"prs\": {\n  \"acme/demo#102\": {\n   \"notified\": {\n    \"push\": \"3333333333333333333333333333333333333333\"\n   },\n   \"sha\": \"3333333333333333333333333333333333333333\",\n   \"title\": \"Fix cache bug v2\"\n  }\n }\n}\n",
+      "inbox": {
+        "rin": [
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: opened\n- 起点: alice\n- URL: https://github.com/acme/demo/pull/101\n\n本文（先頭500文字）:\nSummary line\nDetails 日本語",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "push",
+              "key": "acme/demo#101:push:111111111111"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#102 Fix cache bug v2\n- イベント: synchronize\n- 起点: bob\n- URL: https://github.com/acme/demo/pull/102\n\n本文（先頭500文字）:\nUpdated attempt\nwith more detail",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "push",
+              "key": "acme/demo#102:push:333333333333"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: review:COMMENTED\n- 起点: carol\n- URL: https://github.com/acme/demo/pull/101#pullrequestreview-9001\n\n本文（先頭500文字）:\nLooks good\nPlease add test",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "review",
+              "key": "acme/demo#101:review:9001:111111111111"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: issue-comment\n- 起点: dave\n- URL: https://github.com/acme/demo/pull/101#issuecomment-9002\n\n本文（先頭500文字）:\nIssue comment body",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "comment",
+              "key": "acme/demo#101:comment:9002:111111111111"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: review-comment\n- 起点: erin\n- URL: https://github.com/acme/demo/pull/101#discussion_r9003\n\n本文（先頭500文字）:\nReview comment body",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "comment",
+              "key": "acme/demo#101:comment:9003:111111111111"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: workflow_run\n- 起点: unknown\n- URL: https://github.com/acme/demo/actions/runs/77\n- CI: CI Tests (FAILURE)\n\n本文（先頭500文字）:\n",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "ci",
+              "key": "acme/demo#101:ci:111111111111"
+            }
+          },
+          {
+            "reply_to": "",
+            "from_person": "github-gateway",
+            "to_person": "rin",
+            "type": "message",
+            "content": "【GitHub通知】\n\n- PR: acme/demo#101 Add login flow\n- イベント: closed\n- 起点: alice\n- URL: https://github.com/acme/demo/pull/101\n\n本文（先頭500文字）:\nclosed body",
+            "attachments": [],
+            "intent": "report",
+            "source": "system",
+            "source_message_id": "",
+            "external_user_id": "",
+            "external_channel_id": "",
+            "external_thread_ts": "",
+            "origin_chain": [],
+            "meta": {
+              "source": "github-webhook",
+              "kind": "closed",
+              "key": "acme/demo#101:closed:111111111111"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

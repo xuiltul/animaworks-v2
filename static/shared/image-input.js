@@ -351,6 +351,22 @@ export function createImageInput({ container, inputArea, previewContainer, onIma
       renderPreviews();
     },
 
+    /** Restore queued base64 images after a user selects that queue item to edit. */
+    restoreImages(images = [], displayImages = []) {
+      for (const [index, image] of images.entries()) {
+        const display = displayImages[index];
+        const data = image.data ?? display?.data ?? "";
+        const mediaType = image.media_type ?? display?.media_type ?? "";
+        const dataUrl = display?.dataUrl || image.dataUrl
+          || (data ? `data:${mediaType || "image/jpeg"};base64,${data}` : "");
+        pendingImages.push({ data, media_type: mediaType, dataUrl });
+      }
+      attachmentError = "";
+      renderPreviews();
+      onImagesChanged?.();
+      return true;
+    },
+
     /** Restore queued base64 files after a user selects that queue item to edit. */
     restoreFiles(files = [], displayFiles = []) {
       for (const [index, file] of files.entries()) {

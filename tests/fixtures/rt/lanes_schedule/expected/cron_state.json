@@ -1,0 +1,431 @@
+{
+  "setup": [
+    {
+      "id": "diagnostics_and_rejections",
+      "registration": {
+        "parsed_at": "2026-12-20T16:40:00+09:00",
+        "registered": [
+          {
+            "name": "頻繁なLLM",
+            "schedule": "*/15 * * * *"
+          },
+          {
+            "name": "スキップなしコマンド",
+            "schedule": "*/5 * * * *"
+          },
+          {
+            "name": "正常タスク",
+            "schedule": "0 9 * * 1-5"
+          }
+        ],
+        "rejected": [
+          {
+            "name": "不正タスク",
+            "reason": "Invalid cron expression"
+          }
+        ]
+      },
+      "registration_text": "{\n  \"parsed_at\": \"2026-12-20T16:40:00+09:00\",\n  \"registered\": [\n    {\n      \"name\": \"頻繁なLLM\",\n      \"schedule\": \"*/15 * * * *\"\n    },\n    {\n      \"name\": \"スキップなしコマンド\",\n      \"schedule\": \"*/5 * * * *\"\n    },\n    {\n      \"name\": \"正常タスク\",\n      \"schedule\": \"0 9 * * 1-5\"\n    }\n  ],\n  \"rejected\": [\n    {\n      \"name\": \"不正タスク\",\n      \"reason\": \"Invalid cron expression\"\n    }\n  ]\n}\n",
+      "diagnostics": [
+        {
+          "task_name": "頻繁なLLM",
+          "codes": [
+            "high_frequency_llm"
+          ]
+        },
+        {
+          "task_name": "スキップなしコマンド",
+          "codes": [
+            "command_without_skip"
+          ]
+        }
+      ],
+      "jobs": [
+        {
+          "id": "alice_cron_0",
+          "name": "alice: 頻繁なLLM",
+          "task_name": "頻繁なLLM",
+          "schedule": "*/15 * * * *",
+          "next_run_time": "2026-12-20T16:45:00+09:00",
+          "misfire_grace_time": 1800,
+          "max_instances": 1
+        },
+        {
+          "id": "alice_cron_1",
+          "name": "alice: スキップなしコマンド",
+          "task_name": "スキップなしコマンド",
+          "schedule": "*/5 * * * *",
+          "next_run_time": "2026-12-20T16:40:00+09:00",
+          "misfire_grace_time": 1800,
+          "max_instances": 1
+        },
+        {
+          "id": "alice_cron_2",
+          "name": "alice: 正常タスク",
+          "task_name": "正常タスク",
+          "schedule": "0 9 * * 1-5",
+          "next_run_time": "2026-12-21T09:00:00+09:00",
+          "misfire_grace_time": 1800,
+          "max_instances": 1
+        }
+      ],
+      "warnings": [
+        "Failed to create CronTrigger from '61 9 * * *': Error validating expression '61': the last value (61) is higher than the maximum value (59)",
+        "Could not parse schedule for cron task '不正タスク': '61 9 * * *'",
+        "[alice] Cron health warning written: cron_health_20261220_164000.md"
+      ],
+      "health_messages": [
+        "- 「スキップなしコマンド」は command 型で `skip_pattern` が無いため、出力のたびに LLM が起動します。通知をスクリプト自身が行うなら `trigger_heartbeat: false` にしてください。",
+        "- 「頻繁なLLM」は高頻度で LLM を起動します。新着の有無などシェルで判定できるなら、`type: command` ＋ `skip_pattern` にしてください。"
+      ],
+      "notification_file": "cron_health_20261220_164000.md",
+      "notification_content": "# ⚠️ cron.md解析警告\n\n- 「スキップなしコマンド」は command 型で `skip_pattern` が無いため、出力のたびに LLM が起動します。通知をスクリプト自身が行うなら `trigger_heartbeat: false` にしてください。\n\n- 「頻繁なLLM」は高頻度で LLM を起動します。新着の有無などシェルで判定できるなら、`type: command` ＋ `skip_pattern` にしてください。\n",
+      "digest_marker": "c3f1e3ff9d0efd38df0a4e8b40b75cf9837b071cfa628c6f093c5069630ca8de\n"
+    },
+    {
+      "id": "unrecognized_and_indented",
+      "registration": {
+        "parsed_at": "2026-12-20T16:40:00+09:00",
+        "registered": [],
+        "rejected": []
+      },
+      "registration_text": "{\n  \"parsed_at\": \"2026-12-20T16:40:00+09:00\",\n  \"registered\": [],\n  \"rejected\": []\n}\n",
+      "diagnostics": [],
+      "jobs": [],
+      "warnings": [
+        "[alice] Cron health warning written: cron_health_20261220_164000.md"
+      ],
+      "health_messages": [
+        "cron.mdにインデント付きの schedule: 行が検出されました。パーサーは行頭の schedule: のみ認識します。",
+        "cron.mdに schedule: を含む行がありますが、パーサーに認識されていません。フォーマットを確認してください。"
+      ],
+      "notification_file": "cron_health_20261220_164000.md",
+      "notification_content": "# ⚠️ cron.md解析警告\n\ncron.mdにインデント付きの schedule: 行が検出されました。パーサーは行頭の schedule: のみ認識します。\n\ncron.mdに schedule: を含む行がありますが、パーサーに認識されていません。フォーマットを確認してください。\n",
+      "digest_marker": null
+    }
+  ],
+  "occurrences": {
+    "anima_name": "alice",
+    "steps": [
+      {
+        "op": "record",
+        "task": "alpha",
+        "now": "2026-12-20T16:00:00+09:00",
+        "rerun": false,
+        "reason": null,
+        "result": true,
+        "file": {
+          "occurrences": {
+            "alpha": {
+              "rerun": false,
+              "scheduled_at": "2026-12-20T16:00:00+09:00",
+              "started_at": "2026-12-20T16:00:00+09:00",
+              "status": "running",
+              "task_name": "alpha"
+            }
+          }
+        },
+        "file_text": "{\n  \"occurrences\": {\n    \"alpha\": {\n      \"rerun\": false,\n      \"scheduled_at\": \"2026-12-20T16:00:00+09:00\",\n      \"started_at\": \"2026-12-20T16:00:00+09:00\",\n      \"status\": \"running\",\n      \"task_name\": \"alpha\"\n    }\n  }\n}\n"
+      },
+      {
+        "op": "record",
+        "task": "beta",
+        "now": "2026-12-20T16:05:00+09:00",
+        "rerun": false,
+        "reason": null,
+        "result": true,
+        "file": {
+          "occurrences": {
+            "alpha": {
+              "rerun": false,
+              "scheduled_at": "2026-12-20T16:00:00+09:00",
+              "started_at": "2026-12-20T16:00:00+09:00",
+              "status": "running",
+              "task_name": "alpha"
+            },
+            "beta": {
+              "rerun": false,
+              "scheduled_at": "2026-12-20T16:05:00+09:00",
+              "started_at": "2026-12-20T16:05:00+09:00",
+              "status": "running",
+              "task_name": "beta"
+            }
+          }
+        },
+        "file_text": "{\n  \"occurrences\": {\n    \"alpha\": {\n      \"rerun\": false,\n      \"scheduled_at\": \"2026-12-20T16:00:00+09:00\",\n      \"started_at\": \"2026-12-20T16:00:00+09:00\",\n      \"status\": \"running\",\n      \"task_name\": \"alpha\"\n    },\n    \"beta\": {\n      \"rerun\": false,\n      \"scheduled_at\": \"2026-12-20T16:05:00+09:00\",\n      \"started_at\": \"2026-12-20T16:05:00+09:00\",\n      \"status\": \"running\",\n      \"task_name\": \"beta\"\n    }\n  }\n}\n"
+      },
+      {
+        "op": "finish",
+        "task": "alpha",
+        "now": "2026-12-20T16:10:00+09:00",
+        "rerun": null,
+        "reason": null,
+        "result": null,
+        "file": {
+          "occurrences": {
+            "alpha": {
+              "finished_at": "2026-12-20T16:10:00+09:00",
+              "rerun": false,
+              "scheduled_at": "2026-12-20T16:00:00+09:00",
+              "started_at": "2026-12-20T16:00:00+09:00",
+              "status": "finished",
+              "task_name": "alpha"
+            },
+            "beta": {
+              "rerun": false,
+              "scheduled_at": "2026-12-20T16:05:00+09:00",
+              "started_at": "2026-12-20T16:05:00+09:00",
+              "status": "running",
+              "task_name": "beta"
+            }
+          }
+        },
+        "file_text": "{\n  \"occurrences\": {\n    \"alpha\": {\n      \"finished_at\": \"2026-12-20T16:10:00+09:00\",\n      \"rerun\": false,\n      \"scheduled_at\": \"2026-12-20T16:00:00+09:00\",\n      \"started_at\": \"2026-12-20T16:00:00+09:00\",\n      \"status\": \"finished\",\n      \"task_name\": \"alpha\"\n    },\n    \"beta\": {\n      \"rerun\": false,\n      \"scheduled_at\": \"2026-12-20T16:05:00+09:00\",\n      \"started_at\": \"2026-12-20T16:05:00+09:00\",\n      \"status\": \"running\",\n      \"task_name\": \"beta\"\n    }\n  }\n}\n"
+      },
+      {
+        "op": "abandon",
+        "task": "beta",
+        "now": "2026-12-20T16:15:00+09:00",
+        "rerun": null,
+        "reason": "boom",
+        "result": null,
+        "file": {
+          "occurrences": {
+            "alpha": {
+              "finished_at": "2026-12-20T16:10:00+09:00",
+              "rerun": false,
+              "scheduled_at": "2026-12-20T16:00:00+09:00",
+              "started_at": "2026-12-20T16:00:00+09:00",
+              "status": "finished",
+              "task_name": "alpha"
+            },
+            "beta": {
+              "abandoned_reason": "boom",
+              "rerun": false,
+              "scheduled_at": "2026-12-20T16:05:00+09:00",
+              "started_at": "2026-12-20T16:05:00+09:00",
+              "status": "abandoned",
+              "task_name": "beta"
+            }
+          }
+        },
+        "file_text": "{\n  \"occurrences\": {\n    \"alpha\": {\n      \"finished_at\": \"2026-12-20T16:10:00+09:00\",\n      \"rerun\": false,\n      \"scheduled_at\": \"2026-12-20T16:00:00+09:00\",\n      \"started_at\": \"2026-12-20T16:00:00+09:00\",\n      \"status\": \"finished\",\n      \"task_name\": \"alpha\"\n    },\n    \"beta\": {\n      \"abandoned_reason\": \"boom\",\n      \"rerun\": false,\n      \"scheduled_at\": \"2026-12-20T16:05:00+09:00\",\n      \"started_at\": \"2026-12-20T16:05:00+09:00\",\n      \"status\": \"abandoned\",\n      \"task_name\": \"beta\"\n    }\n  }\n}\n"
+      },
+      {
+        "op": "record",
+        "task": "alpha",
+        "now": "2026-12-20T16:20:00+09:00",
+        "rerun": true,
+        "reason": null,
+        "result": true,
+        "file": {
+          "occurrences": {
+            "alpha": {
+              "finished_at": "2026-12-20T16:10:00+09:00",
+              "rerun": true,
+              "rerun_started_at": "2026-12-20T16:20:00+09:00",
+              "scheduled_at": "2026-12-20T16:00:00+09:00",
+              "started_at": "2026-12-20T16:00:00+09:00",
+              "status": "finished",
+              "task_name": "alpha"
+            },
+            "beta": {
+              "abandoned_reason": "boom",
+              "rerun": false,
+              "scheduled_at": "2026-12-20T16:05:00+09:00",
+              "started_at": "2026-12-20T16:05:00+09:00",
+              "status": "abandoned",
+              "task_name": "beta"
+            }
+          }
+        },
+        "file_text": "{\n  \"occurrences\": {\n    \"alpha\": {\n      \"finished_at\": \"2026-12-20T16:10:00+09:00\",\n      \"rerun\": true,\n      \"rerun_started_at\": \"2026-12-20T16:20:00+09:00\",\n      \"scheduled_at\": \"2026-12-20T16:00:00+09:00\",\n      \"started_at\": \"2026-12-20T16:00:00+09:00\",\n      \"status\": \"finished\",\n      \"task_name\": \"alpha\"\n    },\n    \"beta\": {\n      \"abandoned_reason\": \"boom\",\n      \"rerun\": false,\n      \"scheduled_at\": \"2026-12-20T16:05:00+09:00\",\n      \"started_at\": \"2026-12-20T16:05:00+09:00\",\n      \"status\": \"abandoned\",\n      \"task_name\": \"beta\"\n    }\n  }\n}\n"
+      },
+      {
+        "op": "record",
+        "task": "missing",
+        "now": "2026-12-20T16:25:00+09:00",
+        "rerun": true,
+        "reason": null,
+        "result": false,
+        "file": {
+          "occurrences": {
+            "alpha": {
+              "finished_at": "2026-12-20T16:10:00+09:00",
+              "rerun": true,
+              "rerun_started_at": "2026-12-20T16:20:00+09:00",
+              "scheduled_at": "2026-12-20T16:00:00+09:00",
+              "started_at": "2026-12-20T16:00:00+09:00",
+              "status": "finished",
+              "task_name": "alpha"
+            },
+            "beta": {
+              "abandoned_reason": "boom",
+              "rerun": false,
+              "scheduled_at": "2026-12-20T16:05:00+09:00",
+              "started_at": "2026-12-20T16:05:00+09:00",
+              "status": "abandoned",
+              "task_name": "beta"
+            }
+          }
+        },
+        "file_text": "{\n  \"occurrences\": {\n    \"alpha\": {\n      \"finished_at\": \"2026-12-20T16:10:00+09:00\",\n      \"rerun\": true,\n      \"rerun_started_at\": \"2026-12-20T16:20:00+09:00\",\n      \"scheduled_at\": \"2026-12-20T16:00:00+09:00\",\n      \"started_at\": \"2026-12-20T16:00:00+09:00\",\n      \"status\": \"finished\",\n      \"task_name\": \"alpha\"\n    },\n    \"beta\": {\n      \"abandoned_reason\": \"boom\",\n      \"rerun\": false,\n      \"scheduled_at\": \"2026-12-20T16:05:00+09:00\",\n      \"started_at\": \"2026-12-20T16:05:00+09:00\",\n      \"status\": \"abandoned\",\n      \"task_name\": \"beta\"\n    }\n  }\n}\n"
+      }
+    ]
+  },
+  "recovery": [
+    {
+      "id": "rerun_and_already_rerun",
+      "decisions": [
+        {
+          "task_name": "recent",
+          "decision": "rerun",
+          "reason": "interrupted occurrence",
+          "scheduled_at": "2026-12-20T16:20:00+09:00",
+          "started_at": "2026-12-20T16:20:00+09:00",
+          "log_message": "Rerunning interrupted cron: anima=alice task=recent scheduled_at=2026-12-20T16:20:00+09:00"
+        },
+        {
+          "task_name": "already",
+          "decision": "abandoned",
+          "reason": "already rerun",
+          "scheduled_at": "2026-12-20T16:10:00+09:00",
+          "started_at": "2026-12-20T16:10:00+09:00",
+          "log_message": "Abandoned interrupted cron: anima=alice task=already reason=already rerun"
+        }
+      ],
+      "occurrences_file": {
+        "occurrences": {
+          "already": {
+            "abandoned_reason": "already rerun",
+            "rerun": true,
+            "scheduled_at": "2026-12-20T16:10:00+09:00",
+            "started_at": "2026-12-20T16:10:00+09:00",
+            "status": "abandoned",
+            "task_name": "already"
+          },
+          "recent": {
+            "rerun": true,
+            "rerun_started_at": "2026-12-20T16:40:00+09:00",
+            "scheduled_at": "2026-12-20T16:20:00+09:00",
+            "started_at": "2026-12-20T16:20:00+09:00",
+            "status": "running",
+            "task_name": "recent"
+          }
+        }
+      },
+      "occurrences_text": "{\n  \"occurrences\": {\n    \"already\": {\n      \"abandoned_reason\": \"already rerun\",\n      \"rerun\": true,\n      \"scheduled_at\": \"2026-12-20T16:10:00+09:00\",\n      \"started_at\": \"2026-12-20T16:10:00+09:00\",\n      \"status\": \"abandoned\",\n      \"task_name\": \"already\"\n    },\n    \"recent\": {\n      \"rerun\": true,\n      \"rerun_started_at\": \"2026-12-20T16:40:00+09:00\",\n      \"scheduled_at\": \"2026-12-20T16:20:00+09:00\",\n      \"started_at\": \"2026-12-20T16:20:00+09:00\",\n      \"status\": \"running\",\n      \"task_name\": \"recent\"\n    }\n  }\n}\n",
+      "cron_running": [
+        "recent"
+      ]
+    },
+    {
+      "id": "old_soon_and_unregistered",
+      "decisions": [
+        {
+          "task_name": "unregistered",
+          "decision": "abandoned",
+          "reason": "task is no longer registered",
+          "scheduled_at": "2026-12-20T16:20:00+09:00",
+          "started_at": "2026-12-20T16:20:00+09:00",
+          "log_message": "Abandoned interrupted cron: anima=alice task=unregistered reason=task is no longer registered"
+        },
+        {
+          "task_name": "old",
+          "decision": "abandoned",
+          "reason": "occurrence is older than six hours",
+          "scheduled_at": "2026-12-20T08:30:00+09:00",
+          "started_at": "2026-12-20T09:00:00+09:00",
+          "log_message": "Abandoned interrupted cron: anima=alice task=old reason=occurrence is older than six hours"
+        },
+        {
+          "task_name": "soon",
+          "decision": "abandoned",
+          "reason": "next scheduled run is within 30 minutes",
+          "scheduled_at": "2026-12-20T16:25:00+09:00",
+          "started_at": "2026-12-20T16:25:00+09:00",
+          "log_message": "Abandoned interrupted cron: anima=alice task=soon reason=next scheduled run is within 30 minutes"
+        }
+      ],
+      "occurrences_file": {
+        "occurrences": {
+          "old": {
+            "abandoned_reason": "occurrence is older than six hours",
+            "rerun": false,
+            "scheduled_at": "2026-12-20T08:30:00+09:00",
+            "started_at": "2026-12-20T09:00:00+09:00",
+            "status": "abandoned",
+            "task_name": "old"
+          },
+          "soon": {
+            "abandoned_reason": "next scheduled run is within 30 minutes",
+            "rerun": false,
+            "scheduled_at": "2026-12-20T16:25:00+09:00",
+            "started_at": "2026-12-20T16:25:00+09:00",
+            "status": "abandoned",
+            "task_name": "soon"
+          },
+          "unregistered": {
+            "abandoned_reason": "task is no longer registered",
+            "rerun": false,
+            "scheduled_at": "2026-12-20T16:20:00+09:00",
+            "started_at": "2026-12-20T16:20:00+09:00",
+            "status": "abandoned",
+            "task_name": "unregistered"
+          }
+        }
+      },
+      "occurrences_text": "{\n  \"occurrences\": {\n    \"old\": {\n      \"abandoned_reason\": \"occurrence is older than six hours\",\n      \"rerun\": false,\n      \"scheduled_at\": \"2026-12-20T08:30:00+09:00\",\n      \"started_at\": \"2026-12-20T09:00:00+09:00\",\n      \"status\": \"abandoned\",\n      \"task_name\": \"old\"\n    },\n    \"soon\": {\n      \"abandoned_reason\": \"next scheduled run is within 30 minutes\",\n      \"rerun\": false,\n      \"scheduled_at\": \"2026-12-20T16:25:00+09:00\",\n      \"started_at\": \"2026-12-20T16:25:00+09:00\",\n      \"status\": \"abandoned\",\n      \"task_name\": \"soon\"\n    },\n    \"unregistered\": {\n      \"abandoned_reason\": \"task is no longer registered\",\n      \"rerun\": false,\n      \"scheduled_at\": \"2026-12-20T16:20:00+09:00\",\n      \"started_at\": \"2026-12-20T16:20:00+09:00\",\n      \"status\": \"abandoned\",\n      \"task_name\": \"unregistered\"\n    }\n  }\n}\n",
+      "cron_running": []
+    },
+    {
+      "id": "finished_and_bad_started_at",
+      "decisions": [
+        {
+          "task_name": "bad_start",
+          "decision": "abandoned",
+          "reason": "occurrence is older than six hours",
+          "scheduled_at": "2026-12-20T16:20:00+09:00",
+          "started_at": "not-a-date",
+          "log_message": "Abandoned interrupted cron: anima=alice task=bad_start reason=occurrence is older than six hours"
+        },
+        {
+          "task_name": "missing_start",
+          "decision": "abandoned",
+          "reason": "occurrence is older than six hours",
+          "scheduled_at": "2026-12-20T16:20:00+09:00",
+          "started_at": null,
+          "log_message": "Abandoned interrupted cron: anima=alice task=missing_start reason=occurrence is older than six hours"
+        }
+      ],
+      "occurrences_file": {
+        "occurrences": {
+          "bad_start": {
+            "abandoned_reason": "occurrence is older than six hours",
+            "rerun": false,
+            "scheduled_at": "2026-12-20T16:20:00+09:00",
+            "started_at": "not-a-date",
+            "status": "abandoned",
+            "task_name": "bad_start"
+          },
+          "done": {
+            "rerun": false,
+            "scheduled_at": "2026-12-20T16:20:00+09:00",
+            "started_at": "2026-12-20T16:20:00+09:00",
+            "status": "finished",
+            "task_name": "done"
+          },
+          "missing_start": {
+            "abandoned_reason": "occurrence is older than six hours",
+            "rerun": false,
+            "scheduled_at": "2026-12-20T16:20:00+09:00",
+            "status": "abandoned",
+            "task_name": "missing_start"
+          }
+        }
+      },
+      "occurrences_text": "{\n  \"occurrences\": {\n    \"bad_start\": {\n      \"abandoned_reason\": \"occurrence is older than six hours\",\n      \"rerun\": false,\n      \"scheduled_at\": \"2026-12-20T16:20:00+09:00\",\n      \"started_at\": \"not-a-date\",\n      \"status\": \"abandoned\",\n      \"task_name\": \"bad_start\"\n    },\n    \"done\": {\n      \"rerun\": false,\n      \"scheduled_at\": \"2026-12-20T16:20:00+09:00\",\n      \"started_at\": \"2026-12-20T16:20:00+09:00\",\n      \"status\": \"finished\",\n      \"task_name\": \"done\"\n    },\n    \"missing_start\": {\n      \"abandoned_reason\": \"occurrence is older than six hours\",\n      \"rerun\": false,\n      \"scheduled_at\": \"2026-12-20T16:20:00+09:00\",\n      \"status\": \"abandoned\",\n      \"task_name\": \"missing_start\"\n    }\n  }\n}\n",
+      "cron_running": []
+    }
+  ]
+}

@@ -26,6 +26,8 @@ import {
 import { createScrollObserver } from "../../shared/chat/scroll-observer.js";
 import { thinkRenderHooks } from "../../shared/chat/thinking-bubble.js";
 import { mergePolledHistory, hasFeedConversation } from "../../shared/chat/history-loader.js";
+import { patchKeyedList, holdScrollPosition } from "../../shared/chat/keyed-list.js";
+import { unsettledMessages } from "../../shared/chat/live-messages.js";
 import { initTextArtifactHandlers } from "../../shared/text-artifact.js";
 import { companyColor } from "../../shared/avatar-utils.js";
 import { createLogger } from "../../shared/logger.js";
@@ -39,6 +41,7 @@ export function createChatRenderer(ctx) {
 
   // ── Smart Scroll (sticky-bottom with floating button) ──
   const NEAR_BOTTOM_PX = 80;
+  const MAX_EMPTY_OLDER_PAGES = 4;
   let _userDetached = false;
   const _backgroundFeedCache = new Map();
   let _prefetchScheduledKey = "";
@@ -109,6 +112,30 @@ export function createChatRenderer(ctx) {
       heartbeatRelayDone: t("chat.heartbeat_relay_done"),
     },
   });
+
+  // Rendering a message (markdown, tables, code) is the expensive part, and history
+  // items keep their identity across polls, so each one is rendered once.
+  let _htmlCache = new WeakMap();
+  let _htmlCacheScope = "";
+
+  function _useHtmlCache(opts) {
+    const scope = JSON.stringify([
+      opts.animaName, opts.threadId, new Date().toDateString(),
+      [...opts.knownAnimaNames], [...opts.knownUserNames], [...opts.currentUserNames], opts.companyColors,
+    ]);
+    if (scope === _htmlCacheScope) return;
+    _htmlCacheScope = scope;
+    _htmlCache = new WeakMap();
+  }
+
+  function _cachedHtml(item, render) {
+    let html = _htmlCache.get(item);
+    if (html === undefined) {
+      html = render();
+      _htmlCache.set(item, html);
+    }
+    return html;
+  }
 
   // ── Bootstrap Progress ──
 
@@ -447,10 +474,9 @@ export function createChatRenderer(ctx) {
     }
   }
 
-  // compensatePrepend: keep viewport stable when older messages are prepended
-  // (infinite scroll). For all other non-sticky renders, leave scrollTop alone —
-  // adjusting by the height delta on bottom-of-page changes (e.g. streaming
-  // bubble collapsing on completion) yanks the viewport upward.
+  // Without scrollToBottom the message at the top of the viewport stays where it is.
+  // compensatePrepend is the fallback when that message itself is gone (older messages
+  // were prepended).
   function renderChat(scrollToBottom = true, compensatePrepend = false) {
     const messagesEl = $("chatPageMessages");
     if (!messagesEl) return;
@@ -536,22 +562,23 @@ export function createChatRenderer(ctx) {
     const noConversation = hs.isFeed && !state.demoMode && history.length === 0 && !hasFeedConversation(hs);
     const searching = noConversation && _ensureConversationAutoload(name, tid, hs);
 
-    let topHtml = "";
-    if (hs.hasMore && hs.olderFailed) {
-      topHtml += _sharedRenderHistoryError({ escapeHtml }, { older: true });
-    } else {
-      if (hs.hasMore && (hs.loading || searching)) {
-        topHtml += `<div class="history-loading-more"><span class="tool-spinner"></span> ${t("chat.past_loading")}</div>`;
-      } else if (noConversation && !hs.loading) {
-        topHtml += _renderNoConversationNote(hs);
-      }
-      if (hs.hasMore) topHtml += '<div class="chat-load-sentinel"></div>';
+    const blocks = [];
+    const addBlock = (id, html, extra = {}) => { if (html) blocks.push({ id, html, ...extra }); };
+    const failedEmpty = hs.loadFailed && !hasTimelineHistory;
+    if (failedEmpty || (hs.hasMore && hs.olderFailed)) {
+      addBlock("top:error", _sharedRenderHistoryError({ escapeHtml }, { older: true }));
+    } else if (hs.loading || searching) {
+      // Also while the first page is still on its way and only a just-sent message shows.
+      addBlock("top:loading", `<div class="history-loading-more"><span class="tool-spinner"></span> ${t("chat.past_loading")}</div>`);
+    } else if (noConversation) {
+      addBlock("top:note", _renderNoConversationNote(hs));
     }
+    if (hs.hasMore && !hs.olderFailed) addBlock("top:sentinel", '<div class="chat-load-sentinel"></div>');
 
     const prevScrollHeight = messagesEl.scrollHeight;
 
     const opts = _renderOpts();
-    let sessionsHtml = "";
+    _useHtmlCache(opts);
     let si = 0;
     let hasRenderedTimelineItem = false;
     let hasRenderedConversation = false;
@@ -568,7 +595,9 @@ export function createChatRenderer(ctx) {
     const flushActivityRun = () => {
       if (activityRun.length === 0) return false;
       if (showBackgroundActivity) {
-        sessionsHtml += _sharedRenderCollapsibleActivityBundle(activityRun, opts);
+        const first = activityRun[0];
+        addBlock(`act:${first.session?.session_start || first.message?.ts || ""}`,
+          _sharedRenderCollapsibleActivityBundle(activityRun, opts), { sticky: true });
       } else {
         hiddenActivityCount += countActivityItems(activityRun);
       }
@@ -580,7 +609,7 @@ export function createChatRenderer(ctx) {
       for (const item of hs.feedItems || []) {
         if (item?.kind === "bg_group") {
           if (showBackgroundActivity) {
-            sessionsHtml += _sharedRenderFeedBackgroundGroup(item, opts);
+            addBlock(`bg:${item.from_ts}`, _cachedHtml(item, () => _sharedRenderFeedBackgroundGroup(item, opts)), { sticky: true });
           } else {
             hiddenActivityCount += Number(item.count) || 0;
           }
@@ -588,7 +617,10 @@ export function createChatRenderer(ctx) {
           continue;
         }
         if (item?.kind !== "message" || !item.message) continue;
-        sessionsHtml += renderHistoryMessage(item.message);
+        const { message } = item;
+        if (name && mgr.isLostSteer?.(name, tid, message)) continue;
+        addBlock(`msg:${message.ts}:${message.role}:${message.type || ""}`,
+          _cachedHtml(item, () => _sharedRenderHistoryMessage(message, opts)));
         hasRenderedTimelineItem = true;
         hasRenderedConversation = true;
       }
@@ -611,10 +643,10 @@ export function createChatRenderer(ctx) {
 
             if (flushActivityRun()) hasRenderedTimelineItem = true;
             if (!sessionDividerRendered) {
-              sessionsHtml += renderSessionDivider(session, !hasRenderedTimelineItem);
+              addBlock(`div:${session.session_start}`, renderSessionDivider(session, !hasRenderedTimelineItem));
               sessionDividerRendered = true;
             }
-            sessionsHtml += renderHistoryMessage(msg);
+            addBlock(`msg:${msg.ts}:${msg.role}:${msg.type || ""}`, _cachedHtml(msg, () => _sharedRenderHistoryMessage(msg, opts)));
             hasRenderedTimelineItem = true;
             hasRenderedConversation = true;
           }
@@ -627,43 +659,22 @@ export function createChatRenderer(ctx) {
     // Demo data ships only background activity; without a conversation the
     // visitor has no hint what to ask, so offer the suggestion cards below it.
     if (state.demoMode && state.selectedAnima && !hasRenderedConversation && history.length === 0) {
-      sessionsHtml += renderDemoSuggestedCards(state.selectedAnima, { inline: true });
+      addBlock("demo", renderDemoSuggestedCards(state.selectedAnima, { inline: true }));
     }
 
-    let liveHtml = "";
-    if (history.length > 0) {
-      const hasStreaming = history.some(m => m.streaming);
-      const lastSession = hs.sessions[hs.sessions.length - 1];
-      const lastSessionLastTs = lastSession?.messages?.slice(-1)[0]?.ts ?? "";
-      const lastLiveTs = history[history.length - 1]?.timestamp ?? "";
-      const liveIsNewer = hasStreaming || !lastSessionLastTs
-        || new Date(lastLiveTs).getTime() > new Date(lastSessionLastTs).getTime();
-      if (liveIsNewer) {
-        // While a reply streams, the server has usually persisted the user's
-        // message already; skip live bubbles the recent history already shows.
-        const recentKeys = new Set();
-        for (const session of hs.sessions.slice(-2)) {
-          for (const m of session.messages || []) {
-            const role = m.role === "human" ? "user" : m.role;
-            recentKeys.add(`${role}\u0000${String(m.content ?? "").trim()}`);
-          }
-        }
-        const liveToRender = history.filter(m => m.streaming || m.role === "thinking"
-          || !recentKeys.has(`${m.role}\u0000${String(m.text ?? "").trim()}`));
-        if (liveToRender.length > 0 && hs.sessions.length > 0) {
-          liveHtml += `<div class="session-divider"><span class="session-divider-label">${t("chat.current_session")}</span></div>`;
-        }
-        liveHtml += liveToRender.map(m => renderLiveBubble(m, opts)).join("");
-      }
+    for (const message of unsettledMessages(history, hs.sessions)) {
+      addBlock(`live:${message.streamId || `${message.timestamp}:${message.role}`}`,
+        renderLiveBubble(message, opts), { live: Boolean(message.streaming) });
     }
 
-    const hiddenActivityHtml = !showBackgroundActivity
-      ? _sharedRenderFeedHiddenCount(hiddenActivityCount)
-      : "";
-    messagesEl.innerHTML = topHtml + sessionsHtml + liveHtml + hiddenActivityHtml;
-    _sharedBindHistoryRetry(messagesEl, () => loadOlderMessages());
+    if (!showBackgroundActivity) addBlock("hidden", _sharedRenderFeedHiddenCount(hiddenActivityCount));
+
+    const restoreScroll = scrollToBottom ? null : holdScrollPosition(messagesEl);
+    const created = patchKeyedList(messagesEl, blocks);
+    _sharedBindHistoryRetry(messagesEl, () => (failedEmpty ? retryHistoryLoad() : loadOlderMessages()));
     _bindLoadOlderNote(messagesEl, name, tid);
-    bindToolCallHandlers(messagesEl);
+    // Handlers on nodes that stayed are still bound; the ones on the list itself are delegated.
+    for (const node of created) bindToolCallHandlers(node);
     _sharedBindCollapsibleSessionHandlers(messagesEl);
     _sharedBindLazyBackgroundGroups(messagesEl, {
       load: _loadFeedBackground,
@@ -682,13 +693,14 @@ export function createChatRenderer(ctx) {
     _sharedBindHumanNotifyHandlers(messagesEl, {
       getAnimaName: () => state.selectedAnima,
     });
-    if (window.lucide) lucide.createIcons({ nodes: [messagesEl] });
+    ctx.controllers.edit?.afterRender?.();
+    if (window.lucide && created.some(node => node.querySelector("[data-lucide]"))) lucide.createIcons({ nodes: created });
     initTextArtifactHandlers();
     if (name) _scheduleOlderFeedPrefetch(name, tid, hs);
 
     if (scrollToBottom) {
       messagesEl.scrollTop = messagesEl.scrollHeight;
-    } else if (compensatePrepend) {
+    } else if (!restoreScroll() && compensatePrepend) {
       messagesEl.scrollTop += (messagesEl.scrollHeight - prevScrollHeight);
     }
     observeChatSentinel();
@@ -748,15 +760,25 @@ export function createChatRenderer(ctx) {
     const mgr = state.manager;
     const hs = mgr.getHistoryState(name, tid);
     if (!hs || !hs.hasMore || hs.loading) return;
-    if (mgr.isStreamingFor(name, tid)) return;
     if (_loadingOlder) return;
 
+    // A quiet thread spans many log pages without a single message; reading on is the
+    // reader's intent, so skip a few empty ones instead of asking for a scroll each.
+    const isCurrent = () => state.selectedAnima === name && state.selectedThreadId === tid;
     _loadingOlder = true;
     try {
-      await mgr.loadMoreHistory(name, tid, CONSTANTS.HISTORY_PAGE_SIZE, state.fetchChatFeedHistory);
+      const count = () => mgr.getHistoryState(name, tid).sessions.length;
+      const before = count();
+      for (let page = 0; page < MAX_EMPTY_OLDER_PAGES && isCurrent() && count() === before; page += 1) {
+        const current = mgr.getHistoryState(name, tid);
+        if (!current.hasMore || (page > 0 && current.olderFailed)) break;
+        const loading = mgr.loadMoreHistory(name, tid, CONSTANTS.HISTORY_PAGE_SIZE, state.fetchChatFeedHistory);
+        if (page === 0) renderChat(false, true);
+        await loading;
+      }
     } finally {
       _loadingOlder = false;
-      renderChat(false, true);
+      if (isCurrent()) renderChat(false, true);
     }
   }
 
@@ -816,11 +838,6 @@ export function createChatRenderer(ctx) {
 
       const { changed } = mgr.mergePolledHistory(name, tid, conv);
       if (!changed) return;
-
-      // Do NOT call keepOnlyStreaming here. It would clear session.messages (user + completed
-      // assistant) before the API has caught up (activity_log write can be delayed). That causes
-      // the last exchange to disappear from the UI. Live messages are deduplicated in renderChat
-      // when they're already in the last session.
 
       const messagesEl = $("chatPageMessages");
       const shouldStick = messagesEl

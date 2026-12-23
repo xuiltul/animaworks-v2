@@ -1,0 +1,1 @@
+Finished background work for sora with plenty of detail.

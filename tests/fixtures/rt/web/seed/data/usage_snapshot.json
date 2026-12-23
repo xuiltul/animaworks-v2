@@ -1,0 +1,1 @@
+{"claude": {"provider": "claude", "five_hour": {"utilization": 10, "remaining": 90, "resets_at": 1766200000, "window_seconds": 18000}, "seven_day": {"utilization": 20, "remaining": 80, "resets_at": 1766400000, "window_seconds": 604800}}, "openai": {"provider": "openai"}, "nanogpt": {"provider": "nanogpt"}, "cached_at": "2026-12-20T00:00:00+00:00"}

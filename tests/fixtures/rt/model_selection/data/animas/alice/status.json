@@ -1,0 +1,15 @@
+{
+  "model": "codex/gpt-6.1-sol",
+  "execution_mode": "C",
+  "credential": "openai",
+  "fallback_models": [
+    "c:codex/gpt-6.1-sol",
+    "x:grok/grok-4.7",
+    "a:openai/deepseek-v4.1-flash-1017",
+    "s:claude-sonnet-5-5"
+  ],
+  "background_model": "a:openai/deepseek-v4.1-flash-1017",
+  "background_credential": "deepseek",
+  "thinking_effort": "medium",
+  "background_thinking_effort": "high"
+}

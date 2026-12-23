@@ -1,0 +1,5 @@
+{"ts": "2026-01-02T02:10:00+09:00", "from": "bob", "text": "team alpha", "source": "anima", "id": "team-1", "kind": "anima"}
+{"ts": "2026-01-02T02:11:00+09:00", "from": "alice", "text": "team beta", "source": "anima", "id": "team-2", "kind": "anima"}
+{"ts": "2026-01-02T02:12:00+09:00", "from": "bob", "text": "team gamma", "source": "anima", "id": "team-3", "kind": "anima"}
+{"ts": "2026-01-02T02:13:00+09:00", "from": "human", "text": "team delta", "source": "human", "id": "team-4", "kind": "human"}
+{"ts": "2026-01-02T02:14:00+09:00", "from": "bob", "text": "team epsilon", "source": "anima", "id": "team-5", "kind": "anima"}

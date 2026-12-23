@@ -1,0 +1,594 @@
+{
+  "scenario": {
+    "decoder_responses": [
+      {
+        "duration": 0.1,
+        "language": "ja",
+        "raw_text": "こんにちは",
+        "segments": [
+          {
+            "end": 0.1,
+            "start": 0.0,
+            "text": "こんにちは"
+          }
+        ]
+      },
+      {
+        "duration": 0.2,
+        "language": "ja",
+        "raw_text": "こんにちは世界",
+        "segments": [
+          {
+            "end": 0.1,
+            "start": 0.0,
+            "text": "こんにちは"
+          },
+          {
+            "end": 0.2,
+            "start": 0.1,
+            "text": "世界"
+          }
+        ]
+      },
+      {
+        "duration": 0.2,
+        "language": "ja",
+        "raw_text": "世界です",
+        "segments": [
+          {
+            "end": 0.1,
+            "start": 0.0,
+            "text": "世界"
+          },
+          {
+            "end": 0.2,
+            "start": 0.1,
+            "text": "です"
+          }
+        ]
+      },
+      {
+        "duration": 0.3,
+        "language": "ja",
+        "raw_text": "こんにちは世界です",
+        "segments": [
+          {
+            "end": 0.3,
+            "start": 0.0,
+            "text": "こんにちは世界です"
+          }
+        ]
+      },
+      {
+        "duration": 0.1,
+        "language": "en",
+        "raw_text": "最終",
+        "segments": [
+          {
+            "end": 0.1,
+            "start": 0.0,
+            "text": "最終"
+          }
+        ]
+      },
+      {
+        "duration": 0.1,
+        "language": "ja",
+        "raw_text": "再開",
+        "segments": [
+          {
+            "end": 0.1,
+            "start": 0.0,
+            "text": "再開"
+          }
+        ]
+      },
+      {
+        "duration": 0.1,
+        "language": "ja",
+        "raw_text": "再開",
+        "segments": [
+          {
+            "end": 0.1,
+            "start": 0.0,
+            "text": "再開"
+          }
+        ]
+      }
+    ],
+    "operations": [
+      {
+        "op": "feed",
+        "size": 1600
+      },
+      {
+        "op": "feed",
+        "size": 0
+      },
+      {
+        "op": "run_decode"
+      },
+      {
+        "op": "feed",
+        "size": 1600
+      },
+      {
+        "op": "run_decode"
+      },
+      {
+        "op": "feed",
+        "size": 3200
+      },
+      {
+        "op": "run_decode"
+      },
+      {
+        "op": "feed",
+        "size": 3200
+      },
+      {
+        "op": "run_decode"
+      },
+      {
+        "op": "finalize"
+      },
+      {
+        "op": "reset"
+      },
+      {
+        "op": "feed",
+        "size": 40000
+      },
+      {
+        "op": "run_decode"
+      },
+      {
+        "op": "reset"
+      },
+      {
+        "op": "feed",
+        "size": 3200
+      },
+      {
+        "op": "run_decode"
+      },
+      {
+        "op": "finalize"
+      }
+    ],
+    "output": {
+      "decode_calls": [
+        {
+          "initial_prompt": "",
+          "pcm_head_hex": "000102030405060708090a0b0c0d0e0f",
+          "pcm_len": 3200,
+          "pcm_tail_hex": "4e4f505152535455565758595a5b5c5d"
+        },
+        {
+          "initial_prompt": "",
+          "pcm_head_hex": "000102030405060708090a0b0c0d0e0f",
+          "pcm_len": 6400,
+          "pcm_tail_hex": "acadaeafb0b1b2b3b4b5b6b7b8b9babb"
+        },
+        {
+          "initial_prompt": "こんにちは",
+          "pcm_head_hex": "000102030405060708090a0b0c0d0e0f",
+          "pcm_len": 6400,
+          "pcm_tail_hex": "acadaeafb0b1b2b3b4b5b6b7b8b9babb"
+        },
+        {
+          "initial_prompt": "こんにちは世界",
+          "pcm_head_hex": "000102030405060708090a0b0c0d0e0f",
+          "pcm_len": 3200,
+          "pcm_tail_hex": "acadaeafb0b1b2b3b4b5b6b7b8b9babb"
+        },
+        {
+          "initial_prompt": "",
+          "pcm_head_hex": "dbdcdddedfe0e1e2e3e4e5e6e7e8e9ea",
+          "pcm_len": 32000,
+          "pcm_tail_hex": "4b4c4d4e4f505152535455565758595a"
+        },
+        {
+          "initial_prompt": "",
+          "pcm_head_hex": "000102030405060708090a0b0c0d0e0f",
+          "pcm_len": 3200,
+          "pcm_tail_hex": "acadaeafb0b1b2b3b4b5b6b7b8b9babb"
+        },
+        {
+          "initial_prompt": "",
+          "pcm_head_hex": "000102030405060708090a0b0c0d0e0f",
+          "pcm_len": 3200,
+          "pcm_tail_hex": "acadaeafb0b1b2b3b4b5b6b7b8b9babb"
+        }
+      ],
+      "steps": [
+        {
+          "committed": "",
+          "has_content": true,
+          "last_language": null,
+          "op": "feed",
+          "ready": false,
+          "size": 1600
+        },
+        {
+          "committed": "",
+          "has_content": true,
+          "last_language": null,
+          "op": "feed",
+          "ready": false,
+          "size": 0
+        },
+        {
+          "committed": "",
+          "has_content": true,
+          "last_language": null,
+          "op": "run_decode",
+          "result": null
+        },
+        {
+          "committed": "",
+          "has_content": true,
+          "last_language": null,
+          "op": "feed",
+          "ready": true,
+          "size": 1600
+        },
+        {
+          "committed": "",
+          "has_content": true,
+          "last_language": "ja",
+          "op": "run_decode",
+          "result": null
+        },
+        {
+          "committed": "",
+          "has_content": true,
+          "last_language": "ja",
+          "op": "feed",
+          "ready": true,
+          "size": 3200
+        },
+        {
+          "committed": "こんにちは",
+          "has_content": true,
+          "last_language": "ja",
+          "op": "run_decode",
+          "result": "こんにちは"
+        },
+        {
+          "committed": "こんにちは",
+          "has_content": true,
+          "last_language": "ja",
+          "op": "feed",
+          "ready": true,
+          "size": 3200
+        },
+        {
+          "committed": "こんにちは世界",
+          "has_content": true,
+          "last_language": "ja",
+          "op": "run_decode",
+          "result": "こんにちは世界"
+        },
+        {
+          "committed": "",
+          "has_content": false,
+          "last_language": "ja",
+          "op": "finalize",
+          "result": "こんにちは世界です"
+        },
+        {
+          "committed": "",
+          "has_content": false,
+          "last_language": "ja",
+          "op": "reset"
+        },
+        {
+          "committed": "",
+          "has_content": true,
+          "last_language": "ja",
+          "op": "feed",
+          "ready": true,
+          "size": 40000
+        },
+        {
+          "committed": "",
+          "has_content": true,
+          "last_language": "en",
+          "op": "run_decode",
+          "result": null
+        },
+        {
+          "committed": "",
+          "has_content": false,
+          "last_language": "en",
+          "op": "reset"
+        },
+        {
+          "committed": "",
+          "has_content": true,
+          "last_language": "en",
+          "op": "feed",
+          "ready": true,
+          "size": 3200
+        },
+        {
+          "committed": "",
+          "has_content": true,
+          "last_language": "ja",
+          "op": "run_decode",
+          "result": null
+        },
+        {
+          "committed": "",
+          "has_content": false,
+          "last_language": "ja",
+          "op": "finalize",
+          "result": "再開"
+        }
+      ]
+    },
+    "params": {
+      "decode_min_sec": 0.1,
+      "max_buffer_seconds": 1.0,
+      "min_audio_seconds": 0.1,
+      "sample_rate": 16000
+    }
+  },
+  "tables": {
+    "bytes_trimmed_for_prefix": [
+      {
+        "bytes_per_sec": 32000,
+        "expected": 0,
+        "prefix_text": "abc",
+        "segments": []
+      },
+      {
+        "bytes_per_sec": 32000,
+        "expected": 0,
+        "prefix_text": "",
+        "segments": [
+          {
+            "end": 0.1,
+            "start": 0.0,
+            "text": "こんにちは"
+          }
+        ]
+      },
+      {
+        "bytes_per_sec": 32000,
+        "expected": 3200,
+        "prefix_text": "こんにちは",
+        "segments": [
+          {
+            "end": 0.1,
+            "start": 0.0,
+            "text": "こんにちは"
+          },
+          {
+            "end": 0.2,
+            "start": 0.1,
+            "text": "世界"
+          }
+        ]
+      },
+      {
+        "bytes_per_sec": 32000,
+        "expected": 3200,
+        "prefix_text": "こんにちは世",
+        "segments": [
+          {
+            "end": 0.1,
+            "start": 0.0,
+            "text": "こんにちは"
+          },
+          {
+            "end": 0.2,
+            "start": 0.1,
+            "text": "世界"
+          }
+        ]
+      },
+      {
+        "bytes_per_sec": 32000,
+        "expected": 6400,
+        "prefix_text": "こんにちは世界",
+        "segments": [
+          {
+            "end": 0.1,
+            "start": 0.0,
+            "text": "こんにちは"
+          },
+          {
+            "end": 0.2,
+            "start": 0.1,
+            "text": "世界"
+          }
+        ]
+      },
+      {
+        "bytes_per_sec": 32000,
+        "expected": 0,
+        "prefix_text": "a",
+        "segments": [
+          {
+            "text": "a"
+          }
+        ]
+      },
+      {
+        "bytes_per_sec": 32000,
+        "expected": 2,
+        "prefix_text": "a",
+        "segments": [
+          {
+            "end": 0.0001,
+            "start": 0.0,
+            "text": "a"
+          }
+        ]
+      },
+      {
+        "bytes_per_sec": 32000,
+        "expected": 0,
+        "prefix_text": "日本",
+        "segments": [
+          {
+            "end": 0.1,
+            "start": 0.0,
+            "text": "日本語"
+          }
+        ]
+      }
+    ],
+    "common_prefix": [
+      {
+        "expected": "",
+        "left": "",
+        "right": ""
+      },
+      {
+        "expected": "ab",
+        "left": "abc",
+        "right": "abd"
+      },
+      {
+        "expected": "",
+        "left": "abc",
+        "right": ""
+      },
+      {
+        "expected": "あいう",
+        "left": "あいう",
+        "right": "あいう"
+      },
+      {
+        "expected": "日本語",
+        "left": "日本語テスト",
+        "right": "日本語"
+      },
+      {
+        "expected": "こんにちは",
+        "left": "こんにちは世界",
+        "right": "こんにちは日本"
+      },
+      {
+        "expected": "😀",
+        "left": "😀a",
+        "right": "😀b"
+      }
+    ],
+    "local_agreement": [
+      {
+        "committed": "",
+        "current": "",
+        "expected": "",
+        "previous": ""
+      },
+      {
+        "committed": "",
+        "current": "abd",
+        "expected": "ab",
+        "previous": "abc"
+      },
+      {
+        "committed": "",
+        "current": "abc",
+        "expected": "abc",
+        "previous": "abc"
+      },
+      {
+        "committed": "",
+        "current": "abc",
+        "expected": "ab",
+        "previous": "ab"
+      },
+      {
+        "committed": "",
+        "current": "こんにちは世界",
+        "expected": "こんにちは",
+        "previous": "こんにちは"
+      },
+      {
+        "committed": "こんにちは",
+        "current": "こんにちは世界",
+        "expected": "こんにちは",
+        "previous": "こんにちは"
+      },
+      {
+        "committed": "こんにちは",
+        "current": "こんにちは世界です",
+        "expected": "こんにちは世界",
+        "previous": "こんにちは世界"
+      },
+      {
+        "committed": "こんにちは",
+        "current": "yこんにちは",
+        "expected": "こんにちは",
+        "previous": "xこんにちは"
+      },
+      {
+        "committed": "ab",
+        "current": "ab",
+        "expected": "ab",
+        "previous": "abc"
+      }
+    ],
+    "remove_suffix_prefix_overlap": [
+      {
+        "expected": "確定確定",
+        "left": "確定",
+        "max_overlap": 200,
+        "right": "確定確定"
+      },
+      {
+        "expected": "こんにちは世界です",
+        "left": "こんにちは世界",
+        "max_overlap": 200,
+        "right": "世界です"
+      },
+      {
+        "expected": "abcxyz",
+        "left": "abc",
+        "max_overlap": 200,
+        "right": "xyz"
+      },
+      {
+        "expected": "hello",
+        "left": "hello",
+        "max_overlap": 200,
+        "right": "hello"
+      },
+      {
+        "expected": "abcde",
+        "left": "abcd",
+        "max_overlap": 200,
+        "right": "bcde"
+      },
+      {
+        "expected": "abcdefdef",
+        "left": "abcdef",
+        "max_overlap": 2,
+        "right": "def"
+      },
+      {
+        "expected": "abc",
+        "left": "abc",
+        "max_overlap": 200,
+        "right": ""
+      },
+      {
+        "expected": "abc",
+        "left": "",
+        "max_overlap": 200,
+        "right": "abc"
+      },
+      {
+        "expected": "あいうえおかき",
+        "left": "あいうえお",
+        "max_overlap": 200,
+        "right": "えおかき"
+      }
+    ]
+  }
+}

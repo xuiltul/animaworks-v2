@@ -1,0 +1,14 @@
+{
+  "commands": {
+    "allow_all": true,
+    "deny": [
+      "docker run"
+    ]
+  },
+  "file_roots": [
+    "/tmp/animaworks-golden-allowed"
+  ],
+  "file_roots_denied": [
+    "/tmp/animaworks-golden-denied"
+  ]
+}

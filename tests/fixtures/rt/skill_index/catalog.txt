@@ -1,0 +1,35 @@
+## Trusted Skills
+### native-personal
+path: skills/native-personal/SKILL.md
+
+Personal body for active context.
+
+### common-tool
+path: common_skills/common-tool/SKILL.md
+
+Common body for active context.
+
+### company-tool
+path: companies/Acme/skills/company-tool/SKILL.md
+
+Company body for active context.
+
+### same-tool
+path: external/claude/same-tool/SKILL.md
+
+Same external body.
+
+
+## Candidate Skill Hints
+- only-ext-c
+  path: external/grok/only-ext-c/SKILL.md
+  summary: Only in lowest priority root
+  policy: Candidate hint only. Verify against the current task before relying on it.
+- pointer-tool
+  path: external/claude/pointer-tool/SKILL.md
+  summary: Pointer candidate from ext_a
+  policy: Candidate hint only. Verify against the current task before relying on it.
+- linked-skill
+  path: external/grok/linked-skill/SKILL.md
+  summary: Symlinked external directory
+  policy: Candidate hint only. Verify against the current task before relying on it.

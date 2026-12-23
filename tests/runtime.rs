@@ -77,13 +77,14 @@ async fn concurrent_agents_and_native_ledger() {
                 continue;
             }
             let db = rusqlite::Connection::open(db_path).unwrap();
-            let completed: i64 = db
-                .query_row(
-                    "SELECT count(DISTINCT owner) FROM runs WHERE status='done'",
-                    [],
-                    |r| r.get(0),
-                )
-                .unwrap();
+            // The server creates the file before its tables: not ready yet.
+            let Ok(completed) = db.query_row(
+                "SELECT count(DISTINCT owner) FROM runs WHERE status='done'",
+                [],
+                |r| r.get::<_, i64>(0),
+            ) else {
+                continue;
+            };
             if completed == 2
                 && rusqlite::Connection::open(state.join("events.sqlite3"))
                     .unwrap()
@@ -92,7 +93,7 @@ async fn concurrent_agents_and_native_ledger() {
                         [],
                         |r| r.get::<_, i64>(0),
                     )
-                    .unwrap()
+                    .unwrap_or(0)
                     == 2
             {
                 break;

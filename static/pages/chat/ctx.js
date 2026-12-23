@@ -39,10 +39,39 @@ export function createChatContext() {
     if (threadId !== "default") url += `&strict_thread=1`;
     return await api(url);
   };
+  const interrupt = (anima, thread) => api(
+    `/api/animas/${encodeURIComponent(anima)}/interrupt?thread_id=${encodeURIComponent(thread)}`,
+    { method: "POST" },
+  );
+  const steer = (anima, thread, message, images = []) => api(
+    `/api/animas/${encodeURIComponent(anima)}/chat/steer`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ thread_id: thread, message, images }),
+    },
+  );
+  const rewind = async (anima, thread, ts, text) => {
+    const res = await api(`/api/animas/${encodeURIComponent(anima)}/chat/rewind`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ thread_id: thread, ts, text }),
+      rawResponse: true,
+      acceptedStatuses: [404, 409],
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) return { status: "ok", removed: data.removed ?? 0 };
+    const code = data.code || (res.status === 404 ? "not_found" : res.status === 409 ? "busy" : "network");
+    const err = new Error(data.error || code);
+    err.code = code;
+    err.status = res.status;
+    throw err;
+  };
   mgr.configure({
     streamChat, fetchActiveStream, fetchStreamProgress,
     getUser: () => document.getElementById("currentUserLabel")?.textContent || localStorage.getItem("animaworks_user") || "human",
     fetchHistory: fetchChatFeedHistory,
+    interrupt, steer, rewind,
   });
 
   const state = {
@@ -51,6 +80,9 @@ export function createChatContext() {
     get demoMode() { return appState.demoMode === true; },
     animas: [],
     fetchChatFeedHistory,
+    interrupt,
+    steer,
+    rewind,
     users: [],
     selectedAnima: null,
     animaDetail: null,
@@ -144,7 +176,7 @@ export function setThreadUnread(ctx, animaName, threadId, unread) {
 export { threadTimeValue };
 
 export function defaultThreadLabel(threadId, lastTs = "") {
-  return _defaultThreadLabel(threadId, lastTs, timeStr);
+  return _defaultThreadLabel(threadId, lastTs, smartTimestamp);
 }
 
 export function refreshAnimaUnread(ctx, animaName) {
@@ -166,7 +198,7 @@ function isBusinessTheme() {
 export function mergeThreadsFromSessions(ctx, animaName, sessionsData) {
   if (!animaName || !sessionsData) return;
   const existing = ctx.state.threads[animaName] || [{ id: "default", label: ctx.deps.t("thread.default_label"), unread: false }];
-  const merged = _mergeThreads(existing, sessionsData, { timeStr });
+  const merged = _mergeThreads(existing, sessionsData, { timeStr: smartTimestamp });
   const activeThreadId = ctx.state.selectedAnima === animaName
     ? ctx.state.selectedThreadId
     : (ctx.state.activeThreadByAnima[animaName] || "default");

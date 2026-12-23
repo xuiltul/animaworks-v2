@@ -1,0 +1,10 @@
+{
+  "model": "claude-sonnet-5-5",
+  "credential": "anthropic",
+  "heartbeat_enabled": false,
+  "token_budget_monthly": 250,
+  "role": "general",
+  "enabled": true,
+  "speciality": "support",
+  "supervisor": "alice"
+}

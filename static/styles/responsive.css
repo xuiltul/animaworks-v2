@@ -501,9 +501,9 @@ body.sidebar-collapsed .sidebar-collapse-btn {
     position: absolute;
     top: calc(100% + 4px);
     right: 0;
-    min-width: 180px;
-    max-width: 260px;
-    max-height: 300px;
+    width: 320px;
+    max-width: calc(100vw - 16px);
+    max-height: min(60vh, 460px);
     overflow-y: auto;
     background: var(--aw-color-bg-primary);
     border: 1px solid var(--aw-color-border-medium);
@@ -547,7 +547,6 @@ body.sidebar-collapsed .sidebar-collapse-btn {
   }
   .chat-thread-dd-item.archived {
     color: var(--aw-color-text-muted);
-    font-style: italic;
   }
 
   .chat-thread-dd-label {
@@ -558,6 +557,18 @@ body.sidebar-collapsed .sidebar-collapse-btn {
     white-space: nowrap;
   }
 
+  .chat-thread-dd-heading {
+    padding: 4px 12px;
+    font-size: 0.75rem;
+    color: var(--aw-color-text-muted);
+  }
+  .chat-thread-dd-time {
+    flex-shrink: 0;
+    font-size: 0.72rem;
+    color: var(--aw-color-text-muted);
+  }
+
+  .chat-thread-dd-rename,
   .chat-thread-dd-close {
     padding: 0 4px;
     font-size: 1rem;

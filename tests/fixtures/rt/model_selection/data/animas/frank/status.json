@@ -1,0 +1,10 @@
+{
+  "model": "codex/gpt-6.1-sol",
+  "execution_mode": "C",
+  "credential": "openai",
+  "fallback_models": [
+    "c:codex/gpt-6.1-sol",
+    "x:grok/grok-4.7",
+    "y:agy/gemini-4-neon"
+  ]
+}

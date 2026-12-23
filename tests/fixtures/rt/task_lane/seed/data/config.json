@@ -1,0 +1,29 @@
+{
+  "locale": "ja",
+  "credentials": {
+    "proxy": {
+      "type": "api_key",
+      "api_key": "test-key",
+      "base_url": "http://127.0.0.1:9"
+    },
+    "openai": {
+      "type": "api_key",
+      "api_key": "test-key",
+      "base_url": "http://127.0.0.1:9"
+    }
+  },
+  "animas": {
+    "hina": {}
+  },
+  "anima_defaults": {
+    "model": "openai/primary-model",
+    "credential": "proxy",
+    "max_tokens": 1024
+  },
+  "heartbeat": {},
+  "human_notification": {
+    "enabled": false,
+    "channels": [],
+    "web_ui": false
+  }
+}

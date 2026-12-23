@@ -1,0 +1,11 @@
+{"type":"thread.started","thread_id":"tid-fixture-1"}
+{"type":"turn.started"}
+{"type":"item.started","item":{"id":"cmd1","type":"command_execution","command":"printf hello"}}
+{"type":"item.completed","item":{"id":"cmd1","type":"command_execution","command":"printf hello","aggregated_output":"hello\n","exit_code":0}}
+{"type":"item.completed","item":{"type":"agent_message","text":"First part."}}
+{"type":"item.completed","item":{"type":"reasoning","summary":["thinking",{"text":"."}]}}
+{"type":"item.completed","item":{"id":"mcp1","type":"mcp_tool_call","server":"aw","tool":"search","arguments":{"query":"x"},"result":{"content":[{"type":"text","text":"found"}]}}}
+{"type":"item.completed","item":{"id":"file1","type":"file_change","changes":[{"kind":"update","path":"src/lib.rs"}],"status":"applied"}}
+{"type":"item.completed","item":{"type":"agent_message","text":"Final part."}}
+{"type":"item.completed","item":{"id":"ws1","type":"web_search","query":"rust","result":{"text":"ok"}}}
+{"type":"turn.completed","usage":{"input_tokens":100,"output_tokens":20}}

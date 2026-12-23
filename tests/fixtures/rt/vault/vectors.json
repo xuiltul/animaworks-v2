@@ -1,0 +1,21 @@
+{
+  "plain": {
+    "shared": {
+      "ALPHA_API_KEY": "alpha-secret-日本語",
+      "BETA_TOKEN": "beta-token"
+    },
+    "alice": {
+      "ALICE_KEY": "alice-secret"
+    }
+  },
+  "sections": {
+    "shared": [
+      "ALPHA_API_KEY",
+      "BETA_TOKEN"
+    ],
+    "alice": [
+      "ALICE_KEY"
+    ]
+  },
+  "key_bytes": 32
+}

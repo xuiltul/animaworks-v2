@@ -1,0 +1,17 @@
+{
+  "anima_name": "hana",
+  "turns": [
+    {
+      "role": "human",
+      "content": "進捗を確認したいです",
+      "timestamp": "2026-01-02T02:45:00+09:00",
+      "tool_records": []
+    },
+    {
+      "role": "assistant",
+      "content": "現在の進捗は50%です。引き続き対応します。",
+      "timestamp": "2026-01-02T02:46:00+09:00",
+      "tool_records": []
+    }
+  ]
+}

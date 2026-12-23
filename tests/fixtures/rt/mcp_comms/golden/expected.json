@@ -1,0 +1,24 @@
+{
+  "internal_send": "Message sent to bob (id: 20260102_030405_123456, thread: 20260102_030405_123456)\n[24h] bob宛: 1通\n  03:04 hello bob",
+  "reply_with_thread": "Message sent to bob (id: 20260102_030505_123456, thread: thread-9)\n[24h] bob宛: 2通\n  03:05 reply body\n  03:04 hello bob",
+  "duplicate_recipient": {
+    "first": "Message sent to bob (id: 20260102_030605_123456, thread: 20260102_030605_123456)\n[24h] bob宛: 3通\n  03:06 first in run\n  03:05 reply body\n  03:04 hello bob",
+    "second": "Error: このrunで既に bob にメッセージを送信済みです。追加の連絡はBoardを使用してください。"
+  },
+  "self_address": "Error: 自分自身へのDM送信はできません。自分用のメモは write_memory_file、作業管理は update_task またはタスクキューを使用してください。",
+  "unknown_recipient": "宛先 'nobody' には send_message で送信できません。人間への連絡は call_human を使用してください。send_message は他のAnima宛てにのみ使用してください。",
+  "alias_to_anima": "Message sent to bob (id: 20260102_030905_123456, thread: 20260102_030905_123456)\n[24h] bob宛: 4通\n  03:09 via alias\n  03:06 first in run\n  03:05 reply body",
+  "external_slack_alias": "{\"status\": \"sent\", \"channel\": \"slack\", \"recipient\": \"U12345678\", \"message\": \"Message sent via Slack DM to U12345678\"}\n[24h] boss宛: 1通\n  03:14 deploy **finished**",
+  "external_slack_prefix": "{\"status\": \"sent\", \"channel\": \"slack\", \"recipient\": \"U99999999\", \"message\": \"Message sent via Slack DM to U99999999\"}\n[24h] slack:u99999999宛: 1通\n  03:15 status <ok>",
+  "external_chatwork_missing_token": "{\"status\": \"error\", \"error_type\": \"DeliveryFailed\", \"message\": \"Message delivery failed to 'chatwork:424242'. Last error: chatwork: This anima has no assigned Chatwork account. Register CHATWORK_API_TOKEN__alice in the vault or configure delegation in chatwork_tool.grants.\"}\n[24h] chatwork:424242宛: 1通\n  03:16 hello chatwork",
+  "external_slack_per_anima": "{\"status\": \"sent\", \"channel\": \"slack\", \"recipient\": \"U88888888\", \"message\": \"Message sent via Slack DM to U88888888\"}\n[24h] slack:u88888888宛: 1通\n  03:17 per-anima *token*",
+  "external_chatwork": "{\"status\": \"sent\", \"channel\": \"chatwork\", \"recipient\": \"424242\", \"message\": \"Message sent via Chatwork to room 424242\"}\n[24h] chatwork:424242宛: 2通\n  03:18 chatwork **bold**\n  03:16 hello chatwork",
+  "external_discord": "{\"status\": \"sent\", \"channel\": \"discord\", \"recipient\": \"987654321\", \"message\": \"Message sent via Discord DM to 987654321\"}\n[24h] discord:987654321宛: 1通\n  03:19 discord *hi*",
+  "external_slack_error": "{\"status\": \"error\", \"error_type\": \"DeliveryFailed\", \"message\": \"Message delivery failed to 'slack:u22222222'. Last error: slack: The request to the Slack API failed. (url: https://slack.com/api/chat.postMessage)\\nThe server responded with: {'ok': False, 'error': 'channel_not_found'}\"}\n[24h] slack:u22222222宛: 1通\n  03:20 will fail",
+  "attach_file": "{\"status\": \"ok\", \"attached\": {\"name\": \"summary.md\", \"path\": \"attachments/20260102_032405_a1_summary.md\", \"size\": 20, \"media_type\": \"text/markdown\"}, \"message\": \"summary.md を返信に添付しました\"}",
+  "attach_file_collision": "{\"status\": \"ok\", \"attached\": {\"name\": \"summary.md\", \"path\": \"attachments/20260102_032405_a2_summary.md\", \"size\": 20, \"media_type\": \"text/markdown\"}, \"message\": \"summary.md を返信に添付しました\"}",
+  "attach_file_not_found": "{\"status\": \"error\", \"error_type\": \"FileNotFound\", \"message\": \"ファイルが見つかりません: <DATA>/animas/alice/work/missing.md\", \"suggestion\": \"list_directory で正しいパスを確認してください\"}",
+  "attach_file_not_chat": "{\"status\": \"error\", \"error_type\": \"ToolBlocked\", \"message\": \"attach_file は Web チャットの返信でのみ使用できます\", \"suggestion\": \"Web チャットの返信時に使用してください\"}",
+  "attach_file_invalid_path": "{\"status\": \"error\", \"error_type\": \"InvalidArguments\", \"message\": \"path を指定してください\"}",
+  "attach_file_invalid_name": "{\"status\": \"error\", \"error_type\": \"InvalidArguments\", \"message\": \"name は文字列で指定してください\"}"
+}

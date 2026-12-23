@@ -1,0 +1,2208 @@
+{
+  "seed_auth_secret_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "post_id": "1111111111111111",
+  "call_human_key_sequence": [
+    "00000001",
+    "00000002",
+    "00000003",
+    "00000004",
+    "00000005",
+    "00000006",
+    "00000007",
+    "00000008",
+    "00000009",
+    "0000000a",
+    "0000000b",
+    "0000000c",
+    "0000000d",
+    "0000000e",
+    "0000000f",
+    "00000010",
+    "00000011",
+    "00000012",
+    "00000013"
+  ],
+  "cases": [
+    {
+      "name": "post_ok_mention",
+      "method": "POST",
+      "path": "/api/internal/post-channel",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "from_anima": "alice",
+        "channel": "general",
+        "text": "hello @bob"
+      },
+      "status": 200,
+      "json": {
+        "ok": true,
+        "post": {
+          "committed": true,
+          "duplicate": false,
+          "id": "1111111111111111",
+          "error": null,
+          "notified": [
+            "bob"
+          ],
+          "not_notified": {},
+          "hooks": {}
+        }
+      },
+      "raw": "{\"ok\":true,\"post\":{\"committed\":true,\"duplicate\":false,\"id\":\"1111111111111111\",\"error\":null,\"notified\":[\"bob\"],\"not_notified\":{},\"hooks\":{}}}",
+      "wake": [
+        [
+          "bob",
+          "inbox"
+        ]
+      ],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n{\"ts\": \"2026-01-02T03:04:05.123456+09:00\", \"from\": \"alice\", \"text\": \"hello @bob\", \"source\": \"anima\", \"id\": \"1111111111111111\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n",
+        "shared/board_deliveries/general.jsonl": "{\"post_id\": \"1111111111111111\", \"ts\": \"2026-01-02T03:04:05.123456+09:00\", \"notified\": [\"bob\"], \"not_notified\": {}}\n",
+        "shared/inbox/bob/20260102_030405_123456.json": "{\n  \"id\": \"20260102_030405_123456\",\n  \"thread_id\": \"20260102_030405_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"alice\",\n  \"to_person\": \"bob\",\n  \"type\": \"board_mention\",\n  \"content\": \"[board_reply:channel=general,from=alice]\\naliceさんがボード #general であなたをメンションしました:\\n\\nhello @bob\\n\\n返信するには `animaworks-tool board post general -` を実行し、本文を標準入力で渡してください。\",\n  \"attachments\": [],\n  \"intent\": \"\",\n  \"timestamp\": \"2026-01-02T03:04:05.123456+09:00\",\n  \"source\": \"anima\",\n  \"source_message_id\": \"\",\n  \"external_user_id\": \"\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [],\n  \"meta\": {\n    \"board_channel\": \"general\",\n    \"board_post_id\": \"1111111111111111\"\n  }\n}",
+        "animas/alice/activity_log/2026-01-02.jsonl": "{\"ts\": \"2026-01-02T03:04:05.123456+09:00\", \"type\": \"channel_post\", \"content\": \"hello @bob\", \"summary\": \"#general: hello @bob\", \"channel\": \"general\"}\n"
+      }
+    },
+    {
+      "name": "post_operator_human_mirror",
+      "method": "POST",
+      "path": "/api/internal/post-channel",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "from_anima": "alice",
+        "channel": "general",
+        "text": "human note @bob",
+        "source": "human",
+        "from_name": "Visitor",
+        "suppress_mentions": true
+      },
+      "status": 200,
+      "json": {
+        "ok": true,
+        "post": {
+          "committed": true,
+          "duplicate": false,
+          "id": "1111111111111111",
+          "error": null,
+          "notified": [],
+          "not_notified": {},
+          "hooks": {}
+        }
+      },
+      "raw": "{\"ok\":true,\"post\":{\"committed\":true,\"duplicate\":false,\"id\":\"1111111111111111\",\"error\":null,\"notified\":[],\"not_notified\":{},\"hooks\":{}}}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n{\"ts\": \"2026-01-02T03:04:05.123456+09:00\", \"from\": \"Visitor\", \"text\": \"human note @bob\", \"source\": \"human\", \"id\": \"1111111111111111\", \"kind\": \"human\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "post_human_mention",
+      "method": "POST",
+      "path": "/api/internal/post-channel",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "from_anima": "alice",
+        "channel": "general",
+        "text": "human mentions @bob",
+        "source": "human",
+        "from_name": ""
+      },
+      "status": 200,
+      "json": {
+        "ok": true,
+        "post": {
+          "committed": true,
+          "duplicate": false,
+          "id": "1111111111111111",
+          "error": null,
+          "notified": [
+            "bob"
+          ],
+          "not_notified": {},
+          "hooks": {}
+        }
+      },
+      "raw": "{\"ok\":true,\"post\":{\"committed\":true,\"duplicate\":false,\"id\":\"1111111111111111\",\"error\":null,\"notified\":[\"bob\"],\"not_notified\":{},\"hooks\":{}}}",
+      "wake": [
+        [
+          "bob",
+          "inbox"
+        ]
+      ],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n{\"ts\": \"2026-01-02T03:04:05.123456+09:00\", \"from\": \"human\", \"text\": \"human mentions @bob\", \"source\": \"human\", \"id\": \"1111111111111111\", \"kind\": \"human\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n",
+        "shared/board_deliveries/general.jsonl": "{\"post_id\": \"1111111111111111\", \"ts\": \"2026-01-02T03:04:05.123456+09:00\", \"notified\": [\"bob\"], \"not_notified\": {}}\n",
+        "shared/inbox/bob/20260102_030405_123456.json": "{\n  \"id\": \"20260102_030405_123456\",\n  \"thread_id\": \"20260102_030405_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"human\",\n  \"to_person\": \"bob\",\n  \"type\": \"board_mention\",\n  \"content\": \"[board_reply:channel=general,from=human]\\nhumanさんがボード #general であなたをメンションしました:\\n\\nhuman mentions @bob\\n\\n返信するには `animaworks-tool board post general -` を実行し、本文を標準入力で渡してください。\",\n  \"attachments\": [],\n  \"intent\": \"\",\n  \"timestamp\": \"2026-01-02T03:04:05.123456+09:00\",\n  \"source\": \"human\",\n  \"source_message_id\": \"\",\n  \"external_user_id\": \"\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [],\n  \"meta\": {\n    \"board_channel\": \"general\",\n    \"board_post_id\": \"1111111111111111\"\n  }\n}"
+      }
+    },
+    {
+      "name": "post_operator_anima",
+      "method": "POST",
+      "path": "/api/internal/post-channel",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "from_anima": "carol",
+        "channel": "general",
+        "text": "operator post as carol"
+      },
+      "status": 200,
+      "json": {
+        "ok": true,
+        "post": {
+          "committed": true,
+          "duplicate": false,
+          "id": "1111111111111111",
+          "error": null,
+          "notified": [],
+          "not_notified": {},
+          "hooks": {}
+        }
+      },
+      "raw": "{\"ok\":true,\"post\":{\"committed\":true,\"duplicate\":false,\"id\":\"1111111111111111\",\"error\":null,\"notified\":[],\"not_notified\":{},\"hooks\":{}}}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n{\"ts\": \"2026-01-02T03:04:05.123456+09:00\", \"from\": \"carol\", \"text\": \"operator post as carol\", \"source\": \"anima\", \"id\": \"1111111111111111\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n",
+        "animas/carol/activity_log/2026-01-02.jsonl": "{\"ts\": \"2026-01-02T03:04:05.123456+09:00\", \"type\": \"channel_post\", \"content\": \"operator post as carol\", \"summary\": \"#general: operator post as carol\", \"channel\": \"general\"}\n"
+      }
+    },
+    {
+      "name": "post_operator_operator",
+      "method": "POST",
+      "path": "/api/internal/post-channel",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "from_anima": "alice",
+        "channel": "general",
+        "text": "operator note",
+        "source": "operator",
+        "from_name": "Ops"
+      },
+      "status": 200,
+      "json": {
+        "ok": true,
+        "post": {
+          "committed": true,
+          "duplicate": false,
+          "id": "1111111111111111",
+          "error": null,
+          "notified": [],
+          "not_notified": {},
+          "hooks": {}
+        }
+      },
+      "raw": "{\"ok\":true,\"post\":{\"committed\":true,\"duplicate\":false,\"id\":\"1111111111111111\",\"error\":null,\"notified\":[],\"not_notified\":{},\"hooks\":{}}}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n{\"ts\": \"2026-01-02T03:04:05.123456+09:00\", \"from\": \"Ops\", \"text\": \"operator note\", \"source\": \"human\", \"id\": \"1111111111111111\", \"kind\": \"operator\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "post_operator_invalid_source",
+      "method": "POST",
+      "path": "/api/internal/post-channel",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "from_anima": "alice",
+        "channel": "general",
+        "text": "x",
+        "source": "robot"
+      },
+      "status": 400,
+      "json": {
+        "detail": "Invalid post source"
+      },
+      "raw": "{\"detail\":\"Invalid post source\"}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "post_anima_suppress_mentions",
+      "method": "POST",
+      "path": "/api/internal/post-channel",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "from_anima": "alice",
+        "channel": "general",
+        "text": "quiet @bob",
+        "suppress_mentions": true
+      },
+      "status": 200,
+      "json": {
+        "ok": true,
+        "post": {
+          "committed": true,
+          "duplicate": false,
+          "id": "1111111111111111",
+          "error": null,
+          "notified": [],
+          "not_notified": {},
+          "hooks": {}
+        }
+      },
+      "raw": "{\"ok\":true,\"post\":{\"committed\":true,\"duplicate\":false,\"id\":\"1111111111111111\",\"error\":null,\"notified\":[],\"not_notified\":{},\"hooks\":{}}}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n{\"ts\": \"2026-01-02T03:04:05.123456+09:00\", \"from\": \"alice\", \"text\": \"quiet @bob\", \"source\": \"anima\", \"id\": \"1111111111111111\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n",
+        "animas/alice/activity_log/2026-01-02.jsonl": "{\"ts\": \"2026-01-02T03:04:05.123456+09:00\", \"type\": \"channel_post\", \"content\": \"quiet @bob\", \"summary\": \"#general: quiet @bob\", \"channel\": \"general\"}\n"
+      }
+    },
+    {
+      "name": "post_triggers_reply",
+      "method": "POST",
+      "path": "/api/internal/post-channel",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "from_anima": "alice",
+        "channel": "general",
+        "text": "reply body",
+        "triggers": [
+          {
+            "type": "board_mention",
+            "id": "m-1",
+            "board_channel": "general",
+            "board_post_id": "p-1"
+          },
+          {
+            "type": "message",
+            "id": "msg-9"
+          }
+        ]
+      },
+      "status": 200,
+      "json": {
+        "ok": true,
+        "post": {
+          "committed": true,
+          "duplicate": false,
+          "id": "1111111111111111",
+          "error": null,
+          "notified": [],
+          "not_notified": {},
+          "hooks": {}
+        }
+      },
+      "raw": "{\"ok\":true,\"post\":{\"committed\":true,\"duplicate\":false,\"id\":\"1111111111111111\",\"error\":null,\"notified\":[],\"not_notified\":{},\"hooks\":{}}}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n{\"ts\": \"2026-01-02T03:04:05.123456+09:00\", \"from\": \"alice\", \"text\": \"reply body\", \"source\": \"anima\", \"id\": \"1111111111111111\", \"kind\": \"anima\", \"reply_to\": \"p-1\", \"trigger\": {\"type\": \"message\", \"id\": \"msg-9\"}}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n",
+        "animas/alice/activity_log/2026-01-02.jsonl": "{\"ts\": \"2026-01-02T03:04:05.123456+09:00\", \"type\": \"channel_post\", \"content\": \"reply body\", \"summary\": \"#general: reply body\", \"channel\": \"general\"}\n"
+      }
+    },
+    {
+      "name": "post_duplicate_request_id",
+      "method": "POST",
+      "path": "/api/internal/post-channel",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"old\", \"source\": \"anima\", \"id\": \"seed-req-1\", \"kind\": \"anima\", \"request_id\": \"req-1\"}\n"
+      },
+      "body": {
+        "from_anima": "alice",
+        "channel": "general",
+        "text": "duplicate",
+        "request_id": "req-1"
+      },
+      "status": 200,
+      "json": {
+        "ok": true,
+        "post": {
+          "committed": false,
+          "duplicate": true,
+          "id": "seed-req-1",
+          "error": null,
+          "notified": [],
+          "not_notified": {},
+          "hooks": {}
+        }
+      },
+      "raw": "{\"ok\":true,\"post\":{\"committed\":false,\"duplicate\":true,\"id\":\"seed-req-1\",\"error\":null,\"notified\":[],\"not_notified\":{},\"hooks\":{}}}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"old\", \"source\": \"anima\", \"id\": \"seed-req-1\", \"kind\": \"anima\", \"request_id\": \"req-1\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "post_self_mismatch",
+      "method": "POST",
+      "path": "/api/internal/post-channel",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "from_anima": "bob",
+        "channel": "general",
+        "text": "x"
+      },
+      "status": 403,
+      "json": {
+        "detail": "呼び出し元 'alice' は 'bob' として操作できません"
+      },
+      "raw": "{\"detail\":\"呼び出し元 'alice' は 'bob' として操作できません\"}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "post_invalid_anima",
+      "method": "POST",
+      "path": "/api/internal/post-channel",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "from_anima": "../bad",
+        "channel": "general",
+        "text": "x"
+      },
+      "status": 400,
+      "json": {
+        "detail": "Invalid anima name"
+      },
+      "raw": "{\"detail\":\"Invalid anima name\"}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "post_invalid_channel_name",
+      "method": "POST",
+      "path": "/api/internal/post-channel",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "from_anima": "alice",
+        "channel": "Bad.Name",
+        "text": "x"
+      },
+      "status": 400,
+      "json": {
+        "detail": "Invalid channel name"
+      },
+      "raw": "{\"detail\":\"Invalid channel name\"}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "post_channel_not_found",
+      "method": "POST",
+      "path": "/api/internal/post-channel",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "from_anima": "alice",
+        "channel": "missing",
+        "text": "x"
+      },
+      "status": 404,
+      "json": {
+        "detail": "Channel not found"
+      },
+      "raw": "{\"detail\":\"Channel not found\"}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "post_denied",
+      "method": "POST",
+      "path": "/api/internal/post-channel",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "from_anima": "alice",
+        "channel": "restricted",
+        "text": "x"
+      },
+      "status": 403,
+      "json": {
+        "detail": "denied:not_member"
+      },
+      "raw": "{\"detail\":\"denied:not_member\"}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "post_write_failed",
+      "method": "POST",
+      "path": "/api/internal/post-channel",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {
+        "shared/channels/writefail.jsonl/_dir": ""
+      },
+      "body": {
+        "from_anima": "alice",
+        "channel": "writefail",
+        "text": "x"
+      },
+      "status": 500,
+      "json": {
+        "detail": "write_failed"
+      },
+      "raw": "{\"detail\":\"write_failed\"}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n",
+        "shared/channels/writefail.jsonl/_dir": ""
+      }
+    },
+    {
+      "name": "post_auth_missing_human",
+      "method": "POST",
+      "path": "/api/internal/post-channel",
+      "headers": {},
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "from_anima": "alice",
+        "channel": "general",
+        "text": "x",
+        "source": "human"
+      },
+      "status": 401,
+      "json": {
+        "detail": "内部 API の認証に失敗しました"
+      },
+      "raw": "{\"detail\":\"内部 API の認証に失敗しました\"}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "post_log_missing_human",
+      "method": "POST",
+      "path": "/api/internal/post-channel",
+      "headers": {},
+      "auth_mode": "log",
+      "prelude_files": {},
+      "body": {
+        "from_anima": "alice",
+        "channel": "general",
+        "text": "x",
+        "source": "human"
+      },
+      "status": 403,
+      "json": {
+        "detail": "内部 API の認証に失敗しました"
+      },
+      "raw": "{\"detail\":\"内部 API の認証に失敗しました\"}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "post_log_mismatch",
+      "method": "POST",
+      "path": "/api/internal/post-channel",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "log",
+      "prelude_files": {},
+      "body": {
+        "from_anima": "bob",
+        "channel": "general",
+        "text": "x"
+      },
+      "status": 200,
+      "json": {
+        "ok": true,
+        "post": {
+          "committed": true,
+          "duplicate": false,
+          "id": "1111111111111111",
+          "error": null,
+          "notified": [],
+          "not_notified": {},
+          "hooks": {}
+        }
+      },
+      "raw": "{\"ok\":true,\"post\":{\"committed\":true,\"duplicate\":false,\"id\":\"1111111111111111\",\"error\":null,\"notified\":[],\"not_notified\":{},\"hooks\":{}}}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n{\"ts\": \"2026-01-02T03:04:05.123456+09:00\", \"from\": \"alice\", \"text\": \"x\", \"source\": \"anima\", \"id\": \"1111111111111111\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n",
+        "animas/alice/activity_log/2026-01-02.jsonl": "{\"ts\": \"2026-01-02T03:04:05.123456+09:00\", \"type\": \"channel_post\", \"content\": \"x\", \"summary\": \"#general: x\", \"channel\": \"general\"}\n"
+      }
+    },
+    {
+      "name": "post_invalid_model",
+      "method": "POST",
+      "path": "/api/internal/post-channel",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "from_anima": "alice"
+      },
+      "status": 422,
+      "json": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "channel"
+            ],
+            "msg": "Field required",
+            "input": {
+              "from_anima": "alice"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "text"
+            ],
+            "msg": "Field required",
+            "input": {
+              "from_anima": "alice"
+            }
+          }
+        ]
+      },
+      "raw": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"channel\"],\"msg\":\"Field required\",\"input\":{\"from_anima\":\"alice\"}},{\"type\":\"missing\",\"loc\":[\"body\",\"text\"],\"msg\":\"Field required\",\"input\":{\"from_anima\":\"alice\"}}]}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "post_off_missing",
+      "method": "POST",
+      "path": "/api/internal/post-channel",
+      "headers": {},
+      "auth_mode": "off",
+      "prelude_files": {},
+      "body": {
+        "from_anima": "alice",
+        "channel": "general",
+        "text": "off post"
+      },
+      "status": 200,
+      "json": {
+        "ok": true,
+        "post": {
+          "committed": true,
+          "duplicate": false,
+          "id": "1111111111111111",
+          "error": null,
+          "notified": [],
+          "not_notified": {},
+          "hooks": {}
+        }
+      },
+      "raw": "{\"ok\":true,\"post\":{\"committed\":true,\"duplicate\":false,\"id\":\"1111111111111111\",\"error\":null,\"notified\":[],\"not_notified\":{},\"hooks\":{}}}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n{\"ts\": \"2026-01-02T03:04:05.123456+09:00\", \"from\": \"alice\", \"text\": \"off post\", \"source\": \"anima\", \"id\": \"1111111111111111\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n",
+        "animas/alice/activity_log/2026-01-02.jsonl": "{\"ts\": \"2026-01-02T03:04:05.123456+09:00\", \"type\": \"channel_post\", \"content\": \"off post\", \"summary\": \"#general: off post\", \"channel\": \"general\"}\n"
+      }
+    },
+    {
+      "name": "notify_ok",
+      "method": "POST",
+      "path": "/api/internal/notify-web",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "anima": "alice",
+        "subject": "Hi",
+        "body": "chore"
+      },
+      "status": 200,
+      "json": {
+        "ok": true
+      },
+      "raw": "{\"ok\":true}",
+      "wake": [],
+      "notify": [
+        {
+          "anima": "alice",
+          "subject": "Hi",
+          "body": "chore",
+          "priority": "normal",
+          "timestamp": ""
+        }
+      ],
+      "notify_raw": [
+        "{\"anima\":\"alice\",\"subject\":\"Hi\",\"body\":\"chore\",\"priority\":\"normal\",\"timestamp\":\"\"}"
+      ],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "notify_extra_field",
+      "method": "POST",
+      "path": "/api/internal/notify-web",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "anima": "alice",
+        "subject": "s",
+        "body": "b",
+        "ignored_extra": {
+          "x": 1
+        }
+      },
+      "status": 200,
+      "json": {
+        "ok": true
+      },
+      "raw": "{\"ok\":true}",
+      "wake": [],
+      "notify": [
+        {
+          "anima": "alice",
+          "subject": "s",
+          "body": "b",
+          "priority": "normal",
+          "timestamp": ""
+        }
+      ],
+      "notify_raw": [
+        "{\"anima\":\"alice\",\"subject\":\"s\",\"body\":\"b\",\"priority\":\"normal\",\"timestamp\":\"\"}"
+      ],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "notify_operator_other",
+      "method": "POST",
+      "path": "/api/internal/notify-web",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "anima": "bob",
+        "subject": "s",
+        "body": "b",
+        "priority": "high",
+        "timestamp": "2026-01-02T03:04:05+09:00"
+      },
+      "status": 200,
+      "json": {
+        "ok": true
+      },
+      "raw": "{\"ok\":true}",
+      "wake": [],
+      "notify": [
+        {
+          "anima": "bob",
+          "subject": "s",
+          "body": "b",
+          "priority": "high",
+          "timestamp": "2026-01-02T03:04:05+09:00"
+        }
+      ],
+      "notify_raw": [
+        "{\"anima\":\"bob\",\"subject\":\"s\",\"body\":\"b\",\"priority\":\"high\",\"timestamp\":\"2026-01-02T03:04:05+09:00\"}"
+      ],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "notify_invalid_anima",
+      "method": "POST",
+      "path": "/api/internal/notify-web",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "anima": "../bad",
+        "subject": "s",
+        "body": "b"
+      },
+      "status": 400,
+      "json": {
+        "detail": "Invalid anima name"
+      },
+      "raw": "{\"detail\":\"Invalid anima name\"}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "notify_self_mismatch",
+      "method": "POST",
+      "path": "/api/internal/notify-web",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "anima": "bob",
+        "subject": "s",
+        "body": "b"
+      },
+      "status": 403,
+      "json": {
+        "detail": "呼び出し元 'alice' は 'bob' として操作できません"
+      },
+      "raw": "{\"detail\":\"呼び出し元 'alice' は 'bob' として操作できません\"}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "notify_log_mismatch",
+      "method": "POST",
+      "path": "/api/internal/notify-web",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "log",
+      "prelude_files": {},
+      "body": {
+        "anima": "bob",
+        "subject": "s",
+        "body": "b"
+      },
+      "status": 200,
+      "json": {
+        "ok": true
+      },
+      "raw": "{\"ok\":true}",
+      "wake": [],
+      "notify": [
+        {
+          "anima": "bob",
+          "subject": "s",
+          "body": "b",
+          "priority": "normal",
+          "timestamp": ""
+        }
+      ],
+      "notify_raw": [
+        "{\"anima\":\"bob\",\"subject\":\"s\",\"body\":\"b\",\"priority\":\"normal\",\"timestamp\":\"\"}"
+      ],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "notify_log_missing",
+      "method": "POST",
+      "path": "/api/internal/notify-web",
+      "headers": {},
+      "auth_mode": "log",
+      "prelude_files": {},
+      "body": {
+        "anima": "alice",
+        "subject": "s",
+        "body": "b"
+      },
+      "status": 200,
+      "json": {
+        "ok": true
+      },
+      "raw": "{\"ok\":true}",
+      "wake": [],
+      "notify": [
+        {
+          "anima": "alice",
+          "subject": "s",
+          "body": "b",
+          "priority": "normal",
+          "timestamp": ""
+        }
+      ],
+      "notify_raw": [
+        "{\"anima\":\"alice\",\"subject\":\"s\",\"body\":\"b\",\"priority\":\"normal\",\"timestamp\":\"\"}"
+      ],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "notify_off",
+      "method": "POST",
+      "path": "/api/internal/notify-web",
+      "headers": {},
+      "auth_mode": "off",
+      "prelude_files": {},
+      "body": {
+        "anima": "alice",
+        "subject": "s",
+        "body": "b"
+      },
+      "status": 200,
+      "json": {
+        "ok": true
+      },
+      "raw": "{\"ok\":true}",
+      "wake": [],
+      "notify": [
+        {
+          "anima": "alice",
+          "subject": "s",
+          "body": "b",
+          "priority": "normal",
+          "timestamp": ""
+        }
+      ],
+      "notify_raw": [
+        "{\"anima\":\"alice\",\"subject\":\"s\",\"body\":\"b\",\"priority\":\"normal\",\"timestamp\":\"\"}"
+      ],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "notify_auth_missing",
+      "method": "POST",
+      "path": "/api/internal/notify-web",
+      "headers": {},
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "anima": "alice",
+        "subject": "s",
+        "body": "b"
+      },
+      "status": 401,
+      "json": {
+        "detail": "内部 API の認証に失敗しました"
+      },
+      "raw": "{\"detail\":\"内部 API の認証に失敗しました\"}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "notify_invalid_model",
+      "method": "POST",
+      "path": "/api/internal/notify-web",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "anima": "alice"
+      },
+      "status": 422,
+      "json": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "subject"
+            ],
+            "msg": "Field required",
+            "input": {
+              "anima": "alice"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "body"
+            ],
+            "msg": "Field required",
+            "input": {
+              "anima": "alice"
+            }
+          }
+        ]
+      },
+      "raw": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"subject\"],\"msg\":\"Field required\",\"input\":{\"anima\":\"alice\"}},{\"type\":\"missing\",\"loc\":[\"body\",\"body\"],\"msg\":\"Field required\",\"input\":{\"anima\":\"alice\"}}]}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "mapping_ok",
+      "method": "POST",
+      "path": "/api/internal/notification-mapping",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "ts": "1234.5678",
+        "channel": "C1",
+        "anima_name": "alice",
+        "notification_text": "hello mapping",
+        "callback_id": "cb-map",
+        "notification_key": "nk-1"
+      },
+      "status": 200,
+      "json": {
+        "ok": true
+      },
+      "raw": "{\"ok\":true}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n",
+        "run/notification_map.json": "{\n  \"1234.5678\": {\n    \"anima\": \"alice\",\n    \"channel\": \"C1\",\n    \"created_at\": \"2026-01-01T18:04:05.123456+00:00\",\n    \"notification_text\": \"hello mapping\",\n    \"callback_id\": \"cb-map\",\n    \"notification_key\": \"nk-1\"\n  }\n}"
+      }
+    },
+    {
+      "name": "mapping_minimal",
+      "method": "POST",
+      "path": "/api/internal/notification-mapping",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "bob.20353e3b283e65b0188ab33e36a4598a32bb2769cafb4df147ce8e5f12bcf50a"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "ts": "999",
+        "channel": "C2",
+        "anima_name": "bob"
+      },
+      "status": 200,
+      "json": {
+        "ok": true
+      },
+      "raw": "{\"ok\":true}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n",
+        "run/notification_map.json": "{\n  \"999\": {\n    \"anima\": \"bob\",\n    \"channel\": \"C2\",\n    \"created_at\": \"2026-01-01T18:04:05.123456+00:00\"\n  }\n}"
+      }
+    },
+    {
+      "name": "mapping_long_text",
+      "method": "POST",
+      "path": "/api/internal/notification-mapping",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "carol.3be81344099cd64f746b9560cf58d02dafc662e1b1f0c08c37834463c15a38f2"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "ts": "42",
+        "channel": "C3",
+        "anima_name": "carol",
+        "notification_text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "status": 200,
+      "json": {
+        "ok": true
+      },
+      "raw": "{\"ok\":true}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n",
+        "run/notification_map.json": "{\n  \"42\": {\n    \"anima\": \"carol\",\n    \"channel\": \"C3\",\n    \"created_at\": \"2026-01-01T18:04:05.123456+00:00\",\n    \"notification_text\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"\n  }\n}"
+      }
+    },
+    {
+      "name": "mapping_write_failed",
+      "method": "POST",
+      "path": "/api/internal/notification-mapping",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {
+        "run/notification_map.json/_dir": ""
+      },
+      "body": {
+        "ts": "1",
+        "channel": "C",
+        "anima_name": "alice"
+      },
+      "status": 200,
+      "json": {
+        "ok": false
+      },
+      "raw": "{\"ok\":false}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n",
+        "run/notification_map.json/_dir": ""
+      }
+    },
+    {
+      "name": "mapping_self_mismatch",
+      "method": "POST",
+      "path": "/api/internal/notification-mapping",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "ts": "1",
+        "channel": "C",
+        "anima_name": "bob"
+      },
+      "status": 403,
+      "json": {
+        "detail": "呼び出し元 'alice' は 'bob' として操作できません"
+      },
+      "raw": "{\"detail\":\"呼び出し元 'alice' は 'bob' として操作できません\"}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "mapping_log_mismatch",
+      "method": "POST",
+      "path": "/api/internal/notification-mapping",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "log",
+      "prelude_files": {},
+      "body": {
+        "ts": "1",
+        "channel": "C",
+        "anima_name": "bob"
+      },
+      "status": 200,
+      "json": {
+        "ok": true
+      },
+      "raw": "{\"ok\":true}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n",
+        "run/notification_map.json": "{\n  \"1\": {\n    \"anima\": \"bob\",\n    \"channel\": \"C\",\n    \"created_at\": \"2026-01-01T18:04:05.123456+00:00\"\n  }\n}"
+      }
+    },
+    {
+      "name": "mapping_off",
+      "method": "POST",
+      "path": "/api/internal/notification-mapping",
+      "headers": {},
+      "auth_mode": "off",
+      "prelude_files": {},
+      "body": {
+        "ts": "1",
+        "channel": "C",
+        "anima_name": "alice"
+      },
+      "status": 200,
+      "json": {
+        "ok": true
+      },
+      "raw": "{\"ok\":true}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n",
+        "run/notification_map.json": "{\n  \"1\": {\n    \"anima\": \"alice\",\n    \"channel\": \"C\",\n    \"created_at\": \"2026-01-01T18:04:05.123456+00:00\"\n  }\n}"
+      }
+    },
+    {
+      "name": "mapping_auth_missing",
+      "method": "POST",
+      "path": "/api/internal/notification-mapping",
+      "headers": {},
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "ts": "1",
+        "channel": "C",
+        "anima_name": "alice"
+      },
+      "status": 401,
+      "json": {
+        "detail": "内部 API の認証に失敗しました"
+      },
+      "raw": "{\"detail\":\"内部 API の認証に失敗しました\"}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "mapping_invalid_model",
+      "method": "POST",
+      "path": "/api/internal/notification-mapping",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "ts": "1",
+        "channel": "C"
+      },
+      "status": 422,
+      "json": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "anima_name"
+            ],
+            "msg": "Field required",
+            "input": {
+              "ts": "1",
+              "channel": "C"
+            }
+          }
+        ]
+      },
+      "raw": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"anima_name\"],\"msg\":\"Field required\",\"input\":{\"ts\":\"1\",\"channel\":\"C\"}}]}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "call_human_first",
+      "method": "POST",
+      "path": "/api/internal/call-human/confirm",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "anima_name": "alice",
+        "session_id": "sess-1",
+        "sha": ""
+      },
+      "status": 200,
+      "json": {
+        "ok": false,
+        "sha": "00000001"
+      },
+      "raw": "{\"ok\":false,\"sha\":\"00000001\"}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "call_human_match",
+      "method": "POST",
+      "path": "/api/internal/call-human/confirm",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "anima_name": "alice",
+        "session_id": "sess-1",
+        "sha": "  00000001\n"
+      },
+      "status": 200,
+      "json": {
+        "ok": true,
+        "sha": ""
+      },
+      "raw": "{\"ok\":true,\"sha\":\"\"}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "call_human_wrong",
+      "method": "POST",
+      "path": "/api/internal/call-human/confirm",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "anima_name": "alice",
+        "session_id": "sess-1",
+        "sha": "ffffffff"
+      },
+      "status": 200,
+      "json": {
+        "ok": false,
+        "sha": "00000001"
+      },
+      "raw": "{\"ok\":false,\"sha\":\"00000001\"}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "call_human_second_slot",
+      "method": "POST",
+      "path": "/api/internal/call-human/confirm",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "bob.20353e3b283e65b0188ab33e36a4598a32bb2769cafb4df147ce8e5f12bcf50a"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "anima_name": "bob",
+        "session_id": "sess-1",
+        "sha": ""
+      },
+      "status": 200,
+      "json": {
+        "ok": false,
+        "sha": "00000002"
+      },
+      "raw": "{\"ok\":false,\"sha\":\"00000002\"}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "call_human_log_missing",
+      "method": "POST",
+      "path": "/api/internal/call-human/confirm",
+      "headers": {},
+      "auth_mode": "log",
+      "prelude_files": {},
+      "body": {
+        "anima_name": "alice",
+        "session_id": "sess-log",
+        "sha": ""
+      },
+      "status": 200,
+      "json": {
+        "ok": false,
+        "sha": "00000003"
+      },
+      "raw": "{\"ok\":false,\"sha\":\"00000003\"}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "call_human_self_mismatch",
+      "method": "POST",
+      "path": "/api/internal/call-human/confirm",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "anima_name": "bob",
+        "session_id": "sess-x",
+        "sha": ""
+      },
+      "status": 403,
+      "json": {
+        "detail": "呼び出し元 'alice' は 'bob' として操作できません"
+      },
+      "raw": "{\"detail\":\"呼び出し元 'alice' は 'bob' として操作できません\"}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "call_human_after_mismatch",
+      "method": "POST",
+      "path": "/api/internal/call-human/confirm",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "bob.20353e3b283e65b0188ab33e36a4598a32bb2769cafb4df147ce8e5f12bcf50a"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "anima_name": "bob",
+        "session_id": "sess-x",
+        "sha": ""
+      },
+      "status": 200,
+      "json": {
+        "ok": false,
+        "sha": "00000004"
+      },
+      "raw": "{\"ok\":false,\"sha\":\"00000004\"}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "call_human_off",
+      "method": "POST",
+      "path": "/api/internal/call-human/confirm",
+      "headers": {},
+      "auth_mode": "off",
+      "prelude_files": {},
+      "body": {
+        "anima_name": "alice",
+        "session_id": "sess-off",
+        "sha": ""
+      },
+      "status": 200,
+      "json": {
+        "ok": false,
+        "sha": "00000005"
+      },
+      "raw": "{\"ok\":false,\"sha\":\"00000005\"}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "call_human_auth_missing",
+      "method": "POST",
+      "path": "/api/internal/call-human/confirm",
+      "headers": {},
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "anima_name": "alice",
+        "session_id": "sess-1"
+      },
+      "status": 401,
+      "json": {
+        "detail": "内部 API の認証に失敗しました"
+      },
+      "raw": "{\"detail\":\"内部 API の認証に失敗しました\"}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "call_human_invalid_model",
+      "method": "POST",
+      "path": "/api/internal/call-human/confirm",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "anima_name": "alice"
+      },
+      "status": 422,
+      "json": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "session_id"
+            ],
+            "msg": "Field required",
+            "input": {
+              "anima_name": "alice"
+            }
+          }
+        ]
+      },
+      "raw": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"session_id\"],\"msg\":\"Field required\",\"input\":{\"anima_name\":\"alice\"}}]}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "interaction_create_ok",
+      "method": "POST",
+      "path": "/api/internal/interaction/create",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "anima_name": "alice",
+        "category": "approval",
+        "options": [
+          "approve",
+          "deny"
+        ],
+        "allowed_users": {
+          "slack": [
+            "U1"
+          ],
+          "web": [
+            "u2"
+          ]
+        },
+        "callback_id": "cb-1"
+      },
+      "status": 200,
+      "json": {
+        "ok": true,
+        "request": {
+          "callback_id": "cb-1",
+          "anima_name": "alice",
+          "category": "approval",
+          "options": [
+            "approve",
+            "deny"
+          ],
+          "allowed_users": {
+            "slack": [
+              "U1"
+            ],
+            "web": [
+              "u2"
+            ]
+          },
+          "metadata": {},
+          "created_at": "2026-01-01T18:04:05.123456Z",
+          "approval_token": "12108a746f683a8361f96c2c4e08ab2ca61aca86674e588687050909f97b86be",
+          "message_ts": {}
+        }
+      },
+      "raw": "{\"ok\":true,\"request\":{\"callback_id\":\"cb-1\",\"anima_name\":\"alice\",\"category\":\"approval\",\"options\":[\"approve\",\"deny\"],\"allowed_users\":{\"slack\":[\"U1\"],\"web\":[\"u2\"]},\"metadata\":{},\"created_at\":\"2026-01-01T18:04:05.123456Z\",\"approval_token\":\"12108a746f683a8361f96c2c4e08ab2ca61aca86674e588687050909f97b86be\",\"message_ts\":{}}}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n",
+        "run/interaction_map.json": "{\n  \"entries\": {\n    \"cb-1\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-1\",\n        \"anima_name\": \"alice\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"approve\",\n          \"deny\"\n        ],\n        \"allowed_users\": {\n          \"slack\": [\n            \"U1\"\n          ],\n          \"web\": [\n            \"u2\"\n          ]\n        },\n        \"metadata\": {},\n        \"created_at\": \"2026-01-01T18:04:05.123456Z\",\n        \"approval_token\": \"12108a746f683a8361f96c2c4e08ab2ca61aca86674e588687050909f97b86be\",\n        \"message_ts\": {}\n      },\n      \"result\": null\n    }\n  }\n}"
+      }
+    },
+    {
+      "name": "interaction_create_minimal",
+      "method": "POST",
+      "path": "/api/internal/interaction/create",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "bob.20353e3b283e65b0188ab33e36a4598a32bb2769cafb4df147ce8e5f12bcf50a"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "anima_name": "bob",
+        "options": [],
+        "callback_id": "cb-min"
+      },
+      "status": 200,
+      "json": {
+        "ok": true,
+        "request": {
+          "callback_id": "cb-min",
+          "anima_name": "bob",
+          "category": "approval",
+          "options": [],
+          "allowed_users": {},
+          "metadata": {},
+          "created_at": "2026-01-01T18:04:05.123456Z",
+          "approval_token": "dcbd3377268426a87d7b71b86e95ac24096e254abbf8d59ce0b22672a24a6cf2",
+          "message_ts": {}
+        }
+      },
+      "raw": "{\"ok\":true,\"request\":{\"callback_id\":\"cb-min\",\"anima_name\":\"bob\",\"category\":\"approval\",\"options\":[],\"allowed_users\":{},\"metadata\":{},\"created_at\":\"2026-01-01T18:04:05.123456Z\",\"approval_token\":\"dcbd3377268426a87d7b71b86e95ac24096e254abbf8d59ce0b22672a24a6cf2\",\"message_ts\":{}}}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n",
+        "run/interaction_map.json": "{\n  \"entries\": {\n    \"cb-min\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-min\",\n        \"anima_name\": \"bob\",\n        \"category\": \"approval\",\n        \"options\": [],\n        \"allowed_users\": {},\n        \"metadata\": {},\n        \"created_at\": \"2026-01-01T18:04:05.123456Z\",\n        \"approval_token\": \"dcbd3377268426a87d7b71b86e95ac24096e254abbf8d59ce0b22672a24a6cf2\",\n        \"message_ts\": {}\n      },\n      \"result\": null\n    }\n  }\n}"
+      }
+    },
+    {
+      "name": "interaction_create_duplicate",
+      "method": "POST",
+      "path": "/api/internal/interaction/create",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {
+        "run/interaction_map.json": "{\n  \"entries\": {\n    \"cb-dup\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-dup\",\n        \"anima_name\": \"alice\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"ok\"\n        ],\n        \"allowed_users\": {},\n        \"metadata\": {},\n        \"created_at\": \"2026-01-01T00:00:00Z\",\n        \"approval_token\": \"seed-token\",\n        \"message_ts\": {}\n      },\n      \"result\": null\n    }\n  }\n}"
+      },
+      "body": {
+        "anima_name": "alice",
+        "options": [
+          "ok"
+        ],
+        "callback_id": "cb-dup"
+      },
+      "status": 409,
+      "json": {
+        "detail": "callback_id already in use: 'cb-dup'"
+      },
+      "raw": "{\"detail\":\"callback_id already in use: 'cb-dup'\"}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n",
+        "run/interaction_map.json": "{\n  \"entries\": {\n    \"cb-dup\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-dup\",\n        \"anima_name\": \"alice\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"ok\"\n        ],\n        \"allowed_users\": {},\n        \"metadata\": {},\n        \"created_at\": \"2026-01-01T00:00:00Z\",\n        \"approval_token\": \"seed-token\",\n        \"message_ts\": {}\n      },\n      \"result\": null\n    }\n  }\n}"
+      }
+    },
+    {
+      "name": "interaction_create_self_mismatch",
+      "method": "POST",
+      "path": "/api/internal/interaction/create",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "anima_name": "bob",
+        "options": [],
+        "callback_id": "cb-mismatch"
+      },
+      "status": 403,
+      "json": {
+        "detail": "呼び出し元 'alice' は 'bob' として操作できません"
+      },
+      "raw": "{\"detail\":\"呼び出し元 'alice' は 'bob' として操作できません\"}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "interaction_create_log_mismatch",
+      "method": "POST",
+      "path": "/api/internal/interaction/create",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "log",
+      "prelude_files": {},
+      "body": {
+        "anima_name": "bob",
+        "options": [],
+        "callback_id": "cb-log"
+      },
+      "status": 200,
+      "json": {
+        "ok": true,
+        "request": {
+          "callback_id": "cb-log",
+          "anima_name": "bob",
+          "category": "approval",
+          "options": [],
+          "allowed_users": {},
+          "metadata": {},
+          "created_at": "2026-01-01T18:04:05.123456Z",
+          "approval_token": "b75f1446b10dcb03967d0f0ba41cf2c3da99b83c3fc09492ca82edd7832347a1",
+          "message_ts": {}
+        }
+      },
+      "raw": "{\"ok\":true,\"request\":{\"callback_id\":\"cb-log\",\"anima_name\":\"bob\",\"category\":\"approval\",\"options\":[],\"allowed_users\":{},\"metadata\":{},\"created_at\":\"2026-01-01T18:04:05.123456Z\",\"approval_token\":\"b75f1446b10dcb03967d0f0ba41cf2c3da99b83c3fc09492ca82edd7832347a1\",\"message_ts\":{}}}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n",
+        "run/interaction_map.json": "{\n  \"entries\": {\n    \"cb-log\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-log\",\n        \"anima_name\": \"bob\",\n        \"category\": \"approval\",\n        \"options\": [],\n        \"allowed_users\": {},\n        \"metadata\": {},\n        \"created_at\": \"2026-01-01T18:04:05.123456Z\",\n        \"approval_token\": \"b75f1446b10dcb03967d0f0ba41cf2c3da99b83c3fc09492ca82edd7832347a1\",\n        \"message_ts\": {}\n      },\n      \"result\": null\n    }\n  }\n}"
+      }
+    },
+    {
+      "name": "interaction_create_off",
+      "method": "POST",
+      "path": "/api/internal/interaction/create",
+      "headers": {},
+      "auth_mode": "off",
+      "prelude_files": {},
+      "body": {
+        "anima_name": "alice",
+        "options": [
+          "yes"
+        ],
+        "callback_id": "cb-off"
+      },
+      "status": 200,
+      "json": {
+        "ok": true,
+        "request": {
+          "callback_id": "cb-off",
+          "anima_name": "alice",
+          "category": "approval",
+          "options": [
+            "yes"
+          ],
+          "allowed_users": {},
+          "metadata": {},
+          "created_at": "2026-01-01T18:04:05.123456Z",
+          "approval_token": "cfe229994f547f3acf9d06481e13409319753d4ebc161e5ffedf547a290eca0d",
+          "message_ts": {}
+        }
+      },
+      "raw": "{\"ok\":true,\"request\":{\"callback_id\":\"cb-off\",\"anima_name\":\"alice\",\"category\":\"approval\",\"options\":[\"yes\"],\"allowed_users\":{},\"metadata\":{},\"created_at\":\"2026-01-01T18:04:05.123456Z\",\"approval_token\":\"cfe229994f547f3acf9d06481e13409319753d4ebc161e5ffedf547a290eca0d\",\"message_ts\":{}}}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n",
+        "run/interaction_map.json": "{\n  \"entries\": {\n    \"cb-off\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-off\",\n        \"anima_name\": \"alice\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"yes\"\n        ],\n        \"allowed_users\": {},\n        \"metadata\": {},\n        \"created_at\": \"2026-01-01T18:04:05.123456Z\",\n        \"approval_token\": \"cfe229994f547f3acf9d06481e13409319753d4ebc161e5ffedf547a290eca0d\",\n        \"message_ts\": {}\n      },\n      \"result\": null\n    }\n  }\n}"
+      }
+    },
+    {
+      "name": "interaction_create_auth_missing",
+      "method": "POST",
+      "path": "/api/internal/interaction/create",
+      "headers": {},
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "anima_name": "alice",
+        "options": [],
+        "callback_id": "cb-auth"
+      },
+      "status": 401,
+      "json": {
+        "detail": "内部 API の認証に失敗しました"
+      },
+      "raw": "{\"detail\":\"内部 API の認証に失敗しました\"}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "interaction_create_invalid_model",
+      "method": "POST",
+      "path": "/api/internal/interaction/create",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "anima_name": "alice"
+      },
+      "status": 422,
+      "json": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "options"
+            ],
+            "msg": "Field required",
+            "input": {
+              "anima_name": "alice"
+            }
+          }
+        ]
+      },
+      "raw": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"options\"],\"msg\":\"Field required\",\"input\":{\"anima_name\":\"alice\"}}]}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "interaction_create_invalid_allowed_users",
+      "method": "POST",
+      "path": "/api/internal/interaction/create",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "anima_name": "alice",
+        "options": [
+          "ok"
+        ],
+        "allowed_users": {
+          "slack": "not-a-list"
+        },
+        "callback_id": "cb-bad"
+      },
+      "status": 422,
+      "json": {
+        "detail": [
+          {
+            "type": "list_type",
+            "loc": [
+              "body",
+              "allowed_users",
+              "slack"
+            ],
+            "msg": "Input should be a valid list",
+            "input": "not-a-list"
+          }
+        ]
+      },
+      "raw": "{\"detail\":[{\"type\":\"list_type\",\"loc\":[\"body\",\"allowed_users\",\"slack\"],\"msg\":\"Input should be a valid list\",\"input\":\"not-a-list\"}]}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "interaction_message_ts_ok",
+      "method": "POST",
+      "path": "/api/internal/interaction/message-ts",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {
+        "run/interaction_map.json": "{\n  \"entries\": {\n    \"cb-ts\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-ts\",\n        \"anima_name\": \"alice\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"ok\"\n        ],\n        \"allowed_users\": {},\n        \"metadata\": {},\n        \"created_at\": \"2026-01-01T00:00:00Z\",\n        \"approval_token\": \"seed-token\",\n        \"message_ts\": {}\n      },\n      \"result\": null\n    }\n  }\n}"
+      },
+      "body": {
+        "callback_id": "cb-ts",
+        "platform": "slack",
+        "ts": "123.456"
+      },
+      "status": 200,
+      "json": {
+        "ok": true
+      },
+      "raw": "{\"ok\":true}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n",
+        "run/interaction_map.json": "{\n  \"entries\": {\n    \"cb-ts\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-ts\",\n        \"anima_name\": \"alice\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"ok\"\n        ],\n        \"allowed_users\": {},\n        \"metadata\": {},\n        \"created_at\": \"2026-01-01T00:00:00Z\",\n        \"approval_token\": \"seed-token\",\n        \"message_ts\": {\n          \"slack\": \"123.456\"\n        }\n      },\n      \"result\": null\n    }\n  }\n}"
+      }
+    },
+    {
+      "name": "interaction_message_ts_default_platform",
+      "method": "POST",
+      "path": "/api/internal/interaction/message-ts",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {
+        "run/interaction_map.json": "{\n  \"entries\": {\n    \"cb-ts-default\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-ts-default\",\n        \"anima_name\": \"bob\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"ok\"\n        ],\n        \"allowed_users\": {},\n        \"metadata\": {},\n        \"created_at\": \"2026-01-01T00:00:00Z\",\n        \"approval_token\": \"seed-token\",\n        \"message_ts\": {}\n      },\n      \"result\": null\n    }\n  }\n}"
+      },
+      "body": {
+        "callback_id": "cb-ts-default",
+        "ts": "777"
+      },
+      "status": 200,
+      "json": {
+        "ok": true
+      },
+      "raw": "{\"ok\":true}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n",
+        "run/interaction_map.json": "{\n  \"entries\": {\n    \"cb-ts-default\": {\n      \"resolved\": false,\n      \"request\": {\n        \"callback_id\": \"cb-ts-default\",\n        \"anima_name\": \"bob\",\n        \"category\": \"approval\",\n        \"options\": [\n          \"ok\"\n        ],\n        \"allowed_users\": {},\n        \"metadata\": {},\n        \"created_at\": \"2026-01-01T00:00:00Z\",\n        \"approval_token\": \"seed-token\",\n        \"message_ts\": {\n          \"slack\": \"777\"\n        }\n      },\n      \"result\": null\n    }\n  }\n}"
+      }
+    },
+    {
+      "name": "interaction_message_ts_missing_callback",
+      "method": "POST",
+      "path": "/api/internal/interaction/message-ts",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "callback_id": "ghost",
+        "platform": "discord",
+        "ts": "9"
+      },
+      "status": 200,
+      "json": {
+        "ok": true
+      },
+      "raw": "{\"ok\":true}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "interaction_message_ts_log_missing",
+      "method": "POST",
+      "path": "/api/internal/interaction/message-ts",
+      "headers": {},
+      "auth_mode": "log",
+      "prelude_files": {},
+      "body": {
+        "callback_id": "ghost",
+        "ts": "9"
+      },
+      "status": 200,
+      "json": {
+        "ok": true
+      },
+      "raw": "{\"ok\":true}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "interaction_message_ts_auth_missing",
+      "method": "POST",
+      "path": "/api/internal/interaction/message-ts",
+      "headers": {},
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "callback_id": "ghost",
+        "ts": "9"
+      },
+      "status": 401,
+      "json": {
+        "detail": "内部 API の認証に失敗しました"
+      },
+      "raw": "{\"detail\":\"内部 API の認証に失敗しました\"}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    },
+    {
+      "name": "interaction_message_ts_invalid_model",
+      "method": "POST",
+      "path": "/api/internal/interaction/message-ts",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alice.5d3ba5f962a66ad25875faf26bf32324aec2b44209f56b09c5c67fe829e27746"
+      },
+      "auth_mode": "enforce",
+      "prelude_files": {},
+      "body": {
+        "platform": "slack"
+      },
+      "status": 422,
+      "json": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "callback_id"
+            ],
+            "msg": "Field required",
+            "input": {
+              "platform": "slack"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "ts"
+            ],
+            "msg": "Field required",
+            "input": {
+              "platform": "slack"
+            }
+          }
+        ]
+      },
+      "raw": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"callback_id\"],\"msg\":\"Field required\",\"input\":{\"platform\":\"slack\"}},{\"type\":\"missing\",\"loc\":[\"body\",\"ts\"],\"msg\":\"Field required\",\"input\":{\"platform\":\"slack\"}}]}",
+      "wake": [],
+      "notify": [],
+      "notify_raw": [],
+      "files": {
+        "shared/channels/general.jsonl": "{\"ts\": \"2026-01-02T02:00:00+09:00\", \"from\": \"bob\", \"text\": \"seed note\", \"source\": \"anima\", \"id\": \"gen-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.jsonl": "{\"ts\": \"2026-01-02T02:30:00+09:00\", \"from\": \"bob\", \"text\": \"restricted seed\", \"source\": \"anima\", \"id\": \"restricted-1\", \"kind\": \"anima\"}\n",
+        "shared/channels/restricted.meta.json": "{\n  \"members\": [\n    \"bob\"\n  ],\n  \"company\": \"\"\n}\n"
+      }
+    }
+  ]
+}

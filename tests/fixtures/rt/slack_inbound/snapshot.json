@@ -1,0 +1,422 @@
+{
+  "mapped_channel_message": {
+    "inbox": {
+      "<DATA>/shared/inbox/sakura/20260203_040506_123456.json": "{\n  \"id\": \"20260203_040506_123456\",\n  \"thread_id\": \"20260203_040506_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U001\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #ops — あなたへの直接メンションはありません]\\n[宛先注意: このメッセージは @External Person に向けられています。あなたへの指示ではない可能性があります]\\nDeploy status @External Person (docs (https://example.com)) & ok\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:06.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000000.000100\",\n  \"external_user_id\": \"U001\",\n  \"external_channel_id\": \"C_MAPPED\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+    },
+    "channels": {},
+    "activity": {},
+    "grants": {},
+    "timeline": {},
+    "dedupe": {
+      "handler": [
+        "__shared__:1700000000.000100"
+      ],
+      "board": [
+        "1700000000.000100"
+      ],
+      "external": [
+        "slack:1700000000.000100"
+      ]
+    }
+  },
+  "app_mention_per_anima_app": {
+    "inbox": {
+      "<DATA>/shared/inbox/sakura/20260203_040506_123456.json": "{\n  \"id\": \"20260203_040506_123456\",\n  \"thread_id\": \"20260203_040506_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U001\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #ops — あなたへの直接メンションはありません]\\n[宛先注意: このメッセージは @External Person に向けられています。あなたへの指示ではない可能性があります]\\nDeploy status @External Person (docs (https://example.com)) & ok\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:06.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000000.000100\",\n  \"external_user_id\": \"U001\",\n  \"external_channel_id\": \"C_MAPPED\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sumire/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U002\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #app-room — あなたがメンションされています]\\n@U_SUMIRE please check status\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000001.000200\",\n  \"external_user_id\": \"U002\",\n  \"external_channel_id\": \"C_APP\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+    },
+    "channels": {},
+    "activity": {},
+    "grants": {
+      "<DATA>/animas/sumire/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_APP\",\n      \"thread_ts\": \"1700000001.000200\",\n      \"granted_at\": \"2026-02-02T19:05:07.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:07.123456+00:00\"\n    }\n  ]\n}\n"
+    },
+    "timeline": {},
+    "dedupe": {
+      "handler": [
+        "__shared__:1700000000.000100",
+        "sumire:1700000001.000200"
+      ],
+      "board": [
+        "1700000000.000100"
+      ],
+      "external": [
+        "slack:1700000000.000100",
+        "slack:1700000001.000200"
+      ]
+    }
+  },
+  "dm": {
+    "inbox": {
+      "<DATA>/shared/inbox/sakura/20260203_040506_123456.json": "{\n  \"id\": \"20260203_040506_123456\",\n  \"thread_id\": \"20260203_040506_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U001\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #ops — あなたへの直接メンションはありません]\\n[宛先注意: このメッセージは @External Person に向けられています。あなたへの指示ではない可能性があります]\\nDeploy status @External Person (docs (https://example.com)) & ok\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:06.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000000.000100\",\n  \"external_user_id\": \"U001\",\n  \"external_channel_id\": \"C_MAPPED\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sakura/20260203_040508_123456.json": "{\n  \"id\": \"20260203_040508_123456\",\n  \"thread_id\": \"20260203_040508_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U003\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:DM]\\nHello DM\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:08.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000002.000300\",\n  \"external_user_id\": \"U003\",\n  \"external_channel_id\": \"D_DM01\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sumire/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U002\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #app-room — あなたがメンションされています]\\n@U_SUMIRE please check status\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000001.000200\",\n  \"external_user_id\": \"U002\",\n  \"external_channel_id\": \"C_APP\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+    },
+    "channels": {},
+    "activity": {},
+    "grants": {
+      "<DATA>/animas/sakura/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"D_DM01\",\n      \"thread_ts\": \"1700000002.000300\",\n      \"granted_at\": \"2026-02-02T19:05:08.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:08.123456+00:00\"\n    }\n  ]\n}\n",
+      "<DATA>/animas/sumire/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_APP\",\n      \"thread_ts\": \"1700000001.000200\",\n      \"granted_at\": \"2026-02-02T19:05:07.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:07.123456+00:00\"\n    }\n  ]\n}\n"
+    },
+    "timeline": {},
+    "dedupe": {
+      "handler": [
+        "__shared__:1700000000.000100",
+        "__shared__:1700000002.000300",
+        "sumire:1700000001.000200"
+      ],
+      "board": [
+        "1700000000.000100",
+        "1700000002.000300"
+      ],
+      "external": [
+        "slack:1700000000.000100",
+        "slack:1700000001.000200",
+        "slack:1700000002.000300"
+      ]
+    }
+  },
+  "thread_reply_to_notification": {
+    "inbox": {
+      "<DATA>/shared/inbox/sakura/20260203_040506_123456.json": "{\n  \"id\": \"20260203_040506_123456\",\n  \"thread_id\": \"20260203_040506_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U001\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #ops — あなたへの直接メンションはありません]\\n[宛先注意: このメッセージは @External Person に向けられています。あなたへの指示ではない可能性があります]\\nDeploy status @External Person (docs (https://example.com)) & ok\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:06.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000000.000100\",\n  \"external_user_id\": \"U001\",\n  \"external_channel_id\": \"C_MAPPED\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sakura/20260203_040508_123456.json": "{\n  \"id\": \"20260203_040508_123456\",\n  \"thread_id\": \"20260203_040508_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U003\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:DM]\\nHello DM\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:08.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000002.000300\",\n  \"external_user_id\": \"U003\",\n  \"external_channel_id\": \"D_DM01\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sumire/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U002\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #app-room — あなたがメンションされています]\\n@U_SUMIRE please check status\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000001.000200\",\n  \"external_user_id\": \"U002\",\n  \"external_channel_id\": \"C_APP\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sumire/20260203_040509_123456.json": "{\n  \"id\": \"20260203_040509_123456\",\n  \"thread_id\": \"20260203_040509_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U004\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[Thread context — this message is a reply in a Slack thread]\\n  @Parent User: Approval needed for deploy please reply\\n  (1 replies in thread)\\n[/Thread context]\\nThread reply approved now old @External Person\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:09.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000003.000400\",\n  \"external_user_id\": \"U004\",\n  \"external_channel_id\": \"C_NOTIF\",\n  \"external_thread_ts\": \"1700000000.000999\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+    },
+    "channels": {},
+    "activity": {
+      "<DATA>/animas/sumire/activity_log/2026-02-03.jsonl": "{\"ts\": \"2026-02-03T04:05:09.123456+09:00\", \"type\": \"human_reply\", \"content\": \"Thread reply approved now old @External Person\", \"via\": \"slack\", \"meta\": {\"thread_ts\": \"1700000000.000999\"}, \"ctx\": \"chat\", \"from\": \"U004\"}\n"
+    },
+    "grants": {
+      "<DATA>/animas/sakura/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"D_DM01\",\n      \"thread_ts\": \"1700000002.000300\",\n      \"granted_at\": \"2026-02-02T19:05:08.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:08.123456+00:00\"\n    }\n  ]\n}\n",
+      "<DATA>/animas/sumire/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_APP\",\n      \"thread_ts\": \"1700000001.000200\",\n      \"granted_at\": \"2026-02-02T19:05:07.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:07.123456+00:00\"\n    },\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_NOTIF\",\n      \"thread_ts\": \"1700000000.000999\",\n      \"granted_at\": \"2026-02-02T19:05:09.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:09.123456+00:00\"\n    }\n  ]\n}\n"
+    },
+    "timeline": {},
+    "dedupe": {
+      "handler": [
+        "__shared__:1700000000.000100",
+        "__shared__:1700000002.000300",
+        "__shared__:1700000003.000400",
+        "sumire:1700000001.000200"
+      ],
+      "board": [
+        "1700000000.000100",
+        "1700000002.000300"
+      ],
+      "external": [
+        "slack:1700000000.000100",
+        "slack:1700000001.000200",
+        "slack:1700000002.000300",
+        "slack:1700000003.000400"
+      ]
+    }
+  },
+  "board_mapped_channel_message": {
+    "inbox": {
+      "<DATA>/shared/inbox/sakura/20260203_040506_123456.json": "{\n  \"id\": \"20260203_040506_123456\",\n  \"thread_id\": \"20260203_040506_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U001\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #ops — あなたへの直接メンションはありません]\\n[宛先注意: このメッセージは @External Person に向けられています。あなたへの指示ではない可能性があります]\\nDeploy status @External Person (docs (https://example.com)) & ok\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:06.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000000.000100\",\n  \"external_user_id\": \"U001\",\n  \"external_channel_id\": \"C_MAPPED\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sakura/20260203_040508_123456.json": "{\n  \"id\": \"20260203_040508_123456\",\n  \"thread_id\": \"20260203_040508_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U003\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:DM]\\nHello DM\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:08.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000002.000300\",\n  \"external_user_id\": \"U003\",\n  \"external_channel_id\": \"D_DM01\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sumire/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U002\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #app-room — あなたがメンションされています]\\n@U_SUMIRE please check status\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000001.000200\",\n  \"external_user_id\": \"U002\",\n  \"external_channel_id\": \"C_APP\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sumire/20260203_040509_123456.json": "{\n  \"id\": \"20260203_040509_123456\",\n  \"thread_id\": \"20260203_040509_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U004\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[Thread context — this message is a reply in a Slack thread]\\n  @Parent User: Approval needed for deploy please reply\\n  (1 replies in thread)\\n[/Thread context]\\nThread reply approved now old @External Person\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:09.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000003.000400\",\n  \"external_user_id\": \"U004\",\n  \"external_channel_id\": \"C_NOTIF\",\n  \"external_thread_ts\": \"1700000000.000999\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sumire/20260203_040510_123456.json": "{\n  \"id\": \"20260203_040510_123456\",\n  \"thread_id\": \"20260203_040510_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U005\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #board-room — あなたへの直接メンションはありません]\\nBoard update for team\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:10.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000004.000500\",\n  \"external_user_id\": \"U005\",\n  \"external_channel_id\": \"C_BOARD\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+    },
+    "channels": {
+      "<DATA>/shared/channels/ops-board.jsonl": "{\"ts\": \"2026-02-03T04:05:10.123456+09:00\", \"from\": \"U005\", \"text\": \"Board update for team\", \"source\": \"slack\", \"id\": \"0000000000000000\", \"kind\": \"external_user\", \"request_id\": \"slack:1700000004.000500\"}\n"
+    },
+    "activity": {
+      "<DATA>/animas/sumire/activity_log/2026-02-03.jsonl": "{\"ts\": \"2026-02-03T04:05:09.123456+09:00\", \"type\": \"human_reply\", \"content\": \"Thread reply approved now old @External Person\", \"via\": \"slack\", \"meta\": {\"thread_ts\": \"1700000000.000999\"}, \"ctx\": \"chat\", \"from\": \"U004\"}\n"
+    },
+    "grants": {
+      "<DATA>/animas/sakura/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"D_DM01\",\n      \"thread_ts\": \"1700000002.000300\",\n      \"granted_at\": \"2026-02-02T19:05:08.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:08.123456+00:00\"\n    }\n  ]\n}\n",
+      "<DATA>/animas/sumire/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_APP\",\n      \"thread_ts\": \"1700000001.000200\",\n      \"granted_at\": \"2026-02-02T19:05:07.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:07.123456+00:00\"\n    },\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_NOTIF\",\n      \"thread_ts\": \"1700000000.000999\",\n      \"granted_at\": \"2026-02-02T19:05:09.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:09.123456+00:00\"\n    }\n  ]\n}\n"
+    },
+    "timeline": {},
+    "dedupe": {
+      "handler": [
+        "__shared__:1700000000.000100",
+        "__shared__:1700000002.000300",
+        "__shared__:1700000003.000400",
+        "__shared__:1700000004.000500",
+        "sumire:1700000001.000200"
+      ],
+      "board": [
+        "1700000000.000100",
+        "1700000002.000300",
+        "1700000004.000500"
+      ],
+      "external": [
+        "slack:1700000000.000100",
+        "slack:1700000001.000200",
+        "slack:1700000002.000300",
+        "slack:1700000003.000400",
+        "slack:1700000004.000500"
+      ]
+    }
+  },
+  "cloudtrail_routine_message": {
+    "inbox": {
+      "<DATA>/shared/inbox/sakura/20260203_040506_123456.json": "{\n  \"id\": \"20260203_040506_123456\",\n  \"thread_id\": \"20260203_040506_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U001\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #ops — あなたへの直接メンションはありません]\\n[宛先注意: このメッセージは @External Person に向けられています。あなたへの指示ではない可能性があります]\\nDeploy status @External Person (docs (https://example.com)) & ok\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:06.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000000.000100\",\n  \"external_user_id\": \"U001\",\n  \"external_channel_id\": \"C_MAPPED\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sakura/20260203_040508_123456.json": "{\n  \"id\": \"20260203_040508_123456\",\n  \"thread_id\": \"20260203_040508_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U003\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:DM]\\nHello DM\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:08.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000002.000300\",\n  \"external_user_id\": \"U003\",\n  \"external_channel_id\": \"D_DM01\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sumire/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U002\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #app-room — あなたがメンションされています]\\n@U_SUMIRE please check status\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000001.000200\",\n  \"external_user_id\": \"U002\",\n  \"external_channel_id\": \"C_APP\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sumire/20260203_040509_123456.json": "{\n  \"id\": \"20260203_040509_123456\",\n  \"thread_id\": \"20260203_040509_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U004\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[Thread context — this message is a reply in a Slack thread]\\n  @Parent User: Approval needed for deploy please reply\\n  (1 replies in thread)\\n[/Thread context]\\nThread reply approved now old @External Person\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:09.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000003.000400\",\n  \"external_user_id\": \"U004\",\n  \"external_channel_id\": \"C_NOTIF\",\n  \"external_thread_ts\": \"1700000000.000999\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sumire/20260203_040510_123456.json": "{\n  \"id\": \"20260203_040510_123456\",\n  \"thread_id\": \"20260203_040510_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U005\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #board-room — あなたへの直接メンションはありません]\\nBoard update for team\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:10.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000004.000500\",\n  \"external_user_id\": \"U005\",\n  \"external_channel_id\": \"C_BOARD\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+    },
+    "channels": {
+      "<DATA>/shared/channels/ops-board.jsonl": "{\"ts\": \"2026-02-03T04:05:10.123456+09:00\", \"from\": \"U005\", \"text\": \"Board update for team\", \"source\": \"slack\", \"id\": \"0000000000000000\", \"kind\": \"external_user\", \"request_id\": \"slack:1700000004.000500\"}\n"
+    },
+    "activity": {
+      "<DATA>/animas/sumire/activity_log/2026-02-03.jsonl": "{\"ts\": \"2026-02-03T04:05:09.123456+09:00\", \"type\": \"human_reply\", \"content\": \"Thread reply approved now old @External Person\", \"via\": \"slack\", \"meta\": {\"thread_ts\": \"1700000000.000999\"}, \"ctx\": \"chat\", \"from\": \"U004\"}\n"
+    },
+    "grants": {
+      "<DATA>/animas/sakura/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"D_DM01\",\n      \"thread_ts\": \"1700000002.000300\",\n      \"granted_at\": \"2026-02-02T19:05:08.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:08.123456+00:00\"\n    }\n  ]\n}\n",
+      "<DATA>/animas/sumire/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_APP\",\n      \"thread_ts\": \"1700000001.000200\",\n      \"granted_at\": \"2026-02-02T19:05:07.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:07.123456+00:00\"\n    },\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_NOTIF\",\n      \"thread_ts\": \"1700000000.000999\",\n      \"granted_at\": \"2026-02-02T19:05:09.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:09.123456+00:00\"\n    }\n  ]\n}\n"
+    },
+    "timeline": {},
+    "dedupe": {
+      "handler": [
+        "__shared__:1700000000.000100",
+        "__shared__:1700000002.000300",
+        "__shared__:1700000003.000400",
+        "__shared__:1700000004.000500",
+        "__shared__:1700000005.000600",
+        "sumire:1700000001.000200"
+      ],
+      "board": [
+        "1700000000.000100",
+        "1700000002.000300",
+        "1700000004.000500",
+        "1700000005.000600"
+      ],
+      "external": [
+        "slack:1700000000.000100",
+        "slack:1700000001.000200",
+        "slack:1700000002.000300",
+        "slack:1700000003.000400",
+        "slack:1700000004.000500"
+      ]
+    }
+  },
+  "duplicate_ts": {
+    "inbox": {
+      "<DATA>/shared/inbox/sakura/20260203_040506_123456.json": "{\n  \"id\": \"20260203_040506_123456\",\n  \"thread_id\": \"20260203_040506_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U001\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #ops — あなたへの直接メンションはありません]\\n[宛先注意: このメッセージは @External Person に向けられています。あなたへの指示ではない可能性があります]\\nDeploy status @External Person (docs (https://example.com)) & ok\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:06.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000000.000100\",\n  \"external_user_id\": \"U001\",\n  \"external_channel_id\": \"C_MAPPED\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sakura/20260203_040508_123456.json": "{\n  \"id\": \"20260203_040508_123456\",\n  \"thread_id\": \"20260203_040508_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U003\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:DM]\\nHello DM\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:08.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000002.000300\",\n  \"external_user_id\": \"U003\",\n  \"external_channel_id\": \"D_DM01\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sumire/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U002\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #app-room — あなたがメンションされています]\\n@U_SUMIRE please check status\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000001.000200\",\n  \"external_user_id\": \"U002\",\n  \"external_channel_id\": \"C_APP\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sumire/20260203_040509_123456.json": "{\n  \"id\": \"20260203_040509_123456\",\n  \"thread_id\": \"20260203_040509_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U004\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[Thread context — this message is a reply in a Slack thread]\\n  @Parent User: Approval needed for deploy please reply\\n  (1 replies in thread)\\n[/Thread context]\\nThread reply approved now old @External Person\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:09.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000003.000400\",\n  \"external_user_id\": \"U004\",\n  \"external_channel_id\": \"C_NOTIF\",\n  \"external_thread_ts\": \"1700000000.000999\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sumire/20260203_040510_123456.json": "{\n  \"id\": \"20260203_040510_123456\",\n  \"thread_id\": \"20260203_040510_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U005\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #board-room — あなたへの直接メンションはありません]\\nBoard update for team\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:10.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000004.000500\",\n  \"external_user_id\": \"U005\",\n  \"external_channel_id\": \"C_BOARD\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+    },
+    "channels": {
+      "<DATA>/shared/channels/ops-board.jsonl": "{\"ts\": \"2026-02-03T04:05:10.123456+09:00\", \"from\": \"U005\", \"text\": \"Board update for team\", \"source\": \"slack\", \"id\": \"0000000000000000\", \"kind\": \"external_user\", \"request_id\": \"slack:1700000004.000500\"}\n"
+    },
+    "activity": {
+      "<DATA>/animas/sumire/activity_log/2026-02-03.jsonl": "{\"ts\": \"2026-02-03T04:05:09.123456+09:00\", \"type\": \"human_reply\", \"content\": \"Thread reply approved now old @External Person\", \"via\": \"slack\", \"meta\": {\"thread_ts\": \"1700000000.000999\"}, \"ctx\": \"chat\", \"from\": \"U004\"}\n"
+    },
+    "grants": {
+      "<DATA>/animas/sakura/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"D_DM01\",\n      \"thread_ts\": \"1700000002.000300\",\n      \"granted_at\": \"2026-02-02T19:05:08.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:08.123456+00:00\"\n    }\n  ]\n}\n",
+      "<DATA>/animas/sumire/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_APP\",\n      \"thread_ts\": \"1700000001.000200\",\n      \"granted_at\": \"2026-02-02T19:05:07.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:07.123456+00:00\"\n    },\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_NOTIF\",\n      \"thread_ts\": \"1700000000.000999\",\n      \"granted_at\": \"2026-02-02T19:05:09.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:09.123456+00:00\"\n    }\n  ]\n}\n"
+    },
+    "timeline": {},
+    "dedupe": {
+      "handler": [
+        "__shared__:1700000000.000100",
+        "__shared__:1700000002.000300",
+        "__shared__:1700000003.000400",
+        "__shared__:1700000004.000500",
+        "__shared__:1700000005.000600",
+        "sumire:1700000001.000200"
+      ],
+      "board": [
+        "1700000000.000100",
+        "1700000002.000300",
+        "1700000004.000500",
+        "1700000005.000600"
+      ],
+      "external": [
+        "slack:1700000000.000100",
+        "slack:1700000001.000200",
+        "slack:1700000002.000300",
+        "slack:1700000003.000400",
+        "slack:1700000004.000500"
+      ]
+    }
+  },
+  "bot_message": {
+    "inbox": {
+      "<DATA>/shared/inbox/sakura/20260203_040506_123456.json": "{\n  \"id\": \"20260203_040506_123456\",\n  \"thread_id\": \"20260203_040506_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U001\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #ops — あなたへの直接メンションはありません]\\n[宛先注意: このメッセージは @External Person に向けられています。あなたへの指示ではない可能性があります]\\nDeploy status @External Person (docs (https://example.com)) & ok\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:06.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000000.000100\",\n  \"external_user_id\": \"U001\",\n  \"external_channel_id\": \"C_MAPPED\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sakura/20260203_040508_123456.json": "{\n  \"id\": \"20260203_040508_123456\",\n  \"thread_id\": \"20260203_040508_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U003\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:DM]\\nHello DM\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:08.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000002.000300\",\n  \"external_user_id\": \"U003\",\n  \"external_channel_id\": \"D_DM01\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sumire/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U002\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #app-room — あなたがメンションされています]\\n@U_SUMIRE please check status\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000001.000200\",\n  \"external_user_id\": \"U002\",\n  \"external_channel_id\": \"C_APP\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sumire/20260203_040509_123456.json": "{\n  \"id\": \"20260203_040509_123456\",\n  \"thread_id\": \"20260203_040509_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U004\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[Thread context — this message is a reply in a Slack thread]\\n  @Parent User: Approval needed for deploy please reply\\n  (1 replies in thread)\\n[/Thread context]\\nThread reply approved now old @External Person\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:09.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000003.000400\",\n  \"external_user_id\": \"U004\",\n  \"external_channel_id\": \"C_NOTIF\",\n  \"external_thread_ts\": \"1700000000.000999\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sumire/20260203_040510_123456.json": "{\n  \"id\": \"20260203_040510_123456\",\n  \"thread_id\": \"20260203_040510_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U005\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #board-room — あなたへの直接メンションはありません]\\nBoard update for team\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:10.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000004.000500\",\n  \"external_user_id\": \"U005\",\n  \"external_channel_id\": \"C_BOARD\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+    },
+    "channels": {
+      "<DATA>/shared/channels/ops-board.jsonl": "{\"ts\": \"2026-02-03T04:05:10.123456+09:00\", \"from\": \"U005\", \"text\": \"Board update for team\", \"source\": \"slack\", \"id\": \"0000000000000000\", \"kind\": \"external_user\", \"request_id\": \"slack:1700000004.000500\"}\n"
+    },
+    "activity": {
+      "<DATA>/animas/sumire/activity_log/2026-02-03.jsonl": "{\"ts\": \"2026-02-03T04:05:09.123456+09:00\", \"type\": \"human_reply\", \"content\": \"Thread reply approved now old @External Person\", \"via\": \"slack\", \"meta\": {\"thread_ts\": \"1700000000.000999\"}, \"ctx\": \"chat\", \"from\": \"U004\"}\n"
+    },
+    "grants": {
+      "<DATA>/animas/sakura/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"D_DM01\",\n      \"thread_ts\": \"1700000002.000300\",\n      \"granted_at\": \"2026-02-02T19:05:08.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:08.123456+00:00\"\n    }\n  ]\n}\n",
+      "<DATA>/animas/sumire/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_APP\",\n      \"thread_ts\": \"1700000001.000200\",\n      \"granted_at\": \"2026-02-02T19:05:07.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:07.123456+00:00\"\n    },\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_NOTIF\",\n      \"thread_ts\": \"1700000000.000999\",\n      \"granted_at\": \"2026-02-02T19:05:09.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:09.123456+00:00\"\n    }\n  ]\n}\n"
+    },
+    "timeline": {},
+    "dedupe": {
+      "handler": [
+        "__shared__:1700000000.000100",
+        "__shared__:1700000002.000300",
+        "__shared__:1700000003.000400",
+        "__shared__:1700000004.000500",
+        "__shared__:1700000005.000600",
+        "sumire:1700000001.000200"
+      ],
+      "board": [
+        "1700000000.000100",
+        "1700000002.000300",
+        "1700000004.000500",
+        "1700000005.000600"
+      ],
+      "external": [
+        "slack:1700000000.000100",
+        "slack:1700000001.000200",
+        "slack:1700000002.000300",
+        "slack:1700000003.000400",
+        "slack:1700000004.000500"
+      ]
+    }
+  },
+  "message_changed_subtype": {
+    "inbox": {
+      "<DATA>/shared/inbox/sakura/20260203_040506_123456.json": "{\n  \"id\": \"20260203_040506_123456\",\n  \"thread_id\": \"20260203_040506_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U001\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #ops — あなたへの直接メンションはありません]\\n[宛先注意: このメッセージは @External Person に向けられています。あなたへの指示ではない可能性があります]\\nDeploy status @External Person (docs (https://example.com)) & ok\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:06.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000000.000100\",\n  \"external_user_id\": \"U001\",\n  \"external_channel_id\": \"C_MAPPED\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sakura/20260203_040508_123456.json": "{\n  \"id\": \"20260203_040508_123456\",\n  \"thread_id\": \"20260203_040508_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U003\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:DM]\\nHello DM\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:08.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000002.000300\",\n  \"external_user_id\": \"U003\",\n  \"external_channel_id\": \"D_DM01\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sumire/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U002\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #app-room — あなたがメンションされています]\\n@U_SUMIRE please check status\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000001.000200\",\n  \"external_user_id\": \"U002\",\n  \"external_channel_id\": \"C_APP\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sumire/20260203_040509_123456.json": "{\n  \"id\": \"20260203_040509_123456\",\n  \"thread_id\": \"20260203_040509_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U004\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[Thread context — this message is a reply in a Slack thread]\\n  @Parent User: Approval needed for deploy please reply\\n  (1 replies in thread)\\n[/Thread context]\\nThread reply approved now old @External Person\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:09.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000003.000400\",\n  \"external_user_id\": \"U004\",\n  \"external_channel_id\": \"C_NOTIF\",\n  \"external_thread_ts\": \"1700000000.000999\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sumire/20260203_040510_123456.json": "{\n  \"id\": \"20260203_040510_123456\",\n  \"thread_id\": \"20260203_040510_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U005\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #board-room — あなたへの直接メンションはありません]\\nBoard update for team\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:10.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000004.000500\",\n  \"external_user_id\": \"U005\",\n  \"external_channel_id\": \"C_BOARD\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+    },
+    "channels": {
+      "<DATA>/shared/channels/ops-board.jsonl": "{\"ts\": \"2026-02-03T04:05:10.123456+09:00\", \"from\": \"U005\", \"text\": \"Board update for team\", \"source\": \"slack\", \"id\": \"0000000000000000\", \"kind\": \"external_user\", \"request_id\": \"slack:1700000004.000500\"}\n"
+    },
+    "activity": {
+      "<DATA>/animas/sumire/activity_log/2026-02-03.jsonl": "{\"ts\": \"2026-02-03T04:05:09.123456+09:00\", \"type\": \"human_reply\", \"content\": \"Thread reply approved now old @External Person\", \"via\": \"slack\", \"meta\": {\"thread_ts\": \"1700000000.000999\"}, \"ctx\": \"chat\", \"from\": \"U004\"}\n"
+    },
+    "grants": {
+      "<DATA>/animas/sakura/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"D_DM01\",\n      \"thread_ts\": \"1700000002.000300\",\n      \"granted_at\": \"2026-02-02T19:05:08.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:08.123456+00:00\"\n    }\n  ]\n}\n",
+      "<DATA>/animas/sumire/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_APP\",\n      \"thread_ts\": \"1700000001.000200\",\n      \"granted_at\": \"2026-02-02T19:05:07.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:07.123456+00:00\"\n    },\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_NOTIF\",\n      \"thread_ts\": \"1700000000.000999\",\n      \"granted_at\": \"2026-02-02T19:05:09.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:09.123456+00:00\"\n    }\n  ]\n}\n"
+    },
+    "timeline": {},
+    "dedupe": {
+      "handler": [
+        "__shared__:1700000000.000100",
+        "__shared__:1700000002.000300",
+        "__shared__:1700000003.000400",
+        "__shared__:1700000004.000500",
+        "__shared__:1700000005.000600",
+        "sumire:1700000001.000200"
+      ],
+      "board": [
+        "1700000000.000100",
+        "1700000002.000300",
+        "1700000004.000500",
+        "1700000005.000600"
+      ],
+      "external": [
+        "slack:1700000000.000100",
+        "slack:1700000001.000200",
+        "slack:1700000002.000300",
+        "slack:1700000003.000400",
+        "slack:1700000004.000500"
+      ]
+    }
+  },
+  "alias_user": {
+    "inbox": {
+      "<DATA>/shared/inbox/sakura/20260203_040506_123456.json": "{\n  \"id\": \"20260203_040506_123456\",\n  \"thread_id\": \"20260203_040506_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U001\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #ops — あなたへの直接メンションはありません]\\n[宛先注意: このメッセージは @External Person に向けられています。あなたへの指示ではない可能性があります]\\nDeploy status @External Person (docs (https://example.com)) & ok\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:06.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000000.000100\",\n  \"external_user_id\": \"U001\",\n  \"external_channel_id\": \"C_MAPPED\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sakura/20260203_040508_123456.json": "{\n  \"id\": \"20260203_040508_123456\",\n  \"thread_id\": \"20260203_040508_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U003\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:DM]\\nHello DM\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:08.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000002.000300\",\n  \"external_user_id\": \"U003\",\n  \"external_channel_id\": \"D_DM01\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sakura/20260203_040515_123456.json": "{\n  \"id\": \"20260203_040515_123456\",\n  \"thread_id\": \"20260203_040515_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U_ALICE\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #ops — あなたへの直接メンションはありません]\\nAlias user says hello\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:15.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000009.001000\",\n  \"external_user_id\": \"U_ALICE\",\n  \"external_channel_id\": \"C_MAPPED\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sumire/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U002\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #app-room — あなたがメンションされています]\\n@U_SUMIRE please check status\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000001.000200\",\n  \"external_user_id\": \"U002\",\n  \"external_channel_id\": \"C_APP\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sumire/20260203_040509_123456.json": "{\n  \"id\": \"20260203_040509_123456\",\n  \"thread_id\": \"20260203_040509_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U004\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[Thread context — this message is a reply in a Slack thread]\\n  @Parent User: Approval needed for deploy please reply\\n  (1 replies in thread)\\n[/Thread context]\\nThread reply approved now old @External Person\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:09.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000003.000400\",\n  \"external_user_id\": \"U004\",\n  \"external_channel_id\": \"C_NOTIF\",\n  \"external_thread_ts\": \"1700000000.000999\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sumire/20260203_040510_123456.json": "{\n  \"id\": \"20260203_040510_123456\",\n  \"thread_id\": \"20260203_040510_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U005\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #board-room — あなたへの直接メンションはありません]\\nBoard update for team\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:10.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000004.000500\",\n  \"external_user_id\": \"U005\",\n  \"external_channel_id\": \"C_BOARD\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+    },
+    "channels": {
+      "<DATA>/shared/channels/ops-board.jsonl": "{\"ts\": \"2026-02-03T04:05:10.123456+09:00\", \"from\": \"U005\", \"text\": \"Board update for team\", \"source\": \"slack\", \"id\": \"0000000000000000\", \"kind\": \"external_user\", \"request_id\": \"slack:1700000004.000500\"}\n"
+    },
+    "activity": {
+      "<DATA>/animas/sakura/activity_log/2026-02-03.jsonl": "{\"ts\": \"2026-02-03T04:05:15.123456+09:00\", \"type\": \"human_reply\", \"content\": \"Alias user says hello\", \"channel\": \"slack\", \"via\": \"slack\", \"meta\": {\"thread_ts\": \"1700000009.001000\", \"external_channel_id\": \"C_MAPPED\", \"mirror\": \"slack_inbound\"}, \"ctx\": \"chat\", \"from\": \"U_ALICE\"}\n",
+      "<DATA>/animas/sumire/activity_log/2026-02-03.jsonl": "{\"ts\": \"2026-02-03T04:05:09.123456+09:00\", \"type\": \"human_reply\", \"content\": \"Thread reply approved now old @External Person\", \"via\": \"slack\", \"meta\": {\"thread_ts\": \"1700000000.000999\"}, \"ctx\": \"chat\", \"from\": \"U004\"}\n"
+    },
+    "grants": {
+      "<DATA>/animas/sakura/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"D_DM01\",\n      \"thread_ts\": \"1700000002.000300\",\n      \"granted_at\": \"2026-02-02T19:05:08.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:08.123456+00:00\"\n    }\n  ]\n}\n",
+      "<DATA>/animas/sumire/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_APP\",\n      \"thread_ts\": \"1700000001.000200\",\n      \"granted_at\": \"2026-02-02T19:05:07.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:07.123456+00:00\"\n    },\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_NOTIF\",\n      \"thread_ts\": \"1700000000.000999\",\n      \"granted_at\": \"2026-02-02T19:05:09.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:09.123456+00:00\"\n    }\n  ]\n}\n"
+    },
+    "timeline": {},
+    "dedupe": {
+      "handler": [
+        "__shared__:1700000000.000100",
+        "__shared__:1700000002.000300",
+        "__shared__:1700000003.000400",
+        "__shared__:1700000004.000500",
+        "__shared__:1700000005.000600",
+        "__shared__:1700000009.001000",
+        "sumire:1700000001.000200"
+      ],
+      "board": [
+        "1700000000.000100",
+        "1700000002.000300",
+        "1700000004.000500",
+        "1700000005.000600",
+        "1700000009.001000"
+      ],
+      "external": [
+        "slack:1700000000.000100",
+        "slack:1700000001.000200",
+        "slack:1700000002.000300",
+        "slack:1700000003.000400",
+        "slack:1700000004.000500",
+        "slack:1700000009.001000"
+      ]
+    }
+  },
+  "per_anima_bot_message_to_board": {
+    "inbox": {
+      "<DATA>/shared/inbox/sakura/20260203_040506_123456.json": "{\n  \"id\": \"20260203_040506_123456\",\n  \"thread_id\": \"20260203_040506_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U001\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #ops — あなたへの直接メンションはありません]\\n[宛先注意: このメッセージは @External Person に向けられています。あなたへの指示ではない可能性があります]\\nDeploy status @External Person (docs (https://example.com)) & ok\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:06.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000000.000100\",\n  \"external_user_id\": \"U001\",\n  \"external_channel_id\": \"C_MAPPED\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sakura/20260203_040508_123456.json": "{\n  \"id\": \"20260203_040508_123456\",\n  \"thread_id\": \"20260203_040508_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U003\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:DM]\\nHello DM\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:08.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000002.000300\",\n  \"external_user_id\": \"U003\",\n  \"external_channel_id\": \"D_DM01\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sakura/20260203_040515_123456.json": "{\n  \"id\": \"20260203_040515_123456\",\n  \"thread_id\": \"20260203_040515_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U_ALICE\",\n  \"to_person\": \"sakura\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #ops — あなたへの直接メンションはありません]\\nAlias user says hello\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:15.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000009.001000\",\n  \"external_user_id\": \"U_ALICE\",\n  \"external_channel_id\": \"C_MAPPED\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sumire/20260203_040507_123456.json": "{\n  \"id\": \"20260203_040507_123456\",\n  \"thread_id\": \"20260203_040507_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U002\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #app-room — あなたがメンションされています]\\n@U_SUMIRE please check status\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:07.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000001.000200\",\n  \"external_user_id\": \"U002\",\n  \"external_channel_id\": \"C_APP\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sumire/20260203_040509_123456.json": "{\n  \"id\": \"20260203_040509_123456\",\n  \"thread_id\": \"20260203_040509_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U004\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[Thread context — this message is a reply in a Slack thread]\\n  @Parent User: Approval needed for deploy please reply\\n  (1 replies in thread)\\n[/Thread context]\\nThread reply approved now old @External Person\",\n  \"attachments\": [],\n  \"intent\": \"question\",\n  \"timestamp\": \"2026-02-03T04:05:09.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000003.000400\",\n  \"external_user_id\": \"U004\",\n  \"external_channel_id\": \"C_NOTIF\",\n  \"external_thread_ts\": \"1700000000.000999\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}",
+      "<DATA>/shared/inbox/sumire/20260203_040510_123456.json": "{\n  \"id\": \"20260203_040510_123456\",\n  \"thread_id\": \"20260203_040510_123456\",\n  \"reply_to\": \"\",\n  \"from_person\": \"slack:U005\",\n  \"to_person\": \"sumire\",\n  \"type\": \"message\",\n  \"content\": \"[slack:channel #board-room — あなたへの直接メンションはありません]\\nBoard update for team\",\n  \"attachments\": [],\n  \"intent\": \"observe\",\n  \"timestamp\": \"2026-02-03T04:05:10.123456+09:00\",\n  \"source\": \"slack\",\n  \"source_message_id\": \"1700000004.000500\",\n  \"external_user_id\": \"U005\",\n  \"external_channel_id\": \"C_BOARD\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [\n    \"external_platform\"\n  ],\n  \"meta\": {}\n}"
+    },
+    "channels": {
+      "<DATA>/shared/channels/ops-board.jsonl": "{\"ts\": \"2026-02-03T04:05:10.123456+09:00\", \"from\": \"U005\", \"text\": \"Board update for team\", \"source\": \"slack\", \"id\": \"0000000000000000\", \"kind\": \"external_user\", \"request_id\": \"slack:1700000004.000500\"}\n{\"ts\": \"2026-02-03T04:05:16.123456+09:00\", \"from\": \"sumire\", \"text\": \"Bot summary @External Person\", \"source\": \"slack\", \"id\": \"0000000000000001\", \"kind\": \"external_bot\", \"request_id\": \"slack:1700000010.001100\"}\n"
+    },
+    "activity": {
+      "<DATA>/animas/sakura/activity_log/2026-02-03.jsonl": "{\"ts\": \"2026-02-03T04:05:15.123456+09:00\", \"type\": \"human_reply\", \"content\": \"Alias user says hello\", \"channel\": \"slack\", \"via\": \"slack\", \"meta\": {\"thread_ts\": \"1700000009.001000\", \"external_channel_id\": \"C_MAPPED\", \"mirror\": \"slack_inbound\"}, \"ctx\": \"chat\", \"from\": \"U_ALICE\"}\n",
+      "<DATA>/animas/sumire/activity_log/2026-02-03.jsonl": "{\"ts\": \"2026-02-03T04:05:09.123456+09:00\", \"type\": \"human_reply\", \"content\": \"Thread reply approved now old @External Person\", \"via\": \"slack\", \"meta\": {\"thread_ts\": \"1700000000.000999\"}, \"ctx\": \"chat\", \"from\": \"U004\"}\n"
+    },
+    "grants": {
+      "<DATA>/animas/sakura/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"D_DM01\",\n      \"thread_ts\": \"1700000002.000300\",\n      \"granted_at\": \"2026-02-02T19:05:08.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:08.123456+00:00\"\n    }\n  ]\n}\n",
+      "<DATA>/animas/sumire/state/external_reply_grants.json": "{\n  \"grants\": [\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_APP\",\n      \"thread_ts\": \"1700000001.000200\",\n      \"granted_at\": \"2026-02-02T19:05:07.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:07.123456+00:00\"\n    },\n    {\n      \"platform\": \"slack\",\n      \"channel_id\": \"C_NOTIF\",\n      \"thread_ts\": \"1700000000.000999\",\n      \"granted_at\": \"2026-02-02T19:05:09.123456+00:00\",\n      \"expires_at\": \"2026-02-03T19:05:09.123456+00:00\"\n    }\n  ]\n}\n"
+    },
+    "timeline": {},
+    "dedupe": {
+      "handler": [
+        "__shared__:1700000000.000100",
+        "__shared__:1700000002.000300",
+        "__shared__:1700000003.000400",
+        "__shared__:1700000004.000500",
+        "__shared__:1700000005.000600",
+        "__shared__:1700000009.001000",
+        "sumire:1700000001.000200"
+      ],
+      "board": [
+        "1700000000.000100",
+        "1700000002.000300",
+        "1700000004.000500",
+        "1700000005.000600",
+        "1700000009.001000",
+        "1700000010.001100"
+      ],
+      "external": [
+        "slack:1700000000.000100",
+        "slack:1700000001.000200",
+        "slack:1700000002.000300",
+        "slack:1700000003.000400",
+        "slack:1700000004.000500",
+        "slack:1700000009.001000"
+      ]
+    }
+  }
+}

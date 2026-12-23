@@ -86,7 +86,12 @@
     background: var(--aw-color-bg-hover);
     color: var(--aw-color-text-primary);
     padding: 4px 8px 4px 10px;
+    max-width: 38vw;
   }
+  /* iOS zooms into a smaller text box; fingers need the taller targets. */
+  .thread-rename-input { font-size: 16px; }
+  .chat-thread-dd-rename,
+  .chat-thread-dd-close { min-width: 36px; min-height: 36px; }
 
   /* ── Rail: folded away; opens as a sheet under the header ── */
   .chat-page-layout { position: relative; }

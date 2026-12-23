@@ -10,6 +10,12 @@
   --aw-line-ink: #1b2430;
   --aw-line-ink-soft: #607080;
   --aw-line-line: rgba(27, 36, 48, .14);
+  --aw-line-paper: #fff6c9;
+  --aw-line-paper-ink: #54450f;
+  --aw-line-paper-edge: #e4cd63;
+  --aw-line-paper-fold: #ecdb86;
+  --aw-line-paper-err: #b4232a;
+  --aw-line-paper-err-bg: #ffe7e4;
 }
 
 body[data-theme="dark"] {
@@ -24,6 +30,12 @@ body[data-theme="dark"] {
   --aw-line-ink: #e9eef4;
   --aw-line-ink-soft: #aab6c3;
   --aw-line-line: rgba(255, 255, 255, .14);
+  --aw-line-paper: #3b3526;
+  --aw-line-paper-ink: #f6ecc5;
+  --aw-line-paper-edge: #6f6138;
+  --aw-line-paper-fold: #2b2618;
+  --aw-line-paper-err: #ff9da1;
+  --aw-line-paper-err-bg: #4a2c2f;
 }
 
 .chat-line-talk {
@@ -232,20 +244,33 @@ body[data-theme="dark"] {
 }
 
 .chat-line-action {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 40px;
+  height: 40px;
   padding: 0;
-  border: 1px solid var(--aw-line-line);
+  border: 0;
   border-radius: 50%;
-  background: var(--aw-line-surface);
+  background: transparent;
   color: var(--aw-line-ink-soft);
   cursor: pointer;
+}
+
+.chat-line-action::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 1px solid var(--aw-line-line);
+  background: var(--aw-line-surface);
   box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+  pointer-events: none;
+  transition: border-color .15s ease;
 }
 
 .chat-line-action svg {
+  position: relative;
   width: 14px;
   height: 14px;
   fill: none;
@@ -258,8 +283,41 @@ body[data-theme="dark"] {
 .chat-line-action:hover,
 .chat-line-action:active,
 .chat-line-action:focus-visible {
-  border-color: var(--aw-line-work);
   color: var(--aw-line-ink);
+}
+
+.chat-line-action:hover::before,
+.chat-line-action:active::before,
+.chat-line-action:focus-visible::before {
+  border-color: var(--aw-line-work);
+}
+
+.chat-line-action--work {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: auto;
+  min-width: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chat-line-action--work::before {
+  border-radius: 999px;
+}
+
+.chat-line-action--work svg {
+  width: 13px;
+  height: 13px;
+}
+
+.chat-line-action--work span {
+  position: relative;
 }
 
 .chat-line-bubble .chat-human-notify-actions {
@@ -385,33 +443,102 @@ body[data-theme="dark"] {
   .chat-anima-tabs-header .chat-add-conversation { display: none; }
 }
 
-.chat-line-reply-chip {
+/* Reply target as a small sticky-note chip inside the composer, above the textarea. */
+.chat-line-reply-slot {
   display: flex;
   align-items: center;
-  gap: 8px;
   min-width: 0;
-  padding: 5px 8px;
-  border-left: 3px solid var(--aw-line-work);
-  border-radius: 4px;
-  background: var(--aw-line-talk-bg);
-  color: var(--aw-line-ink-soft);
-  font-size: .75rem;
 }
 
-.chat-line-reply-chip > span {
+.chat-line-reply-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: min(100%, 320px);
+  min-height: 40px;
+  padding: 0 0 0 10px;
+  border: 1px solid var(--aw-line-paper-edge);
+  border-radius: 8px;
+  background: var(--aw-line-paper);
+  color: var(--aw-line-paper-ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .10);
+  font-size: 12px;
+  line-height: 1.35;
+  cursor: pointer;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%);
+}
+
+.chat-line-reply-chip::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 9px;
+  height: 9px;
+  background: linear-gradient(135deg, transparent 45%, var(--aw-line-paper-fold) 45%);
+  pointer-events: none;
+}
+
+.chat-line-reply-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chat-line-reply-name {
+  flex: none;
+  max-width: 7rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-weight: 700;
 }
 
-.chat-line-reply-chip > button {
+.chat-line-reply-name:empty { display: none; }
+
+.chat-line-reply-quote {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: .85;
+}
+
+.chat-line-reply-cancel {
   flex: none;
-  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-left: 2px;
+  padding: 0;
   border: 0;
+  border-radius: 50%;
   background: transparent;
   color: inherit;
-  font-size: 1rem;
+  font-size: 16px;
+  line-height: 1;
   cursor: pointer;
+}
+
+.chat-line-reply-cancel:hover,
+.chat-line-reply-cancel:active,
+.chat-line-reply-cancel:focus-visible {
+  background: rgba(0, 0, 0, .08);
+}
+
+body[data-theme="dark"] .chat-line-reply-cancel:hover,
+body[data-theme="dark"] .chat-line-reply-cancel:active,
+body[data-theme="dark"] .chat-line-reply-cancel:focus-visible {
+  background: rgba(255, 255, 255, .10);
 }
 
 .scroll-to-bottom-btn {
@@ -455,6 +582,7 @@ body[data-theme="dark"] {
 
 /* Components toggled with the hidden attribute must stay hidden even when a display rule applies. */
 .chat-page-main [hidden],
+.chat-line-reply-slot[hidden],
 .chat-line-reply-chip[hidden] {
   display: none !important;
 }
@@ -468,7 +596,7 @@ body[data-theme="dark"] {
   0%, 100% { box-shadow: 0 0 0 2px var(--aw-line-talk-bg), 0 0 0 4px color-mix(in srgb, var(--aw-line-work) 35%, transparent); }
   50% { box-shadow: 0 0 0 2px var(--aw-line-talk-bg), 0 0 0 4px var(--aw-line-work); }
 }
-.chat-line-bubble.think-host { min-width: 260px; }
+.chat-line-bubble.think-host { min-width: 0; }
 @media (prefers-reduced-motion: reduce) {
   .chat-line-face.thinking { animation: none; }
 }
@@ -478,20 +606,28 @@ body[data-theme="dark"] {
 .chat-line-actions {
   position: absolute;
   z-index: 2;
-  top: -16px;
-  right: 6px;
+  top: -26px;
+  right: 4px;
   flex-direction: row;
-  gap: 4px;
+  gap: 0;
   pointer-events: none;
 }
-.chat-line--me .chat-line-actions { right: auto; left: 0; }
+/* Anchored to the bubble's own side, so a short bubble never pushes them off screen. */
+.chat-line-actions { right: auto; left: 0; }
+.chat-line--me .chat-line-actions { right: 0; left: auto; }
+.chat-line.editing .chat-line-actions { display: none; }
 .chat-line:hover .chat-line-actions,
 .chat-line:active .chat-line-actions,
 .chat-line:focus-within .chat-line-actions { pointer-events: auto; }
 .chat-line-bubble.chat-bubble { flex: 0 1 auto; min-width: 0; }
 .chat-line-col { max-width: min(88%, 760px); }
 
-.chat-line-reply-chip.failed { border-left-color: #e5484d; color: #b4232a; }
+.chat-line-reply-chip.failed {
+  background: var(--aw-line-paper-err-bg);
+  border-color: var(--aw-line-paper-err);
+  color: var(--aw-line-paper-err);
+}
+.chat-line-reply-chip.failed .chat-line-reply-quote { opacity: 1; font-weight: 600; }
 
 /* Expanded background activity: one flat list, newest last. */
 .bg-feed-body { box-sizing: border-box; min-width: 0; justify-self: stretch; }
@@ -514,3 +650,194 @@ body[data-theme="dark"] {
   .chat-line:focus-within .chat-line-actions { opacity: 0; pointer-events: none; }
   .chat-line.actions-open .chat-line-actions { opacity: 1; pointer-events: auto; }
 }
+
+/* The renderer holds the reader's place itself; the browser doing it too would move twice. */
+.chat-messages.chat-line-talk { overflow-anchor: none; }
+
+/* Long press feedback and reply-target source highlight. */
+.chat-line-bubble {
+  transition: transform .12s ease, opacity .12s ease;
+}
+.chat-line-bubble.pressing {
+  transform: translateY(1px) scale(.985);
+  opacity: .9;
+}
+@keyframes aw-line-reply-flash {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--aw-line-work) 70%, transparent); }
+  20% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--aw-line-work) 70%, transparent); }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--aw-line-work) 0%, transparent); }
+}
+.chat-line-bubble.reply-flash {
+  animation: aw-line-reply-flash 1.2s ease-out;
+}
+
+/* Touch bubbles suppress callout/selection; copying stays on the action buttons. */
+@media (hover: none), (pointer: coarse) {
+  .chat-line-bubble {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-line-bubble { transition: none; }
+  .chat-line-bubble.pressing { transform: none; opacity: .9; }
+  .chat-line-bubble.reply-flash {
+    animation: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--aw-line-work) 55%, transparent);
+  }
+}
+
+/* ── Stop / steer annotations and inline edit ── */
+.chat-interrupted-note,
+.chat-steer-pending {
+  display: block;
+  margin-top: 4px;
+  font-size: .72rem;
+  line-height: 1.35;
+  opacity: .78;
+}
+.chat-line--me .chat-interrupted-note,
+.chat-line--me .chat-steer-pending {
+  color: var(--aw-line-bubble-me-ink);
+}
+.chat-steer-pending {
+  color: var(--aw-line-wait);
+}
+
+.chat-line-bubble.chat-bubble.editing {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: visible;
+}
+.chat-line-bubble.chat-bubble.editing > *:not(.chat-line-editor) {
+  display: none !important;
+}
+.chat-line-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  color: var(--aw-line-ink);
+}
+.chat-line-editor-quote {
+  padding: 5px 8px;
+  border-left: 3px solid var(--aw-line-work);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, .06);
+  color: var(--aw-line-ink-soft);
+  font-size: .76rem;
+  overflow-wrap: anywhere;
+}
+.chat-line-editor-input {
+  width: 100%;
+  min-height: 64px;
+  max-height: 220px;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border: 1px solid var(--aw-line-line);
+  border-radius: 8px;
+  background: var(--aw-line-surface);
+  color: var(--aw-line-ink);
+  font: inherit;
+  font-size: .9rem;
+  line-height: 1.45;
+  resize: vertical;
+  overflow-y: auto;
+}
+.chat-line-editor-input:focus-visible {
+  outline: 2px solid var(--aw-line-work);
+  outline-offset: 1px;
+}
+.chat-line-editor-notice,
+.chat-line-editor-attachment {
+  color: var(--aw-line-ink-soft);
+  font-size: .72rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.chat-line-editor-attachment {
+  color: var(--aw-line-wait);
+}
+.chat-line-editor-error {
+  color: #c0392b;
+  font-size: .75rem;
+  line-height: 1.4;
+}
+.chat-line-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+.chat-line-editor-actions button {
+  min-height: 40px;
+  padding: 0 11px;
+  border: 1px solid var(--aw-line-line);
+  border-radius: 8px;
+  background: var(--aw-line-surface);
+  color: var(--aw-line-ink);
+  font: inherit;
+  font-size: .78rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.chat-line-editor-actions .chat-line-editor-confirm {
+  border-color: var(--aw-line-work);
+  background: var(--aw-line-work);
+  color: #fff;
+}
+.chat-line-editor-actions button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+.chat-line-editor-actions button:focus-visible {
+  outline: 2px solid var(--aw-line-work);
+  outline-offset: 2px;
+}
+
+html[data-theme="dark"] .chat-line-editor-quote,
+body[data-theme="dark"] .chat-line-editor-quote {
+  background: rgba(255, 255, 255, .08);
+}
+html[data-theme="dark"] .chat-line-editor-error,
+body[data-theme="dark"] .chat-line-editor-error {
+  color: #f08a86;
+}
+
+@media (max-width: 600px), (hover: none), (pointer: coarse) {
+  .chat-line-action,
+  .chat-line-editor-actions button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .chat-line-actions {
+    gap: 4px;
+  }
+}
+@media (max-width: 400px) {
+  .chat-line:has(.chat-line-bubble.editing) .chat-line-col {
+    max-width: 97%;
+  }
+  .chat-line-bubble.chat-bubble.editing {
+    padding: 8px 9px;
+  }
+  .chat-line-editor-input {
+    font-size: 16px;
+  }
+  .chat-line-editor-actions button {
+    flex: 1 1 auto;
+    min-height: 40px;
+  }
+}
+
+/* Touch bubbles turn selection off; iOS would then refuse typing in the editor inside one. */
+.chat-line-editor, .chat-line-editor-input { -webkit-user-select: text; user-select: text; }
+
+/* While a message is being edited its buttons must stay reachable. */
+.chat-pane:has(.chat-line-editor) .scroll-to-bottom-btn { display: none; }

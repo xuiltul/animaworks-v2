@@ -1,0 +1,178 @@
+{
+  "setup": [
+    {
+      "id": "diagnostics_and_rejections",
+      "anima_name": "alice",
+      "now": "2026-12-20T16:40:00+09:00",
+      "raw_config": "## 頻繁なLLM\nschedule: */15 * * * *\ntype: llm\n定期チェック\n## スキップなしコマンド\nschedule: */5 * * * *\ntype: command\ncommand: echo tick\n## 正常タスク\nschedule: 0 9 * * 1-5\ntype: command\ncommand: echo ok\nskip_pattern: ok\n## 不正タスク\nschedule: 61 9 * * *\ntype: command\ncommand: echo bad\n"
+    },
+    {
+      "id": "unrecognized_and_indented",
+      "anima_name": "alice",
+      "now": "2026-12-20T16:40:00+09:00",
+      "raw_config": "メモ:\n  schedule: 0 9 * * *\n "
+    }
+  ],
+  "occurrences": {
+    "anima_name": "alice",
+    "steps": [
+      {
+        "op": "record",
+        "task": "alpha",
+        "now": "2026-12-20T16:00:00+09:00",
+        "rerun": false
+      },
+      {
+        "op": "record",
+        "task": "beta",
+        "now": "2026-12-20T16:05:00+09:00",
+        "rerun": false
+      },
+      {
+        "op": "finish",
+        "task": "alpha",
+        "now": "2026-12-20T16:10:00+09:00"
+      },
+      {
+        "op": "abandon",
+        "task": "beta",
+        "now": "2026-12-20T16:15:00+09:00",
+        "reason": "boom"
+      },
+      {
+        "op": "record",
+        "task": "alpha",
+        "now": "2026-12-20T16:20:00+09:00",
+        "rerun": true
+      },
+      {
+        "op": "record",
+        "task": "missing",
+        "now": "2026-12-20T16:25:00+09:00",
+        "rerun": true
+      }
+    ]
+  },
+  "recovery": [
+    {
+      "id": "rerun_and_already_rerun",
+      "anima_name": "alice",
+      "now": "2026-12-20T16:40:00+09:00",
+      "accepting_work": true,
+      "jobs": [
+        {
+          "task_name": "recent",
+          "schedule": "0 3 * * *",
+          "next_run_time": null
+        },
+        {
+          "task_name": "already",
+          "schedule": "0 3 * * *",
+          "next_run_time": null
+        }
+      ],
+      "occurrences": {
+        "recent": {
+          "task_name": "recent",
+          "scheduled_at": "2026-12-20T16:20:00+09:00",
+          "started_at": "2026-12-20T16:20:00+09:00",
+          "status": "running",
+          "rerun": false
+        },
+        "already": {
+          "task_name": "already",
+          "scheduled_at": "2026-12-20T16:10:00+09:00",
+          "started_at": "2026-12-20T16:10:00+09:00",
+          "status": "running",
+          "rerun": true
+        }
+      }
+    },
+    {
+      "id": "old_soon_and_unregistered",
+      "anima_name": "alice",
+      "now": "2026-12-20T16:40:00+09:00",
+      "accepting_work": true,
+      "jobs": [
+        {
+          "task_name": "old",
+          "schedule": "0 3 * * *",
+          "next_run_time": null
+        },
+        {
+          "task_name": "soon",
+          "schedule": "*/10 * * * *",
+          "next_run_time": null
+        }
+      ],
+      "occurrences": {
+        "unregistered": {
+          "task_name": "unregistered",
+          "scheduled_at": "2026-12-20T16:20:00+09:00",
+          "started_at": "2026-12-20T16:20:00+09:00",
+          "status": "running",
+          "rerun": false
+        },
+        "old": {
+          "task_name": "old",
+          "scheduled_at": "2026-12-20T08:30:00+09:00",
+          "started_at": "2026-12-20T09:00:00+09:00",
+          "status": "running",
+          "rerun": false
+        },
+        "soon": {
+          "task_name": "soon",
+          "scheduled_at": "2026-12-20T16:25:00+09:00",
+          "started_at": "2026-12-20T16:25:00+09:00",
+          "status": "running",
+          "rerun": false
+        }
+      }
+    },
+    {
+      "id": "finished_and_bad_started_at",
+      "anima_name": "alice",
+      "now": "2026-12-20T16:40:00+09:00",
+      "accepting_work": true,
+      "jobs": [
+        {
+          "task_name": "done",
+          "schedule": "0 3 * * *",
+          "next_run_time": null
+        },
+        {
+          "task_name": "bad_start",
+          "schedule": "0 3 * * *",
+          "next_run_time": null
+        },
+        {
+          "task_name": "missing_start",
+          "schedule": "0 3 * * *",
+          "next_run_time": null
+        }
+      ],
+      "occurrences": {
+        "done": {
+          "task_name": "done",
+          "scheduled_at": "2026-12-20T16:20:00+09:00",
+          "started_at": "2026-12-20T16:20:00+09:00",
+          "status": "finished",
+          "rerun": false
+        },
+        "bad_start": {
+          "task_name": "bad_start",
+          "scheduled_at": "2026-12-20T16:20:00+09:00",
+          "started_at": "not-a-date",
+          "status": "running",
+          "rerun": false
+        },
+        "missing_start": {
+          "task_name": "missing_start",
+          "scheduled_at": "2026-12-20T16:20:00+09:00",
+          "status": "running",
+          "rerun": false
+        }
+      }
+    }
+  ]
+}

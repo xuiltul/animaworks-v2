@@ -1,0 +1,1156 @@
+{
+  "fixture": "tests/fixtures/rt/web_pages",
+  "version": "1700000000",
+  "cases": [
+    {
+      "id": "root:empty",
+      "case": "root",
+      "base_path": "",
+      "method": "GET",
+      "target": "/",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "",
+      "body_b64": "SU5ERVggMTcwMDAwMDAwMCAK"
+    },
+    {
+      "id": "setup:empty",
+      "case": "setup",
+      "base_path": "",
+      "method": "GET",
+      "target": "/setup",
+      "status": 307,
+      "content_type": "",
+      "cache_control": "",
+      "location": "/",
+      "body_b64": ""
+    },
+    {
+      "id": "setup-slash:empty",
+      "case": "setup-slash",
+      "base_path": "",
+      "method": "GET",
+      "target": "/setup/",
+      "status": 307,
+      "content_type": "",
+      "cache_control": "",
+      "location": "/",
+      "body_b64": ""
+    },
+    {
+      "id": "workspace:empty",
+      "case": "workspace",
+      "base_path": "",
+      "method": "GET",
+      "target": "/workspace",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "",
+      "body_b64": "V09SS1NQQUNFIDE3MDAwMDAwMDAgCg=="
+    },
+    {
+      "id": "workspace-slash:empty",
+      "case": "workspace-slash",
+      "base_path": "",
+      "method": "GET",
+      "target": "/workspace/",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "",
+      "body_b64": "V09SS1NQQUNFIDE3MDAwMDAwMDAgCg=="
+    },
+    {
+      "id": "workspace-pixel:empty",
+      "case": "workspace-pixel",
+      "base_path": "",
+      "method": "GET",
+      "target": "/workspace/pixel",
+      "status": 307,
+      "content_type": "",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "/workspace/?renderer=pixel",
+      "body_b64": ""
+    },
+    {
+      "id": "workspace-pixel-slash:empty",
+      "case": "workspace-pixel-slash",
+      "base_path": "",
+      "method": "GET",
+      "target": "/workspace/pixel/",
+      "status": 307,
+      "content_type": "",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "/workspace/?renderer=pixel",
+      "body_b64": ""
+    },
+    {
+      "id": "workspace-pixel-demo:empty",
+      "case": "workspace-pixel-demo",
+      "base_path": "",
+      "method": "GET",
+      "target": "/workspace/pixel?demo=1",
+      "status": 307,
+      "content_type": "",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "/workspace/?renderer=pixel",
+      "body_b64": ""
+    },
+    {
+      "id": "workspace-pixel-mock:empty",
+      "case": "workspace-pixel-mock",
+      "base_path": "",
+      "method": "GET",
+      "target": "/workspace/pixel?mock=1",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "",
+      "body_b64": "UElYRUwgMTcwMDAwMDAwMCAK"
+    },
+    {
+      "id": "workspace-pixel-mock-bare:empty",
+      "case": "workspace-pixel-mock-bare",
+      "base_path": "",
+      "method": "GET",
+      "target": "/workspace/pixel/?mock",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "",
+      "body_b64": "UElYRUwgMTcwMDAwMDAwMCAK"
+    },
+    {
+      "id": "battle:empty",
+      "case": "battle",
+      "base_path": "",
+      "method": "GET",
+      "target": "/battle",
+      "status": 307,
+      "content_type": "",
+      "cache_control": "",
+      "location": "/workspace/?view=battle",
+      "body_b64": ""
+    },
+    {
+      "id": "battle-slash:empty",
+      "case": "battle-slash",
+      "base_path": "",
+      "method": "GET",
+      "target": "/battle/",
+      "status": 307,
+      "content_type": "",
+      "cache_control": "",
+      "location": "/workspace/?view=battle",
+      "body_b64": ""
+    },
+    {
+      "id": "battle-demo:empty",
+      "case": "battle-demo",
+      "base_path": "",
+      "method": "GET",
+      "target": "/battle?demo=1",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "cache_control": "no-store",
+      "location": "",
+      "body_b64": "QkFUVExFIDE3MDAwMDAwMDAgCg=="
+    },
+    {
+      "id": "battle-mock:empty",
+      "case": "battle-mock",
+      "base_path": "",
+      "method": "GET",
+      "target": "/battle/?mock",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "cache_control": "no-store",
+      "location": "",
+      "body_b64": "QkFUVExFIDE3MDAwMDAwMDAgCg=="
+    },
+    {
+      "id": "versioned-js:empty",
+      "case": "versioned-js",
+      "base_path": "",
+      "method": "GET",
+      "target": "/_v/1700000000/app.js",
+      "status": 200,
+      "content_type": "application/javascript",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "",
+      "body_b64": "Y29uc29sZS5sb2coImpzIik7Cg=="
+    },
+    {
+      "id": "versioned-css:empty",
+      "case": "versioned-css",
+      "base_path": "",
+      "method": "GET",
+      "target": "/_v/1700000000/app.css",
+      "status": 200,
+      "content_type": "text/css; charset=utf-8",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "",
+      "body_b64": "Ym9keSB7IGNvbG9yOiByZWQ7IH0K"
+    },
+    {
+      "id": "versioned-svg:empty",
+      "case": "versioned-svg",
+      "base_path": "",
+      "method": "GET",
+      "target": "/_v/1700000000/icon.svg",
+      "status": 200,
+      "content_type": "image/svg+xml",
+      "cache_control": "no-store",
+      "location": "",
+      "body_b64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjwvc3ZnPgo="
+    },
+    {
+      "id": "versioned-woff2:empty",
+      "case": "versioned-woff2",
+      "base_path": "",
+      "method": "GET",
+      "target": "/_v/1700000000/font.woff2",
+      "status": 200,
+      "content_type": "font/woff2",
+      "cache_control": "no-store",
+      "location": "",
+      "body_b64": "d29mZjItdGVzdC1kYXRhAAE="
+    },
+    {
+      "id": "versioned-html:empty",
+      "case": "versioned-html",
+      "base_path": "",
+      "method": "GET",
+      "target": "/_v/1700000000/workspace/index.html",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "",
+      "body_b64": "V09SS1NQQUNFIF9fQVdfVkVSU0lPTl9fIF9fQVdfQkFTRV9fCg=="
+    },
+    {
+      "id": "versioned-dir:empty",
+      "case": "versioned-dir",
+      "base_path": "",
+      "method": "GET",
+      "target": "/_v/1700000000/nested",
+      "status": 404,
+      "content_type": "application/json",
+      "cache_control": "",
+      "location": "",
+      "json": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "id": "versioned-nested-file:empty",
+      "case": "versioned-nested-file",
+      "base_path": "",
+      "method": "GET",
+      "target": "/_v/1700000000/nested/file.txt",
+      "status": 200,
+      "content_type": "application/octet-stream",
+      "cache_control": "no-store",
+      "location": "",
+      "body_b64": "bmVzdGVkIHRleHQK"
+    },
+    {
+      "id": "versioned-traversal:empty",
+      "case": "versioned-traversal",
+      "base_path": "",
+      "method": "GET",
+      "target": "/_v/1700000000/../x",
+      "status": 400,
+      "content_type": "application/json",
+      "cache_control": "",
+      "location": "",
+      "json": {
+        "detail": "Invalid path"
+      }
+    },
+    {
+      "id": "versioned-traversal-encoded:empty",
+      "case": "versioned-traversal-encoded",
+      "base_path": "",
+      "method": "GET",
+      "target": "/_v/1700000000/%2e%2e/x",
+      "status": 400,
+      "content_type": "application/json",
+      "cache_control": "",
+      "location": "",
+      "json": {
+        "detail": "Invalid path"
+      }
+    },
+    {
+      "id": "versioned-missing-js:empty",
+      "case": "versioned-missing-js",
+      "base_path": "",
+      "method": "GET",
+      "target": "/_v/1700000000/missing.js",
+      "status": 404,
+      "content_type": "application/json",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "",
+      "json": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "id": "versioned-missing:empty",
+      "case": "versioned-missing",
+      "base_path": "",
+      "method": "GET",
+      "target": "/_v/1700000000/missing",
+      "status": 404,
+      "content_type": "application/json",
+      "cache_control": "",
+      "location": "",
+      "json": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "id": "fallback-js:empty",
+      "case": "fallback-js",
+      "base_path": "",
+      "method": "GET",
+      "target": "/app.js",
+      "status": 200,
+      "content_type": "text/javascript; charset=utf-8",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "",
+      "body_b64": "Y29uc29sZS5sb2coImpzIik7Cg=="
+    },
+    {
+      "id": "fallback-css:empty",
+      "case": "fallback-css",
+      "base_path": "",
+      "method": "GET",
+      "target": "/app.css",
+      "status": 200,
+      "content_type": "text/css; charset=utf-8",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "",
+      "body_b64": "Ym9keSB7IGNvbG9yOiByZWQ7IH0K"
+    },
+    {
+      "id": "fallback-svg:empty",
+      "case": "fallback-svg",
+      "base_path": "",
+      "method": "GET",
+      "target": "/icon.svg",
+      "status": 200,
+      "content_type": "image/svg+xml",
+      "cache_control": "",
+      "location": "",
+      "body_b64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjwvc3ZnPgo="
+    },
+    {
+      "id": "fallback-woff2:empty",
+      "case": "fallback-woff2",
+      "base_path": "",
+      "method": "GET",
+      "target": "/font.woff2",
+      "status": 200,
+      "content_type": "font/woff2",
+      "cache_control": "",
+      "location": "",
+      "body_b64": "d29mZjItdGVzdC1kYXRhAAE="
+    },
+    {
+      "id": "fallback-html:empty",
+      "case": "fallback-html",
+      "base_path": "",
+      "method": "GET",
+      "target": "/nested/index.html",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "",
+      "body_b64": "TkVTVEVEIF9fQVdfVkVSU0lPTl9fIF9fQVdfQkFTRV9fCg=="
+    },
+    {
+      "id": "fallback-txt:empty",
+      "case": "fallback-txt",
+      "base_path": "",
+      "method": "GET",
+      "target": "/nested/file.txt",
+      "status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "cache_control": "",
+      "location": "",
+      "body_b64": "bmVzdGVkIHRleHQK"
+    },
+    {
+      "id": "fallback-dir:empty",
+      "case": "fallback-dir",
+      "base_path": "",
+      "method": "GET",
+      "target": "/nested",
+      "status": 404,
+      "content_type": "application/json",
+      "cache_control": "",
+      "location": "",
+      "json": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "id": "fallback-missing:empty",
+      "case": "fallback-missing",
+      "base_path": "",
+      "method": "GET",
+      "target": "/missing.svg",
+      "status": 404,
+      "content_type": "application/json",
+      "cache_control": "",
+      "location": "",
+      "json": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "id": "pixel-scene-missing:empty",
+      "case": "pixel-scene-missing",
+      "base_path": "",
+      "method": "GET",
+      "target": "/api/workspace/pixel/scene",
+      "status": 404,
+      "content_type": "application/json",
+      "cache_control": "",
+      "location": "",
+      "json": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "id": "pixel-scene-invalid:empty",
+      "case": "pixel-scene-invalid",
+      "base_path": "",
+      "method": "GET",
+      "target": "/api/workspace/pixel/scene",
+      "status": 500,
+      "content_type": "application/json",
+      "cache_control": "",
+      "location": "",
+      "json": {
+        "detail": "Invalid workspace scene"
+      }
+    },
+    {
+      "id": "pixel-scene-non-object:empty",
+      "case": "pixel-scene-non-object",
+      "base_path": "",
+      "method": "GET",
+      "target": "/api/workspace/pixel/scene",
+      "status": 500,
+      "content_type": "application/json",
+      "cache_control": "",
+      "location": "",
+      "json": {
+        "detail": "Invalid workspace scene"
+      }
+    },
+    {
+      "id": "pixel-scene-ok:empty",
+      "case": "pixel-scene-ok",
+      "base_path": "",
+      "method": "GET",
+      "target": "/api/workspace/pixel/scene",
+      "status": 200,
+      "content_type": "application/json",
+      "cache_control": "no-store",
+      "location": "",
+      "json": {
+        "width": 2,
+        "height": 2,
+        "layers": [
+          {
+            "name": "base"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pixel-asset-ok:empty",
+      "case": "pixel-asset-ok",
+      "base_path": "",
+      "method": "GET",
+      "target": "/api/workspace/pixel/assets/asset.svg",
+      "status": 200,
+      "content_type": "image/svg+xml",
+      "cache_control": "no-store",
+      "location": "",
+      "body_b64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0Lz48L3N2Zz4K"
+    },
+    {
+      "id": "pixel-asset-traversal:empty",
+      "case": "pixel-asset-traversal",
+      "base_path": "",
+      "method": "GET",
+      "target": "/api/workspace/pixel/assets/../scene.json",
+      "status": 400,
+      "content_type": "application/json",
+      "cache_control": "",
+      "location": "",
+      "json": {
+        "detail": "Invalid asset path"
+      }
+    },
+    {
+      "id": "pixel-asset-traversal-encoded:empty",
+      "case": "pixel-asset-traversal-encoded",
+      "base_path": "",
+      "method": "GET",
+      "target": "/api/workspace/pixel/assets/%2e%2e/scene.json",
+      "status": 400,
+      "content_type": "application/json",
+      "cache_control": "",
+      "location": "",
+      "json": {
+        "detail": "Invalid asset path"
+      }
+    },
+    {
+      "id": "startup-status:empty",
+      "case": "startup-status",
+      "base_path": "",
+      "method": "GET",
+      "target": "/startup-status",
+      "status": 200,
+      "content_type": "application/json",
+      "cache_control": "no-store",
+      "location": "",
+      "json": {
+        "status": "ready",
+        "phase": "ready",
+        "detail": "起動完了",
+        "done_count": null,
+        "total_count": null,
+        "started_at": "<TIME>",
+        "ready_at": "<TIME>",
+        "elapsed_seconds": "<TIME>",
+        "error": null
+      }
+    },
+    {
+      "id": "root:/aw",
+      "case": "root",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "",
+      "body_b64": "SU5ERVggMTcwMDAwMDAwMCAvYXcK"
+    },
+    {
+      "id": "setup:/aw",
+      "case": "setup",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/setup",
+      "status": 307,
+      "content_type": "",
+      "cache_control": "",
+      "location": "/aw/",
+      "body_b64": ""
+    },
+    {
+      "id": "setup-slash:/aw",
+      "case": "setup-slash",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/setup/",
+      "status": 307,
+      "content_type": "",
+      "cache_control": "",
+      "location": "/aw/",
+      "body_b64": ""
+    },
+    {
+      "id": "workspace:/aw",
+      "case": "workspace",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/workspace",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "",
+      "body_b64": "V09SS1NQQUNFIDE3MDAwMDAwMDAgL2F3Cg=="
+    },
+    {
+      "id": "workspace-slash:/aw",
+      "case": "workspace-slash",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/workspace/",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "",
+      "body_b64": "V09SS1NQQUNFIDE3MDAwMDAwMDAgL2F3Cg=="
+    },
+    {
+      "id": "workspace-pixel:/aw",
+      "case": "workspace-pixel",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/workspace/pixel",
+      "status": 307,
+      "content_type": "",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "/aw/workspace/?renderer=pixel",
+      "body_b64": ""
+    },
+    {
+      "id": "workspace-pixel-slash:/aw",
+      "case": "workspace-pixel-slash",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/workspace/pixel/",
+      "status": 307,
+      "content_type": "",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "/aw/workspace/?renderer=pixel",
+      "body_b64": ""
+    },
+    {
+      "id": "workspace-pixel-demo:/aw",
+      "case": "workspace-pixel-demo",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/workspace/pixel?demo=1",
+      "status": 307,
+      "content_type": "",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "/aw/workspace/?renderer=pixel",
+      "body_b64": ""
+    },
+    {
+      "id": "workspace-pixel-mock:/aw",
+      "case": "workspace-pixel-mock",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/workspace/pixel?mock=1",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "",
+      "body_b64": "UElYRUwgMTcwMDAwMDAwMCAvYXcK"
+    },
+    {
+      "id": "workspace-pixel-mock-bare:/aw",
+      "case": "workspace-pixel-mock-bare",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/workspace/pixel/?mock",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "",
+      "body_b64": "UElYRUwgMTcwMDAwMDAwMCAvYXcK"
+    },
+    {
+      "id": "battle:/aw",
+      "case": "battle",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/battle",
+      "status": 307,
+      "content_type": "",
+      "cache_control": "",
+      "location": "/aw/workspace/?view=battle",
+      "body_b64": ""
+    },
+    {
+      "id": "battle-slash:/aw",
+      "case": "battle-slash",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/battle/",
+      "status": 307,
+      "content_type": "",
+      "cache_control": "",
+      "location": "/aw/workspace/?view=battle",
+      "body_b64": ""
+    },
+    {
+      "id": "battle-demo:/aw",
+      "case": "battle-demo",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/battle?demo=1",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "cache_control": "no-store",
+      "location": "",
+      "body_b64": "QkFUVExFIDE3MDAwMDAwMDAgL2F3Cg=="
+    },
+    {
+      "id": "battle-mock:/aw",
+      "case": "battle-mock",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/battle/?mock",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "cache_control": "no-store",
+      "location": "",
+      "body_b64": "QkFUVExFIDE3MDAwMDAwMDAgL2F3Cg=="
+    },
+    {
+      "id": "versioned-js:/aw",
+      "case": "versioned-js",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/_v/1700000000/app.js",
+      "status": 200,
+      "content_type": "application/javascript",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "",
+      "body_b64": "Y29uc29sZS5sb2coImpzIik7Cg=="
+    },
+    {
+      "id": "versioned-css:/aw",
+      "case": "versioned-css",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/_v/1700000000/app.css",
+      "status": 200,
+      "content_type": "text/css; charset=utf-8",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "",
+      "body_b64": "Ym9keSB7IGNvbG9yOiByZWQ7IH0K"
+    },
+    {
+      "id": "versioned-svg:/aw",
+      "case": "versioned-svg",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/_v/1700000000/icon.svg",
+      "status": 200,
+      "content_type": "image/svg+xml",
+      "cache_control": "no-store",
+      "location": "",
+      "body_b64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjwvc3ZnPgo="
+    },
+    {
+      "id": "versioned-woff2:/aw",
+      "case": "versioned-woff2",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/_v/1700000000/font.woff2",
+      "status": 200,
+      "content_type": "font/woff2",
+      "cache_control": "no-store",
+      "location": "",
+      "body_b64": "d29mZjItdGVzdC1kYXRhAAE="
+    },
+    {
+      "id": "versioned-html:/aw",
+      "case": "versioned-html",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/_v/1700000000/workspace/index.html",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "",
+      "body_b64": "V09SS1NQQUNFIF9fQVdfVkVSU0lPTl9fIF9fQVdfQkFTRV9fCg=="
+    },
+    {
+      "id": "versioned-dir:/aw",
+      "case": "versioned-dir",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/_v/1700000000/nested",
+      "status": 404,
+      "content_type": "application/json",
+      "cache_control": "",
+      "location": "",
+      "json": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "id": "versioned-nested-file:/aw",
+      "case": "versioned-nested-file",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/_v/1700000000/nested/file.txt",
+      "status": 200,
+      "content_type": "application/octet-stream",
+      "cache_control": "no-store",
+      "location": "",
+      "body_b64": "bmVzdGVkIHRleHQK"
+    },
+    {
+      "id": "versioned-traversal:/aw",
+      "case": "versioned-traversal",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/_v/1700000000/../x",
+      "status": 400,
+      "content_type": "application/json",
+      "cache_control": "",
+      "location": "",
+      "json": {
+        "detail": "Invalid path"
+      }
+    },
+    {
+      "id": "versioned-traversal-encoded:/aw",
+      "case": "versioned-traversal-encoded",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/_v/1700000000/%2e%2e/x",
+      "status": 400,
+      "content_type": "application/json",
+      "cache_control": "",
+      "location": "",
+      "json": {
+        "detail": "Invalid path"
+      }
+    },
+    {
+      "id": "versioned-missing-js:/aw",
+      "case": "versioned-missing-js",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/_v/1700000000/missing.js",
+      "status": 404,
+      "content_type": "application/json",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "",
+      "json": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "id": "versioned-missing:/aw",
+      "case": "versioned-missing",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/_v/1700000000/missing",
+      "status": 404,
+      "content_type": "application/json",
+      "cache_control": "",
+      "location": "",
+      "json": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "id": "fallback-js:/aw",
+      "case": "fallback-js",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/app.js",
+      "status": 200,
+      "content_type": "text/javascript; charset=utf-8",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "",
+      "body_b64": "Y29uc29sZS5sb2coImpzIik7Cg=="
+    },
+    {
+      "id": "fallback-css:/aw",
+      "case": "fallback-css",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/app.css",
+      "status": 200,
+      "content_type": "text/css; charset=utf-8",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "",
+      "body_b64": "Ym9keSB7IGNvbG9yOiByZWQ7IH0K"
+    },
+    {
+      "id": "fallback-svg:/aw",
+      "case": "fallback-svg",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/icon.svg",
+      "status": 200,
+      "content_type": "image/svg+xml",
+      "cache_control": "",
+      "location": "",
+      "body_b64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjwvc3ZnPgo="
+    },
+    {
+      "id": "fallback-woff2:/aw",
+      "case": "fallback-woff2",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/font.woff2",
+      "status": 200,
+      "content_type": "font/woff2",
+      "cache_control": "",
+      "location": "",
+      "body_b64": "d29mZjItdGVzdC1kYXRhAAE="
+    },
+    {
+      "id": "fallback-html:/aw",
+      "case": "fallback-html",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/nested/index.html",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "",
+      "body_b64": "TkVTVEVEIF9fQVdfVkVSU0lPTl9fIF9fQVdfQkFTRV9fCg=="
+    },
+    {
+      "id": "fallback-txt:/aw",
+      "case": "fallback-txt",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/nested/file.txt",
+      "status": 200,
+      "content_type": "text/plain; charset=utf-8",
+      "cache_control": "",
+      "location": "",
+      "body_b64": "bmVzdGVkIHRleHQK"
+    },
+    {
+      "id": "fallback-dir:/aw",
+      "case": "fallback-dir",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/nested",
+      "status": 404,
+      "content_type": "application/json",
+      "cache_control": "",
+      "location": "",
+      "json": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "id": "fallback-missing:/aw",
+      "case": "fallback-missing",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/missing.svg",
+      "status": 404,
+      "content_type": "application/json",
+      "cache_control": "",
+      "location": "",
+      "json": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "id": "pixel-scene-missing:/aw",
+      "case": "pixel-scene-missing",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/api/workspace/pixel/scene",
+      "status": 404,
+      "content_type": "application/json",
+      "cache_control": "",
+      "location": "",
+      "json": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "id": "pixel-scene-invalid:/aw",
+      "case": "pixel-scene-invalid",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/api/workspace/pixel/scene",
+      "status": 500,
+      "content_type": "application/json",
+      "cache_control": "",
+      "location": "",
+      "json": {
+        "detail": "Invalid workspace scene"
+      }
+    },
+    {
+      "id": "pixel-scene-non-object:/aw",
+      "case": "pixel-scene-non-object",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/api/workspace/pixel/scene",
+      "status": 500,
+      "content_type": "application/json",
+      "cache_control": "",
+      "location": "",
+      "json": {
+        "detail": "Invalid workspace scene"
+      }
+    },
+    {
+      "id": "pixel-scene-ok:/aw",
+      "case": "pixel-scene-ok",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/api/workspace/pixel/scene",
+      "status": 200,
+      "content_type": "application/json",
+      "cache_control": "no-store",
+      "location": "",
+      "json": {
+        "width": 2,
+        "height": 2,
+        "layers": [
+          {
+            "name": "base"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pixel-asset-ok:/aw",
+      "case": "pixel-asset-ok",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/api/workspace/pixel/assets/asset.svg",
+      "status": 200,
+      "content_type": "image/svg+xml",
+      "cache_control": "no-store",
+      "location": "",
+      "body_b64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0Lz48L3N2Zz4K"
+    },
+    {
+      "id": "pixel-asset-traversal:/aw",
+      "case": "pixel-asset-traversal",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/api/workspace/pixel/assets/../scene.json",
+      "status": 400,
+      "content_type": "application/json",
+      "cache_control": "",
+      "location": "",
+      "json": {
+        "detail": "Invalid asset path"
+      }
+    },
+    {
+      "id": "pixel-asset-traversal-encoded:/aw",
+      "case": "pixel-asset-traversal-encoded",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/api/workspace/pixel/assets/%2e%2e/scene.json",
+      "status": 400,
+      "content_type": "application/json",
+      "cache_control": "",
+      "location": "",
+      "json": {
+        "detail": "Invalid asset path"
+      }
+    },
+    {
+      "id": "startup-status:/aw",
+      "case": "startup-status",
+      "base_path": "/aw",
+      "method": "GET",
+      "target": "/aw/startup-status",
+      "status": 200,
+      "content_type": "application/json",
+      "cache_control": "no-store",
+      "location": "",
+      "json": {
+        "status": "ready",
+        "phase": "ready",
+        "detail": "起動完了",
+        "done_count": null,
+        "total_count": null,
+        "started_at": "<TIME>",
+        "ready_at": "<TIME>",
+        "elapsed_seconds": "<TIME>",
+        "error": null
+      }
+    },
+    {
+      "id": "setup-incomplete-root",
+      "case": "setup-incomplete-root",
+      "base_path": "/aw",
+      "setup_complete": false,
+      "method": "GET",
+      "target": "/aw/",
+      "status": 307,
+      "content_type": "",
+      "cache_control": "",
+      "location": "/aw/setup/",
+      "body_b64": ""
+    },
+    {
+      "id": "setup-incomplete-setup",
+      "case": "setup-incomplete-setup",
+      "base_path": "/aw",
+      "setup_complete": false,
+      "method": "GET",
+      "target": "/aw/setup",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "",
+      "body_b64": "U0VUVVAgMTcwMDAwMDAwMCAvYXcK"
+    },
+    {
+      "id": "setup-incomplete-api",
+      "case": "setup-incomplete-api",
+      "base_path": "/aw",
+      "setup_complete": false,
+      "method": "GET",
+      "target": "/aw/api/animas",
+      "status": 503,
+      "content_type": "application/json",
+      "cache_control": "",
+      "location": "",
+      "json": {
+        "error": "Setup not yet complete"
+      }
+    },
+    {
+      "id": "setup-incomplete-workspace",
+      "case": "setup-incomplete-workspace",
+      "base_path": "/aw",
+      "setup_complete": false,
+      "method": "GET",
+      "target": "/aw/workspace",
+      "status": 307,
+      "content_type": "",
+      "cache_control": "",
+      "location": "/aw/setup/",
+      "body_b64": ""
+    },
+    {
+      "id": "setup-incomplete-vault-put",
+      "case": "setup-incomplete-vault-put",
+      "base_path": "/aw",
+      "setup_complete": false,
+      "method": "PUT",
+      "target": "/aw/api/vault/shared/x",
+      "status": 403,
+      "content_type": "application/json",
+      "cache_control": "no-store",
+      "location": "",
+      "json": {
+        "error": "セットアップが完了するまで秘密を書き換えることはできません"
+      }
+    },
+    {
+      "id": "setup-incomplete-versioned",
+      "case": "setup-incomplete-versioned",
+      "base_path": "/aw",
+      "setup_complete": false,
+      "method": "GET",
+      "target": "/aw/_v/1700000000/app.js",
+      "status": 200,
+      "content_type": "application/javascript",
+      "cache_control": "no-cache, no-store, must-revalidate",
+      "location": "",
+      "body_b64": "Y29uc29sZS5sb2coImpzIik7Cg=="
+    }
+  ]
+}

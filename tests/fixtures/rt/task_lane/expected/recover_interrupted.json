@@ -1,0 +1,220 @@
+{
+  "case_id": "recover_interrupted",
+  "task_id": "recover-pending",
+  "claimed_task_ids": [],
+  "cycles": [],
+  "tables": {
+    "tasks": [
+      {
+        "anima": "hina",
+        "task_id": "recover-pending",
+        "entry_json": {
+          "task_id": "recover-pending",
+          "ts": "2026-12-20T10:00:00+09:00",
+          "source": "human",
+          "original_instruction": "Owner died while the task was in progress.",
+          "assignee": "hina",
+          "status": "pending",
+          "summary": "Recover pending task",
+          "relay_chain": [],
+          "updated_at": "2026-12-20T10:00:00+09:00",
+          "meta": {
+            "executor": "taskexec",
+            "last_run_stop_kind": "owner_exited",
+            "last_attempt_token": "<TOKEN>"
+          }
+        },
+        "input_json": {
+          "task_id": "recover-pending",
+          "title": "Recover pending task",
+          "description": "Owner died while the task was in progress.",
+          "task_type": "llm",
+          "submitted_by": "human",
+          "context": "Context body.",
+          "acceptance_criteria": [
+            "Acceptance criterion."
+          ],
+          "constraints": [
+            "Constraint."
+          ],
+          "file_paths": [
+            "notes.txt"
+          ],
+          "working_directory": "<DATA>/animas/hina/work",
+          "reply_to": {
+            "name": "hina"
+          }
+        },
+        "ready": 0,
+        "current_attempt": null,
+        "archived": 0
+      },
+      {
+        "anima": "hina",
+        "task_id": "recover-done",
+        "entry_json": {
+          "task_id": "recover-done",
+          "ts": "2026-12-20T10:00:00+09:00",
+          "source": "human",
+          "original_instruction": "Owner died after the task was marked done.",
+          "assignee": "hina",
+          "status": "done",
+          "summary": "Recovered done summary.",
+          "relay_chain": [],
+          "updated_at": "2026-12-20T10:00:00+09:00",
+          "meta": {
+            "executor": "taskexec",
+            "result_note": "Recovered done result.",
+            "last_run_stop_kind": "owner_exited",
+            "last_attempt_token": "<TOKEN>"
+          }
+        },
+        "input_json": {
+          "task_id": "recover-done",
+          "title": "Recover done task",
+          "description": "Owner died after the task was marked done.",
+          "task_type": "llm",
+          "submitted_by": "human",
+          "context": "Context body.",
+          "acceptance_criteria": [
+            "Acceptance criterion."
+          ],
+          "constraints": [
+            "Constraint."
+          ],
+          "file_paths": [
+            "notes.txt"
+          ],
+          "working_directory": "<DATA>/animas/hina/work",
+          "reply_to": {
+            "name": "manager"
+          }
+        },
+        "ready": 0,
+        "current_attempt": null,
+        "archived": 0
+      },
+      {
+        "anima": "hina",
+        "task_id": "recover-cancelled",
+        "entry_json": {
+          "task_id": "recover-cancelled",
+          "ts": "2026-12-20T10:00:00+09:00",
+          "source": "human",
+          "original_instruction": "Owner died after the task was cancelled.",
+          "assignee": "hina",
+          "status": "cancelled",
+          "summary": "Recovered cancelled summary.",
+          "relay_chain": [],
+          "updated_at": "2026-12-20T10:00:00+09:00",
+          "meta": {
+            "executor": "taskexec",
+            "last_run_stop_kind": "owner_exited",
+            "last_attempt_token": "<TOKEN>"
+          }
+        },
+        "input_json": {
+          "task_id": "recover-cancelled",
+          "title": "Recover cancelled task",
+          "description": "Owner died after the task was cancelled.",
+          "task_type": "llm",
+          "submitted_by": "human",
+          "context": "Context body.",
+          "acceptance_criteria": [
+            "Acceptance criterion."
+          ],
+          "constraints": [
+            "Constraint."
+          ],
+          "file_paths": [
+            "notes.txt"
+          ],
+          "working_directory": "<DATA>/animas/hina/work",
+          "reply_to": {
+            "name": "manager"
+          }
+        },
+        "ready": 0,
+        "current_attempt": null,
+        "archived": 0
+      }
+    ],
+    "task_attempts": [
+      {
+        "token": "<TOKEN>",
+        "anima": "hina",
+        "task_id": "recover-cancelled",
+        "number": 1,
+        "identity_json": {
+          "pid": "<PID>",
+          "process_start_time": "<START>"
+        },
+        "started_at": "2026-12-20T10:00:00+09:00",
+        "ended_at": "2026-12-20T10:00:00+09:00",
+        "stop_kind": "owner_exited",
+        "result_ref": ""
+      },
+      {
+        "token": "<TOKEN>",
+        "anima": "hina",
+        "task_id": "recover-done",
+        "number": 1,
+        "identity_json": {
+          "pid": "<PID>",
+          "process_start_time": "<START>"
+        },
+        "started_at": "2026-12-20T10:00:00+09:00",
+        "ended_at": "2026-12-20T10:00:00+09:00",
+        "stop_kind": "owner_exited",
+        "result_ref": ""
+      },
+      {
+        "token": "<TOKEN>",
+        "anima": "hina",
+        "task_id": "recover-pending",
+        "number": 1,
+        "identity_json": {
+          "pid": "<PID>",
+          "process_start_time": "<START>"
+        },
+        "started_at": "2026-12-20T10:00:00+09:00",
+        "ended_at": "2026-12-20T10:00:00+09:00",
+        "stop_kind": "owner_exited",
+        "result_ref": ""
+      }
+    ],
+    "task_aliases": [],
+    "task_imports": [],
+    "task_wakeups": [
+      {
+        "anima": "hina",
+        "task_id": "recover-pending",
+        "attempt_token": "<TOKEN>",
+        "reason": "owner_exited",
+        "created_at": "2026-12-20T10:00:00+09:00",
+        "acknowledged_at": null
+      },
+      {
+        "anima": "hina",
+        "task_id": "recover-done",
+        "attempt_token": "<TOKEN>",
+        "reason": "completion",
+        "created_at": "2026-12-20T10:00:00+09:00",
+        "acknowledged_at": null
+      }
+    ],
+    "task_waits": [],
+    "task_claim_control": [],
+    "task_leases": [],
+    "task_delegation_keys": []
+  },
+  "result_files": {},
+  "notifications": {},
+  "activity": {},
+  "seed_scratch": {
+    "scratch/task-recover-pending/item.txt": "scratch recover-pending\n"
+  },
+  "scratch_files": {
+    "scratch/task-recover-pending/item.txt": "scratch recover-pending\n"
+  }
+}

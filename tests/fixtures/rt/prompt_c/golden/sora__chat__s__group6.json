@@ -1,0 +1,20 @@
+[
+  {
+    "id": "group6_header",
+    "priority": 1,
+    "kind": "rigid",
+    "content": "5. メタ設定",
+    "items": null,
+    "trim_from": "tail",
+    "budget_group": "framework"
+  },
+  {
+    "id": "emotion_instruction",
+    "priority": 4,
+    "kind": "rigid",
+    "content": "## 表情\n最終行に `<!-- emotion: {\"emotion\": \"<感情名>\"} -->` を付ける（ユーザー非表示）。使える感情名: embarrassed, laugh, neutral, smile, surprised, thinking, troubled。neutral以外を優先。\n感情: smile=共感・良報、laugh=愉快、troubled=困難、surprised=意外、thinking=検討、embarrassed=照れ、neutral=事実のみ。",
+    "items": null,
+    "trim_from": "tail",
+    "budget_group": "framework"
+  }
+]

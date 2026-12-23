@@ -1,0 +1,9 @@
+{
+  "name": "noop",
+  "now_hhmm": "23:00",
+  "activity_level": null,
+  "activity_schedule": null,
+  "level_changed": false,
+  "schedule_changed": false,
+  "activity_level_after": 30
+}

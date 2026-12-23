@@ -16,9 +16,12 @@ export function setPresenceEnabled(on) {
   window.dispatchEvent(new CustomEvent("aw:presence-pref"));
 }
 
-/** Text of the speech bubble above the bust-up (empty = hidden). */
+/**
+ * Text of the speech bubble above the bust-up (empty = hidden). Work progress stays in the
+ * pane header, so nothing covers the conversation while a reply is on its way.
+ */
 export function sayText(t, entry) {
-  if (entry.working || entry.calling) {
+  if (entry.calling) {
     const base = entry.label || t("chat.presence.thinking");
     return /[…。.]$/.test(base) ? base : `${base}…`;
   }

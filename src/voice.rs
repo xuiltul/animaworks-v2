@@ -1,34 +1,175 @@
-//! Native voice WebSocket and meeting-profile endpoints.
+//! Voice WebSocket and meeting-profile endpoints.
 //!
-//! PCM16 audio is accumulated per connection, transcribed with whisper.cpp,
-//! answered through the normal chat queue, and returned as a WAV produced by
-//! macOS `say` or a loopback Irodori server.  The server launches no Python process.
+//! `/ws/voice/{name}` runs the v1 `VoiceSession` through `VoiceSessionApi`
+//! (VO3a-1 route and session outline).  Meetings, the front lane and the
+//! session internals are filled by VO3b / VO3c / VO3a-2..4.
 
-use crate::{
-    Shared,
-    meeting::{Access, Action, Meetings},
+use crate::Shared;
+use crate::rt::voice::meeting::{
+    Diarize, MeetingClock, MeetingProfile, MeetingSettings, VoiceMeeting, default_inject_in,
+    keyterms_for, load_meeting_profile,
 };
-use axum::{Extension, response::IntoResponse};
+use crate::rt::voice::session::{
+    VoiceSession, VoiceSessionApi, VoiceSessionParams, VoiceStt, VoiceTransport,
+};
+use crate::rt::voice::stt::ElevenLabsStt;
+use crate::web_chat::{ChatBackend, IpcItem};
 use axum::{
     Json, Router,
     extract::{
-        Path, State,
+        Path, Request, State,
         ws::{CloseFrame, Message, WebSocket, WebSocketUpgrade},
     },
     http::StatusCode,
-    response::Response,
+    response::{IntoResponse, Response},
     routing::get,
 };
-use futures_util::{SinkExt, StreamExt, stream::SplitSink};
+use futures_util::{SinkExt, StreamExt, future::BoxFuture};
 use serde_json::{Value, json};
-use std::{env, fs, path::PathBuf, time::Duration};
-use tokio::{process::Command, sync::mpsc, task::JoinHandle, time::timeout};
-use uuid::Uuid;
+use std::collections::{BTreeMap, HashMap};
+use std::fs;
+use std::sync::{
+    Arc, LazyLock, Mutex,
+    atomic::{AtomicU64, Ordering},
+};
+use tokio::sync::mpsc;
+use tokio::task::JoinHandle;
 
-const SAMPLE_RATE: u32 = 16_000;
-const MAX_AUDIO_BYTES: usize = 60 * SAMPLE_RATE as usize * 2; // 60 s PCM16 mono
-const STT_TIMEOUT: Duration = Duration::from_secs(60);
-const TTS_TIMEOUT: Duration = Duration::from_secs(60);
+/// Installed by tests (and later phone wiring) to replace the real session.
+pub type VoiceSessionFactory =
+    Arc<dyn Fn(VoiceSessionParams) -> anyhow::Result<Arc<dyn VoiceSessionApi>> + Send + Sync>;
+
+#[derive(Clone)]
+struct SttSource {
+    v1_dir: Option<std::path::PathBuf>,
+    env: BTreeMap<String, String>,
+}
+
+type SttKey = (String, String, String, Option<String>);
+
+#[derive(Default)]
+pub struct VoiceState {
+    pub factory: Option<VoiceSessionFactory>,
+    stt_source: Mutex<Option<SttSource>>,
+    stt_worker: Mutex<Option<Arc<crate::rt::voice::stt::LocalModelWorker>>>,
+    stt_instance: Mutex<Option<(SttKey, Arc<dyn VoiceStt>)>>,
+}
+
+impl Clone for VoiceState {
+    fn clone(&self) -> Self {
+        Self {
+            factory: self.factory.clone(),
+            stt_source: Mutex::new(
+                self.stt_source
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .clone(),
+            ),
+            stt_worker: Mutex::new(
+                self.stt_worker
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .clone(),
+            ),
+            stt_instance: Mutex::new(
+                self.stt_instance
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .clone(),
+            ),
+        }
+    }
+}
+
+impl VoiceState {
+    /// Capture the server's v1 dir and env snapshot at startup; the local STT
+    /// worker is built on the first voice session (v1 `_get_stt` singleton).
+    pub fn set_stt_source(
+        &self,
+        v1_dir: Option<std::path::PathBuf>,
+        env: BTreeMap<String, String>,
+    ) {
+        *self.stt_source.lock().unwrap_or_else(|e| e.into_inner()) =
+            Some(SttSource { v1_dir, env });
+        *self.stt_worker.lock().unwrap_or_else(|e| e.into_inner()) = None;
+        *self.stt_instance.lock().unwrap_or_else(|e| e.into_inner()) = None;
+    }
+
+    /// The server env snapshot captured with the v1 STT source (TTS provider context).
+    pub fn env(&self) -> BTreeMap<String, String> {
+        self.stt_source
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .as_ref()
+            .map(|source| source.env.clone())
+            .unwrap_or_default()
+    }
+
+    /// v1 `refine_with_llm` through v1's Python, when v1's project dir is known.
+    pub fn stt_refiner(&self) -> Option<Arc<dyn crate::rt::voice::stt_refine::SttRefiner>> {
+        let source = self.stt_source.lock().unwrap_or_else(|e| e.into_inner());
+        let source = source.as_ref()?;
+        let v1_dir = source.v1_dir.clone()?;
+        Some(Arc::new(
+            crate::rt::voice::stt_refine::V1PythonRefiner::for_v1(v1_dir, source.env.clone()),
+        ))
+    }
+
+    /// One server-owned STT instance per (model, device, compute_type, language).
+    pub fn stt(&self, voice_config: &crate::rt::config::VoiceConfig) -> Arc<dyn VoiceStt> {
+        let key: SttKey = (
+            voice_config.stt_model.clone(),
+            voice_config.stt_device.clone(),
+            voice_config.stt_compute_type.clone(),
+            voice_config.stt_language.clone(),
+        );
+        {
+            let cached = self.stt_instance.lock().unwrap_or_else(|e| e.into_inner());
+            if let Some((current, stt)) = cached.as_ref()
+                && *current == key
+            {
+                return stt.clone();
+            }
+        }
+        let worker = {
+            let mut slot = self.stt_worker.lock().unwrap_or_else(|e| e.into_inner());
+            if slot.is_none() {
+                let source = self
+                    .stt_source
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .clone()
+                    .unwrap_or_else(|| SttSource {
+                        v1_dir: None,
+                        env: BTreeMap::new(),
+                    });
+                let config = crate::rt::voice::stt::WorkerConfig::for_v1(
+                    source
+                        .v1_dir
+                        .unwrap_or_else(|| std::path::PathBuf::from(".")),
+                    source.env,
+                );
+                *slot = Some(Arc::new(crate::rt::voice::stt::LocalModelWorker::new(
+                    config,
+                )));
+            }
+            slot.as_ref().unwrap().clone()
+        };
+        let whisper = crate::rt::voice::stt::LocalWhisper::with_worker(
+            crate::rt::voice::stt::LocalWhisperConfig::from_voice_config(voice_config),
+            worker,
+        );
+        let stt: Arc<dyn VoiceStt> = Arc::new(whisper);
+        *self.stt_instance.lock().unwrap_or_else(|e| e.into_inner()) = Some((key, stt.clone()));
+        stt
+    }
+}
+
+type ActiveMap = HashMap<String, (u64, mpsc::UnboundedSender<Message>)>;
+
+/// One active connection per anima: id plus the socket writer's queue.
+static ACTIVE: LazyLock<Mutex<ActiveMap>> = LazyLock::new(|| Mutex::new(HashMap::new()));
+static NEXT_ID: AtomicU64 = AtomicU64::new(1);
 
 pub fn routes() -> Router<Shared> {
     Router::new()
@@ -123,6 +264,7 @@ fn read_meeting_profile(dir: &std::path::Path, name: &str) -> Result<Value, Stat
     Ok(meeting_profile_json(name, &profile))
 }
 
+#[allow(dead_code)] // VO3b: meeting wake filter
 fn addressed(profile: &Value, text: &str) -> bool {
     let fold = |s: &str| {
         icu_normalizer::ComposingNormalizer::new_nfkc()
@@ -149,389 +291,420 @@ fn addressed(profile: &Value, text: &str) -> bool {
     })
 }
 
-#[test]
-fn wake_filter() {
-    let p = meeting_profile_json(
-        "alpha",
-        &json!({"wake_words":["エイ"],"wake_exclude":["alpha beta","エイト"]}),
-    );
-    assert!(addressed(&p, "ＡＬ ＰＨＡ、テスト"));
-    assert!(!addressed(&p, "alpha beta ｴｲﾄ"));
-    assert!(addressed(&p, "alpha beta ｴｲ さん"));
-    assert!(!addressed(&p, "unrelated"));
+/// Outbound transport for `/ws/voice`: queues frames to the socket writer task.
+struct WsVoiceTransport {
+    tx: mpsc::UnboundedSender<Message>,
 }
 
-pub async fn ws(
-    State(a): State<Shared>,
-    Path(name): Path<String>,
-    Extension(meetings): Extension<Meetings>,
-    access: Option<Extension<Access>>,
-    upgrade: WebSocketUpgrade,
-) -> Response {
-    let grant = if let Some(Extension(access)) = access {
-        if crate::meeting::allowed(&a, &name, "join").is_err() {
-            return StatusCode::FORBIDDEN.into_response();
-        }
-        match meetings.join(&name, &access) {
-            Ok(rx) => Some((access, rx)),
-            Err(e) => return e.into_response(),
-        }
+impl VoiceTransport for WsVoiceTransport {
+    fn send_event(&self, event: Value) -> BoxFuture<'_, anyhow::Result<()>> {
+        Box::pin(async move {
+            self.tx
+                .send(Message::Text(event.to_string().into()))
+                .map_err(|_| anyhow::anyhow!("voice websocket closed"))
+        })
+    }
+
+    fn send_audio(&self, data: Vec<u8>) -> BoxFuture<'_, anyhow::Result<()>> {
+        Box::pin(async move {
+            self.tx
+                .send(Message::Binary(data.into()))
+                .map_err(|_| anyhow::anyhow!("voice websocket closed"))
+        })
+    }
+}
+
+fn unavailable_chat_backend() -> ChatBackend {
+    Arc::new(
+        |_name: String, _params: String, _input: Value, _tx: mpsc::Sender<IpcItem>| {
+            Box::pin(async { Err(anyhow::anyhow!("chat backend unavailable")) })
+        },
+    )
+}
+
+struct BuiltSession {
+    session: Arc<dyn VoiceSessionApi>,
+    meeting: Option<Arc<VoiceMeeting>>,
+    resumed: bool,
+}
+
+async fn build_session(
+    a: &crate::App,
+    name: &str,
+    tx: &mpsc::UnboundedSender<Message>,
+    query: &HashMap<String, String>,
+) -> anyhow::Result<BuiltSession> {
+    let animas_dir = crate::rt::paths::animas_dir_in(&a.root);
+    let voice_config = crate::rt::config::load_config(a.root.join("config.json"))
+        .map(|config| config.voice)
+        .unwrap_or_default();
+    let chat = a.chat.backend().unwrap_or_else(unavailable_chat_backend);
+    let transport: Arc<dyn VoiceTransport> = Arc::new(WsVoiceTransport { tx: tx.clone() });
+
+    let meeting_mode = query.get("mode").map(String::as_str) == Some("meeting");
+    let profile = if meeting_mode {
+        load_meeting_profile(&animas_dir, name)
     } else {
-        None
+        MeetingProfile::default()
     };
-    upgrade.on_upgrade(move |socket| connection(a, name, socket, meetings, grant))
-}
+    let (meeting, resumed) = if meeting_mode {
+        let settings = MeetingSettings::from_query(name, query, Some(&profile));
+        let clock: MeetingClock = Arc::new(|| chrono::Local::now().fixed_offset());
+        let state_dir = Some(a.root.join("run").join("voice-meetings"));
+        let inject = Some(default_inject_in(name, &a.root));
+        let (meeting, resumed) = VoiceMeeting::attach(settings, inject, clock, state_dir);
+        (Some(meeting), resumed)
+    } else {
+        (None, false)
+    };
+    if let Some(meeting) = meeting.as_ref() {
+        // v1 `server_url()`: the configured server URL, else its default.
+        let env = a.voice.env();
+        let url = env
+            .get("ANIMAWORKS_SERVER_URL")
+            .map(|value| value.trim())
+            .filter(|value| !value.is_empty())
+            .unwrap_or("http://localhost:18500");
+        meeting.set_server_url(url);
+    }
 
-enum OutMsg {
-    Json(Value),
-    Audio(Vec<u8>),
-    Done,
-}
+    let built: anyhow::Result<BuiltSession> = (|| {
+        let stt: Arc<dyn VoiceStt> = if let Some(meeting) = meeting.as_ref() {
+            let mut terms = profile.keyterms.clone();
+            if let Some(extra) = query.get("keyterms") {
+                terms.extend(extra.split(',').map(|term| term.trim().to_string()));
+            } else {
+                terms.push(String::new());
+            }
+            let keyterms = keyterms_for(&meeting.settings, terms);
+            let elevenlabs = Arc::new(
+                ElevenLabsStt::new(crate::rt::voice::tts::ProviderContext::new(
+                    a.root.clone(),
+                    a.voice.env(),
+                ))
+                .with_keyterms(keyterms),
+            );
+            let diarize_stt = elevenlabs.clone();
+            let diarize: Diarize = Arc::new(move |pcm| {
+                let stt = diarize_stt.clone();
+                Box::pin(async move {
+                    stt.diarize_async(&pcm)
+                        .await
+                        .map_err(|error| anyhow::anyhow!("{error}"))
+                })
+            });
+            meeting.use_speakers(diarize);
+            elevenlabs
+        } else {
+            a.voice.stt(&voice_config)
+        };
 
-struct Out {
-    generation: u64,
-    msg: OutMsg,
-}
+        let mut tts_config =
+            crate::rt::phone::speech::load_per_anima_voice(&animas_dir, name, &voice_config);
+        if meeting.is_some() {
+            let query_tts = query
+                .get("tts")
+                .map(String::as_str)
+                .filter(|value| !value.is_empty());
+            let query_voice = query
+                .get("voice")
+                .map(String::as_str)
+                .filter(|value| !value.is_empty());
+            let provider = query_tts.or_else(|| {
+                (!profile.tts_provider.is_empty()).then_some(profile.tts_provider.as_str())
+            });
+            if let Some(provider) = provider {
+                let voice = query_voice.map(str::to_string).unwrap_or_else(|| {
+                    if query_tts.is_none() {
+                        profile.tts_voice_id.clone()
+                    } else {
+                        String::new()
+                    }
+                });
+                tts_config.provider = provider.trim().to_string();
+                tts_config.voice_id = voice.trim().to_string();
+            }
+        }
+        let tts = crate::rt::voice::tts::create_tts_provider_with_context(
+            &tts_config.provider,
+            &voice_config,
+            crate::rt::voice::tts::ProviderContext::new(a.root.clone(), a.voice.env()),
+        )
+        .map_err(|error| anyhow::anyhow!("TTS provider init failed for {name}: {error}"))?;
+        let tts: Arc<dyn crate::rt::voice::tts::TtsProvider> = Arc::from(tts);
+        let mut params = VoiceSessionParams::new(
+            name.to_owned(),
+            transport,
+            stt,
+            tts,
+            chat,
+            animas_dir,
+            voice_config,
+            "web",
+            "human",
+            None,
+            if meeting.is_some() { Some(false) } else { None },
+        )
+        .with_stt_refiner(a.voice.stt_refiner());
+        params.tts_config = tts_config;
+        if let Some(meeting) = meeting.as_ref() {
+            params = params.with_meeting(meeting.clone());
+        }
+        let session: Arc<dyn VoiceSessionApi> = match &a.voice.factory {
+            Some(factory) => factory(params)?,
+            None => Arc::new(VoiceSession::new(params)),
+        };
+        Ok(BuiltSession {
+            session,
+            meeting: meeting.clone(),
+            resumed,
+        })
+    })();
 
-async fn send_json(sink: &mut SplitSink<WebSocket, Message>, value: Value) -> bool {
-    sink.send(Message::Text(value.to_string().into()))
-        .await
-        .is_ok()
-}
-
-async fn send_out(sink: &mut SplitSink<WebSocket, Message>, msg: OutMsg) -> bool {
-    match msg {
-        OutMsg::Json(value) => send_json(sink, value).await,
-        OutMsg::Audio(bytes) => sink.send(Message::Binary(bytes.into())).await.is_ok(),
-        OutMsg::Done => true,
+    match built {
+        Ok(built) => Ok(built),
+        Err(error) => {
+            if let Some(meeting) = meeting {
+                meeting.release().await;
+            }
+            Err(error)
+        }
     }
 }
 
-fn push_audio(buffer: &mut Vec<u8>, data: &[u8]) {
-    if data.len() >= MAX_AUDIO_BYTES {
-        buffer.clear();
-        buffer.extend_from_slice(&data[data.len() - MAX_AUDIO_BYTES..]);
-        return;
+fn send_event(tx: &mpsc::UnboundedSender<Message>, event: Value) {
+    let _ = tx.send(Message::Text(event.to_string().into()));
+}
+
+fn send_error(tx: &mpsc::UnboundedSender<Message>, error: &anyhow::Error) {
+    send_event(tx, json!({"type": "error", "message": error.to_string()}));
+}
+
+fn remove_active(name: &str, id: u64) {
+    let mut active = ACTIVE.lock().unwrap();
+    if active.get(name).is_some_and(|(current, _)| *current == id) {
+        active.remove(name);
     }
-    if buffer.len() + data.len() > MAX_AUDIO_BYTES {
-        buffer.clear();
-    }
-    buffer.extend_from_slice(data);
+}
+
+async fn close_socket(socket: &mut WebSocket, code: u16, reason: &str) {
+    let _ = socket
+        .send(Message::Close(Some(CloseFrame {
+            code,
+            reason: reason.into(),
+        })))
+        .await;
+}
+
+pub async fn ws(State(a): State<Shared>, Path(name): Path<String>, req: Request) -> Response {
+    let (mut parts, _body) = req.into_parts();
+    let upgrade: WebSocketUpgrade = match <WebSocketUpgrade as axum::extract::FromRequestParts<
+        Shared,
+    >>::from_request_parts(&mut parts, &a)
+    .await
+    {
+        Ok(upgrade) => upgrade,
+        Err(rejection) => return IntoResponse::into_response(rejection),
+    };
+    let auth = crate::web::ws_auth_context(&parts);
+    let query = crate::web::raw_query_params(parts.uri.query());
+    upgrade.on_upgrade(move |socket| connection(a, name, socket, auth, query))
 }
 
 async fn connection(
     a: Shared,
     name: String,
-    socket: WebSocket,
-    meetings: Meetings,
-    mut grant: Option<(Access, mpsc::Receiver<Action>)>,
+    mut socket: WebSocket,
+    auth: crate::web::WsAuthContext,
+    query: HashMap<String, String>,
 ) {
-    let (mut sink, mut stream) = socket.split();
-    if !valid_name(&name) || !a.people.contains_key(&name) {
-        let _ = sink
-            .send(Message::Close(Some(CloseFrame {
-                code: 4000,
-                reason: "Invalid anima name".into(),
-            })))
-            .await;
+    // v1 `server/routes/voice.py` 155-161: accept, then name guard, then auth.
+    if !valid_name(&name) {
+        close_socket(&mut socket, 4000, "Invalid anima name").await;
         return;
     }
-    if !send_json(&mut sink, json!({"type": "status", "state": "loading"})).await
-        || !send_json(&mut sink, json!({"type": "status", "state": "ready"})).await
+    if let Err((code, reason)) = crate::web::ws_auth(
+        a.root.clone(),
+        a.read_only,
+        auth.client_ip,
+        auth.origin,
+        auth.host,
+        auth.token,
+    )
+    .await
     {
+        close_socket(&mut socket, code, reason).await;
         return;
     }
 
-    let (tx, mut rx) = mpsc::unbounded_channel::<Out>();
-    let mut generation = 0u64;
-    let mut task: Option<JoinHandle<()>> = None;
-    let mut audio = Vec::new();
-    let mut probe = false;
-    let meeting = grant.is_some();
-    let mut pending: Option<Action> = None;
-    let deadline = grant
-        .as_ref()
-        .map(|g| tokio::time::Instant::from_std(g.0.end));
-
-    loop {
-        tokio::select! {
-            _=async{tokio::time::sleep_until(deadline.unwrap()).await},if meeting=>break,
-            action=async{grant.as_mut().unwrap().1.recv().await},if meeting && pending.as_ref().is_none_or(|x|x.reply.is_closed())=>{
-                let Some(action)=action else{break};
-                if action.reply.is_closed(){continue}
-                if !send_json(&mut sink,action.msg.clone()).await{break}
-                pending=Some(action);
+    // One writer task owns the sink; the session transport sends frames into
+    // its unbounded queue.
+    let (mut sink, mut stream) = socket.split();
+    let (tx, mut rx) = mpsc::unbounded_channel::<Message>();
+    let writer = tokio::spawn(async move {
+        while let Some(msg) = rx.recv().await {
+            let is_close = matches!(msg, Message::Close(_));
+            if sink.send(msg).await.is_err() {
+                break;
             }
-            frame = stream.next() => {
+            if is_close {
+                break;
+            }
+        }
+    });
 
+    // v1 1 Anima = 1 active voice session: replace the old connection.
+    let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
+    {
+        let mut active = ACTIVE.lock().unwrap();
+        if let Some((_, old_tx)) = active.remove(&name) {
+            let _ = old_tx.send(Message::Close(Some(CloseFrame {
+                code: 4000,
+                reason: "Replaced by new session".into(),
+            })));
+        }
+        active.insert(name.clone(), (id, tx.clone()));
+    }
+
+    send_event(&tx, json!({"type": "status", "state": "loading"}));
+
+    let mut session: Option<Arc<dyn VoiceSessionApi>> = None;
+    let mut meeting_handle: Option<Arc<VoiceMeeting>> = None;
+    let mut tasks: Vec<JoinHandle<()>> = Vec::new();
+    match build_session(&a, &name, &tx, &query).await {
+        Ok(built) => {
+            // VO3b: `?mode=meeting` attaches VoiceMeeting and uses meeting settings.
+            let BuiltSession {
+                session: current,
+                meeting,
+                resumed,
+            } = built;
+            meeting_handle = meeting.clone();
+            if meeting.is_some() && query.get("screen").map(String::as_str) == Some("1") {
+                current.enable_meeting_screen(query.get("board").map(String::as_str) == Some("1"));
+            }
+            session = Some(current.clone());
+            send_event(&tx, json!({"type": "status", "state": "ready"}));
+            if let Some(meeting) = meeting {
+                meeting.start();
+                eprintln!(
+                    "Voice meeting bridge {} anima={} meeting={} ({})",
+                    if resumed { "resumed" } else { "opened" },
+                    name,
+                    meeting.settings.meeting_id,
+                    meeting.meeting_uuid
+                );
+                let greeting = if resumed {
+                    String::new()
+                } else {
+                    meeting.greeting()
+                };
+                if !greeting.is_empty() {
+                    let greet_session = current.clone();
+                    tasks.push(tokio::spawn(async move {
+                        if let Err(error) = greet_session.speak_text(greeting).await {
+                            eprintln!("Voice meeting greeting failed: {error}");
+                        }
+                    }));
+                }
+            } else {
+                let greet_session = current.clone();
+                tasks.push(tokio::spawn(async move {
+                    if let Err(error) = greet_session.greet_and_speak().await {
+                        eprintln!("Voice greet_and_speak failed: {error}");
+                    }
+                }));
+            }
+
+            loop {
+                let frame = stream.next().await;
                 let Some(frame) = frame else { break };
                 match frame {
-                    Ok(Message::Binary(bytes)) => push_audio(&mut audio, bytes.as_ref()),
-                    Ok(Message::Text(text)) => {
-                        let text = text.to_string();
-                        let Ok(value) = serde_json::from_str::<Value>(&text) else { continue };
-                        match value["type"].as_str() {
-                            Some("meeting_left") if meeting=>{
-                                meetings.revoke(&grant.as_ref().unwrap().0);
-                                let _=sink.send(Message::Close(None)).await;
-                                break
-                            }
-                            Some("meeting_leave_result"|"meeting_chat_result"|"meeting_board_result") if meeting=>{
-                                if let Some(action)=pending.as_ref() && value["id"]==action.msg["id"] &&
-                                    value["type"]==format!("{}_result",action.msg["type"].as_str().unwrap()) {
-                                     let _=pending.take().unwrap().reply.send(value);
-                                }
-                            }
-                            Some("speech_end") => {
-
-                                let data = std::mem::take(&mut audio);
-                                if probe {
-                                    probe = false;
-                                    if data.is_empty() {
-                                        if !send_json(&mut sink, json!({"type": "barge_verdict", "interrupt": false})).await { break }
-                                    } else {
-                                        let (a, name, tx) = (a.clone(), name.clone(), tx.clone());
-                                        task = Some(spawn_probe(a, name, data, generation, tx,meeting));
-                                    }
-                                } else if task.is_none() && !data.is_empty() {
-                                    let (a, name, tx) = (a.clone(), name.clone(), tx.clone());
-                                    task = Some(spawn_turn(a, name, data, generation, tx,meeting));
-                                }
-                            }
-                            Some("interrupt") => {
-                                generation = generation.wrapping_add(1);
-                                if let Some(handle) = task.take() {
-                                    handle.abort();
-                                }
-                                while rx.try_recv().is_ok() {}
-                                audio.clear();
-                                probe = false;
-                                if !send_json(&mut sink, json!({"type": "interrupted"})).await { break }
-                            }
-                            Some("barge_probe") => {
-                                if let Some(handle) = task.take() {
-                                    handle.abort();
-                                }
-                                generation = generation.wrapping_add(1);
-                                audio.clear();
-                                probe = true;
-                            }
-                            Some("discard_audio") => {
-                                audio.clear();
-                                probe = false;
-                            }
-                            _ => {}
+                    Ok(Message::Binary(bytes)) => {
+                        if bytes.is_empty() {
+                            continue;
                         }
-                    }
-                    Ok(Message::Close(_)) | Err(_) => break,
-                    _ => {}
-                }
-            }
-            out = rx.recv() => {
-                let Some(out) = out else { continue };
-                if out.generation != generation {
-                    continue;
-                }
-                match out.msg {
-                    OutMsg::Done => task = None,
-                    msg => {
-                        if !send_out(&mut sink, msg).await {
+                        if let Err(error) = current.handle_audio_chunk(bytes.to_vec()).await {
+                            send_error(&tx, &error);
                             break;
                         }
                     }
-                }
-            }
-        }
-    }
-    if let Some(handle) = task.take() {
-        handle.abort();
-        let _ = handle.await;
-    }
-}
-
-fn spawn_turn(
-    a: Shared,
-    name: String,
-    audio: Vec<u8>,
-    generation: u64,
-    tx: mpsc::UnboundedSender<Out>,
-    meeting: bool,
-) -> JoinHandle<()> {
-    tokio::spawn(async move {
-        process_turn(&a, &name, audio, generation, &tx, meeting).await;
-        let _ = tx.send(Out {
-            generation,
-            msg: OutMsg::Done,
-        });
-    })
-}
-
-fn spawn_probe(
-    a: Shared,
-    name: String,
-    audio: Vec<u8>,
-    generation: u64,
-    tx: mpsc::UnboundedSender<Out>,
-    meeting: bool,
-) -> JoinHandle<()> {
-    tokio::spawn(async move {
-        let text = transcribe(&a, &audio, meeting.then_some(name.as_str()))
-            .await
-            .unwrap_or_default();
-        if text.trim().is_empty() {
-            let _ = tx.send(Out {
-                generation,
-                msg: OutMsg::Json(json!({"type": "barge_verdict", "interrupt": false})),
-            });
-        } else {
-            let _ = tx.send(Out {
-                generation,
-                msg: OutMsg::Json(json!({"type": "barge_verdict", "interrupt": true})),
-            });
-            respond(&a, &name, text, generation, &tx, meeting).await;
-        }
-        let _ = tx.send(Out {
-            generation,
-            msg: OutMsg::Done,
-        });
-    })
-}
-
-async fn process_turn(
-    a: &Shared,
-    name: &str,
-    audio: Vec<u8>,
-    generation: u64,
-    tx: &mpsc::UnboundedSender<Out>,
-    meeting: bool,
-) {
-    let text = match transcribe(a, &audio, meeting.then_some(name)).await {
-        Ok(text) if text.trim().is_empty() => return,
-        Ok(text) => text,
-        Err(message) => {
-            let _ = tx.send(Out {
-                generation,
-                msg: OutMsg::Json(json!({"type": "error", "message": message})),
-            });
-            return;
-        }
-    };
-    respond(a, name, text, generation, tx, meeting).await;
-}
-
-async fn meeting_reply(a: &Shared, name: &str, text: &str) -> crate::Api {
-    let p = a.current(name)?;
-    crate::meeting::allowed(a, name, "join")?;
-    if crate::read_only() {
-        return Err(StatusCode::FORBIDDEN);
-    }
-    if let Some(front) = crate::voice_route::load(&a.state, &p.dir, name)
-        .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?
-        .and_then(|r| r.front)
-    {
-        let reply = front
-            .reply(text)
-            .await
-            .map_err(|_| StatusCode::BAD_GATEWAY)?;
-        return Ok(Json(json!({"response":reply})));
-    }
-    let model = p
-        .model
-        .strip_prefix("openai/")
-        .ok_or(StatusCode::SERVICE_UNAVAILABLE)?;
-    let (reply, _) = crate::gateway::complete(&p, "meeting", &p.dir, model, text)
-        .await
-        .map_err(|_| StatusCode::BAD_GATEWAY)?;
-    Ok(Json(json!({"response":reply})))
-}
-async fn respond(
-    a: &Shared,
-    name: &str,
-    text: String,
-    generation: u64,
-    tx: &mpsc::UnboundedSender<Out>,
-    meeting: bool,
-) {
-    let send = |msg: OutMsg| {
-        let _ = tx.send(Out { generation, msg });
-    };
-    if meeting {
-        let Ok(profile) = a
-            .current(name)
-            .and_then(|p| read_meeting_profile(&p.dir, name))
-        else {
-            send(OutMsg::Json(
-                json!({"type":"error","message":"meeting profile unavailable"}),
-            ));
-            return;
-        };
-        if !addressed(&profile, &text) {
-            return;
-        }
-    }
-    send(OutMsg::Json(
-        json!({"type": "transcript", "text": text.clone()}),
-    ));
-    send(OutMsg::Json(json!({"type": "response_start"})));
-
-    let result = if meeting {
-        meeting_reply(a, name, &text).await
-    } else {
-        crate::submit(
-            State(a.clone()),
-            Path((name.to_owned(), "chat".into())),
-            Json(crate::Input {
-                message: text,
-                thread_id: "voice".into(),
-                request_id: None,
-            }),
-        )
-        .await
-    };
-
-    match result {
-        Ok(Json(value)) => {
-            let response = value["response"].as_str().unwrap_or("");
-            if !response.is_empty() {
-                send(OutMsg::Json(
-                    json!({"type": "response_text", "text": response, "done": false}),
-                ));
-                send(OutMsg::Json(json!({"type": "tts_start", "text": response})));
-                match synthesize(a, name, response, meeting).await {
-                    Ok(wav) => send(OutMsg::Audio(wav)),
-                    Err(message) => {
-                        send(OutMsg::Json(
-                            json!({"type": "tts_error", "message": message}),
-                        ));
+                    Ok(Message::Text(text)) => {
+                        let text = text.to_string();
+                        if text.is_empty() {
+                            continue;
+                        }
+                        let Ok(data) = serde_json::from_str::<Value>(&text) else {
+                            let preview: String = text.chars().take(100).collect();
+                            eprintln!("Invalid JSON in voice WebSocket: {preview}");
+                            continue;
+                        };
+                        let msg_type = data.get("type").and_then(Value::as_str).map(str::to_owned);
+                        let mut result = Ok(());
+                        match msg_type.as_deref() {
+                            Some("speech_end") => {
+                                let speech_session = current.clone();
+                                tasks.push(tokio::spawn(async move {
+                                    if let Err(error) = speech_session.handle_speech_end().await {
+                                        eprintln!("Voice handle_speech_end failed: {error}");
+                                    }
+                                }));
+                            }
+                            Some("interrupt") => result = current.handle_interrupt().await,
+                            Some("barge_probe") => result = current.handle_barge_probe().await,
+                            Some("discard_audio") => result = current.handle_discard_audio().await,
+                            Some(
+                                "meeting_screen"
+                                | "meeting_chat_result"
+                                | "meeting_board_result"
+                                | "meeting_leave_result",
+                            ) => result = current.handle_page_answer(data).await,
+                            Some("meeting_left") => result = current.handle_meeting_left().await,
+                            Some("meeting_participants") => {
+                                result = current.handle_meeting_participants(data).await;
+                            }
+                            Some(_) | None => {}
+                        }
+                        if let Err(error) = result {
+                            send_error(&tx, &error);
+                            break;
+                        }
                     }
+                    Ok(Message::Close(_)) | Err(_) => break,
+                    Ok(_) => {}
                 }
-                send(OutMsg::Json(json!({"type": "tts_done"})));
             }
-            send(OutMsg::Json(
-                json!({"type": "emotion", "emotion": "neutral"}),
-            ));
-            send(OutMsg::Json(
-                json!({"type": "response_done", "emotion": "neutral"}),
-            ));
         }
-        Err(status) => {
-            send(OutMsg::Json(json!({
-                "type": "error",
-                "message": format!("conversation failed ({})", status.as_u16()),
-            })));
-            send(OutMsg::Json(
-                json!({"type": "emotion", "emotion": "neutral"}),
-            ));
-            send(OutMsg::Json(
-                json!({"type": "response_done", "emotion": "neutral"}),
-            ));
+        Err(error) => send_error(&tx, &error),
+    }
+
+    for task in &tasks {
+        task.abort();
+    }
+    for task in tasks {
+        let _ = task.await;
+    }
+    let session_closes_meeting = session
+        .as_ref()
+        .is_some_and(|session| session.close_handles_meeting());
+    if let Some(session) = session
+        && let Err(error) = session.close().await
+    {
+        eprintln!("Voice session close failed: {error}");
+    }
+    if let Some(meeting) = meeting_handle {
+        // A real VoiceSession closes/ends its meeting inside close(); a test
+        // double without meeting ownership needs the route to release it.
+        if !session_closes_meeting {
+            meeting.release().await;
         }
     }
+    remove_active(&name, id);
+    drop(tx);
+    let _ = writer.await;
 }
 
-fn wav_bytes(pcm: &[u8]) -> Vec<u8> {
-    wav_at(pcm, SAMPLE_RATE)
-}
+#[allow(dead_code)] // used by voice_route tests (VO3b)
 pub(crate) fn wav_at(pcm: &[u8], rate: u32) -> Vec<u8> {
     let data = if pcm.len().is_multiple_of(2) {
         pcm
@@ -556,225 +729,9 @@ pub(crate) fn wav_at(pcm: &[u8], rate: u32) -> Vec<u8> {
     out
 }
 
-struct TempFile(PathBuf);
-
-impl Drop for TempFile {
-    fn drop(&mut self) {
-        let _ = fs::remove_file(&self.0);
-    }
-}
-
-fn temp_path(a: &Shared, extension: &str) -> PathBuf {
-    let dir = a.state.join("voice");
-    let _ = fs::create_dir_all(&dir);
-    dir.join(format!("{}.{}", Uuid::new_v4(), extension))
-}
-
-fn phonetic_hint(profile: &Value) -> Option<String> {
-    let word = profile["phonetic_hint"].as_str()?;
-    ((2..=16).contains(&word.chars().count())
-        && word.chars().all(|c| matches!(c, 'ァ'..='ヺ' | 'ー')))
-    .then(|| format!("{word}さん、お願いします。"))
-}
-
-#[test]
-fn prompt_only_accepts_public_katakana() {
-    assert!(phonetic_hint(&json!({"phonetic_hint":"--file"})).is_none());
-    assert!(phonetic_hint(&json!({"phonetic_hint":"ア\nイ"})).is_none());
-    assert!(phonetic_hint(&json!({"phonetic_hint":"アルファ"})).is_some());
-}
-
-async fn transcribe(a: &Shared, audio: &[u8], meeting: Option<&str>) -> Result<String, String> {
-    let bin = env::var("AW_V2_WHISPER_BIN")
-        .ok()
-        .filter(|s| !s.trim().is_empty())
-        .unwrap_or_else(|| "whisper-cli".into());
-    let model = env::var("AW_V2_WHISPER_MODEL")
-        .ok()
-        .filter(|s| !s.trim().is_empty())
-        .ok_or_else(|| "AW_V2_WHISPER_MODEL is not set".to_string())?;
-
-    let path = temp_path(a, "wav");
-    let _guard = TempFile(path.clone());
-    tokio::fs::write(&path, wav_bytes(audio))
-        .await
-        .map_err(|e| format!("audio temp write failed: {e}"))?;
-    let hint = meeting.and_then(|name| {
-        let p = a.current(name).ok()?;
-        let raw = crate::data::read(&p.dir, "meeting.json").ok()?;
-        let v: Value = serde_json::from_str(&raw).ok()?;
-        let hint = phonetic_hint(&v)?;
-        addressed(
-            &meeting_profile_json(name, &v),
-            v["phonetic_hint"].as_str()?,
-        )
-        .then_some(hint)
-    });
-    let text = whisper_output(&bin, &model, &path, audio.len(), hint.as_deref()).await?;
-    // Whisper can echo its initial prompt on silence.
-    if hint.as_deref() == Some(text.trim()) {
-        return Ok(String::new());
-    }
-    Ok(text)
-}
-
-async fn whisper_output(
-    bin: &str,
-    model: &str,
-    path: &std::path::Path,
-    pcm_bytes: usize,
-    hint: Option<&str>,
-) -> Result<String, String> {
-    let mut cmd = Command::new(bin);
-    cmd.env_clear()
-        .arg("-m")
-        .arg(model)
-        .arg("-f")
-        .arg(path)
-        .arg("-l")
-        .arg("ja")
-        .arg("-nt")
-        .kill_on_drop(true)
-        .stdin(std::process::Stdio::null());
-    if let Some(hint) = hint {
-        cmd.args(["--prompt", hint]);
-    }
-    // Whisper consumes 50 encoder frames per second. Leave room for silence
-    // on short segments and use the full context on long utterances.
-    if env::var("AW_V2_WHISPER_SHORT").as_deref() == Ok("1")
-        && pcm_bytes <= 7 * SAMPLE_RATE as usize * 2
-    {
-        cmd.args(["-ac", "500"]);
-    }
-    let output = timeout(STT_TIMEOUT, cmd.output())
-        .await
-        .map_err(|_| "speech recognition timed out".to_string())?
-        .map_err(|e| format!("speech recognition failed to start: {e}"))?;
-    if !output.status.success() {
-        let stderr = String::from_utf8_lossy(&output.stderr);
-        return Err(format!(
-            "speech recognition failed ({}){}",
-            output.status,
-            if stderr.trim().is_empty() {
-                String::new()
-            } else {
-                format!(": {}", stderr.trim())
-            }
-        ));
-    }
-    Ok(String::from_utf8_lossy(&output.stdout).trim().to_owned())
-}
-
-async fn irodori(port: u16, text: &str, voice: &Value) -> Result<Vec<u8>, String> {
-    let bad = || "local speech synthesis unavailable".to_string();
-    let http = reqwest::Client::builder()
-        .no_proxy()
-        .redirect(reqwest::redirect::Policy::none())
-        .timeout(TTS_TIMEOUT)
-        .build()
-        .map_err(|_| bad())?;
-    let voice_id = voice["voice_id"]
-        .as_str()
-        .map(str::trim)
-        .filter(|s| !s.is_empty());
-    let speed = voice["speed"].as_f64().filter(|s| *s > 0.);
-    let mut response = http
-        .post(format!("http://127.0.0.1:{port}/voice"))
-        .json(&json!({"text":text,"voice_id":voice_id,"speed":speed}))
-        .send()
-        .await
-        .map_err(|_| bad())?;
-    if !response.status().is_success() {
-        return Err(bad());
-    }
-    let mut wav = vec![];
-    while let Some(chunk) = response.chunk().await.map_err(|_| bad())? {
-        if wav.len() + chunk.len() > 16 * 1024 * 1024 {
-            return Err(bad());
-        }
-        wav.extend_from_slice(&chunk);
-    }
-    if wav.len() <= 44 || &wav[..4] != b"RIFF" || &wav[8..12] != b"WAVE" {
-        return Err(bad());
-    }
-    Ok(wav)
-}
-
-async fn synthesize(a: &Shared, name: &str, text: &str, meeting: bool) -> Result<Vec<u8>, String> {
-    if meeting {
-        crate::meeting::allowed(a, name, "join").map_err(|_| "meeting unavailable")?;
-        let p = a.current(name).map_err(|_| "profile unavailable")?;
-        if let Some(speech) = crate::voice_route::load(&a.state, &p.dir, name)
-            .map_err(|_| "voice route unavailable")?
-            .and_then(|r| r.speech)
-        {
-            return speech
-                .audio(text)
-                .await
-                .map_err(|_| "speech generation failed".to_string());
-        }
-    }
-
-    if let Ok(port) = env::var("AW_V2_IRODORI_PORT") {
-        let port = port
-            .parse::<u16>()
-            .ok()
-            .filter(|n| *n > 0)
-            .ok_or("invalid speech port")?;
-        let profile = a.current(name).map_err(|_| "unknown profile")?;
-        if !profile.enabled {
-            return Err("disabled".into());
-        }
-        let raw = crate::data::read(&profile.dir, "status.json").map_err(|_| "voice config")?;
-        let v: Value = serde_json::from_str(&raw).map_err(|_| "voice config")?;
-        let voice = if v["voice"]["tts_provider"] == "irodori" {
-            &v["voice"]
-        } else {
-            &Value::Null
-        };
-        return irodori(port, text, voice).await;
-    }
-    let path = temp_path(a, "wav");
-    let _guard = TempFile(path.clone());
-    let mut cmd = Command::new("/usr/bin/say");
-    cmd.env_clear()
-        .arg("-v")
-        .arg("Kyoko")
-        .arg("-o")
-        .arg(&path)
-        .arg("--data-format=LEI16@16000")
-        .arg(format!(" {text}"))
-        .kill_on_drop(true)
-        .stdin(std::process::Stdio::null());
-    let output = timeout(TTS_TIMEOUT, cmd.output())
-        .await
-        .map_err(|_| "speech synthesis timed out".to_string())?
-        .map_err(|e| format!("speech synthesis failed to start: {e}"))?;
-    if !output.status.success() {
-        let stderr = String::from_utf8_lossy(&output.stderr);
-        return Err(format!(
-            "speech synthesis failed ({}){}",
-            output.status,
-            if stderr.trim().is_empty() {
-                String::new()
-            } else {
-                format!(": {}", stderr.trim())
-            }
-        ));
-    }
-    let bytes = tokio::fs::read(&path)
-        .await
-        .map_err(|e| format!("synthesized audio unreadable: {e}"))?;
-    if bytes.is_empty() {
-        return Err("speech synthesis returned no audio".into());
-    }
-    Ok(bytes)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::os::unix::fs::PermissionsExt;
 
     #[test]
     fn meeting_profile_defaults_and_overrides() {
@@ -799,73 +756,25 @@ mod tests {
     }
 
     #[test]
-    fn audio_buffer_is_bounded() {
-        let mut buf = Vec::new();
-        push_audio(&mut buf, &[1; 10]);
-        assert_eq!(buf.len(), 10);
-        push_audio(&mut buf, &vec![2; MAX_AUDIO_BYTES]);
-        assert_eq!(buf.len(), MAX_AUDIO_BYTES);
-        assert!(buf.iter().all(|b| *b == 2));
-        push_audio(&mut buf, &vec![3; MAX_AUDIO_BYTES - 5]);
-        assert_eq!(buf.len(), MAX_AUDIO_BYTES - 5);
-        assert!(buf.iter().all(|b| *b == 3));
+    fn wake_filter() {
+        let p = meeting_profile_json(
+            "alpha",
+            &json!({"wake_words":["エイ"],"wake_exclude":["alpha beta","エイト"]}),
+        );
+        assert!(addressed(&p, "ＡＬ ＰＨＡ、テスト"));
+        assert!(!addressed(&p, "alpha beta ｴｲﾄ"));
+        assert!(addressed(&p, "alpha beta ｴｲ さん"));
+        assert!(!addressed(&p, "unrelated"));
     }
 
     #[test]
     fn wav_header_is_valid_pcm16() {
-        let wav = wav_bytes(&[1, 2, 3, 4, 5]);
+        let wav = wav_at(&[1, 2, 3, 4, 5], 16_000);
         assert_eq!(&wav[..4], b"RIFF");
         assert_eq!(&wav[8..12], b"WAVE");
         assert_eq!(u32::from_le_bytes(wav[24..28].try_into().unwrap()), 16_000);
         assert_eq!(u16::from_le_bytes(wav[34..36].try_into().unwrap()), 16);
         assert_eq!(u32::from_le_bytes(wav[40..44].try_into().unwrap()), 4);
         assert_eq!(&wav[44..], &[1, 2, 3, 4]);
-    }
-
-    #[tokio::test]
-    async fn local_speech_requires_audio() {
-        use axum::{Router, routing::post};
-        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-        let port = listener.local_addr().unwrap().port();
-        let app = Router::new().route(
-            "/voice",
-            post(|Json(body): Json<Value>| async move {
-                if body == json!({"text":"hello","voice_id":"test","speed":1.2}) {
-                    wav_bytes(&[1, 2])
-                } else {
-                    b"invalid".to_vec()
-                }
-            }),
-        );
-        let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
-        assert_eq!(
-            irodori(port, "hello", &json!({"voice_id":"test","speed":1.2}))
-                .await
-                .unwrap(),
-            wav_bytes(&[1, 2])
-        );
-        assert!(irodori(port, "hello", &Value::Null).await.is_err());
-        server.abort()
-    }
-
-    #[tokio::test]
-    async fn whisper_cli_is_invoked_with_model_and_wav_file() {
-        let dir = std::env::temp_dir().join(Uuid::new_v4().to_string());
-        fs::create_dir_all(&dir).unwrap();
-        let script = dir.join("whisper");
-        fs::write(
-            &script,
-            "#!/bin/sh\nwhile [ $# -gt 0 ]; do case \"$1\" in -m) test \"$2\" = model.bin || exit 2; shift;; -f) test -s \"$2\" || exit 3; shift;; esac; shift; done\nprintf 'こんにちは'\n",
-        )
-        .unwrap();
-        fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
-        let wav = dir.join("input.wav");
-        fs::write(&wav, wav_bytes(&[0, 1, 0, 1])).unwrap();
-        let text = whisper_output(script.to_str().unwrap(), "model.bin", &wav, 4, None)
-            .await
-            .unwrap();
-        assert_eq!(text, "こんにちは");
-        fs::remove_file(&script).unwrap();
-        fs::remove_dir_all(&dir).unwrap();
     }
 }

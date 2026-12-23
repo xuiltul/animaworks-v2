@@ -1,0 +1,59 @@
+{
+  "locale": "ja",
+  "system": {
+    "mode": "server",
+    "timezone": "Asia/Tokyo"
+  },
+  "credentials": {
+    "anthropic": {
+      "type": "api_key",
+      "api_key": "anth-key",
+      "base_url": null
+    },
+    "openai": {
+      "type": "api_key",
+      "keys": {
+        "k": "v"
+      },
+      "base_url": "https://openai.test/v1"
+    },
+    "deepseek": {
+      "type": "api_key",
+      "api_key": "ds-key",
+      "base_url": "http://gateway.test/v1"
+    },
+    "grok": {
+      "type": "api_key",
+      "api_key": "grok-key",
+      "base_url": null
+    },
+    "google": {
+      "type": "api_key",
+      "api_key": "google-key",
+      "base_url": null
+    }
+  },
+  "anima_defaults": {
+    "model": "claude-sonnet-5-5",
+    "credential": "anthropic",
+    "background_credential": "deepseek",
+    "background_thinking_effort": "high"
+  },
+  "model_modes": {
+    "codex/*": "C",
+    "claude-*": "S",
+    "grok/*": "X",
+    "agy/*": "Y",
+    "openai/deepseek-*": "A"
+  },
+  "heartbeat": {
+    "interval_minutes": 20
+  },
+  "llm_rate_guard": {
+    "enabled": true,
+    "default_block_seconds": 60,
+    "max_block_seconds": 600,
+    "quota_block_seconds": 1800,
+    "max_quota_block_seconds": 14400
+  }
+}

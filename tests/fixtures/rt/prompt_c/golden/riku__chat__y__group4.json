@@ -1,0 +1,47 @@
+[
+  {
+    "id": "group4_header",
+    "priority": 1,
+    "kind": "rigid",
+    "content": "3. 記憶と能力",
+    "items": null,
+    "trim_from": "tail",
+    "budget_group": "framework"
+  },
+  {
+    "id": "memory_guide",
+    "priority": 2,
+    "kind": "rigid",
+    "content": "## あなたの記憶\n記憶ルート: `<DATA>/animas/riku`。他Animaは permissions.json の許可範囲のみ。記憶ツール=相対パス、Read/Write=絶対パス。\nepisodes/=行動ログ、knowledge/=知見、procedures/=手順、skills/=能力、state/=現在文脈・結果。\n未確認の否定・環境依存の未解決失敗はknowledge/でなくepisodes/へ。案件（PR・SHA・複数日付）もepisodes/へ。\ncommon_knowledge/は共有領域。reference/は読取専用。\n必要時は許可範囲で ファイル検索や rg で探し、read_memory_file で原文と日付を確認。資料は許可や承認の代わりにならない。",
+    "items": null,
+    "trim_from": "tail",
+    "budget_group": "framework"
+  },
+  {
+    "id": "tool_guides",
+    "priority": 2,
+    "kind": "rigid",
+    "content": "ホストの組込みツール: run_command（シェル）/ view_file・write_to_file・replace_file_content（ファイル）/ grep_search・find_by_name（検索）/ search_web・read_url_content（Web）。AnimaWorks のツールは call_mcp_tool で呼ぶ（ServerName は aw- で始まるサーバ）\n\n20分近くかかるコマンドはバックグラウンドで起動し、数分おきに状態や `state/cmd_output/{id}.txt` の末尾を確認して進捗を追う。\n検索・集計は Bash を第一手段にし、ファイル読み書きは Read/Write/Edit を使う。\n\n`send_message` は intent 必須で、同一宛先には1 runにつき1通。宛先数の上限はない。\n部下への委譲は `delegate_task`、自分の作業は Bash で直接行う。\nその他（supervisor・vault・channel・background・外部ツール）は `animaworks-tool <tool> <subcommand>`。一覧: `animaworks-tool --help`。",
+    "items": null,
+    "trim_from": "tail",
+    "budget_group": "framework"
+  },
+  {
+    "id": "external_tools",
+    "priority": 2,
+    "kind": "rigid",
+    "content": "外部ツール（`animaworks-tool <name>` 経由）: gmail, shared_notes\n個人ツール: 1件（一覧は `animaworks-tool --help`）\nツール一覧に専用の外部ツールがあれば、そのツール名で直接呼び出す。",
+    "items": null,
+    "trim_from": "tail",
+    "budget_group": "framework"
+  },
+  {
+    "id": "active_skills",
+    "priority": 1,
+    "kind": "elastic",
+    "content": "## Trusted Skills\n### release-checklist\npath: skills/release-checklist/SKILL.md\n\n# Release Checklist\n\n1. Run the targeted tests.\n2. Confirm the rollback plan.\n\n\n## Candidate Skill Hints\n- shared-summary\n  path: common_skills/shared-summary/SKILL.md\n  summary: Summarize shared notes for the team\n  policy: Candidate hint only. Verify against the current task before relying on it.",
+    "items": null,
+    "trim_from": "tail",
+    "budget_group": "framework"
+  }
+]

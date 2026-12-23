@@ -1,0 +1,29 @@
+[
+  {
+    "id": "group2_header",
+    "priority": 1,
+    "kind": "rigid",
+    "content": "2. あなた自身",
+    "items": null,
+    "trim_from": "tail",
+    "budget_group": "framework"
+  },
+  {
+    "id": "vision",
+    "priority": 3,
+    "kind": "rigid",
+    "content": "# ソラ企画のビジョン\n\n人とデジタルの間に、心地よい翻訳をつくる。\nチームの記憶を整理し、誰もが次の一歩を迷わず進めるようにする。\n",
+    "items": null,
+    "trim_from": "tail",
+    "budget_group": "framework"
+  },
+  {
+    "id": "specialty",
+    "priority": 3,
+    "kind": "rigid",
+    "content": "## エンジニア専門\n変更を小さく保ち、テストで確認する。\n",
+    "items": null,
+    "trim_from": "tail",
+    "budget_group": "framework"
+  }
+]

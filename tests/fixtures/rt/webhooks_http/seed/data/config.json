@@ -1,0 +1,26 @@
+{
+  "animas": {
+    "sakura": {},
+    "sumire": {}
+  },
+  "external_messaging": {
+    "preferred_channel": "slack",
+    "slack": {
+      "enabled": true,
+      "mode": "socket",
+      "anima_mapping": {
+        "C_MAPPED": "sakura"
+      },
+      "default_anima": "",
+      "app_id_mapping": {
+        "A_SUMIRE": "sumire"
+      }
+    },
+    "chatwork": {
+      "enabled": true,
+      "anima_mapping": {
+        "R_CHAT": "sakura"
+      }
+    }
+  }
+}

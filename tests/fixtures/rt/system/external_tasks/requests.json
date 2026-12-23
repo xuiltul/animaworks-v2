@@ -1,0 +1,132 @@
+[
+  {
+    "method": "CLI",
+    "path": "gh auth status",
+    "query": "",
+    "body": "",
+    "header_names": []
+  },
+  {
+    "method": "CLI",
+    "path": "gh search prs --review-requested=@me --state=open --json number,title,url,createdAt,updatedAt,repository --limit 30",
+    "query": "",
+    "body": "",
+    "header_names": []
+  },
+  {
+    "method": "CLI",
+    "path": "gh search issues --assignee=@me --state=open --json number,title,url,createdAt,updatedAt,repository --limit 30",
+    "query": "",
+    "body": "",
+    "header_names": []
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth.test",
+    "query": "",
+    "body": "",
+    "header_names": [
+      "authorization",
+      "content-type"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/conversations.info",
+    "query": "",
+    "body": "channel=D1",
+    "header_names": [
+      "authorization",
+      "content-type"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/users.info",
+    "query": "",
+    "body": "user=U2",
+    "header_names": [
+      "authorization",
+      "content-type"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/v2/my/tasks",
+    "query": "status=open",
+    "body": "",
+    "header_names": [
+      "accept",
+      "x-chatworktoken"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/v2/me",
+    "query": "",
+    "body": "",
+    "header_names": [
+      "accept",
+      "x-chatworktoken"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/v2/me",
+    "query": "",
+    "body": "",
+    "header_names": [
+      "accept",
+      "x-chatworktoken"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/token",
+    "query": "",
+    "body": "grant_type=refresh_token&client_id=synthetic-client-id&client_secret=synthetic-client-secret&refresh_token=synthetic-refresh-token&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fgmail.readonly",
+    "header_names": [
+      "content-type"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/gmail/v1/users/me/messages",
+    "query": "q=is%3Aunread+in%3Ainbox+newer_than%3A7d&maxResults=20&alt=json",
+    "body": "",
+    "header_names": [
+      "accept",
+      "authorization"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/gmail/v1/users/me/messages/msg-1",
+    "query": "format=metadata&metadataHeaders=From&metadataHeaders=To&metadataHeaders=Subject&metadataHeaders=Date&alt=json",
+    "body": "",
+    "header_names": [
+      "accept",
+      "authorization"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/gmail/v1/users/me/messages/msg-2",
+    "query": "format=metadata&metadataHeaders=From&metadataHeaders=To&metadataHeaders=Subject&metadataHeaders=Date&alt=json",
+    "body": "",
+    "header_names": [
+      "accept",
+      "authorization"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/gmail/v1/users/me/messages/msg-3",
+    "query": "format=metadata&metadataHeaders=From&metadataHeaders=To&metadataHeaders=Subject&metadataHeaders=Date&alt=json",
+    "body": "",
+    "header_names": [
+      "accept",
+      "authorization"
+    ]
+  }
+]

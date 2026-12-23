@@ -1,0 +1,14 @@
+### 未完了タスク
+<priming source="pending_tasks" trust="medium">
+⚠️ 未処理メッセージ 2件（state/overflow_inbox/、read_memory_file で確認・処理後 archive_memory_file）
+## 完了済みバックグラウンドタスク
+- [mika_fresh_top] Fresh top-level result for mika with extra spacing.
+- [task_mika_done] Finished background work for mika with plenty of detail.
+</priming>
+
+<priming source="recent_outbound" trust="trusted">
+## 直近のアウトバウンド行動
+- [11:20] yuki にメッセージ送信済み: 「→ yuki: latest report」
+- [11:40] #general に投稿済み: 「general: tests passing」
+- [11:50] yuki にメッセージ送信済み: 「→ yuki: final reminder」
+</priming>

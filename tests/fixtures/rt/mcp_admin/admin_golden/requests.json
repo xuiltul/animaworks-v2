@@ -1,0 +1,153 @@
+[
+  {
+    "method": "POST",
+    "path": "/api/internal/anima/create",
+    "body": {
+      "calling_anima": "alice",
+      "character_sheet_content": "---\nname: alice\n---\n\n# Alice character sheet\n"
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/anima/create",
+    "body": {
+      "calling_anima": "alice",
+      "character_sheet_content": "---\nname: newbie\n---\n\n# Newbie\n",
+      "name": "newbie",
+      "supervisor": "alice"
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/anima/create",
+    "body": {
+      "calling_anima": "alice",
+      "character_sheet_content": "Absolute sheet content\n",
+      "name": "sheetanima"
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/anima/create",
+    "body": {
+      "calling_anima": "alice",
+      "character_sheet_content": "x",
+      "name": "boom"
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/anima/create",
+    "body": {
+      "calling_anima": "alice",
+      "character_sheet_content": "x",
+      "name": "invalid"
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/anima/create",
+    "body": {
+      "calling_anima": "alice",
+      "character_sheet_content": "x",
+      "name": "taken"
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/workspace/grant",
+    "body": {
+      "alias": "badreq",
+      "path": "<WORKSPACE>",
+      "target_anima": "alice",
+      "caller_anima": "alice",
+      "make_default": true,
+      "human_origin": true
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/workspace/grant",
+    "body": {
+      "alias": "boom",
+      "path": "<WORKSPACE>",
+      "target_anima": "alice",
+      "caller_anima": "alice",
+      "make_default": true,
+      "human_origin": true
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/workspace/grant",
+    "body": {
+      "alias": "busy",
+      "path": "<WORKSPACE>",
+      "target_anima": "alice",
+      "caller_anima": "alice",
+      "make_default": true,
+      "human_origin": true
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/workspace/grant",
+    "body": {
+      "alias": "forbidden",
+      "path": "<WORKSPACE>",
+      "target_anima": "alice",
+      "caller_anima": "alice",
+      "make_default": true,
+      "human_origin": true
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/workspace/grant",
+    "body": {
+      "alias": "hostproj",
+      "path": "<WORKSPACE>",
+      "target_anima": "carol",
+      "caller_anima": "alice",
+      "make_default": true,
+      "human_origin": true
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/workspace/grant",
+    "body": {
+      "alias": "missing",
+      "path": "<WORKSPACE>",
+      "target_anima": "alice",
+      "caller_anima": "alice",
+      "make_default": true,
+      "human_origin": true
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  },
+  {
+    "method": "POST",
+    "path": "/api/internal/workspace/grant",
+    "body": {
+      "alias": "nullbool",
+      "path": "<WORKSPACE>",
+      "target_anima": "alice",
+      "caller_anima": "alice",
+      "make_default": false,
+      "human_origin": true
+    },
+    "auth_header": "X-AnimaWorks-Internal-Auth"
+  }
+]

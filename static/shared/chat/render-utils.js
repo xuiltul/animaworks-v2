@@ -5,6 +5,8 @@ import { t } from "../i18n.js";
 import { escapeAttr as _escapeAttr } from "../html-utils.js";
 import { api } from "../../modules/api.js";
 import { bustUrl, faceUrl } from "./emotion-face.js";
+import { setWorkOpen, isWorkOpen } from "./thinking-bubble.js";
+import { createLongPressController } from "./long-press.js";
 
 // ── Think-tag strip (frontend safety net) ─────────────
 const _THINK_CLOSE_RE = /<\/think>\s*/;
@@ -28,37 +30,33 @@ export function stripThinkTags(text) {
   return { thinking, response };
 }
 
+/**
+ * Outermost `{...}` runs in `text`, in one pass. Restarting the scan from every brace
+ * froze the page on long replies holding cut-off JSON or code.
+ */
 function _extractJsonCandidates(text) {
   const candidates = [];
   if (!text) return candidates;
-  for (let start = 0; start < text.length; start++) {
-    if (text[start] !== "{") continue;
-    let depth = 0;
-    let inString = false;
-    let escape = false;
-    for (let end = start; end < text.length; end++) {
-      const ch = text[end];
-      if (inString) {
-        if (escape) {
-          escape = false;
-        } else if (ch === "\\") {
-          escape = true;
-        } else if (ch === "\"") {
-          inString = false;
-        }
-        continue;
-      }
-      if (ch === "\"") {
-        inString = true;
-      } else if (ch === "{") {
-        depth += 1;
-      } else if (ch === "}") {
-        depth -= 1;
-        if (depth === 0) {
-          candidates.push(text.slice(start, end + 1).trim());
-          break;
-        }
-      }
+  let start = -1;
+  let depth = 0;
+  let inString = false;
+  let escape = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inString) {
+      if (escape) escape = false;
+      else if (ch === "\\") escape = true;
+      else if (ch === "\"") inString = false;
+      continue;
+    }
+    if (ch === "{") {
+      if (depth === 0) start = i;
+      depth += 1;
+    } else if (depth > 0 && ch === "\"") {
+      inString = true;
+    } else if (depth > 0 && ch === "}") {
+      depth -= 1;
+      if (depth === 0) candidates.push(text.slice(start, i + 1).trim());
     }
   }
   return candidates;
@@ -370,6 +368,8 @@ const _LINE_ICONS = {
   reply: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
   copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',
   download: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>',
+  work: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 2 2 4-4"/><path d="M12 8h9"/><path d="m3 14 2 2 4-4"/><path d="m3 20 2 2 4-4"/><path d="M12 21h9"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
 };
 
 function _lineActionButton(action, extraClass = "") {
@@ -377,11 +377,20 @@ function _lineActionButton(action, extraClass = "") {
   return `<button type="button" class="chat-line-action${extraClass}" data-action="${action}" title="${label}" aria-label="${label}">${_LINE_ICONS[action]}</button>`;
 }
 
-function _lineActionsHtml({ reply = true } = {}) {
+function _lineWorkButton(open) {
+  const label = _escapeAttr(t("chat.line.work"));
+  return `<button type="button" class="chat-line-action chat-line-action--work" data-action="work"` +
+    ` title="${label}" aria-label="${label}" aria-expanded="${open ? "true" : "false"}">` +
+    `${_LINE_ICONS.work}<span>${t("chat.line.work")}</span></button>`;
+}
+
+function _lineActionsHtml({ reply = true, edit = false, hasWork = false, workOpen = false } = {}) {
   return `<div class="chat-line-actions">`
     + (reply ? _lineActionButton("reply") : "")
+    + (edit ? _lineActionButton("edit") : "")
     + _lineActionButton("copy", " bubble-action-btn")
     + _lineActionButton("download", " bubble-action-btn")
+    + (hasWork ? _lineWorkButton(workOpen) : "")
     + `</div>`;
 }
 
@@ -488,7 +497,6 @@ function _lineMessage(msg, opts, { live = false } = {}) {
       const label = labels.toolRunning || ((tool) => t("chat.tool_running", { tool }));
       toolHtml = `<div class="tool-indicator"><span class="tool-spinner"></span>${typeof label === "function" ? label(msg.activeTool) : label}</div>`;
     }
-    if (msg.thinkingText) toolHtml += `<div class="thinking-inline-preview">${escapeHtml(msg.thinkingText)}</div>`;
   } else if (opts.think) {
     toolHtml = opts.think.historyFold(msg.tool_calls, {
       truncateLen: opts.truncateLen || DEFAULT_TOOL_RESULT_TRUNCATE,
@@ -530,9 +538,25 @@ function _lineMessage(msg, opts, { live = false } = {}) {
     : "";
   const thinkClass = live && think && msg.streaming ? " think-host" : "";
   const callClass = msg.type === "voice_call" ? " chat-call-record" : "";
+  const explicitFrom = msg.from_person || msg.speaker || "";
+  const editableFrom = !explicitFrom || _isCurrentUser(explicitFrom, opts) || _normalizedName(explicitFrom) === "human";
+  const canEdit = !isAnima && msg.role !== "assistant" && msg.role !== "system"
+    && msg.type !== "human_notify" && msg.type !== "human_reply"
+    && editableFrom
+    && (!msg.via || msg.via === "web" || msg.via === "chat")
+    && (!msg.source_key || msg.source_key === "chat")
+    && (msg.role === "user" || msg.role === "human" || _isCurrentUser(nameFrom, opts));
+  const hasAttachments = Boolean(msg.images?.length || msg.files?.length);
+  const editableData = `${canEdit ? ' data-editable="1"' : ""}${live ? ' data-live="1"' : ""}${hasAttachments ? ' data-has-attachments="1"' : ""}`;
   const bubbleClass = `chat-line-bubble chat-bubble ${bubbleRole}${streamingClass}${thinkClass}${callClass}`;
   const cursor = live && msg.streaming && !thinkingNow ? '<span class="streaming-cursor">▌</span>' : "";
-  const bubble = `<div class="${bubbleClass}"${dataRawText}${streamId}${notificationId}${replyData}${timestampData}>${quoteHtml}${contentHtml}${imagesHtml}${filesHtml}${toolHtml}${callbackHtml}${cursor}</div>`;
+  const interruptedHtml = msg.interrupted
+    ? `<span class="chat-interrupted-note">${escapeHtml(t("chat.interrupted_now"))}</span>`
+    : "";
+  const steerPendingHtml = msg.steered && msg.steerPending
+    ? `<span class="chat-steer-pending">${escapeHtml(t("chat.steer_delivering"))}</span>`
+    : "";
+  const bubble = `<div class="${bubbleClass}"${dataRawText}${streamId}${notificationId}${replyData}${timestampData}${editableData}>${quoteHtml}${contentHtml}${imagesHtml}${filesHtml}${toolHtml}${callbackHtml}${interruptedHtml}${steerPendingHtml}${cursor}</div>`;
   const faceEmotion = live && think
     ? (msg.streaming ? "thinking" : (msg.emotion || msg.think.emotion || "neutral"))
     : emotion;
@@ -547,7 +571,14 @@ function _lineMessage(msg, opts, { live = false } = {}) {
     ? `<div class="chat-line-who">${escapeHtml(speakerName || nameFrom)}</div>`
     : "";
   const meta = _lineMetaHtml(msg, opts, isMe);
-  const actions = live && msg.streaming ? "" : _lineActionsHtml();
+  const hasWork = Boolean(toolHtml);
+  const workKey = hasWork
+    ? (think
+      ? msg.think.id
+      : `${opts.animaName || ""}:${opts.threadId || "default"}:${messageTimestamp || ""}`)
+    : "";
+  const workOpen = isWorkOpen(workKey);
+  const actions = live && msg.streaming ? "" : _lineActionsHtml({ edit: canEdit, hasWork, workOpen });
   const rowClass = `chat-line chat-line--${rowKind}`;
   return `<div class="${rowClass}" data-message-row${notificationId}${replyData}>`
     + `${face}<div class="chat-line-col">${who}<div class="chat-line-content-row">${bubble}${meta}${actions}</div>${via}</div>`
@@ -1218,6 +1249,54 @@ export function bindHistoryRetry(container, onRetry) {
   });
 }
 
+// Work action buttons open folds without touching their hidden summary, so they
+// load lazy history results through this shared helper.
+function _loadLazyDetailsForFold(fold) {
+  if (!fold) return;
+  const messageTs = fold.dataset.messageTs || "";
+  const animaName = fold.dataset.anima || "";
+  const threadId = fold.dataset.threadId || "default";
+  const contentEls = [...fold.querySelectorAll("[data-tool-detail-content]")];
+  if (contentEls.length === 0) return;
+  if (fold.dataset.lazyLoadStarted) return;
+  fold.dataset.lazyLoadStarted = "1";
+
+  const cacheKey = JSON.stringify([animaName, threadId, messageTs]);
+  let detailPromise = _lazyToolCallDetails.get(cacheKey);
+  if (!detailPromise) {
+    const url = `/api/animas/${encodeURIComponent(animaName)}/conversation/tool-calls` +
+      `?message_ts=${encodeURIComponent(messageTs)}&thread_id=${encodeURIComponent(threadId)}`;
+    detailPromise = Promise.resolve()
+      .then(() => {
+        if (!animaName || !messageTs) throw new Error("Missing tool-call message context");
+        return api(url);
+      })
+      .then((data) => {
+        if (!Array.isArray(data?.tool_calls)) throw new Error("Tool-call response was invalid");
+        return { ok: true, toolCalls: data.tool_calls };
+      })
+      .catch(() => ({ ok: false, toolCalls: [] }));
+    _lazyToolCallDetails.set(cacheKey, detailPromise);
+  }
+
+  for (const contentEl of contentEls) contentEl.textContent = t("chat.think.loading");
+  void detailPromise.then(({ ok, toolCalls }) => {
+    const callsById = new Map(toolCalls.map((call) => [String(call.tool_use_id || ""), call]));
+    for (const contentEl of contentEls) {
+      if (!ok) {
+        contentEl.textContent = t("chat.think.load_failed");
+        continue;
+      }
+      const indexedCall = toolCalls[Number(contentEl.dataset.toolIndex)] || null;
+      const call = callsById.get(String(contentEl.dataset.toolUseId || "")) || indexedCall;
+      const result = call?.result;
+      contentEl.textContent = result == null
+        ? ""
+        : typeof result === "string" ? result : JSON.stringify(result, null, 2);
+    }
+  });
+}
+
 /**
  * Bind expand/collapse and "show more" event handlers for tool calls.
  * This is the only DOM-dependent function in this module.
@@ -1226,62 +1305,35 @@ export function bindHistoryRetry(container, onRetry) {
 export function bindToolCallHandlers(container) {
   if (!container) return;
 
-  const loadLazyDetails = (fold) => {
-    if (!fold) return;
-    const messageTs = fold.dataset.messageTs || "";
-    const animaName = fold.dataset.anima || "";
-    const threadId = fold.dataset.threadId || "default";
-    const contentEls = [...fold.querySelectorAll("[data-tool-detail-content]")];
-    if (contentEls.length === 0) return;
+  const loadLazyDetails = _loadLazyDetailsForFold;
 
-    const cacheKey = JSON.stringify([animaName, threadId, messageTs]);
-    let detailPromise = _lazyToolCallDetails.get(cacheKey);
-    if (!detailPromise) {
-      const url = `/api/animas/${encodeURIComponent(animaName)}/conversation/tool-calls` +
-        `?message_ts=${encodeURIComponent(messageTs)}&thread_id=${encodeURIComponent(threadId)}`;
-      detailPromise = Promise.resolve()
-        .then(() => {
-          if (!animaName || !messageTs) throw new Error("Missing tool-call message context");
-          return api(url);
-        })
-        .then((data) => {
-          if (!Array.isArray(data?.tool_calls)) throw new Error("Tool-call response was invalid");
-          return { ok: true, toolCalls: data.tool_calls };
-        })
-        .catch(() => ({ ok: false, toolCalls: [] }));
-      _lazyToolCallDetails.set(cacheKey, detailPromise);
-    }
-
-    for (const contentEl of contentEls) contentEl.textContent = t("chat.think.loading");
-    void detailPromise.then(({ ok, toolCalls }) => {
-      const callsById = new Map(toolCalls.map((call) => [String(call.tool_use_id || ""), call]));
-      for (const contentEl of contentEls) {
-        if (!ok) {
-          contentEl.textContent = t("chat.think.load_failed");
-          continue;
-        }
-        const indexedCall = toolCalls[Number(contentEl.dataset.toolIndex)] || null;
-        const call = callsById.get(String(contentEl.dataset.toolUseId || "")) || indexedCall;
-        const result = call?.result;
-        contentEl.textContent = result == null
-          ? ""
-          : typeof result === "string" ? result : JSON.stringify(result, null, 2);
-      }
+  const bindFold = (fold) => {
+    if (!fold || fold.dataset.thinkFoldBound) return;
+    fold.dataset.thinkFoldBound = "1";
+    fold.addEventListener("toggle", () => {
+      const key = fold.dataset.workKey || "";
+      if (key) setWorkOpen(key, fold.open);
+      if (fold.dataset.lazyToolCalls && fold.open) loadLazyDetails(fold);
     });
+    if (fold.dataset.lazyToolCalls && fold.open) loadLazyDetails(fold);
   };
 
-  const bindLazyToggle = (details) => {
-    const fold = details.classList.contains("think-fold")
-      ? details
-      : details.closest(".think-fold[data-lazy-tool-calls]");
-    if (!fold) return;
+  const bindLazyDetail = (details) => {
+    if (!details || details.dataset.lazyDetailBound) return;
+    details.dataset.lazyDetailBound = "1";
     details.addEventListener("toggle", () => {
-      if (details.open) loadLazyDetails(fold);
+      if (!details.open) return;
+      const fold = details.closest(".think-fold");
+      if (fold) loadLazyDetails(fold);
     });
+    if (details.open) {
+      const fold = details.closest(".think-fold");
+      if (fold) loadLazyDetails(fold);
+    }
   };
 
-  container.querySelectorAll(".think-fold[data-lazy-tool-calls]").forEach(bindLazyToggle);
-  container.querySelectorAll(".think-step-detail[data-lazy-tool-call]").forEach(bindLazyToggle);
+  container.querySelectorAll(".think-fold").forEach(bindFold);
+  container.querySelectorAll(".think-step-detail[data-lazy-tool-call]").forEach(bindLazyDetail);
 
   container.querySelectorAll(".tool-call-group-header").forEach(header => {
     header.addEventListener("click", () => {
@@ -1522,6 +1574,14 @@ const _MD_RERENDER_CHARS = 40;
 
 export function updateStreamingZone(bubble, msg, opts, zone = "all") {
   if (!bubble) return;
+  // The quiet dots do not depend on tool or thinking progress. Leaving the
+  // node in place keeps the animation from restarting on every event.
+  const quiet = opts?.think?.isThinking?.(msg) ? bubble.querySelector(".think") : null;
+  if (quiet) {
+    const steps = msg.think?.steps || [];
+    const said = [...steps].reverse().find((step) => step.kind === "say")?.text || "";
+    if ((quiet.querySelector(".think-said")?.textContent || "") === said) return;
+  }
   if (zone === "all") {
     bubble.innerHTML = renderStreamingBubbleInner(msg, opts);
     _scrollThinkingToBottom(bubble);
@@ -1568,6 +1628,10 @@ export function updateStreamingZone(bubble, msg, opts, zone = "all") {
  * Avoids scrollTop reset that causes visible scroll-jump on every update.
  */
 function _patchThinkingZone(zoneEl, msg, opts) {
+  if (opts.think && msg.think) {
+    zoneEl.innerHTML = "";
+    return;
+  }
   const { escapeHtml } = opts;
   const visibleThinking = msg._displayThinkingText || msg.thinkingText;
 
@@ -1647,6 +1711,7 @@ function _renderToolZoneContent(msg, opts) {
 }
 
 function _renderThinkingZoneContent(msg, opts) {
+  if (opts.think && msg.think) return "";
   const { escapeHtml } = opts;
   const visibleThinking = msg._displayThinkingText || msg.thinkingText;
 
@@ -1753,7 +1818,24 @@ export function bindBubbleActionHandlers(container) {
 export function bindChatLineHandlers(container, { onReply, onFaceClick } = {}) {
   if (!container || container.dataset.chatLineHandlersBound) return;
   container.dataset.chatLineHandlersBound = "1";
+  createLongPressController(container, {
+    onTrigger: ({ target }) => onReply?.(target),
+  });
   container.addEventListener("click", (event) => {
+    const workButton = event.target.closest('.chat-line-action[data-action="work"]');
+    if (workButton) {
+      event.preventDefault();
+      const row = workButton.closest(".chat-line");
+      const fold = row?.querySelector(".think-fold");
+      if (!row || !fold) return;
+      const open = !fold.open;
+      fold.open = open;
+      const key = fold.dataset.workKey || "";
+      if (key) setWorkOpen(key, open);
+      workButton.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open && fold.dataset.lazyToolCalls) _loadLazyDetailsForFold(fold);
+      return;
+    }
     const replyButton = event.target.closest('.chat-line-action[data-action="reply"]');
     if (replyButton) {
       event.preventDefault();
@@ -1766,6 +1848,7 @@ export function bindChatLineHandlers(container, { onReply, onFaceClick } = {}) {
         callbackId: row.dataset.callbackId || "",
         text: bubble.dataset.replyText || bubble.dataset.rawText || bubble.textContent || "",
         name: bubble.dataset.replyName || "",
+        messageTs: bubble.dataset.messageTs || "",
       });
       return;
     }
@@ -1812,6 +1895,12 @@ export function bindHumanNotifyHandlers(container, opts = {}) {
     if (!callbackId) return;
 
     if (decision === "comment") {
+      // A reply to this row answers the request; plain chat text would leave it waiting.
+      const reply = btn.closest(".chat-line")?.querySelector('.chat-line-action[data-action="reply"]');
+      if (reply) {
+        reply.click();
+        return;
+      }
       const input = container.closest(".chat-pane")?.querySelector('[data-chat-id="chatPageInput"]')
         || document.getElementById("chatPageInput");
       if (input) {

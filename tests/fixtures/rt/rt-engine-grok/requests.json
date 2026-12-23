@@ -1,0 +1,84 @@
+[
+  {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "initialize",
+    "params": {
+      "protocolVersion": 1,
+      "clientCapabilities": {
+        "fs": {
+          "readTextFile": false,
+          "writeTextFile": false
+        },
+        "terminal": false
+      }
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "method": "session/new",
+    "params": {
+      "cwd": "{{ROOT}}/data/animas/test-grok/.grok-workspace",
+      "mcpServers": [
+        {
+          "name": "aw",
+          "command": "{{V1_ROOT}}/.venv/bin/python",
+          "args": [
+            "-m",
+            "core.mcp.server"
+          ],
+          "env": [
+            {
+              "name": "ANIMAWORKS_ANIMA_DIR",
+              "value": "{{ROOT}}/data/animas/test-grok"
+            },
+            {
+              "name": "ANIMAWORKS_PROJECT_DIR",
+              "value": "{{V1_ROOT}}"
+            },
+            {
+              "name": "PYTHONPATH",
+              "value": "{{V1_ROOT}}"
+            },
+            {
+              "name": "PATH",
+              "value": "{{ROOT}}/bin:/usr/bin:/bin"
+            },
+            {
+              "name": "ANIMAWORKS_SERVER_URL",
+              "value": "http://localhost:18500"
+            }
+          ]
+        }
+      ],
+      "_meta": {
+        "systemPromptOverride": "You are Grok."
+      }
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "method": "session/prompt",
+    "params": {
+      "sessionId": "golden-session",
+      "prompt": [
+        {
+          "type": "text",
+          "text": "hello"
+        }
+      ]
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "id": 100,
+    "result": {
+      "outcome": {
+        "outcome": "selected",
+        "optionId": "allow"
+      }
+    }
+  }
+]

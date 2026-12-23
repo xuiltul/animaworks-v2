@@ -1,0 +1,4 @@
+{"ts": "2026-01-02T03:20:00+09:00", "type": "message_sent", "content": "status ping from ops", "from_person": "hana"}
+{"ts": "2026-01-02T03:31:00+09:00", "type": "issue_resolved", "content": "Fixed login timeout", "summary": "解決済み: Fixed login timeout"}
+{"ts": "2026-01-02T03:31:00+09:00", "type": "issue_resolved", "content": "Removed stale cache", "summary": "解決済み: Removed stale cache"}
+{"ts": "2026-01-02T03:56:00+09:00", "type": "issue_resolved", "content": "Verified rollback", "summary": "解決済み: Verified rollback"}

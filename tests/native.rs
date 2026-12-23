@@ -152,6 +152,11 @@ async fn web_socket_health_ticket_and_browser_session() -> Result<()> {
         r#"{"model":"test","enabled":true}"#,
     )?;
     fs::write(profile.join("IDENTITY.md"), "You are a test assistant.")?;
+    fs::write(root.join("config.json"), r#"{"setup_complete":true}"#)?;
+    fs::write(
+        root.join("auth.json"),
+        r#"{"auth_mode":"password","trust_localhost":false,"owner":{"username":"owner","role":"owner"}}"#,
+    )?;
 
     let child = binary()
         .arg(&root)
@@ -286,7 +291,7 @@ async fn web_socket_health_ticket_and_browser_session() -> Result<()> {
         .send()
         .await?;
     assert_eq!(logout.status(), StatusCode::OK);
-    assert_eq!(logout.json::<Value>().await?["ok"], true);
+    assert_eq!(logout.json::<Value>().await?["status"], "ok");
 
     let after_logout = http
         .get(format!("{origin}/api/animas"))

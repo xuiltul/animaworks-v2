@@ -1,0 +1,19 @@
+{
+  "id": "20260102_030405_123456",
+  "thread_id": "20260102_030405_123456",
+  "reply_to": "",
+  "from_person": "alice",
+  "to_person": "carol",
+  "type": "message",
+  "content": "generated id message",
+  "attachments": [],
+  "intent": "",
+  "timestamp": "2026-01-02T03:04:05.123456+09:00",
+  "source": "anima",
+  "source_message_id": "",
+  "external_user_id": "",
+  "external_channel_id": "",
+  "external_thread_ts": "",
+  "origin_chain": [],
+  "meta": {}
+}

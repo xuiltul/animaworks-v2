@@ -1,0 +1,1 @@
+<Response><Say language="ja-JP">認証に失敗しました。電話を終了します。</Say><Hangup/></Response>

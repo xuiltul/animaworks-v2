@@ -1,0 +1,84 @@
+{
+  "entries": {
+    "cb-approve": {
+      "resolved": false,
+      "request": {
+        "callback_id": "cb-approve",
+        "anima_name": "alice",
+        "category": "approval",
+        "options": [
+          "approve",
+          "reject",
+          "comment"
+        ],
+        "allowed_users": {},
+        "metadata": {},
+        "created_at": "2026-12-19T03:00:00+00:00",
+        "approval_token": "2c0b8c900cf130bb96c507668306ddf7d7c5c98fad6413309a093bff89798134",
+        "message_ts": {}
+      },
+      "result": null
+    },
+    "cb-web-approve": {
+      "resolved": false,
+      "request": {
+        "callback_id": "cb-web-approve",
+        "anima_name": "alice",
+        "category": "approval",
+        "options": [
+          "approve",
+          "reject"
+        ],
+        "allowed_users": {},
+        "metadata": {},
+        "created_at": "2026-12-19T04:00:00+00:00",
+        "approval_token": "21c1f2714c3bd802223fc7bc78619d3fe650fe351c28f3a44ff52467f2d2f81d",
+        "message_ts": {}
+      },
+      "result": null
+    },
+    "cb-resolved": {
+      "resolved": true,
+      "request": {
+        "callback_id": "cb-resolved",
+        "anima_name": "alice",
+        "category": "approval",
+        "options": [
+          "approve",
+          "deny"
+        ],
+        "allowed_users": {},
+        "metadata": {},
+        "created_at": "2026-12-18T03:00:00+00:00",
+        "approval_token": "028adebb0e88b873cc9f15138692341b30ba51b4278af5e48d09fbceab4ac2eb",
+        "message_ts": {}
+      },
+      "result": {
+        "callback_id": "cb-resolved",
+        "decision": "approve",
+        "actor": "web_user",
+        "source": "web",
+        "comment": "already done",
+        "resolved_at": "2026-12-18T04:00:00Z"
+      }
+    },
+    "cb-expired": {
+      "resolved": false,
+      "request": {
+        "callback_id": "cb-expired",
+        "anima_name": "alice",
+        "category": "approval",
+        "options": [
+          "approve",
+          "deny"
+        ],
+        "allowed_users": {},
+        "metadata": {},
+        "created_at": "2026-12-10T00:00:00+00:00",
+        "approval_token": "0f42b2eb54991b09f146a256ed87d0eb56b19e4d488bbaa4ffd726d79571fa34",
+        "message_ts": {}
+      },
+      "result": null
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "openai/deepseek-v4.1-flash-1017": {
+    "thinking_format": "deepseek",
+    "frequency_penalty": 0.5,
+    "tool_calling": {
+      "extra_params": {
+        "tool_choice": "auto",
+        "extra_body": {
+          "foo": "bar"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "dave",
+  "state": "pending_user_input",
+  "mode": "character_sheet",
+  "reason": "bootstrap_failed",
+  "validation_errors": [],
+  "retry_count": 1,
+  "updated_at": "2026-12-20T09:00:00+09:00"
+}

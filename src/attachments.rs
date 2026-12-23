@@ -4,7 +4,7 @@ use axum::{
     Router,
     body::Body,
     extract::{Path, Query, State},
-    http::{StatusCode, header},
+    http::{HeaderMap, StatusCode, header},
     response::Response,
     routing::get,
 };
@@ -14,7 +14,7 @@ use std::{
     io,
     path::{Path as FsPath, PathBuf},
 };
-use tokio::io::AsyncWriteExt;
+use tokio::io::{AsyncReadExt, AsyncSeekExt, AsyncWriteExt};
 
 const BAD: StatusCode = StatusCode::BAD_REQUEST;
 const TOO_LARGE: StatusCode = StatusCode::PAYLOAD_TOO_LARGE;
@@ -371,30 +371,24 @@ async fn download(
     State(a): State<Shared>,
     Path((name, file)): Path<(String, String)>,
     Query(query): Query<HashMap<String, String>>,
+    headers: HeaderMap,
 ) -> Result<Response, StatusCode> {
-    serve_file(
-        &a,
-        &name,
-        &file,
-        query.get("inline").map(String::as_str),
-        false,
-    )
-    .await
+    let (path, actual) = resolve_attachment(&a, &name, &file).await?;
+    let inline = query.get("inline").map(String::as_str);
+    let range = headers.get(header::RANGE).and_then(|v| v.to_str().ok());
+    respond_file(&path, &actual, inline, range, false, false).await
 }
 
 async fn download_head(
     State(a): State<Shared>,
     Path((name, file)): Path<(String, String)>,
     Query(query): Query<HashMap<String, String>>,
+    headers: HeaderMap,
 ) -> Result<Response, StatusCode> {
-    serve_file(
-        &a,
-        &name,
-        &file,
-        query.get("inline").map(String::as_str),
-        true,
-    )
-    .await
+    let (path, actual) = resolve_attachment(&a, &name, &file).await?;
+    let inline = query.get("inline").map(String::as_str);
+    let range = headers.get(header::RANGE).and_then(|v| v.to_str().ok());
+    respond_file(&path, &actual, inline, range, false, true).await
 }
 
 async fn preview(
@@ -543,31 +537,84 @@ fn percent_encode_filename(name: &str) -> String {
     out
 }
 
-async fn serve_file(
-    a: &crate::App,
+/// The first and last byte a `Range` header asks for. `None` for a form the answer
+/// ignores (the whole file is then sent), `Err` when the range lies outside the file.
+fn byte_range(value: &str, len: u64) -> Option<Result<(u64, u64), ()>> {
+    let (first, last) = value.strip_prefix("bytes=")?.split_once('-')?;
+    let (start, end) = if first.is_empty() {
+        let tail: u64 = last.parse().ok()?;
+        (len.saturating_sub(tail), len.checked_sub(1)?)
+    } else {
+        let end = if last.is_empty() {
+            u64::MAX
+        } else {
+            last.parse().ok()?
+        };
+        (first.parse().ok()?, end.min(len.saturating_sub(1)))
+    };
+    Some(if start < len && start <= end {
+        Ok((start, end))
+    } else {
+        Err(())
+    })
+}
+
+/// Send a file, in part when asked: Safari plays no media without `Range` support.
+/// `inline_html` also shows HTML, under a policy that keeps it from running scripts.
+pub(crate) async fn respond_file(
+    path: &FsPath,
     name: &str,
-    file: &str,
     inline: Option<&str>,
+    range: Option<&str>,
+    inline_html: bool,
     head: bool,
 ) -> Result<Response, StatusCode> {
-    let (path, actual) = resolve_attachment(a, name, file).await?;
-    let bytes = match tokio::fs::read(&path).await {
-        Ok(bytes) => bytes,
-        Err(error) if error.kind() == io::ErrorKind::NotFound => {
-            return Err(StatusCode::NOT_FOUND);
+    let mut file = tokio::fs::File::open(path).await.map_err(|error| {
+        if error.kind() == io::ErrorKind::NotFound {
+            StatusCode::NOT_FOUND
+        } else {
+            ERR
         }
-        Err(_) => return Err(ERR),
+    })?;
+    let len = file.metadata().await.map_err(|_| ERR)?.len();
+    let range = match range.and_then(|value| byte_range(value, len)) {
+        Some(Err(())) => {
+            return Response::builder()
+                .status(StatusCode::RANGE_NOT_SATISFIABLE)
+                .header(header::CONTENT_RANGE, format!("bytes */{len}"))
+                .body(Body::empty())
+                .map_err(|_| ERR);
+        }
+        Some(Ok(range)) => Some(range),
+        None => None,
     };
-    let suffix = suffix_of(&actual);
-    let media_type = content_type(&suffix);
-    let inline_response = inline_requested(inline) && is_inline_suffix(&suffix);
-    let encoded = percent_encode_filename(&actual);
+    let (start, size) = range.map_or((0, len), |(first, last)| (first, last - first + 1));
+
+    let suffix = suffix_of(name);
+    let html = matches!(suffix.as_str(), ".html" | ".htm");
+    let inline_response =
+        inline_requested(inline) && (is_inline_suffix(&suffix) || (inline_html && html));
+    let encoded = percent_encode_filename(name);
     let mut builder = Response::builder()
-        .status(StatusCode::OK)
-        .header(header::CONTENT_TYPE, media_type)
-        .header(header::CONTENT_LENGTH, bytes.len().to_string())
+        .status(if range.is_some() {
+            StatusCode::PARTIAL_CONTENT
+        } else {
+            StatusCode::OK
+        })
+        .header(
+            header::CONTENT_TYPE,
+            if html && inline_html {
+                "text/html; charset=utf-8"
+            } else {
+                content_type(&suffix)
+            },
+        )
+        .header(header::CONTENT_LENGTH, size.to_string())
         .header(header::CACHE_CONTROL, "no-store")
         .header("x-content-type-options", "nosniff");
+    if let Some((first, last)) = range {
+        builder = builder.header(header::CONTENT_RANGE, format!("bytes {first}-{last}/{len}"));
+    }
     if inline_response {
         builder = builder.header(
             header::CONTENT_DISPOSITION,
@@ -588,7 +635,18 @@ async fn serve_file(
     let body = if head {
         Body::empty()
     } else {
-        Body::from(bytes)
+        file.seek(io::SeekFrom::Start(start))
+            .await
+            .map_err(|_| ERR)?;
+        Body::from_stream(futures_util::stream::try_unfold(
+            file.take(size),
+            |mut rest| async move {
+                let mut chunk = vec![0; 64 * 1024];
+                let read = rest.read(&mut chunk).await?;
+                chunk.truncate(read);
+                Ok::<_, io::Error>((read > 0).then_some((chunk, rest)))
+            },
+        ))
     };
     builder.body(body).map_err(|_| ERR)
 }
@@ -600,18 +658,27 @@ async fn serve_preview(
     head: bool,
 ) -> Result<Response, StatusCode> {
     let (path, actual) = resolve_attachment(a, name, file).await?;
+    respond_preview(&path, &actual, head).await
+}
+
+pub(crate) async fn respond_preview(
+    path: &FsPath,
+    name: &str,
+    head: bool,
+) -> Result<Response, StatusCode> {
+    let actual = name.to_string();
     let suffix = suffix_of(&actual);
     if !matches!(suffix.as_str(), ".xlsx" | ".xlsm" | ".docx" | ".pptx") {
         return Err(StatusCode::UNSUPPORTED_MEDIA_TYPE);
     }
-    let size = tokio::fs::metadata(&path)
+    let size = tokio::fs::metadata(path)
         .await
         .map_err(|_| StatusCode::NOT_FOUND)?
         .len();
     if size > MAX_PREVIEW_FILE {
         return Err(TOO_LARGE);
     }
-    let data = tokio::fs::read(&path)
+    let data = tokio::fs::read(path)
         .await
         .map_err(|_| StatusCode::UNPROCESSABLE_ENTITY)?;
     let payload = tokio::task::spawn_blocking(move || build_preview(&data, &suffix, &actual))
@@ -1648,5 +1715,30 @@ mod tests {
                 .to_string()
                 .contains("sample")
         );
+    }
+
+    #[tokio::test]
+    async fn sends_the_asked_part_of_a_file() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("a.mp4");
+        std::fs::write(&path, "0123456789").unwrap();
+        for (range, status, body) in [
+            (None, 200, "0123456789"),
+            (Some("bytes=0-1"), 206, "01"),
+            (Some("bytes=7-"), 206, "789"),
+            (Some("bytes=-3"), 206, "789"),
+            (Some("bytes=8-99"), 206, "89"),
+            (Some("bytes=10-"), 416, ""),
+            (Some("bytes=0-1,4-5"), 200, "0123456789"),
+        ] {
+            let response = respond_file(&path, "a.mp4", Some("1"), range, false, false)
+                .await
+                .unwrap();
+            assert_eq!(response.status().as_u16(), status, "{range:?}");
+            let bytes = axum::body::to_bytes(response.into_body(), 100)
+                .await
+                .unwrap();
+            assert_eq!(bytes, body, "{range:?}");
+        }
     }
 }

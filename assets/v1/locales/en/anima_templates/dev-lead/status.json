@@ -1,0 +1,6 @@
+{
+  "enabled": true,
+  "heartbeat_enabled": true,
+  "role": "manager",
+  "speciality": "dev-lead"
+}

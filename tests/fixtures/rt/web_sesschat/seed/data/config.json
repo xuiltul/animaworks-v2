@@ -1,0 +1,38 @@
+{
+  "locale": "ja",
+  "setup_complete": true,
+  "system": {
+    "mode": "server",
+    "timezone": "Asia/Tokyo"
+  },
+  "animas": {
+    "alice": {
+      "company": "acme",
+      "enabled": true
+    },
+    "bob": {
+      "company": "acme",
+      "enabled": true
+    },
+    "dora": {
+      "company": "acme",
+      "enabled": true
+    },
+    "sakura": {
+      "company": "acme",
+      "enabled": true
+    }
+  },
+  "hub": {
+    "enabled": true,
+    "timeline_enabled": true,
+    "company": "acme"
+  },
+  "external_messaging": {
+    "preferred_channel": "slack",
+    "slack": {
+      "enabled": true,
+      "mode": "socket"
+    }
+  }
+}

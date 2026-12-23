@@ -1,0 +1,166 @@
+{
+  "cases": [
+    {
+      "id": "broadcast.anima.status",
+      "frames": [
+        "{\"type\": \"anima.status\", \"data\": {\"name\": \"アリス\", \"status\": \"thinking\", \"thread_id\": \"t-1\"}}"
+      ]
+    },
+    {
+      "id": "broadcast.anima.bootstrap",
+      "frames": [
+        "{\"type\": \"anima.bootstrap\", \"data\": {\"name\": \"alice\", \"status\": \"completed\", \"bootstrap_state\": {\"step\": \"done\", \"nested\": {\"ok\": true}, \"items\": [1, 2, 3]}, \"errors\": null}}"
+      ]
+    },
+    {
+      "id": "broadcast.anima.assets_updated",
+      "frames": [
+        "{\"type\": \"anima.assets_updated\", \"data\": {\"name\": \"alice\", \"assets\": [{\"id\": \"a1\", \"meta\": {\"k\": \"v\"}}], \"errors\": null}}"
+      ]
+    },
+    {
+      "id": "broadcast.anima.remake_preview_ready",
+      "frames": [
+        "{\"type\": \"anima.remake_preview_ready\", \"data\": {\"name\": \"alice\", \"preview_url\": \"/preview/x.png\", \"preview_file\": \"x.png\"}}"
+      ]
+    },
+    {
+      "id": "broadcast.anima.proactive_message",
+      "frames": [
+        "{\"type\": \"anima.proactive_message\", \"data\": {\"title\": \"通知\", \"body\": \"こんにちは \\\"world\\\"\", \"data\": {\"x\": 1, \"y\": null}}}"
+      ]
+    },
+    {
+      "id": "broadcast.anima.notification",
+      "frames": [
+        "{\"type\": \"anima.notification\", \"data\": {\"title\": \"通知\", \"body\": \"通知本文\", \"tags\": [\"a\", \"b\"]}}"
+      ]
+    },
+    {
+      "id": "broadcast.anima.interaction",
+      "frames": [
+        "{\"type\": \"anima.interaction\", \"data\": {\"from_person\": \"owner\", \"to_person\": \"alice\", \"type\": \"message\", \"summary\": \"こんにちは\"}}"
+      ]
+    },
+    {
+      "id": "broadcast.anima.tool_activity",
+      "frames": [
+        "{\"type\": \"anima.tool_activity\", \"data\": {\"name\": \"alice\", \"event\": \"tool_detail\", \"tool_name\": \"Bash\", \"tool_id\": \"call-1\", \"thread_id\": \"t-1\", \"detail\": \"listing\"}}"
+      ]
+    },
+    {
+      "id": "broadcast.anima.heartbeat",
+      "frames": [
+        "{\"type\": \"anima.heartbeat\", \"data\": {\"name\": \"alice\", \"result\": {\"status\": \"ok\", \"tokens\": 42, \"ratio\": 0.5}}}"
+      ]
+    },
+    {
+      "id": "broadcast.anima.cron",
+      "frames": [
+        "{\"type\": \"anima.cron\", \"data\": {\"name\": \"alice\", \"task\": \"daily\", \"task_type\": \"cron\", \"result\": {\"ok\": true, \"count\": 2}, \"ran_at\": \"2026-12-20 12:00:00+09:00\"}}"
+      ]
+    },
+    {
+      "id": "broadcast.board.post",
+      "frames": [
+        "{\"type\": \"board.post\", \"data\": {\"channel\": \"general\", \"from\": \"アリス\", \"text\": \"hello\", \"source\": \"board\", \"ts\": \"2026-12-20T12:00:00+09:00\", \"id\": \"post-1\", \"kind\": \"message\", \"reply_to\": null, \"notified\": [\"bob\"], \"not_notified\": []}}"
+      ]
+    },
+    {
+      "id": "broadcast.board.read",
+      "frames": [
+        "{\"type\": \"board.read\", \"data\": {\"channel\": \"general\", \"reader\": \"human:owner\", \"upto_id\": \"post-1\", \"upto_ts\": \"2026-12-20T12:00:00+09:00\", \"picked_id\": \"post-1\"}}"
+      ]
+    },
+    {
+      "id": "broadcast.timeline.item",
+      "frames": [
+        "{\"type\": \"timeline.item\", \"data\": {\"id\": \"tl_1\", \"ts\": \"2026-12-20T12:00:00+09:00\", \"from\": \"owner\", \"to\": \"alice\", \"kind\": \"human\", \"text\": \"こんにちは\", \"meta\": {\"nested\": [1, 2, null]}}}"
+      ]
+    },
+    {
+      "id": "notification-queued-flush",
+      "frames": [
+        "{\"type\": \"anima.proactive_message\", \"data\": {\"title\": \"通知\", \"body\": \"queued\", \"meta\": {\"n\": 1, \"list\": [\"a\", null]}}}",
+        "{\"type\": \"anima.notification\", \"data\": {\"title\": \"通知\", \"body\": \"queued\", \"meta\": {\"n\": 1, \"list\": [\"a\", null]}}}"
+      ]
+    },
+    {
+      "id": "notification-queue-cap",
+      "frames": [
+        "{\"type\": \"anima.proactive_message\", \"data\": {\"seq\": 30, \"title\": \"notice-30\"}}",
+        "{\"type\": \"anima.notification\", \"data\": {\"seq\": 30, \"title\": \"notice-30\"}}",
+        "{\"type\": \"anima.proactive_message\", \"data\": {\"seq\": 31, \"title\": \"notice-31\"}}",
+        "{\"type\": \"anima.notification\", \"data\": {\"seq\": 31, \"title\": \"notice-31\"}}",
+        "{\"type\": \"anima.proactive_message\", \"data\": {\"seq\": 32, \"title\": \"notice-32\"}}",
+        "{\"type\": \"anima.notification\", \"data\": {\"seq\": 32, \"title\": \"notice-32\"}}",
+        "{\"type\": \"anima.proactive_message\", \"data\": {\"seq\": 33, \"title\": \"notice-33\"}}",
+        "{\"type\": \"anima.notification\", \"data\": {\"seq\": 33, \"title\": \"notice-33\"}}",
+        "{\"type\": \"anima.proactive_message\", \"data\": {\"seq\": 34, \"title\": \"notice-34\"}}",
+        "{\"type\": \"anima.notification\", \"data\": {\"seq\": 34, \"title\": \"notice-34\"}}",
+        "{\"type\": \"anima.proactive_message\", \"data\": {\"seq\": 35, \"title\": \"notice-35\"}}",
+        "{\"type\": \"anima.notification\", \"data\": {\"seq\": 35, \"title\": \"notice-35\"}}",
+        "{\"type\": \"anima.proactive_message\", \"data\": {\"seq\": 36, \"title\": \"notice-36\"}}",
+        "{\"type\": \"anima.notification\", \"data\": {\"seq\": 36, \"title\": \"notice-36\"}}",
+        "{\"type\": \"anima.proactive_message\", \"data\": {\"seq\": 37, \"title\": \"notice-37\"}}",
+        "{\"type\": \"anima.notification\", \"data\": {\"seq\": 37, \"title\": \"notice-37\"}}",
+        "{\"type\": \"anima.proactive_message\", \"data\": {\"seq\": 38, \"title\": \"notice-38\"}}",
+        "{\"type\": \"anima.notification\", \"data\": {\"seq\": 38, \"title\": \"notice-38\"}}",
+        "{\"type\": \"anima.proactive_message\", \"data\": {\"seq\": 39, \"title\": \"notice-39\"}}",
+        "{\"type\": \"anima.notification\", \"data\": {\"seq\": 39, \"title\": \"notice-39\"}}",
+        "{\"type\": \"anima.proactive_message\", \"data\": {\"seq\": 40, \"title\": \"notice-40\"}}",
+        "{\"type\": \"anima.notification\", \"data\": {\"seq\": 40, \"title\": \"notice-40\"}}",
+        "{\"type\": \"anima.proactive_message\", \"data\": {\"seq\": 41, \"title\": \"notice-41\"}}",
+        "{\"type\": \"anima.notification\", \"data\": {\"seq\": 41, \"title\": \"notice-41\"}}",
+        "{\"type\": \"anima.proactive_message\", \"data\": {\"seq\": 42, \"title\": \"notice-42\"}}",
+        "{\"type\": \"anima.notification\", \"data\": {\"seq\": 42, \"title\": \"notice-42\"}}",
+        "{\"type\": \"anima.proactive_message\", \"data\": {\"seq\": 43, \"title\": \"notice-43\"}}",
+        "{\"type\": \"anima.notification\", \"data\": {\"seq\": 43, \"title\": \"notice-43\"}}",
+        "{\"type\": \"anima.proactive_message\", \"data\": {\"seq\": 44, \"title\": \"notice-44\"}}",
+        "{\"type\": \"anima.notification\", \"data\": {\"seq\": 44, \"title\": \"notice-44\"}}",
+        "{\"type\": \"anima.proactive_message\", \"data\": {\"seq\": 45, \"title\": \"notice-45\"}}",
+        "{\"type\": \"anima.notification\", \"data\": {\"seq\": 45, \"title\": \"notice-45\"}}",
+        "{\"type\": \"anima.proactive_message\", \"data\": {\"seq\": 46, \"title\": \"notice-46\"}}",
+        "{\"type\": \"anima.notification\", \"data\": {\"seq\": 46, \"title\": \"notice-46\"}}",
+        "{\"type\": \"anima.proactive_message\", \"data\": {\"seq\": 47, \"title\": \"notice-47\"}}",
+        "{\"type\": \"anima.notification\", \"data\": {\"seq\": 47, \"title\": \"notice-47\"}}",
+        "{\"type\": \"anima.proactive_message\", \"data\": {\"seq\": 48, \"title\": \"notice-48\"}}",
+        "{\"type\": \"anima.notification\", \"data\": {\"seq\": 48, \"title\": \"notice-48\"}}",
+        "{\"type\": \"anima.proactive_message\", \"data\": {\"seq\": 49, \"title\": \"notice-49\"}}",
+        "{\"type\": \"anima.notification\", \"data\": {\"seq\": 49, \"title\": \"notice-49\"}}",
+        "{\"type\": \"anima.proactive_message\", \"data\": {\"seq\": 50, \"title\": \"notice-50\"}}",
+        "{\"type\": \"anima.notification\", \"data\": {\"seq\": 50, \"title\": \"notice-50\"}}",
+        "{\"type\": \"anima.proactive_message\", \"data\": {\"seq\": 51, \"title\": \"notice-51\"}}",
+        "{\"type\": \"anima.notification\", \"data\": {\"seq\": 51, \"title\": \"notice-51\"}}",
+        "{\"type\": \"anima.proactive_message\", \"data\": {\"seq\": 52, \"title\": \"notice-52\"}}",
+        "{\"type\": \"anima.notification\", \"data\": {\"seq\": 52, \"title\": \"notice-52\"}}",
+        "{\"type\": \"anima.proactive_message\", \"data\": {\"seq\": 53, \"title\": \"notice-53\"}}",
+        "{\"type\": \"anima.notification\", \"data\": {\"seq\": 53, \"title\": \"notice-53\"}}",
+        "{\"type\": \"anima.proactive_message\", \"data\": {\"seq\": 54, \"title\": \"notice-54\"}}",
+        "{\"type\": \"anima.notification\", \"data\": {\"seq\": 54, \"title\": \"notice-54\"}}"
+      ]
+    },
+    {
+      "id": "broadcast-two-clients.client-1",
+      "frames": [
+        "{\"type\": \"board.post\", \"data\": {\"id\": \"p1\", \"text\": \"こんにちは\"}}"
+      ]
+    },
+    {
+      "id": "broadcast-two-clients.client-2",
+      "frames": [
+        "{\"type\": \"board.post\", \"data\": {\"id\": \"p1\", \"text\": \"こんにちは\"}}"
+      ]
+    },
+    {
+      "id": "heartbeat-ping",
+      "frames": [
+        "{\"type\": \"ping\", \"ts\": 1797735600.0}"
+      ]
+    },
+    {
+      "id": "client-messages",
+      "frames": []
+    }
+  ]
+}

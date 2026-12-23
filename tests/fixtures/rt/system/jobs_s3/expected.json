@@ -1,0 +1,427 @@
+{
+  "cases": [
+    {
+      "name": "orphan",
+      "returns": {
+        "detect": [
+          {
+            "name": "nontrivial",
+            "action": "archived"
+          },
+          {
+            "name": "trivial",
+            "action": "auto_removed"
+          }
+        ]
+      },
+      "gh_calls": [],
+      "snapshot": [
+        {
+          "kind": "dir",
+          "path": "animas"
+        },
+        {
+          "kind": "dir",
+          "path": "animas/_internal"
+        },
+        {
+          "kind": "file",
+          "path": "animas/_internal/IDENTITY.md",
+          "content": "未定義\n"
+        },
+        {
+          "kind": "dir",
+          "path": "animas/normal"
+        },
+        {
+          "kind": "file",
+          "path": "animas/normal/IDENTITY.md",
+          "content": "# Normal Anima\n"
+        },
+        {
+          "kind": "dir",
+          "path": "animas/normal/state"
+        },
+        {
+          "kind": "file",
+          "path": "animas/normal/state/notes.json",
+          "content": "{}\n"
+        },
+        {
+          "kind": "dir",
+          "path": "animas/young"
+        },
+        {
+          "kind": "file",
+          "path": "animas/young/status.json",
+          "content": "{\"enabled\": true}\n"
+        },
+        {
+          "kind": "dir",
+          "path": "archive"
+        },
+        {
+          "kind": "dir",
+          "path": "archive/orphans"
+        },
+        {
+          "kind": "dir",
+          "path": "archive/orphans/nontrivial_20260101_180405"
+        },
+        {
+          "kind": "file",
+          "path": "archive/orphans/nontrivial_20260101_180405/IDENTITY.md",
+          "content": "未定義\n"
+        },
+        {
+          "kind": "dir",
+          "path": "archive/orphans/nontrivial_20260101_180405/episodes"
+        },
+        {
+          "kind": "file",
+          "path": "archive/orphans/nontrivial_20260101_180405/episodes/2026-01-01.md",
+          "content": "episode body\n"
+        },
+        {
+          "kind": "dir",
+          "path": "archive/orphans/nontrivial_20260101_180405/state"
+        },
+        {
+          "kind": "file",
+          "path": "archive/orphans/nontrivial_20260101_180405/state/notes.txt",
+          "content": "keep this file\n"
+        },
+        {
+          "kind": "file",
+          "path": "config.json",
+          "content": "{\n  \"version\": 1,\n  \"setup_complete\": false,\n  \"locale\": \"ja\",\n  \"system\": {\n    \"mode\": \"server\",\n    \"timezone\": \"\"\n  },\n  \"credentials\": {\n    \"anthropic\": {\n      \"type\": \"api_key\",\n      \"api_key\": \"\",\n      \"keys\": {},\n      \"base_url\": null\n    }\n  },\n  \"model_modes\": {},\n  \"model_context_windows\": {},\n  \"model_max_tokens\": {},\n  \"anima_defaults\": {\n    \"model\": \"claude-sonnet-5-5\",\n    \"fallback_model\": null,\n    \"fallback_models\": [],\n    \"background_model\": null,\n    \"background_credential\": null,\n    \"background_thinking_effort\": null,\n    \"voice_thinking_effort\": null,\n    \"max_tokens\": 8192,\n    \"credential\": \"anthropic\",\n    \"context_threshold\": 0.5,\n    \"context_absolute_ceiling\": 0.75,\n    \"task_compaction_tokens\": 0,\n    \"task_compaction_max\": 6,\n    \"max_session_age_hours\": 24.0,\n    \"conversation_history_threshold\": 0.3,\n    \"execution_mode\": null,\n    \"supervisor\": null,\n    \"speciality\": null,\n    \"extra_mcp_servers\": {},\n    \"thinking\": null,\n    \"thinking_effort\": null,\n    \"mode_s_auth\": null,\n    \"default_workspace\": \"\",\n    \"heartbeat_enabled\": true,\n    \"token_budget_monthly\": null\n  },\n  \"animas\": {\n    \"young\": {\n      \"supervisor\": null,\n      \"company\": null,\n      \"speciality\": null,\n      \"model\": null,\n      \"heartbeat_enabled\": null,\n      \"token_budget_monthly\": null,\n      \"aliases\": []\n    },\n    \"normal\": {\n      \"supervisor\": null,\n      \"company\": null,\n      \"speciality\": null,\n      \"model\": null,\n      \"heartbeat_enabled\": null,\n      \"token_budget_monthly\": null,\n      \"aliases\": []\n    }\n  },\n  \"consolidation\": {\n    \"curator_auto_apply_enabled\": false,\n    \"llm_model\": \"claude-sonnet-5-5\",\n    \"llm_credential\": \"\"\n  },\n  \"helper_models\": {\n    \"episode_summary\": null,\n    \"asset_reconcile\": null\n  },\n  \"skills\": {\n    \"promotion\": {\n      \"success_count_threshold\": 3,\n      \"confidence_threshold\": 0.8,\n      \"failure_count_max\": 1,\n      \"last_used_within_days\": 180\n    },\n    \"cron\": {\n      \"max_skill_chars\": 6000,\n      \"max_total_chars\": 12000,\n      \"allow_warn_caution\": false,\n      \"allow_destructive\": false,\n      \"allow_external_send\": false\n    },\n    \"external_roots\": [\n      {\n        \"path\": \"~/.claude/skills\",\n        \"engine\": \"claude\",\n        \"trust_level\": \"trusted\",\n        \"enabled\": true\n      },\n      {\n        \"path\": \"~/.codex/skills\",\n        \"engine\": \"codex\",\n        \"trust_level\": \"trusted\",\n        \"enabled\": true\n      },\n      {\n        \"path\": \"~/.grok/skills\",\n        \"engine\": \"grok\",\n        \"trust_level\": \"trusted\",\n        \"enabled\": true\n      },\n      {\n        \"path\": \"~/.agents/skills\",\n        \"engine\": \"agents\",\n        \"trust_level\": \"trusted\",\n        \"enabled\": true\n      }\n    ]\n  },\n  \"chatwork_tool\": {\n    \"grants\": {}\n  },\n  \"prompt\": {\n    \"identity_business_exclude_headings\": [\n      \"外見\",\n      \"基本プロフィール\",\n      \"Appearance\",\n      \"Basic Profile\"\n    ],\n    \"system_prompt_target_tokens\": 6000,\n    \"system_prompt_ceiling_pct\": 0.35\n  },\n  \"priming\": {\n    \"max_tokens\": 2000,\n    \"channel_timeout_seconds\": 60.0\n  },\n  \"image_gen\": {\n    \"backend\": \"api\",\n    \"image_style\": \"realistic\",\n    \"prefer_codex\": true,\n    \"style_reference\": null,\n    \"style_prefix\": \"\",\n    \"style_suffix\": \"\",\n    \"negative_prompt_extra\": \"\",\n    \"vibe_strength\": 0.6,\n    \"vibe_info_extracted\": 0.8,\n    \"enable_3d\": true,\n    \"pixel_base_sheet\": null,\n    \"pixel_concurrency\": 4,\n    \"diffusers_text2img_model\": \"auto\",\n    \"diffusers_img2img_model\": \"auto\",\n    \"diffusers_text2img_model_realistic\": \"\",\n    \"diffusers_text2img_model_anime\": \"\",\n    \"diffusers_device\": \"auto\",\n    \"diffusers_torch_dtype\": \"auto\",\n    \"diffusers_local_files_only\": true,\n    \"diffusers_num_inference_steps\": 28,\n    \"diffusers_img2img_strength\": 0.55,\n    \"ip_adapter_model\": \"h94/IP-Adapter\",\n    \"ip_adapter_scale\": 0.6\n  },\n  \"human_notification\": {\n    \"enabled\": false,\n    \"channels\": [],\n    \"web_ui\": true\n  },\n  \"interaction\": {\n    \"default_approver_ids\": [],\n    \"web_base_url\": \"\"\n  },\n  \"server\": {\n    \"session_ttl_days\": 90,\n    \"ipc_stream_timeout\": 60,\n    \"keepalive_interval\": 30,\n    \"runner_liveness_timeout\": 900,\n    \"chat_max_concurrency\": 1,\n    \"anima_startup_ready_timeout\": 120,\n    \"anima_stop_timeout\": 60.0,\n    \"restart_drain_timeout_seconds\": 600,\n    \"health_check_warmup_seconds\": 300,\n    \"runner_warmup_seconds\": 180,\n    \"spawn_timeout\": 300,\n    \"supervisor_respawn_max_retries\": 3,\n    \"supervisor_respawn_retry_interval_seconds\": 30.0,\n    \"supervisor_respawn_backoff_max_seconds\": 1800.0,\n    \"stream_checkpoint_enabled\": true,\n    \"stream_retry_max\": 3,\n    \"stream_retry_delay_s\": 5.0,\n    \"llm_num_retries\": 3,\n    \"ollama_keep_alive\": \"\",\n    \"ollama_total_timeout\": 0,\n    \"media_proxy\": {\n      \"mode\": \"open_with_scan\",\n      \"allowed_domains\": [\n        \"cdn.search.brave.com\",\n        \"images.unsplash.com\",\n        \"images.pexels.com\",\n        \"upload.wikimedia.org\"\n      ],\n      \"max_bytes\": 5242880,\n      \"max_redirects\": 3,\n      \"timeout_connect_s\": 5.0,\n      \"timeout_read_s\": 10.0,\n      \"rate_limit_requests\": 30,\n      \"rate_limit_window_s\": 60\n    },\n    \"base_path\": \"\",\n    \"internal_api_auth\": \"enforce\"\n  },\n  \"hub\": {\n    \"enabled\": false,\n    \"timeline_enabled\": false,\n    \"company\": \"\",\n    \"board\": \"hub\",\n    \"extra_boards\": [],\n    \"public_hosts\": [],\n    \"max_posts_per_hour\": 20,\n    \"max_round_trips\": 4\n  },\n  \"llm_rate_guard\": {\n    \"enabled\": true,\n    \"default_block_seconds\": 60,\n    \"max_block_seconds\": 600,\n    \"quota_block_seconds\": 1800,\n    \"max_quota_block_seconds\": 14400\n  },\n  \"mcp\": {\n    \"trigger_scoped_tools\": true\n  },\n  \"external_messaging\": {\n    \"preferred_channel\": \"slack\",\n    \"user_aliases\": {},\n    \"chat_dm_redirect\": false,\n    \"slack_cloudtrail_observers\": {},\n    \"slack\": {\n      \"enabled\": false,\n      \"mode\": \"socket\",\n      \"channel_discovery\": false,\n      \"anima_mapping\": {},\n      \"default_anima\": \"\",\n      \"app_id_mapping\": {},\n      \"auto_response\": false,\n      \"board_mapping\": {},\n      \"board_outbound_sync\": [],\n      \"board_outbound_sync_all\": false,\n      \"guild_id\": \"\",\n      \"channel_members\": {},\n      \"default_channel_company\": \"\"\n    },\n    \"chatwork\": {\n      \"enabled\": false,\n      \"mode\": \"socket\",\n      \"channel_discovery\": false,\n      \"anima_mapping\": {},\n      \"default_anima\": \"\",\n      \"app_id_mapping\": {},\n      \"auto_response\": false,\n      \"board_mapping\": {},\n      \"board_outbound_sync\": [],\n      \"board_outbound_sync_all\": false,\n      \"guild_id\": \"\",\n      \"channel_members\": {},\n      \"default_channel_company\": \"\"\n    },\n    \"discord\": {\n      \"enabled\": false,\n      \"mode\": \"socket\",\n      \"channel_discovery\": false,\n      \"anima_mapping\": {},\n      \"default_anima\": \"\",\n      \"app_id_mapping\": {},\n      \"auto_response\": false,\n      \"board_mapping\": {},\n      \"board_outbound_sync\": [],\n      \"board_outbound_sync_all\": false,\n      \"guild_id\": \"\",\n      \"channel_members\": {},\n      \"default_channel_company\": \"\"\n    },\n    \"zoom\": {\n      \"enabled\": false,\n      \"default_anima\": \"\",\n      \"meeting_mapping\": {},\n      \"chunk_interval_seconds\": 300,\n      \"chunk_max_chars\": 4000\n    }\n  },\n  \"external_tasks\": {\n    \"enabled\": true,\n    \"interval_minutes\": 5,\n    \"sources\": {\n      \"github\": true,\n      \"slack\": true,\n      \"chatwork\": true,\n      \"gmail\": true\n    }\n  },\n  \"github_webhook\": {\n    \"enabled\": false,\n    \"repos\": [],\n    \"dispatcher_anima\": \"rin\",\n    \"bot_login\": \"\",\n    \"reviewer_login\": \"\",\n    \"quiet_seconds\": 180.0,\n    \"drop_bot_noise\": true\n  },\n  \"event_export\": {\n    \"url\": null,\n    \"headers\": {},\n    \"event_types\": null,\n    \"include_token_usage\": true,\n    \"max_retries\": 8,\n    \"backoff_base_seconds\": 2.0,\n    \"spool_max_mb\": 64\n  },\n  \"background_task\": {\n    \"enabled\": true,\n    \"shutdown_drain_seconds\": 600.0,\n    \"eligible_tools\": {\n      \"generate_character_assets\": {\n        \"threshold_s\": 30\n      },\n      \"generate_fullbody\": {\n        \"threshold_s\": 30\n      },\n      \"generate_bustup\": {\n        \"threshold_s\": 30\n      },\n      \"generate_icon\": {\n        \"threshold_s\": 30\n      },\n      \"generate_chibi\": {\n        \"threshold_s\": 30\n      },\n      \"generate_3d_model\": {\n        \"threshold_s\": 30\n      },\n      \"generate_rigged_model\": {\n        \"threshold_s\": 30\n      },\n      \"generate_animations\": {\n        \"threshold_s\": 30\n      },\n      \"local_llm\": {\n        \"threshold_s\": 60\n      },\n      \"run_command\": {\n        \"threshold_s\": 60\n      }\n    },\n    \"result_memory_retention_minutes\": 60,\n    \"max_completed_tasks_in_memory\": 200,\n    \"worker_pool_size\": 1\n  },\n  \"activity_log\": {\n    \"rotation_enabled\": true,\n    \"rotation_mode\": \"size\",\n    \"max_size_mb\": 1024,\n    \"max_file_size_mb\": 100,\n    \"max_age_days\": 7,\n    \"rotation_time\": \"05:00\"\n  },\n  \"logging\": {\n    \"redaction_enabled\": true\n  },\n  \"heartbeat\": {\n    \"interval_minutes\": 30,\n    \"current_state_max_chars\": 8000,\n    \"current_state_cleanup_chars\": 2000,\n    \"heartbeat_md_max_bytes\": 8000,\n    \"recent_dialogue_max_age_hours\": 6,\n    \"soft_timeout_seconds\": 300,\n    \"hard_timeout_seconds\": 0,\n    \"cron_followup_repeat_suppress_hours\": 6.0,\n    \"min_next_wake_minutes\": 20,\n    \"full_profile_hard_timeout_seconds\": 900,\n    \"human_messages_per_day\": 2,\n    \"digest_max_chars\": 3000,\n    \"initiative_evaluation_enabled\": true,\n    \"initiative_evaluation_time\": \"thu:06:00\",\n    \"default_model\": null,\n    \"enable_read_ack\": false,\n    \"delegation_dm_enabled\": true,\n    \"resolved_interaction_reminder_hours\": 48\n  },\n  \"voice\": {\n    \"stt_model\": \"large-v3-turbo\",\n    \"stt_device\": \"auto\",\n    \"stt_compute_type\": \"default\",\n    \"stt_language\": null,\n    \"stt_refine_enabled\": false,\n    \"default_tts_provider\": \"voicevox\",\n    \"front_model\": null,\n    \"front_api_base\": null,\n    \"proactive_enabled\": true,\n    \"proactive_initial_delay_sec\": 10.0,\n    \"proactive_lead_sec\": 5.0,\n    \"notify_delegations_on_web_disconnect\": false,\n    \"voicevox\": {\n      \"base_url\": \"http://localhost:50021\"\n    },\n    \"elevenlabs\": {\n      \"api_key_env\": \"ELEVENLABS_API_KEY\",\n      \"model_id\": \"eleven_v4_turbo\"\n    },\n    \"style_bert_vits2\": {\n      \"base_url\": \"http://localhost:5000\"\n    },\n    \"irodori\": {\n      \"base_url\": \"http://localhost:7861\"\n    },\n    \"gemini\": {\n      \"model\": \"gemini-3.8-flash-tts\",\n      \"api_key_env\": \"GEMINI_API_KEY\",\n      \"vault_key\": \"GEMINI_API_KEY\",\n      \"chunk_seconds\": 1.0\n    },\n    \"silero\": {\n      \"base_url\": \"http://localhost:8000\"\n    }\n  },\n  \"phone\": {\n    \"enabled\": false,\n    \"anima\": \"aoi\",\n    \"public_base_url\": \"\",\n    \"from_number\": \"\",\n    \"owner_numbers\": [],\n    \"from_person\": \"human\",\n    \"thread_id\": \"phone\",\n    \"pin_vault_key\": \"AOI_PHONE_PIN\",\n    \"account_sid_vault_key\": \"TWILIO_ACCOUNT_SID\",\n    \"auth_token_vault_key\": \"TWILIO_AUTH_TOKEN\",\n    \"alert_max_attempts\": 3,\n    \"alert_retry_interval_sec\": 120.0,\n    \"turn_timeout_sec\": 300.0,\n    \"turn_end_silence_ms\": 1200\n  },\n  \"housekeeping\": {\n    \"enabled\": true,\n    \"run_time\": \"05:30\",\n    \"prompt_log_retention_days\": 3,\n    \"daemon_log_max_size_mb\": 50,\n    \"daemon_log_keep_generations\": 5,\n    \"anima_log_retention_days\": 30,\n    \"anima_log_total_max_size_mb\": 200,\n    \"frontend_log_backup_count\": 7,\n    \"cron_log_retention_days\": 14,\n    \"shortterm_retention_days\": 7,\n    \"shortterm_archive_retention_days\": 30,\n    \"shortterm_thread_gc_days\": 30,\n    \"curator_report_retention_days\": 30,\n    \"task_results_retention_days\": 7,\n    \"tmp_retention_days\": 14,\n    \"backup_retention_days\": 90,\n    \"codex_log_max_size_mb\": 200,\n    \"codex_tmp_retention_hours\": 12,\n    \"codex_sessions_retention_days\": 7,\n    \"anima_scratch_retention_hours\": 24,\n    \"shared_worktrees_idle_hours\": 24,\n    \"workspace_sweep_enabled\": true,\n    \"anima_tmp_gitdirs_retention_days\": 14,\n    \"anima_local_log_retention_days\": 30,\n    \"pending_processing_stale_hours\": 24,\n    \"background_running_stale_hours\": 48,\n    \"current_state_stale_hours\": 24,\n    \"suppressed_messages_max_size_mb\": 10,\n    \"suppressed_messages_keep_generations\": 5,\n    \"sdk_bash_injection_max_size_mb\": 10,\n    \"archive_superseded_retention_days\": 7,\n    \"archive_versions_keep_per_file\": 5\n  },\n  \"inbox\": {\n    \"inbox_quiet_seconds\": 90.0,\n    \"inbox_quiet_max_wait_seconds\": 300.0,\n    \"ttl_hours\": 24.0,\n    \"expired_retention_days\": 7,\n    \"processed_retention_days\": 30,\n    \"quarantine_retention_days\": 30\n  },\n  \"local_llm\": {\n    \"base_url\": \"http://127.0.0.1:11434\",\n    \"default_model\": \"ollama/qwen2.5-coder:14b\",\n    \"credential\": \"\",\n    \"auto_apply_presets\": false,\n    \"presets\": {\n      \"coding\": \"ollama/qwen2.5-coder:14b\",\n      \"reasoning\": \"ollama/deepseek-r1:8b\",\n      \"general\": \"ollama/glm4:9b\"\n    },\n    \"role_presets\": {\n      \"engineer\": \"coding\",\n      \"researcher\": \"reasoning\",\n      \"manager\": \"reasoning\",\n      \"writer\": \"general\",\n      \"ops\": \"general\",\n      \"general\": \"general\"\n    }\n  },\n  \"workspaces\": {},\n  \"github_identities\": {},\n  \"activity_level\": 100,\n  \"activity_schedule\": [],\n  \"icon_url_template\": \"\",\n  \"ui\": {\n    \"theme\": \"default\",\n    \"demo_mode\": false\n  },\n  \"cli\": {\n    \"default_anima\": \"\"\n  },\n  \"enclave\": {\n    \"enabled\": false,\n    \"name\": \"\",\n    \"socket_path\": \"\",\n    \"socket_group\": \"\",\n    \"entry_anima\": \"\",\n    \"allowed_peer_uids\": [],\n    \"max_concurrency\": 2,\n    \"request_timeout_s\": 0,\n    \"allowed_llm_credentials\": [],\n    \"model_profiles\": {},\n    \"default_model_profile\": \"\",\n    \"datasets\": {},\n    \"sql_sources\": {},\n    \"aws_sources\": {},\n    \"secrets_dir\": null,\n    \"raw_dir\": \"raw\",\n    \"egress\": {},\n    \"egress_probe\": [],\n    \"egress_probe_timeout_s\": 5.0\n  },\n  \"enclaves\": {}\n}\n"
+        },
+        {
+          "kind": "file",
+          "path": "config.json.lock",
+          "content": ""
+        }
+      ]
+    },
+    {
+      "name": "permissions_intact",
+      "returns": {
+        "intact": true
+      },
+      "gh_calls": [],
+      "snapshot": [
+        {
+          "kind": "file",
+          "path": "permissions.global.json",
+          "content": "{\n  \"version\": 1,\n  \"injection_patterns\": [],\n  \"sdk_bash_injection\": {\n    \"mode\": \"log\"\n  },\n  \"commands\": {\n    \"deny\": []\n  }\n}\n"
+        },
+        {
+          "kind": "dir",
+          "path": "run"
+        },
+        {
+          "kind": "file",
+          "path": "run/permissions_global.sha256",
+          "content": "df50a593e146352e92aab56a66fc3303c0016bee8c5c826b0537d63a4fb09825"
+        }
+      ]
+    },
+    {
+      "name": "permissions_edited",
+      "returns": {
+        "intact": false
+      },
+      "gh_calls": [],
+      "snapshot": [
+        {
+          "kind": "file",
+          "path": "permissions.global.json",
+          "content": "{\n  \"version\": 1,\n  \"injection_patterns\": [],\n  \"sdk_bash_injection\": {\n    \"mode\": \"log\"\n  },\n  \"commands\": {\n    \"deny\": []\n  }\n}\n"
+        },
+        {
+          "kind": "dir",
+          "path": "run"
+        },
+        {
+          "kind": "file",
+          "path": "run/permissions_global.sha256",
+          "content": "df50a593e146352e92aab56a66fc3303c0016bee8c5c826b0537d63a4fb09825"
+        }
+      ]
+    },
+    {
+      "name": "permissions_deleted",
+      "returns": {
+        "intact": false
+      },
+      "gh_calls": [],
+      "snapshot": [
+        {
+          "kind": "file",
+          "path": "permissions.global.json",
+          "content": "{\n  \"version\": 1,\n  \"injection_patterns\": [],\n  \"sdk_bash_injection\": {\n    \"mode\": \"log\"\n  },\n  \"commands\": {\n    \"deny\": []\n  }\n}\n"
+        },
+        {
+          "kind": "dir",
+          "path": "run"
+        },
+        {
+          "kind": "file",
+          "path": "run/permissions_global.sha256",
+          "content": "df50a593e146352e92aab56a66fc3303c0016bee8c5c826b0537d63a4fb09825"
+        }
+      ]
+    },
+    {
+      "name": "rotation",
+      "returns": {
+        "rotated": {
+          "alpha": {
+            "deleted_files": 1,
+            "freed_bytes": 16,
+            "bloated_rotated_files": 0,
+            "bloated_bytes": 0
+          }
+        }
+      },
+      "gh_calls": [],
+      "snapshot": [
+        {
+          "kind": "dir",
+          "path": "animas"
+        },
+        {
+          "kind": "dir",
+          "path": "animas/alpha"
+        },
+        {
+          "kind": "dir",
+          "path": "animas/alpha/activity_log"
+        },
+        {
+          "kind": "file",
+          "path": "animas/alpha/activity_log/2025-12-26.jsonl",
+          "content": "{\"date\": \"cutoff\"}\n"
+        },
+        {
+          "kind": "file",
+          "path": "animas/alpha/activity_log/2026-01-01.jsonl",
+          "content": "{\"date\": \"newer\"}\n"
+        },
+        {
+          "kind": "file",
+          "path": "animas/alpha/activity_log/2026-01-02.jsonl",
+          "content": "{\"date\": \"today\"}\n"
+        },
+        {
+          "kind": "file",
+          "path": "animas/alpha/activity_log/weird.jsonl",
+          "content": "{\"date\": \"weird\"}\n"
+        },
+        {
+          "kind": "dir",
+          "path": "animas/beta"
+        },
+        {
+          "kind": "file",
+          "path": "animas/beta/status.json",
+          "content": "{}\n"
+        },
+        {
+          "kind": "dir",
+          "path": "animas/gamma"
+        },
+        {
+          "kind": "dir",
+          "path": "animas/gamma/activity_log"
+        },
+        {
+          "kind": "file",
+          "path": "animas/gamma/status.json",
+          "content": "{}\n"
+        },
+        {
+          "kind": "file",
+          "path": "config.json",
+          "content": "{\n  \"activity_log\": {\n    \"rotation_enabled\": true,\n    \"rotation_mode\": \"both\",\n    \"max_size_mb\": 1024,\n    \"max_file_size_mb\": 100,\n    \"max_age_days\": 7,\n    \"rotation_time\": \"05:00\"\n  }\n}\n"
+        }
+      ]
+    },
+    {
+      "name": "initiatives",
+      "returns": {
+        "enabled_animas": [
+          "alpha",
+          "epsilon",
+          "zeta"
+        ],
+        "evaluation": {
+          "alpha": {
+            "accepted": 4,
+            "rejected": 2,
+            "ignored": 0,
+            "unchanged": 4
+          },
+          "epsilon": {
+            "accepted": 0,
+            "rejected": 0,
+            "ignored": 0,
+            "unchanged": 0
+          },
+          "zeta": {
+            "accepted": 0,
+            "rejected": 0,
+            "ignored": 0,
+            "unchanged": 1
+          }
+        }
+      },
+      "gh_calls": [
+        "api repos/acme/widget/issues/1 --jq {state: .state, state_reason: .state_reason, merged_at: .pull_request.merged_at}",
+        "api repos/acme/widget/issues/2 --jq {state: .state, state_reason: .state_reason, merged_at: .pull_request.merged_at}",
+        "api repos/acme/widget/issues/3 --jq {state: .state, state_reason: .state_reason, merged_at: .pull_request.merged_at}",
+        "api repos/acme/widget/issues/5 --jq {state: .state, state_reason: .state_reason, merged_at: .pull_request.merged_at}",
+        "api repos/acme/widget/issues/6 --jq {state: .state, state_reason: .state_reason, merged_at: .pull_request.merged_at}",
+        "api repos/acme/widget/issues/8 --jq {state: .state, state_reason: .state_reason, merged_at: .pull_request.merged_at}",
+        "api repos/acme/widget/issues/7 --jq {state: .state, state_reason: .state_reason, merged_at: .pull_request.merged_at}",
+        "api repos/acme/widget/issues/2 --jq {state: .state, state_reason: .state_reason, merged_at: .pull_request.merged_at}",
+        "api repos/acme/widget/issues/2 --jq {state: .state, state_reason: .state_reason, merged_at: .pull_request.merged_at}"
+      ],
+      "snapshot": [
+        {
+          "kind": "dir",
+          "path": "animas"
+        },
+        {
+          "kind": "dir",
+          "path": "animas/alpha"
+        },
+        {
+          "kind": "file",
+          "path": "animas/alpha/IDENTITY.md",
+          "content": "# Alpha\n"
+        },
+        {
+          "kind": "dir",
+          "path": "animas/alpha/state"
+        },
+        {
+          "kind": "file",
+          "path": "animas/alpha/state/initiatives.jsonl",
+          "content": "{\"ts\": \"2025-12-01T00:00:00+09:00\", \"op\": \"open\", \"id\": \"ini-open\", \"objective\": \"Open issue\"}\n{\"ts\": \"2025-12-01T00:00:00+09:00\", \"op\": \"open\", \"id\": \"ini-completed\", \"objective\": \"Completed issue\"}\n{\"ts\": \"2025-12-01T00:00:00+09:00\", \"op\": \"open\", \"id\": \"ini-not-planned\", \"objective\": \"Not planned issue\"}\n{\"ts\": \"2025-12-01T00:00:00+09:00\", \"op\": \"open\", \"id\": \"ini-closed-issue\", \"objective\": \"Closed issue without reason\"}\n{\"ts\": \"2025-12-01T00:00:00+09:00\", \"op\": \"open\", \"id\": \"ini-closed-pr\", \"objective\": \"Closed unmerged PR\"}\n{\"ts\": \"2025-12-01T00:00:00+09:00\", \"op\": \"open\", \"id\": \"ini-merged-pr\", \"objective\": \"Merged PR\"}\n{\"ts\": \"2025-12-01T00:00:00+09:00\", \"op\": \"open\", \"id\": \"ini-multi\", \"objective\": \"Multiple links\"}\n{\"ts\": \"2025-12-01T00:00:00+09:00\", \"op\": \"open\", \"id\": \"ini-review\", \"objective\": \"Reviewed initiative\"}\n{\"ts\": \"2025-12-01T00:00:00+09:00\", \"op\": \"open\", \"id\": \"ini-legacy-silence\", \"objective\": \"Legacy silence vote\"}\n{\"ts\": \"2025-12-01T00:00:00+09:00\", \"op\": \"open\", \"id\": \"ini-silence\", \"objective\": \"Silent initiative\"}\n{\"ts\": \"2025-12-02T00:00:00+09:00\", \"op\": \"step\", \"id\": \"ini-open\", \"step\": \"issue 1\", \"artifacts\": [\"https://github.com/acme/widget/issues/1\"]}\n{\"ts\": \"2025-12-02T00:00:00+09:00\", \"op\": \"step\", \"id\": \"ini-completed\", \"step\": \"issue 2\", \"artifacts\": [\"https://github.com/acme/widget/issues/2\"]}\n{\"ts\": \"2025-12-02T00:00:00+09:00\", \"op\": \"step\", \"id\": \"ini-not-planned\", \"step\": \"issue 3\", \"artifacts\": [\"https://github.com/acme/widget/issues/3\"]}\n{\"ts\": \"2025-12-02T00:00:00+09:00\", \"op\": \"step\", \"id\": \"ini-closed-issue\", \"step\": \"issue 5\", \"artifacts\": [\"https://github.com/acme/widget/issues/5\"]}\n{\"ts\": \"2025-12-02T00:00:00+09:00\", \"op\": \"step\", \"id\": \"ini-closed-pr\", \"step\": \"pull 6\", \"artifacts\": [\"https://github.com/acme/widget/pull/6\"]}\n{\"ts\": \"2025-12-02T00:00:00+09:00\", \"op\": \"step\", \"id\": \"ini-merged-pr\", \"step\": \"pull 8\", \"artifacts\": [\"https://github.com/acme/widget/pull/8\"]}\n{\"ts\": \"2025-12-02T00:00:00+09:00\", \"op\": \"step\", \"id\": \"ini-multi\", \"step\": \"issues 7 and 2\", \"artifacts\": [\"https://github.com/acme/widget/issues/7\", \"https://github.com/acme/widget/issues/2\"]}\n{\"ts\": \"2025-12-02T00:00:00+09:00\", \"op\": \"step\", \"id\": \"ini-review\", \"step\": \"issue 2\", \"artifacts\": [\"https://github.com/acme/widget/issues/2\"]}\n{\"ts\": \"2025-12-03T00:00:00+09:00\", \"op\": \"evaluate\", \"id\": \"ini-review\", \"verdict\": \"rejected\", \"note\": \"human review\", \"source\": \"review\", \"by\": \"reviewer\"}\n{\"ts\": \"2025-12-02T00:00:00+09:00\", \"op\": \"step\", \"id\": \"ini-legacy-silence\", \"step\": \"issue 2\", \"artifacts\": [\"https://github.com/acme/widget/issues/2\"]}\n{\"ts\": \"2025-12-03T00:00:00+09:00\", \"op\": \"evaluate\", \"id\": \"ini-legacy-silence\", \"verdict\": \"rejected\", \"note\": \"old silence vote\", \"source\": \"no_signal\", \"by\": \"\"}\n{\"ts\": \"2025-12-02T00:00:00+09:00\", \"op\": \"step\", \"id\": \"ini-silence\", \"step\": \"no links\", \"artifacts\": [\"plain text\"]}\n{\"ts\": \"2026-01-02T03:04:05+09:00\", \"op\": \"evaluate\", \"id\": \"ini-completed\", \"verdict\": \"accepted\", \"note\": \"GitHub\", \"source\": \"github\", \"by\": \"\"}\n{\"ts\": \"2026-01-02T03:04:05+09:00\", \"op\": \"evaluate\", \"id\": \"ini-not-planned\", \"verdict\": \"rejected\", \"note\": \"GitHub\", \"source\": \"github\", \"by\": \"\"}\n{\"ts\": \"2026-01-02T03:04:05+09:00\", \"op\": \"evaluate\", \"id\": \"ini-closed-pr\", \"verdict\": \"rejected\", \"note\": \"GitHub\", \"source\": \"github\", \"by\": \"\"}\n{\"ts\": \"2026-01-02T03:04:05+09:00\", \"op\": \"evaluate\", \"id\": \"ini-merged-pr\", \"verdict\": \"accepted\", \"note\": \"GitHub\", \"source\": \"github\", \"by\": \"\"}\n{\"ts\": \"2026-01-02T03:04:05+09:00\", \"op\": \"evaluate\", \"id\": \"ini-multi\", \"verdict\": \"accepted\", \"note\": \"GitHub\", \"source\": \"github\", \"by\": \"\"}\n{\"ts\": \"2026-01-02T03:04:05+09:00\", \"op\": \"evaluate\", \"id\": \"ini-legacy-silence\", \"verdict\": \"accepted\", \"note\": \"GitHub\", \"source\": \"github\", \"by\": \"\"}\n"
+        },
+        {
+          "kind": "file",
+          "path": "animas/alpha/state/initiatives.lock",
+          "content": ""
+        },
+        {
+          "kind": "file",
+          "path": "animas/alpha/status.json",
+          "content": "{\"enabled\": true}\n"
+        },
+        {
+          "kind": "dir",
+          "path": "animas/beta"
+        },
+        {
+          "kind": "file",
+          "path": "animas/beta/IDENTITY.md",
+          "content": "# Beta\n"
+        },
+        {
+          "kind": "dir",
+          "path": "animas/beta/state"
+        },
+        {
+          "kind": "file",
+          "path": "animas/beta/state/initiatives.jsonl",
+          "content": "{\"ts\": \"2025-12-01T00:00:00+09:00\", \"op\": \"open\", \"id\": \"ini-skipped\", \"objective\": \"Skip\"}\n{\"ts\": \"2025-12-02T00:00:00+09:00\", \"op\": \"step\", \"id\": \"ini-skipped\", \"step\": \"closed\", \"artifacts\": [\"https://github.com/acme/widget/issues/2\"]}\n"
+        },
+        {
+          "kind": "file",
+          "path": "animas/beta/status.json",
+          "content": "{\"enabled\": false}\n"
+        },
+        {
+          "kind": "dir",
+          "path": "animas/delta"
+        },
+        {
+          "kind": "dir",
+          "path": "animas/delta/state"
+        },
+        {
+          "kind": "file",
+          "path": "animas/delta/state/initiatives.jsonl",
+          "content": "{\"ts\": \"2025-12-01T00:00:00+09:00\", \"op\": \"open\", \"id\": \"ini-skipped\", \"objective\": \"Skip\"}\n{\"ts\": \"2025-12-02T00:00:00+09:00\", \"op\": \"step\", \"id\": \"ini-skipped\", \"step\": \"closed\", \"artifacts\": [\"https://github.com/acme/widget/issues/2\"]}\n"
+        },
+        {
+          "kind": "file",
+          "path": "animas/delta/status.json",
+          "content": "{}\n"
+        },
+        {
+          "kind": "dir",
+          "path": "animas/epsilon"
+        },
+        {
+          "kind": "file",
+          "path": "animas/epsilon/IDENTITY.md",
+          "content": "# Epsilon\n"
+        },
+        {
+          "kind": "file",
+          "path": "animas/epsilon/status.json",
+          "content": "{\"enabled\": true}\n"
+        },
+        {
+          "kind": "dir",
+          "path": "animas/gamma"
+        },
+        {
+          "kind": "file",
+          "path": "animas/gamma/IDENTITY.md",
+          "content": "# Gamma\n"
+        },
+        {
+          "kind": "dir",
+          "path": "animas/gamma/state"
+        },
+        {
+          "kind": "file",
+          "path": "animas/gamma/state/initiatives.jsonl",
+          "content": "{\"ts\": \"2025-12-01T00:00:00+09:00\", \"op\": \"open\", \"id\": \"ini-skipped\", \"objective\": \"Skip\"}\n{\"ts\": \"2025-12-02T00:00:00+09:00\", \"op\": \"step\", \"id\": \"ini-skipped\", \"step\": \"closed\", \"artifacts\": [\"https://github.com/acme/widget/issues/2\"]}\n"
+        },
+        {
+          "kind": "dir",
+          "path": "animas/zeta"
+        },
+        {
+          "kind": "file",
+          "path": "animas/zeta/IDENTITY.md",
+          "content": "# Zeta\n"
+        },
+        {
+          "kind": "dir",
+          "path": "animas/zeta/state"
+        },
+        {
+          "kind": "file",
+          "path": "animas/zeta/state/initiatives.jsonl",
+          "content": "{\"ts\": \"2025-12-01T00:00:00+09:00\", \"op\": \"open\", \"id\": \"zeta-silence\", \"objective\": \"Quiet\"}\n{\"ts\": \"2025-12-02T00:00:00+09:00\", \"op\": \"step\", \"id\": \"zeta-silence\", \"step\": \"still no links\", \"artifacts\": []}\n"
+        },
+        {
+          "kind": "file",
+          "path": "animas/zeta/status.json",
+          "content": "{}\n"
+        },
+        {
+          "kind": "file",
+          "path": "config.json",
+          "content": "{}\n"
+        }
+      ]
+    }
+  ]
+}

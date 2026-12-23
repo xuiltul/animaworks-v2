@@ -1,0 +1,5 @@
+{"ts":"2026-01-02T02:00:00+09:00","role":"human","content":"seeded transcript line"}
+
+not json
+{"ts": "2026-01-02T03:00:00+09:00", "role": "assistant", "content": "hello transcript", "from": "alice", "thread_id": "thread-1", "attachments": ["doc.md"], "tool_names": ["Bash", "Read"]}
+{"ts": "2026-01-02T03:00:00+09:00", "role": "human", "content": "next message"}

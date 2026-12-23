@@ -1,0 +1,516 @@
+{
+  "version": 1,
+  "setup_complete": false,
+  "locale": "ja",
+  "system": {
+    "mode": "server",
+    "timezone": ""
+  },
+  "credentials": {
+    "anthropic": {
+      "type": "api_key",
+      "api_key": "",
+      "keys": {},
+      "base_url": null
+    }
+  },
+  "model_modes": {},
+  "model_context_windows": {},
+  "model_max_tokens": {},
+  "anima_defaults": {
+    "model": "claude-sonnet-5-5",
+    "fallback_model": null,
+    "fallback_models": [],
+    "background_model": null,
+    "background_credential": null,
+    "background_thinking_effort": null,
+    "voice_thinking_effort": null,
+    "max_tokens": 8192,
+    "credential": "anthropic",
+    "context_threshold": 0.5,
+    "context_absolute_ceiling": 0.75,
+    "task_compaction_tokens": 0,
+    "task_compaction_max": 6,
+    "max_session_age_hours": 24.0,
+    "conversation_history_threshold": 0.3,
+    "execution_mode": null,
+    "supervisor": null,
+    "speciality": null,
+    "extra_mcp_servers": {},
+    "thinking": null,
+    "thinking_effort": null,
+    "mode_s_auth": null,
+    "default_workspace": "",
+    "heartbeat_enabled": true,
+    "token_budget_monthly": null
+  },
+  "animas": {
+    "existing": {
+      "supervisor": null,
+      "company": "acme"
+    }
+  },
+  "consolidation": {
+    "curator_auto_apply_enabled": false,
+    "llm_model": "claude-sonnet-5-5",
+    "llm_credential": ""
+  },
+  "helper_models": {
+    "episode_summary": null,
+    "asset_reconcile": null
+  },
+  "skills": {
+    "promotion": {
+      "success_count_threshold": 3,
+      "confidence_threshold": 0.8,
+      "failure_count_max": 1,
+      "last_used_within_days": 180
+    },
+    "cron": {
+      "max_skill_chars": 6000,
+      "max_total_chars": 12000,
+      "allow_warn_caution": false,
+      "allow_destructive": false,
+      "allow_external_send": false
+    },
+    "external_roots": [
+      {
+        "path": "~/.claude/skills",
+        "engine": "claude",
+        "trust_level": "trusted",
+        "enabled": true
+      },
+      {
+        "path": "~/.codex/skills",
+        "engine": "codex",
+        "trust_level": "trusted",
+        "enabled": true
+      },
+      {
+        "path": "~/.grok/skills",
+        "engine": "grok",
+        "trust_level": "trusted",
+        "enabled": true
+      },
+      {
+        "path": "~/.agents/skills",
+        "engine": "agents",
+        "trust_level": "trusted",
+        "enabled": true
+      }
+    ]
+  },
+  "chatwork_tool": {
+    "grants": {}
+  },
+  "prompt": {
+    "identity_business_exclude_headings": [
+      "外見",
+      "基本プロフィール",
+      "Appearance",
+      "Basic Profile"
+    ],
+    "system_prompt_target_tokens": 6000,
+    "system_prompt_ceiling_pct": 0.35
+  },
+  "priming": {
+    "max_tokens": 2000,
+    "channel_timeout_seconds": 60.0
+  },
+  "image_gen": {
+    "backend": "api",
+    "image_style": "realistic",
+    "prefer_codex": true,
+    "style_reference": null,
+    "style_prefix": "",
+    "style_suffix": "",
+    "negative_prompt_extra": "",
+    "vibe_strength": 0.6,
+    "vibe_info_extracted": 0.8,
+    "enable_3d": true,
+    "pixel_base_sheet": null,
+    "pixel_concurrency": 4,
+    "diffusers_text2img_model": "auto",
+    "diffusers_img2img_model": "auto",
+    "diffusers_text2img_model_realistic": "",
+    "diffusers_text2img_model_anime": "",
+    "diffusers_device": "auto",
+    "diffusers_torch_dtype": "auto",
+    "diffusers_local_files_only": true,
+    "diffusers_num_inference_steps": 28,
+    "diffusers_img2img_strength": 0.55,
+    "ip_adapter_model": "h94/IP-Adapter",
+    "ip_adapter_scale": 0.6
+  },
+  "human_notification": {
+    "enabled": false,
+    "channels": [],
+    "web_ui": true
+  },
+  "interaction": {
+    "default_approver_ids": [],
+    "web_base_url": ""
+  },
+  "server": {
+    "session_ttl_days": 90,
+    "ipc_stream_timeout": 60,
+    "keepalive_interval": 30,
+    "runner_liveness_timeout": 900,
+    "chat_max_concurrency": 1,
+    "anima_startup_ready_timeout": 120,
+    "anima_stop_timeout": 60.0,
+    "restart_drain_timeout_seconds": 600,
+    "health_check_warmup_seconds": 300,
+    "runner_warmup_seconds": 180,
+    "spawn_timeout": 300,
+    "supervisor_respawn_max_retries": 3,
+    "supervisor_respawn_retry_interval_seconds": 30.0,
+    "supervisor_respawn_backoff_max_seconds": 1800.0,
+    "stream_checkpoint_enabled": true,
+    "stream_retry_max": 3,
+    "stream_retry_delay_s": 5.0,
+    "llm_num_retries": 3,
+    "ollama_keep_alive": "",
+    "ollama_total_timeout": 0,
+    "media_proxy": {
+      "mode": "open_with_scan",
+      "allowed_domains": [
+        "cdn.search.brave.com",
+        "images.unsplash.com",
+        "images.pexels.com",
+        "upload.wikimedia.org"
+      ],
+      "max_bytes": 5242880,
+      "max_redirects": 3,
+      "timeout_connect_s": 5.0,
+      "timeout_read_s": 10.0,
+      "rate_limit_requests": 30,
+      "rate_limit_window_s": 60
+    },
+    "base_path": "",
+    "internal_api_auth": "enforce"
+  },
+  "hub": {
+    "enabled": false,
+    "timeline_enabled": false,
+    "company": "",
+    "board": "hub",
+    "extra_boards": [],
+    "public_hosts": [],
+    "max_posts_per_hour": 20,
+    "max_round_trips": 4
+  },
+  "llm_rate_guard": {
+    "enabled": true,
+    "default_block_seconds": 60,
+    "max_block_seconds": 600,
+    "quota_block_seconds": 1800,
+    "max_quota_block_seconds": 14400
+  },
+  "mcp": {
+    "trigger_scoped_tools": true
+  },
+  "external_messaging": {
+    "preferred_channel": "slack",
+    "user_aliases": {},
+    "chat_dm_redirect": false,
+    "slack_cloudtrail_observers": {},
+    "slack": {
+      "enabled": false,
+      "mode": "socket",
+      "channel_discovery": false,
+      "anima_mapping": {},
+      "default_anima": "",
+      "app_id_mapping": {},
+      "auto_response": false,
+      "board_mapping": {},
+      "board_outbound_sync": [],
+      "board_outbound_sync_all": false,
+      "guild_id": "",
+      "channel_members": {},
+      "default_channel_company": ""
+    },
+    "chatwork": {
+      "enabled": false,
+      "mode": "socket",
+      "channel_discovery": false,
+      "anima_mapping": {},
+      "default_anima": "",
+      "app_id_mapping": {},
+      "auto_response": false,
+      "board_mapping": {},
+      "board_outbound_sync": [],
+      "board_outbound_sync_all": false,
+      "guild_id": "",
+      "channel_members": {},
+      "default_channel_company": ""
+    },
+    "discord": {
+      "enabled": false,
+      "mode": "socket",
+      "channel_discovery": false,
+      "anima_mapping": {},
+      "default_anima": "",
+      "app_id_mapping": {},
+      "auto_response": false,
+      "board_mapping": {},
+      "board_outbound_sync": [],
+      "board_outbound_sync_all": false,
+      "guild_id": "",
+      "channel_members": {},
+      "default_channel_company": ""
+    },
+    "zoom": {
+      "enabled": false,
+      "default_anima": "",
+      "meeting_mapping": {},
+      "chunk_interval_seconds": 300,
+      "chunk_max_chars": 4000
+    }
+  },
+  "external_tasks": {
+    "enabled": true,
+    "interval_minutes": 5,
+    "sources": {
+      "github": true,
+      "slack": true,
+      "chatwork": true,
+      "gmail": true
+    }
+  },
+  "github_webhook": {
+    "enabled": false,
+    "repos": [],
+    "dispatcher_anima": "rin",
+    "bot_login": "",
+    "reviewer_login": "",
+    "quiet_seconds": 180.0,
+    "drop_bot_noise": true
+  },
+  "event_export": {
+    "url": null,
+    "headers": {},
+    "event_types": null,
+    "include_token_usage": true,
+    "max_retries": 8,
+    "backoff_base_seconds": 2.0,
+    "spool_max_mb": 64
+  },
+  "background_task": {
+    "enabled": true,
+    "shutdown_drain_seconds": 600.0,
+    "eligible_tools": {
+      "generate_character_assets": {
+        "threshold_s": 30
+      },
+      "generate_fullbody": {
+        "threshold_s": 30
+      },
+      "generate_bustup": {
+        "threshold_s": 30
+      },
+      "generate_icon": {
+        "threshold_s": 30
+      },
+      "generate_chibi": {
+        "threshold_s": 30
+      },
+      "generate_3d_model": {
+        "threshold_s": 30
+      },
+      "generate_rigged_model": {
+        "threshold_s": 30
+      },
+      "generate_animations": {
+        "threshold_s": 30
+      },
+      "local_llm": {
+        "threshold_s": 60
+      },
+      "run_command": {
+        "threshold_s": 60
+      }
+    },
+    "result_memory_retention_minutes": 60,
+    "max_completed_tasks_in_memory": 200,
+    "worker_pool_size": 1
+  },
+  "activity_log": {
+    "rotation_enabled": true,
+    "rotation_mode": "size",
+    "max_size_mb": 1024,
+    "max_file_size_mb": 100,
+    "max_age_days": 7,
+    "rotation_time": "05:00"
+  },
+  "logging": {
+    "redaction_enabled": true
+  },
+  "heartbeat": {
+    "interval_minutes": 30,
+    "current_state_max_chars": 8000,
+    "current_state_cleanup_chars": 2000,
+    "heartbeat_md_max_bytes": 8000,
+    "recent_dialogue_max_age_hours": 6,
+    "soft_timeout_seconds": 300,
+    "hard_timeout_seconds": 0,
+    "cron_followup_repeat_suppress_hours": 6.0,
+    "min_next_wake_minutes": 20,
+    "full_profile_hard_timeout_seconds": 900,
+    "human_messages_per_day": 2,
+    "digest_max_chars": 3000,
+    "initiative_evaluation_enabled": true,
+    "initiative_evaluation_time": "thu:06:00",
+    "default_model": null,
+    "enable_read_ack": false,
+    "delegation_dm_enabled": true,
+    "resolved_interaction_reminder_hours": 48
+  },
+  "voice": {
+    "stt_model": "large-v3-turbo",
+    "stt_device": "auto",
+    "stt_compute_type": "default",
+    "stt_language": null,
+    "stt_refine_enabled": false,
+    "default_tts_provider": "voicevox",
+    "front_model": null,
+    "front_api_base": null,
+    "proactive_enabled": true,
+    "proactive_initial_delay_sec": 10.0,
+    "proactive_lead_sec": 5.0,
+    "notify_delegations_on_web_disconnect": false,
+    "voicevox": {
+      "base_url": "http://localhost:50021"
+    },
+    "elevenlabs": {
+      "api_key_env": "ELEVENLABS_API_KEY",
+      "model_id": "eleven_v4_turbo"
+    },
+    "style_bert_vits2": {
+      "base_url": "http://localhost:5000"
+    },
+    "irodori": {
+      "base_url": "http://localhost:7861"
+    },
+    "gemini": {
+      "model": "gemini-3.8-flash-tts",
+      "api_key_env": "GEMINI_API_KEY",
+      "vault_key": "GEMINI_API_KEY",
+      "chunk_seconds": 1.0
+    },
+    "silero": {
+      "base_url": "http://localhost:8000"
+    }
+  },
+  "phone": {
+    "enabled": false,
+    "anima": "aoi",
+    "public_base_url": "",
+    "from_number": "",
+    "owner_numbers": [],
+    "from_person": "human",
+    "thread_id": "phone",
+    "pin_vault_key": "AOI_PHONE_PIN",
+    "account_sid_vault_key": "TWILIO_ACCOUNT_SID",
+    "auth_token_vault_key": "TWILIO_AUTH_TOKEN",
+    "alert_max_attempts": 3,
+    "alert_retry_interval_sec": 120.0,
+    "turn_timeout_sec": 300.0,
+    "turn_end_silence_ms": 1200
+  },
+  "housekeeping": {
+    "enabled": true,
+    "run_time": "05:30",
+    "prompt_log_retention_days": 3,
+    "daemon_log_max_size_mb": 50,
+    "daemon_log_keep_generations": 5,
+    "anima_log_retention_days": 30,
+    "anima_log_total_max_size_mb": 200,
+    "frontend_log_backup_count": 7,
+    "cron_log_retention_days": 14,
+    "shortterm_retention_days": 7,
+    "shortterm_archive_retention_days": 30,
+    "shortterm_thread_gc_days": 30,
+    "curator_report_retention_days": 30,
+    "task_results_retention_days": 7,
+    "tmp_retention_days": 14,
+    "backup_retention_days": 90,
+    "codex_log_max_size_mb": 200,
+    "codex_tmp_retention_hours": 12,
+    "codex_sessions_retention_days": 7,
+    "anima_scratch_retention_hours": 24,
+    "shared_worktrees_idle_hours": 24,
+    "workspace_sweep_enabled": true,
+    "anima_tmp_gitdirs_retention_days": 14,
+    "anima_local_log_retention_days": 30,
+    "pending_processing_stale_hours": 24,
+    "background_running_stale_hours": 48,
+    "current_state_stale_hours": 24,
+    "suppressed_messages_max_size_mb": 10,
+    "suppressed_messages_keep_generations": 5,
+    "sdk_bash_injection_max_size_mb": 10,
+    "archive_superseded_retention_days": 7,
+    "archive_versions_keep_per_file": 5
+  },
+  "inbox": {
+    "inbox_quiet_seconds": 90.0,
+    "inbox_quiet_max_wait_seconds": 300.0,
+    "ttl_hours": 24.0,
+    "expired_retention_days": 7,
+    "processed_retention_days": 30,
+    "quarantine_retention_days": 30
+  },
+  "local_llm": {
+    "base_url": "http://127.0.0.1:11434",
+    "default_model": "ollama/qwen2.5-coder:14b",
+    "credential": "",
+    "auto_apply_presets": false,
+    "presets": {
+      "coding": "ollama/qwen2.5-coder:14b",
+      "reasoning": "ollama/deepseek-r1:8b",
+      "general": "ollama/glm4:9b"
+    },
+    "role_presets": {
+      "engineer": "coding",
+      "researcher": "reasoning",
+      "manager": "reasoning",
+      "writer": "general",
+      "ops": "general",
+      "general": "general"
+    }
+  },
+  "workspaces": {},
+  "github_identities": {},
+  "activity_level": 100,
+  "activity_schedule": [],
+  "icon_url_template": "",
+  "ui": {
+    "theme": "default",
+    "demo_mode": false
+  },
+  "cli": {
+    "default_anima": ""
+  },
+  "enclave": {
+    "enabled": false,
+    "name": "",
+    "socket_path": "",
+    "socket_group": "",
+    "entry_anima": "",
+    "allowed_peer_uids": [],
+    "max_concurrency": 2,
+    "request_timeout_s": 0,
+    "allowed_llm_credentials": [],
+    "model_profiles": {},
+    "default_model_profile": "",
+    "datasets": {},
+    "sql_sources": {},
+    "aws_sources": {},
+    "secrets_dir": null,
+    "raw_dir": "raw",
+    "egress": {},
+    "egress_probe": [],
+    "egress_probe_timeout_s": 5.0
+  },
+  "enclaves": {}
+}

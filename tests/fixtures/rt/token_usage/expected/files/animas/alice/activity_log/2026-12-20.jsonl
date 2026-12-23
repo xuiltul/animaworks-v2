@@ -1,0 +1,2 @@
+{"ts": "2026-12-20T10:00:00+09:00", "type": "budget_exceeded", "summary": "Monthly token budget reached; LLM cycle skipped", "meta": {"budget": 1000, "consumed": 2820, "month": "2026-12", "trigger": "heartbeat"}}
+{"ts": "2026-12-20T10:00:00+09:00", "type": "budget_exceeded", "summary": "Monthly token budget reached; LLM cycle skipped", "meta": {"budget": 1000, "consumed": 2820, "month": "2026-12", "trigger": "heartbeat"}}

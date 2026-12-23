@@ -1,0 +1,11 @@
+{
+  "session_id": "",
+  "timestamp": "2026-12-20T10:00:00+09:00",
+  "trigger": "session_recycled",
+  "original_prompt": "Guard prompt: tell me a story.",
+  "accumulated_response": "user: Guard prompt: tell me a story.\nassistant: Once upon a time there was a session.",
+  "tool_uses": [],
+  "context_usage_ratio": 0.0,
+  "turn_count": 0,
+  "notes": "Auto-saved before session recycling"
+}

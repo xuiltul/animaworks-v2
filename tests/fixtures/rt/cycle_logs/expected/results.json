@@ -1,0 +1,59 @@
+{
+  "prompt_log_paths": {
+    "normal_and_oversized": "animas/hana/prompt_logs/2026-07-21.jsonl"
+  },
+  "prompt_line_count": 4,
+  "prompt_rotation_survivors": [
+    "animas/hana/prompt_logs/2026-07-17.txt",
+    "animas/hana/prompt_logs/2026-07-18.jsonl"
+  ],
+  "rotate_all": {
+    "beta": 2
+  },
+  "journal_full_lifecycle": {
+    "has_orphan_after_finalize": false,
+    "recover_after_finalize": null
+  },
+  "journal_has_orphan_before": true,
+  "journal_orphan_thread_ids": [
+    "thr-7"
+  ],
+  "journal_recovery": {
+    "trigger": "message:bob",
+    "from_person": "bob",
+    "session_id": "sess-2",
+    "started_at": "2026-07-21T09:30:15+09:00",
+    "recovered_text": "partial 中間 tail",
+    "tool_calls": [
+      {
+        "tool": "read",
+        "args_summary": "path=a",
+        "status": "completed",
+        "tool_id": "t1",
+        "result_summary": "found"
+      },
+      {
+        "tool": "write",
+        "args_summary": "ああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ",
+        "status": "completed",
+        "tool_id": "t2",
+        "result_summary": "いいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいい"
+      },
+      {
+        "tool": "orphan_tool",
+        "result_summary": "fallback",
+        "status": "completed"
+      },
+      {
+        "tool": "pending",
+        "args_summary": "still running",
+        "status": "started",
+        "tool_id": "t3"
+      }
+    ],
+    "last_event_at": "2026-07-21T09:30:15+09:00",
+    "is_complete": false
+  },
+  "journal_has_orphan_after_confirm": false,
+  "episode_path": "animas/hana/episodes/2026-07-21_recovered-093015.md"
+}

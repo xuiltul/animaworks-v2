@@ -796,7 +796,7 @@ async fn weekly(c: &Value, w: &Value, b: Time, state: &mut Value, db: &Database)
     state["known"] = json!(known);
     Ok(!docs.is_empty() || !schedules.is_empty())
 }
-async fn check(c: &Value, b: Time, dry: bool) -> Result<(Vec<&'static str>, String)> {
+async fn check(c: &Value, b: Time, dry: bool) -> Result<(Vec<&str>, String)> {
     let db = Database::new(c).await?;
     let rules = audit::load(&path(c, "rules")?)?;
     let p = path(c, "state")?;
@@ -859,6 +859,7 @@ async fn check(c: &Value, b: Time, dry: bool) -> Result<(Vec<&'static str>, Stri
         hits.push("weekly_skip")
     }
     state["hits"] = json!(hits);
+    let hits = standing(c, hits, dry)?;
     let summary = format!(
         "COUNT queries={} errors={} wait120={} documents={} promoted={} failures={}",
         q.len(),
@@ -898,6 +899,29 @@ async fn check(c: &Value, b: Time, dry: bool) -> Result<(Vec<&'static str>, Stri
         ensure!(fs::read(&p)? == bytes, "backend state mismatch");
     }
     Ok((hits, summary))
+}
+// Reasons the job owner raises on every scheduled window (for example a
+// manual review that must run even when no rule fires), like the shell
+// wrapper did after the rules: shown in the header (stdout and the saved
+// summary) but never stored as judged hits. Dry runs stay as judged.
+fn standing<'a>(c: &'a Value, mut hits: Vec<&'a str>, dry: bool) -> Result<Vec<&'a str>> {
+    let Some(list) = c.get("standing") else {
+        return Ok(hits);
+    };
+    for reason in list.as_array().context("standing")? {
+        let reason = reason.as_str().context("standing")?;
+        ensure!(
+            !reason.is_empty()
+                && reason
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_'),
+            "invalid standing reason"
+        );
+        if !dry && !hits.contains(&reason) {
+            hits.push(reason)
+        }
+    }
+    Ok(hits)
 }
 fn header(c: &Value, b: Time, hits: &[&str]) -> Result<String> {
     let prefix = field(c, "prefix")?;
@@ -974,7 +998,9 @@ pub fn run(args: &[String], c: &Value) -> Result<()> {
         "backend [--dry-run]"
     );
     let b = now(c)?.with_second(0).unwrap().with_nanosecond(0).unwrap();
-    match remote::block(check(c, b, !args.is_empty())) {
+    let dry = !args.is_empty();
+    standing(c, vec![], dry)?;
+    match remote::block(check(c, b, dry)) {
         Ok((h, summary)) => {
             println!("{}\n{summary}", header(c, b, &h)?);
             if args.is_empty() && c.get("history").is_some() {
@@ -996,7 +1022,7 @@ pub fn run(args: &[String], c: &Value) -> Result<()> {
                 _ => "other",
             };
             eprintln!("backend stage={stage}");
-            println!("{}", header(c, b, &["incomplete"])?);
+            println!("{}", header(c, b, &standing(c, vec!["incomplete"], dry)?)?);
             anyhow::bail!("incomplete backend evidence")
         }
     }
@@ -1044,6 +1070,37 @@ mod tests {
             document_reason(remote::block(documents(&q, &cfg, &db))),
             Some("document_file_job_failed_incomplete")
         );
+        Ok(())
+    }
+    #[test]
+    fn standing_reasons_wake_quiet_scheduled_windows_only() -> Result<()> {
+        let b = parse_time("2026-12-20T15:40:00+09:00")?;
+        let mut c = json!({"prefix":"AIS_BE"});
+        let quiet = "AIS_BE_QUIET window=2026-12-20T12:40+09:00..2026-12-20T15:40+09:00";
+        assert_eq!(header(&c, b, &standing(&c, vec![], false)?)?, quiet);
+        c["standing"] = json!(["no_primary_review"]);
+        assert_eq!(
+            header(&c, b, &standing(&c, vec![], false)?)?,
+            "AIS_BE_ATTENTION window=2026-12-20T12:40+09:00..2026-12-20T15:40+09:00 reasons=no_primary_review"
+        );
+        assert_eq!(
+            standing(&c, vec!["wait120", "no_primary_review"], false)?,
+            ["wait120", "no_primary_review"]
+        );
+        assert_eq!(
+            standing(&c, vec!["incomplete"], false)?,
+            ["incomplete", "no_primary_review"]
+        );
+        assert_eq!(header(&c, b, &standing(&c, vec![], true)?)?, quiet);
+        for bad in [
+            json!(["no primary"]),
+            json!([""]),
+            json!("no_primary_review"),
+            json!([1]),
+        ] {
+            c["standing"] = bad;
+            assert!(standing(&c, vec![], false).is_err());
+        }
         Ok(())
     }
     #[test]

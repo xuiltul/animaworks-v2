@@ -1,0 +1,31 @@
+{
+  "plain": {
+    "denied": "{\"status\": \"error\", \"error_type\": \"ConfirmationRequired\", \"message\": \"まだ送信していません。送る前に、この通知の内容について、全てチャットワーク、Slackなど外部で解決済みでないか必ず調査してください。調査して、それでも人間への通知が必要な内容だけを残し、call_human を sha=\\\"deadbeef\\\" 付きで再実行してください。\"}",
+    "sent": "{\"status\": \"sent\", \"results\": [\"web: OK\", \"slack: OK\"]}"
+  },
+  "urgent": {
+    "denied": "{\"status\": \"error\", \"error_type\": \"ConfirmationRequired\", \"message\": \"まだ送信していません。送る前に、この通知の内容について、全てチャットワーク、Slackなど外部で解決済みでないか必ず調査してください。調査して、それでも人間への通知が必要な内容だけを残し、call_human を sha=\\\"deadbeef\\\" 付きで再実行してください。\"}",
+    "sent": "{\"status\": \"sent\", \"results\": [\"web: OK\", \"slack: OK\", \"phone: calling\"]}"
+  },
+  "interactive": {
+    "denied": "{\"status\": \"error\", \"error_type\": \"ConfirmationRequired\", \"message\": \"まだ送信していません。送る前に、この通知の内容について、全てチャットワーク、Slackなど外部で解決済みでないか必ず調査してください。調査して、それでも人間への通知が必要な内容だけを残し、call_human を sha=\\\"deadbeef\\\" 付きで再実行してください。\"}",
+    "sent": "{\"status\": \"sent\", \"results\": [\"web: OK\", \"slack: OK\"], \"interactive\": true, \"callback_id\": \"cb-golden-1\"}"
+  },
+  "duplicate": {
+    "denied": "{\"status\": \"error\", \"error_type\": \"ConfirmationRequired\", \"message\": \"まだ送信していません。送る前に、この通知の内容について、全てチャットワーク、Slackなど外部で解決済みでないか必ず調査してください。調査して、それでも人間への通知が必要な内容だけを残し、call_human を sha=\\\"deadbeef\\\" 付きで再実行してください。\"}",
+    "first": "{\"status\": \"sent\", \"results\": [\"web: OK\", \"slack: OK\"]}",
+    "second": "{\"status\": \"sent\", \"results\": [\"web: OK\", \"slack: OK\"]}"
+  },
+  "local_confirm": {
+    "denied": "{\"status\": \"error\", \"error_type\": \"ConfirmationRequired\", \"message\": \"まだ送信していません。送る前に、この通知の内容について、全てチャットワーク、Slackなど外部で解決済みでないか必ず調査してください。調査して、それでも人間への通知が必要な内容だけを残し、call_human を sha=\\\"deadbeef\\\" 付きで再実行してください。\"}",
+    "sent": "{\"status\": \"sent\", \"results\": [\"web: OK\", \"slack: OK\"]}"
+  },
+  "web_only": "{\"status\": \"sent\", \"results\": [\"web: OK\"]}",
+  "missing_config": "{\"status\": \"error\", \"error_type\": \"NotConfigured\", \"message\": \"Human notification is not configured\", \"suggestion\": \"Enable human_notification in config.json\"}",
+  "missing_config_urgent": "{\"status\": \"error\", \"error_type\": \"NotConfigured\", \"message\": \"Human notification is not configured\", \"context\": {\"phone\": \"phone: calling\"}, \"suggestion\": \"Enable human_notification in config.json\"}",
+  "invalid_arguments": "{\"status\": \"error\", \"error_type\": \"InvalidArguments\", \"message\": \"subject and body are required\"}",
+  "slack_only_queue": {
+    "denied": "{\"status\": \"error\", \"error_type\": \"ConfirmationRequired\", \"message\": \"まだ送信していません。送る前に、この通知の内容について、全てチャットワーク、Slackなど外部で解決済みでないか必ず調査してください。調査して、それでも人間への通知が必要な内容だけを残し、call_human を sha=\\\"deadbeef\\\" 付きで再実行してください。\"}",
+    "sent": "{\"status\": \"sent\", \"results\": [\"slack: OK\"]}"
+  }
+}

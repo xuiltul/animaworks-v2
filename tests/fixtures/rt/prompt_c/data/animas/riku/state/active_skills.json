@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "threads": {
+    "default": {
+      "refs": [
+        "skills/release-checklist/SKILL.md",
+        "common_skills/shared-summary/SKILL.md",
+        "incident"
+      ],
+      "updated_at": "2026-03-15T10:30:00+09:00"
+    }
+  }
+}

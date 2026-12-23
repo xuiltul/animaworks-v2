@@ -3,12 +3,13 @@
 import { t } from "../i18n.js";
 
 /**
- * Parse a timestamp string to a numeric value for sorting.
- * @param {string} ts - ISO timestamp or empty
+ * A timestamp as a number for sorting.
+ * @param {string|number} ts - ISO timestamp, epoch milliseconds or empty
  * @returns {number}
  */
 export function threadTimeValue(ts) {
   if (!ts) return 0;
+  if (typeof ts === "number") return ts;
   const v = Date.parse(ts);
   return Number.isNaN(v) ? 0 : v;
 }
@@ -23,6 +24,77 @@ export function defaultThreadLabel(threadId, lastTs, timeStr) {
   if (threadId === "default") return t("thread.default_label");
   if (!lastTs || !timeStr) return t("pane.thread_label");
   return t("thread.label_with_time", { time: timeStr(lastTs) });
+}
+
+const PROVISIONAL_TITLE_MAX = 24;
+
+/**
+ * A title made from the first message, used until a better one is known: its first
+ * sentence, without quoted lines, a sender header, or the directories of paths and URLs.
+ * @param {string} text
+ * @returns {string} Empty when the text holds nothing to name the thread by
+ */
+export function provisionalTitle(text) {
+  const lines = String(text || "")
+    .split(/\r?\n/)
+    .map((line) => line
+      .replace(/^\s*\[[^\]]*\]/, "")
+      .replace(/^[\s#*\-・>＞]*(?=[^\s#*\-・>＞])/, (lead) => (/[>＞]/.test(lead) ? ">" : ""))
+      .replace(/https?:\/\/([^\s/]+)\S*/g, "$1")
+      .replace(/(?:~|\.{1,2})?\/[^「」]*\/([^/「」]+\.[A-Za-z0-9]{2,5})(?![\w.])/g, "$1")
+      .replace(/(?:~|\.{1,2})?(?:\/(?:\\.|[^\s/\\「」、。])+){2,}\/?/g, (path) => (
+        path.replace(/\\(.)/g, "$1").split("/").filter(Boolean).pop()
+      ))
+      .replace(/[`*]+/g, "")
+      .replace(/\s+/g, " ")
+      .trim())
+    .filter((line) => line && !line.startsWith(">"));
+  if (!lines.length) return "";
+  const sentence = lines[0].match(/^.{4,}?(?=[。！？!?])/u)?.[0] || lines[0];
+  const chars = Array.from(sentence);
+  return chars.length > PROVISIONAL_TITLE_MAX
+    ? `${chars.slice(0, PROVISIONAL_TITLE_MAX).join("").trim()}…`
+    : sentence;
+}
+
+/** Whether a label says nothing about the thread ("New thread", "Thread 07:50"). */
+export function isGenericThreadLabel(label) {
+  if (!label || label === t("thread.new") || label === t("pane.thread_label")) return true;
+  const [before, after] = t("thread.label_with_time", { time: "\u0001" }).split("\u0001");
+  if (after === undefined || !label.startsWith(before) || !label.endsWith(after)) return false;
+  return /^[\d\s:/-]+$/.test(label.slice(before.length, label.length - after.length));
+}
+
+/**
+ * Bring thread labels in line with the titles the server keeps. A stored title wins; a
+ * label that says nothing, or the plain cut of the first message older versions saved,
+ * is replaced by a title made from that message.
+ * @param {Array} threads
+ * @param {Object<string, {title?: string, preview?: string}>} titles - By thread ID
+ * @param {function} [timeStr] - Timestamp formatter for threads nothing is known about
+ * @returns {{ list: Array, changed: boolean }}
+ */
+export function applyThreadTitles(threads, titles, timeStr) {
+  let changed = false;
+  const list = threads.map((thread) => {
+    if (thread.id === "default") return thread;
+    const known = titles?.[thread.id] || {};
+    const label = thread.label || "";
+    let next = known.title || "";
+    if (!next) {
+      const isCut = label.endsWith("...")
+        && String(known.preview || "").trim().startsWith(label.slice(0, -3));
+      if (!isCut && !isGenericThreadLabel(label)) return thread;
+      next = provisionalTitle(known.preview);
+      if (!next && thread.lastTs && label !== t("thread.new")) {
+        next = defaultThreadLabel(thread.id, thread.lastTs, timeStr);
+      }
+    }
+    if (!next || next === label) return thread;
+    changed = true;
+    return { ...thread, label: next };
+  });
+  return { list: changed ? list : threads, changed };
 }
 
 /**
@@ -144,7 +216,8 @@ export function renderThreadTabsHtml(threadList, activeThreadId, opts) {
 
   const list = threadList.length > 0 ? threadList : [{ id: "default", label: t("thread.default_label"), unread: false }];
   const defaultThread = list.find(th => th.id === "default") || { id: "default", label: t("thread.default_label"), unread: false };
-  const archived = list.filter(th => th.id !== "default" && th.archived);
+  const archived = list.filter(th => th.id !== "default" && th.archived)
+    .sort((a, b) => threadTimeValue(b.lastTs || "") - threadTimeValue(a.lastTs || ""));
   const nonDefault = list.filter(th => th.id !== "default" && !th.archived).sort((a, b) => {
     const diff = threadTimeValue(b.lastTs || "") - threadTimeValue(a.lastTs || "");
     if (diff !== 0) return diff;
@@ -176,7 +249,10 @@ export function renderThreadTabsHtml(threadList, activeThreadId, opts) {
     const closeBtn = th.id !== "default"
       ? ` <button type="button" class="thread-tab-close" data-thread="${escapeHtml(th.id)}" title="${escapeHtml(t("thread.close"))}" aria-label="${escapeHtml(t("thread.close_short"))}">&times;</button>`
       : "";
-    html += `<span class="thread-tab-wrap"><button type="button" class="thread-tab${activeClass}${streamClass}${completeClass}" data-thread="${escapeHtml(th.id)}">${escapeHtml(th.label)}${star}</button>${closeBtn}</span>`;
+    const renameBtn = th.id !== "default" && th.id === activeThreadId
+      ? `<button type="button" class="thread-tab-rename" data-thread="${escapeHtml(th.id)}" title="${escapeHtml(t("thread.rename"))}" aria-label="${escapeHtml(t("thread.rename"))}">✎</button>`
+      : "";
+    html += `<span class="thread-tab-wrap"><button type="button" class="thread-tab${activeClass}${streamClass}${completeClass}" data-thread="${escapeHtml(th.id)}" title="${escapeHtml(th.label)}">${escapeHtml(th.label)}${star}</button>${renameBtn}${closeBtn}</span>`;
   }
 
   if (hiddenThreads.length > 0) {
@@ -202,7 +278,9 @@ export function renderThreadTabsHtml(threadList, activeThreadId, opts) {
       `</button>` +
       `<div class="thread-archive-menu" data-chat-id="${archiveMenuId}">` +
       archived.map(th =>
-        `<button type="button" class="thread-archive-item" data-thread="${escapeHtml(th.id)}">${escapeHtml(th.label)}</button>`
+        `<button type="button" class="thread-archive-item" data-thread="${escapeHtml(th.id)}" title="${escapeHtml(th.label)}">` +
+        `<span class="thread-archive-label">${escapeHtml(th.label)}</span>` +
+        `<span class="thread-archive-time">${escapeHtml(th.lastTs && opts.timeStr ? opts.timeStr(th.lastTs) : "")}</span></button>`
       ).join("") +
       `</div></span>`;
   }
@@ -247,7 +325,10 @@ export function mergeThreadsFromSessions(existingThreads, sessionsData, helpers)
 
   const def = byId.get("default") || { id: "default", label: t("thread.default_label"), unread: false, lastTs: 0 };
   byId.delete("default");
-  const rest = Array.from(byId.values()).sort((a, b) => {
+  // Threads put away before anything was said in them hold nothing to go back to.
+  const stored = new Set((sessionsData.threads || []).map(th => th?.thread_id));
+  const isEmpty = th => th.archived && th.label === t("thread.new") && !stored.has(th.id);
+  const rest = Array.from(byId.values()).filter(th => !isEmpty(th)).sort((a, b) => {
     const diff = threadTimeValue(b.lastTs || "") - threadTimeValue(a.lastTs || "");
     if (diff !== 0) return diff;
     return String(a.label || "").localeCompare(String(b.label || ""), "ja");

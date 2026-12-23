@@ -1,0 +1,111 @@
+{
+  "case_id": "empty",
+  "task_id": "llm-empty",
+  "claimed_task_ids": [
+    "llm-empty"
+  ],
+  "cycles": [
+    {
+      "prompt": "あなたはタスク実行エージェントです。以下のタスクを実行してください。\n\n## タスク情報\n- **タスクID**: llm-empty\n- **タイトル**: Empty task\n- **提出者**: human\n- **作業ディレクトリ**: <DATA>/animas/hina/work\n\n\n## 作業内容\nFinish without output.\n\n## コンテキスト\nContext body.\n\n## 完了条件\n- Acceptance criterion.\n\n## 制約\n- Constraint.\n\n## 関連ファイル\n- notes.txt\n\n## 並列 worker 状況\n同じ Anima の別 worker が並列実行中のタスク（着手時点のスナップショット）:\n(なし)\n\n## 指示\n完了したら `update_task(task_id=\"llm-empty\", status=\"done\", result=\"成果と検証の要約\")` を呼ぶ。待機や中断が必要なら `update_task(task_id=\"llm-empty\", status=\"pending\", summary=\"理由と次に必要な条件\")` で記録して終了する。不要になった仕事は `status=\"cancelled\"` で閉じる。他 worker と共有する資源を変更するときは競合を確認し、既存の成果を上書きしない。\n合否や実施できない理由などの判定・結論を出したら `done` にして `result` に判定を書く。待つときは `pending` のまま持ち、`waiting_for` に、何がそろえば進むかを書く（タスク・時刻・返事・GitHub で確かめられる条件）。task・time・job は自動再開。返事は ref に thread:送信ID、PR は pr に owner/repo#番号、ref に条件を記録し、通知時に内容を確かめる。範囲を狭める・広げる・分けるときは `scope_note` に書いて依頼元に伝える。\n",
+      "trigger": "task:llm-empty",
+      "thread_id": "llm-empty",
+      "model_override": null
+    }
+  ],
+  "tables": {
+    "tasks": [
+      {
+        "anima": "hina",
+        "task_id": "llm-empty",
+        "entry_json": {
+          "task_id": "llm-empty",
+          "ts": "2026-12-20T10:00:00+09:00",
+          "source": "human",
+          "original_instruction": "Finish without output.",
+          "assignee": "hina",
+          "status": "pending",
+          "summary": "Empty task",
+          "relay_chain": [],
+          "updated_at": "2026-12-20T10:00:00+09:00",
+          "meta": {
+            "executor": "taskexec",
+            "reported_to": [],
+            "last_run_ended_at": "2026-12-20T10:00:00+09:00",
+            "last_run_stop_kind": "normal",
+            "last_run_note": "run ended without a completion declaration",
+            "last_attempt_token": "<TOKEN>"
+          }
+        },
+        "input_json": {
+          "task_id": "llm-empty",
+          "title": "Empty task",
+          "description": "Finish without output.",
+          "task_type": "llm",
+          "submitted_by": "human",
+          "context": "Context body.",
+          "acceptance_criteria": [
+            "Acceptance criterion."
+          ],
+          "constraints": [
+            "Constraint."
+          ],
+          "file_paths": [
+            "notes.txt"
+          ],
+          "working_directory": "<DATA>/animas/hina/work",
+          "reply_to": {
+            "name": "hina"
+          }
+        },
+        "ready": 0,
+        "current_attempt": null,
+        "archived": 0
+      }
+    ],
+    "task_attempts": [
+      {
+        "token": "<TOKEN>",
+        "anima": "hina",
+        "task_id": "llm-empty",
+        "number": 1,
+        "identity_json": {
+          "pid": "<PID>",
+          "process_start_time": "<START>"
+        },
+        "started_at": "2026-12-20T10:00:00+09:00",
+        "ended_at": "2026-12-20T10:00:00+09:00",
+        "stop_kind": "normal",
+        "result_ref": "state/task_results/llm-empty/<TOKEN>.md"
+      }
+    ],
+    "task_aliases": [],
+    "task_imports": [],
+    "task_wakeups": [
+      {
+        "anima": "hina",
+        "task_id": "llm-empty",
+        "attempt_token": "<TOKEN>",
+        "reason": "normal",
+        "created_at": "2026-12-20T10:00:00+09:00",
+        "acknowledged_at": null
+      }
+    ],
+    "task_waits": [],
+    "task_claim_control": [],
+    "task_leases": [],
+    "task_delegation_keys": []
+  },
+  "result_files": {
+    "animas/hina/state/task_results/llm-empty/<TOKEN>.md": "(undeclared)\n\n(タスク完了)"
+  },
+  "notifications": {},
+  "activity": {
+    "animas/hina/activity_log/2026-12-20.jsonl": "{\"ts\": \"2026-12-20T10:00:00+09:00\", \"type\": \"task_exec_start\", \"summary\": \"タスク実行開始: Empty task\", \"meta\": {\"task_id\": \"llm-empty\", \"title\": \"Empty task\", \"submitted_by\": \"human\", \"attempt_token\": \"<TOKEN>\", \"attempt\": 1}, \"ctx\": \"task:llm-empty\"}\n{\"ts\": \"2026-12-20T10:00:00+09:00\", \"type\": \"task_exec_end\", \"content\": \"(undeclared)\", \"summary\": \"タスク完了: Empty task — (undeclared)\", \"meta\": {\"task_id\": \"llm-empty\", \"title\": \"Empty task\", \"submitted_by\": \"human\", \"attempt_token\": \"<TOKEN>\", \"attempt\": 1, \"status\": \"undeclared\", \"result\": \"(undeclared)\"}, \"ctx\": \"task:llm-empty\"}\n"
+  },
+  "seed_scratch": {
+    "scratch/task-llm-empty/item.txt": "scratch llm-empty\n"
+  },
+  "scratch_files": {
+    "scratch/task-llm-empty/item.txt": "scratch llm-empty\n"
+  }
+}

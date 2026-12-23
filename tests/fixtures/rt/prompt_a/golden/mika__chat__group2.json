@@ -1,0 +1,38 @@
+[
+  {
+    "id": "group2_header",
+    "priority": 1,
+    "kind": "rigid",
+    "content": "2. あなた自身",
+    "items": null,
+    "trim_from": "tail",
+    "budget_group": "framework"
+  },
+  {
+    "id": "bootstrap",
+    "priority": 3,
+    "kind": "rigid",
+    "content": "## 初回チェック\n- ワークスペースの状況を確認する。\n",
+    "items": null,
+    "trim_from": "tail",
+    "budget_group": "framework"
+  },
+  {
+    "id": "vision",
+    "priority": 3,
+    "kind": "rigid",
+    "content": "# ソラ企画のビジョン\n\n人とデジタルの間に、心地よい翻訳をつくる。\nチームの記憶を整理し、誰もが次の一歩を迷わず進めるようにする。\n",
+    "items": null,
+    "trim_from": "tail",
+    "budget_group": "framework"
+  },
+  {
+    "id": "specialty",
+    "priority": 3,
+    "kind": "rigid",
+    "content": "## マネージャー専門\n案件の優先度を整理し、担当者と進捗を共有する。\n",
+    "items": null,
+    "trim_from": "tail",
+    "budget_group": "framework"
+  }
+]

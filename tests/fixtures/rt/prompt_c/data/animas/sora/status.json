@@ -1,0 +1,10 @@
+{
+  "name": "sora",
+  "enabled": true,
+  "role": "engineer",
+  "supervisor": "riku",
+  "company": "acme",
+  "speciality": "Engineer (backend operations)",
+  "model": "gpt-4o",
+  "execution_mode": "c"
+}

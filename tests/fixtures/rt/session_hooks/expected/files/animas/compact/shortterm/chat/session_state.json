@@ -1,0 +1,17 @@
+{
+  "session_id": "",
+  "timestamp": "2026-12-20T10:00:00+09:00",
+  "trigger": "manual_compaction",
+  "original_prompt": "Please inspect the logs and summarize findings.",
+  "accumulated_response": "user: Please inspect the logs and summarize findings.\nassistant: I inspected the logs: one ERROR line.\nuser: What else should we check?\nassistant: Check disk space next.",
+  "tool_uses": [
+    {
+      "name": "search",
+      "input": "{'path': 'logs/app.log', 'limit': 2}",
+      "result": "ERROR boom in logs/app.log"
+    }
+  ],
+  "context_usage_ratio": 0.0,
+  "turn_count": 0,
+  "notes": "Auto-extracted from activity_log (session discarded)"
+}

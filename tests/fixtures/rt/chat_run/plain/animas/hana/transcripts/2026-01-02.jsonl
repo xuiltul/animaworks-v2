@@ -1,0 +1,2 @@
+{"ts": "2026-01-02T03:04:05.123456+09:00", "role": "human", "content": "chat input", "from": "alice"}
+{"ts": "2026-01-02T03:04:05.123456+09:00", "role": "assistant", "content": "Hello world"}

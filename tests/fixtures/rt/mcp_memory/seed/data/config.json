@@ -1,0 +1,21 @@
+{
+  "locale": "ja",
+  "heartbeat": {
+    "interval_minutes": 30,
+    "min_next_wake_minutes": 20
+  },
+  "skills": {
+    "external_roots": [
+      {
+        "engine": "claude",
+        "path": "<DATA>/external_skill_root",
+        "enabled": true
+      }
+    ]
+  },
+  "animas": {
+    "alice": {
+      "supervisor": "boss"
+    }
+  }
+}

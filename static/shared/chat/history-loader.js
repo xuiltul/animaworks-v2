@@ -107,6 +107,15 @@ export function applyHistoryData(hs, data, options) {
  * @param {object} pollData - Poll API response { sessions, has_more, next_before }
  * @returns {{ changed: boolean, merged: object }} Whether data changed and the merged state
  */
+/**
+ * Reuse the previous objects for items that did not change, so rendering can
+ * recognise them and leave their DOM alone.
+ */
+function _keepIdentity(previousItems, items) {
+  const byKey = new Map(previousItems.map(item => [JSON.stringify(item), item]));
+  return items.map(item => byKey.get(JSON.stringify(item)) || item);
+}
+
 function _sessionsEqual(a, b) {
   if (a.length !== b.length) return false;
   for (let i = 0; i < a.length; i++) {
@@ -173,7 +182,7 @@ export function mergePolledHistory(prev, pollData) {
     const changed = JSON.stringify(currentItems) !== JSON.stringify(pollData.items);
     if (!changed) return { changed: false, merged: prev };
 
-    const feedItems = [...olderItems, ...pollData.items];
+    const feedItems = [...olderItems, ..._keepIdentity(currentItems, pollData.items)];
     const merged = {
       ...prev,
       feedItems,

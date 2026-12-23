@@ -1,0 +1,29 @@
+{
+  "locale": "ja",
+  "animas": {
+    "alice": {
+      "aliases": []
+    },
+    "bob": {
+      "aliases": []
+    }
+  },
+  "external_messaging": {
+    "preferred_channel": "slack",
+    "slack": {
+      "enabled": true,
+      "board_mapping": {
+        "C777": "ops"
+      },
+      "board_outbound_sync": [
+        "ops"
+      ]
+    }
+  },
+  "credentials": {
+    "slack": {
+      "type": "api_key",
+      "api_key": "xoxb-placeholder"
+    }
+  }
+}

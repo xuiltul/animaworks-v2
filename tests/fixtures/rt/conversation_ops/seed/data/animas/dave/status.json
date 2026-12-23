@@ -1,0 +1,13 @@
+{
+  "name": "dave",
+  "display_name": "Dave D",
+  "model": "claude-sonnet-5-5",
+  "credential": "anthropic",
+  "execution_mode": "A",
+  "role": "worker",
+  "supervisor": "alice",
+  "enabled": true,
+  "company": "acme",
+  "speciality": "support",
+  "conversation_history_threshold": 0.0001
+}

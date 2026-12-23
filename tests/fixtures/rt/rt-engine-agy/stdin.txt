@@ -1,0 +1,1 @@
+{"event": "user", "message": {"role": "user", "content": [{"type": "text", "text": "[{{TIMESTAMP}}]\n\nhello"}]}}

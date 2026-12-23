@@ -1,0 +1,22 @@
+[
+  [
+    "ANIMAWORKS_ANIMA_DIR",
+    "{{ROOT}}/data/animas/sora"
+  ],
+  [
+    "ANIMAWORKS_PROJECT_DIR",
+    "{{V1_ROOT}}"
+  ],
+  [
+    "PYTHONPATH",
+    "{{V1_ROOT}}"
+  ],
+  [
+    "PATH",
+    "{{ROOT}}/bin:/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/bin:{{V1_ROOT}}/.venv/bin:/usr/bin:/bin"
+  ],
+  [
+    "ANIMAWORKS_SERVER_URL",
+    "http://test.local"
+  ]
+]

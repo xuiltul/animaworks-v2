@@ -1,0 +1,23 @@
+<group_1 title="1. Rules">
+
+<section name="rigid_first">
+duplicate paragraph qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
+
+rigid only
+</section>
+
+<section name="dup_elastic">
+elastic only
+</section>
+
+</group_1>
+
+<group_2 title="2. Self">
+
+<section name="preset">
+preset one
+
+preset two
+</section>
+
+</group_2>

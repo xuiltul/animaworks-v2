@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "onepassword": {
+    "command": [
+      "op"
+    ],
+    "write_command": null,
+    "timeout_s": 30.0
+  },
+  "entries": {
+    "ALPHA_API_KEY": {
+      "ref": "op://MadeUpVault/Alpha/field",
+      "added_at": "2026-12-01T00:00:00+00:00"
+    },
+    "BETA_TOKEN": {
+      "ref": "op://MadeUpVault/Beta/field",
+      "added_at": "2026-12-02T00:00:00+00:00"
+    },
+    "BROKEN_TOKEN": {
+      "ref": "op://MadeUpVault/Broken/field",
+      "added_at": "2026-12-03T00:00:00+00:00"
+    },
+    "EMPTY_KEY": {
+      "ref": "op://MadeUpVault/Empty/field",
+      "added_at": "2026-12-04T00:00:00+00:00"
+    },
+    "GHOST_TOKEN": {
+      "ref": "op://MadeUpVault/Ghost/field",
+      "added_at": "2026-12-05T00:00:00+00:00"
+    },
+    "SAME_TOKEN": {
+      "ref": "op://MadeUpVault/Same/field",
+      "added_at": "2026-12-06T00:00:00+00:00"
+    }
+  }
+}

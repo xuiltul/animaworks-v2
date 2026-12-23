@@ -1,0 +1,24 @@
+{
+  "anima_name": "hana",
+  "turns": [
+    {
+      "role": "human",
+      "content": "chat input",
+      "timestamp": "2026-01-02T03:04:05.123456+09:00",
+      "token_estimate": 2,
+      "attachments": [],
+      "tool_records": []
+    },
+    {
+      "role": "assistant",
+      "content": "API Error: 529 overloaded",
+      "timestamp": "2026-01-02T03:04:05.123456+09:00",
+      "token_estimate": 6,
+      "attachments": [],
+      "tool_records": []
+    }
+  ],
+  "compressed_summary": "",
+  "compressed_turn_count": 0,
+  "last_finalized_turn_index": 0
+}

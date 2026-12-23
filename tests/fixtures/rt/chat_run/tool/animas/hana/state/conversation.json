@@ -1,0 +1,32 @@
+{
+  "anima_name": "hana",
+  "turns": [
+    {
+      "role": "human",
+      "content": "chat input",
+      "timestamp": "2026-01-02T03:04:05.123456+09:00",
+      "token_estimate": 2,
+      "attachments": [],
+      "tool_records": []
+    },
+    {
+      "role": "assistant",
+      "content": "The file says hi.",
+      "timestamp": "2026-01-02T03:04:05.123456+09:00",
+      "token_estimate": 4,
+      "attachments": [],
+      "tool_records": [
+        {
+          "tool_name": "Read",
+          "tool_id": "tool-1",
+          "input_summary": "{'file_path': '/x'}",
+          "result_summary": "hello",
+          "is_error": false
+        }
+      ]
+    }
+  ],
+  "compressed_summary": "",
+  "compressed_turn_count": 0,
+  "last_finalized_turn_index": 0
+}

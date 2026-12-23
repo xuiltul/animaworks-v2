@@ -67,11 +67,16 @@ pub fn level(a: &App, t: NaiveTime) -> Result<f64> {
         .or(s.activity_level)
         .unwrap_or(100) as f64)
 }
-async fn fetch(State(a): State<Shared>) -> Api {
+async fn fetch(State(a): State<Shared>, uri: axum::http::Uri) -> Api {
     let s = read(&a).map_err(|_| ERR)?;
-    Ok(Json(
-        json!({"activity_level":s.activity_level.unwrap_or(100),"activity_schedule":s.activity_schedule,"mode":s.mode}),
-    ))
+    let mut out = json!({
+        "activity_level": s.activity_level.unwrap_or(100),
+        "activity_schedule": s.activity_schedule,
+    });
+    if uri.path() == "/api/settings/activity-schedule" {
+        out["mode"] = json!(s.mode);
+    }
+    Ok(Json(out))
 }
 async fn update(State(a): State<Shared>, uri: axum::http::Uri, Json(v): Json<Value>) -> Api {
     static CHANGE: Mutex<()> = Mutex::new(());

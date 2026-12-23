@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "file_roots": ["/"],
+  "external_tools": {
+    "allow_all": false,
+    "allow": ["gmail", "call_human", "shared_notes"],
+    "deny": ["call_human"]
+  }
+}

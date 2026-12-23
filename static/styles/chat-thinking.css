@@ -1,4 +1,4 @@
-/* ── Chat: thinking bubble (live work progress inside the reply bubble) ── */
+/* ── Chat: thinking bubble (quiet live progress; finished work folds) ── */
 
 :root {
   --aw-line-work: #3b82f6;
@@ -17,20 +17,25 @@ body[data-theme="dark"] {
 }
 
 .think {
-  min-width: min(250px, 60vw);
-  cursor: pointer;
-  outline: none;
+  min-width: 0;
 }
 
-.think:focus-visible {
-  box-shadow: 0 0 0 2px var(--aw-line-work);
-  border-radius: 6px;
+.think-said {
+  margin-bottom: 6px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--aw-color-text-faint, #8a95a3);
 }
 
 .think-top {
   display: flex;
   align-items: center;
-  gap: 10px;
+  min-height: 1.5em;
+  gap: 8px;
 }
 
 .think .dots {
@@ -55,17 +60,7 @@ body[data-theme="dark"] {
   30% { transform: translateY(-5px); opacity: 1; }
 }
 
-.think-now {
-  font-size: 13px;
-  font-weight: 500;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .think-time {
-  margin-left: auto;
   flex: none;
   font-family: var(--aw-font-mono, "JetBrains Mono", ui-monospace, Menlo, monospace);
   font-size: 11px;
@@ -73,32 +68,12 @@ body[data-theme="dark"] {
   font-variant-numeric: tabular-nums;
 }
 
-.think-bar {
-  height: 3px;
-  border-radius: 2px;
-  background: var(--aw-think-track);
-  margin-top: 8px;
-  overflow: hidden;
-}
-
-.think-bar i {
-  display: block;
-  height: 100%;
-  width: 30%;
-  background: var(--aw-line-work);
-  border-radius: 2px;
-  animation: aw-think-sweep 1.6s ease-in-out infinite;
-}
-
-@keyframes aw-think-sweep {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(340%); }
-}
+.think-time[hidden] { display: none; }
 
 .chat-bubble .think .steps,
 .chat-bubble .think-fold .steps {
   list-style: none;
-  margin: 8px 0 0;
+  margin: 6px 0 0;
   padding: 0;
   display: grid;
   gap: 3px;
@@ -126,7 +101,6 @@ body[data-theme="dark"] {
 .think .steps li.now::before {
   content: "●";
   color: var(--aw-line-work);
-  animation: aw-think-blink 1s steps(2) infinite;
 }
 
 .think .steps li.err::before,
@@ -135,7 +109,7 @@ body[data-theme="dark"] {
   color: var(--aw-think-err);
 }
 
-/* Work-in-progress talk before a tool call: faint, one line. */
+/* Work-in-progress talk before a tool call stays part of the finished list. */
 .chat-bubble .think .steps li.say,
 .chat-bubble .think-fold .steps li.say {
   display: block;
@@ -163,31 +137,6 @@ body[data-theme="dark"] {
 @keyframes aw-think-blink {
   50% { opacity: 0.2; }
 }
-
-.think-foot {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 6px;
-  font-size: 11px;
-  color: var(--aw-color-text-faint, #8a95a3);
-}
-
-.think-foot button {
-  font: inherit;
-  font-size: 11px;
-  background: none;
-  border: 0;
-  color: var(--aw-think-accent);
-  cursor: pointer;
-  padding: 0;
-}
-
-.think-foot button:hover,
-.think-foot button:active {
-  text-decoration: underline;
-}
-
-.think.collapsed .steps { display: none; }
 
 /* The bubble itself carries the progress; drop the generic streaming rule. */
 .chat-bubble.assistant.streaming.think-host {
@@ -220,37 +169,30 @@ body[data-theme="dark"] {
   50% { opacity: 1; transform: scale(1.04); }
 }
 
-/* "Steps n ▸" folded under a finished reply. */
+/* Work list folded under a finished reply; opened from the action button. */
 .think-fold {
-  margin-top: 6px;
+  margin-top: 0;
   font-size: 11px;
 }
 
+.think-fold[open] {
+  margin-top: 6px;
+}
+
 .think-fold > summary {
-  display: inline-flex;
-  gap: 4px;
-  align-items: center;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
   list-style: none;
-  cursor: pointer;
-  color: var(--aw-color-text-faint, #8a95a3);
-  user-select: none;
 }
 
 .think-fold > summary::-webkit-details-marker { display: none; }
-
-.think-fold > summary::after {
-  content: "▸";
-  transition: transform 0.15s ease;
-}
-
-.think-fold[open] > summary::after {
-  transform: rotate(90deg);
-}
-
-.think-fold > summary:hover,
-.think-fold > summary:active {
-  color: var(--aw-color-text-secondary, #5a6676);
-}
 
 /* A step with a result: keep the check mark and the label on one line; the result opens below. */
 .chat-bubble .think-fold .steps li:has(> .think-step-detail) { flex-wrap: nowrap; }
@@ -277,15 +219,11 @@ body[data-theme="dark"] {
 
 @media (prefers-reduced-motion: reduce) {
   .think .dots i,
-  .think-bar i,
-  .think .steps li.now::before,
   .chat-bubble.think-host .streaming-cursor,
-  .chat-msg-avatar.think-face.thinking::after,
-  .think-fold > summary::after {
+  .chat-msg-avatar.think-face.thinking::after {
     animation: none;
     transition: none;
   }
 
-  .think .dots i { opacity: 0.7; }
-  .think-bar i { transform: none; width: 100%; opacity: 0.35; }
+  .think .dots i { opacity: 0.7; transform: none; }
 }

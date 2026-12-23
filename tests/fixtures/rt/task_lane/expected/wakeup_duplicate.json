@@ -1,0 +1,169 @@
+{
+  "case_id": "wakeup_duplicate",
+  "task_id": "wake-fail",
+  "claimed_task_ids": [],
+  "cycles": [],
+  "tables": {
+    "tasks": [
+      {
+        "anima": "hina",
+        "task_id": "wake-fail",
+        "entry_json": {
+          "task_id": "wake-fail",
+          "ts": "2026-12-20T10:00:00+09:00",
+          "source": "human",
+          "original_instruction": "Deliver a failure wakeup once.",
+          "assignee": "hina",
+          "status": "pending",
+          "summary": "Owner exited summary.",
+          "relay_chain": [],
+          "updated_at": "2026-12-20T10:00:00+09:00",
+          "meta": {
+            "executor": "taskexec",
+            "last_run_stop_kind": "owner_exited",
+            "last_attempt_token": "<TOKEN>"
+          }
+        },
+        "input_json": {
+          "task_id": "wake-fail",
+          "title": "Wakeup failure task",
+          "description": "Deliver a failure wakeup once.",
+          "task_type": "llm",
+          "submitted_by": "human",
+          "context": "Context body.",
+          "acceptance_criteria": [
+            "Acceptance criterion."
+          ],
+          "constraints": [
+            "Constraint."
+          ],
+          "file_paths": [
+            "notes.txt"
+          ],
+          "working_directory": "<DATA>/animas/hina/work",
+          "reply_to": {
+            "name": "manager"
+          }
+        },
+        "ready": 0,
+        "current_attempt": null,
+        "archived": 0
+      },
+      {
+        "anima": "hina",
+        "task_id": "wake-skip",
+        "entry_json": {
+          "task_id": "wake-skip",
+          "ts": "2026-12-20T10:00:00+09:00",
+          "source": "human",
+          "original_instruction": "Completion already reported to the requester.",
+          "assignee": "hina",
+          "status": "done",
+          "summary": "Already reported summary.",
+          "relay_chain": [],
+          "updated_at": "2026-12-20T10:00:00+09:00",
+          "meta": {
+            "executor": "taskexec",
+            "reported_to": [
+              "manager"
+            ],
+            "last_run_stop_kind": "completed",
+            "last_attempt_token": "<TOKEN>"
+          }
+        },
+        "input_json": {
+          "task_id": "wake-skip",
+          "title": "Wakeup already reported task",
+          "description": "Completion already reported to the requester.",
+          "task_type": "llm",
+          "submitted_by": "human",
+          "context": "Context body.",
+          "acceptance_criteria": [
+            "Acceptance criterion."
+          ],
+          "constraints": [
+            "Constraint."
+          ],
+          "file_paths": [
+            "notes.txt"
+          ],
+          "working_directory": "<DATA>/animas/hina/work",
+          "reply_to": {
+            "name": "manager"
+          }
+        },
+        "ready": 0,
+        "current_attempt": null,
+        "archived": 0
+      }
+    ],
+    "task_attempts": [
+      {
+        "token": "<TOKEN>",
+        "anima": "hina",
+        "task_id": "wake-skip",
+        "number": 1,
+        "identity_json": {
+          "pid": "<PID>",
+          "process_start_time": "<START>"
+        },
+        "started_at": "2026-12-20T10:00:00+09:00",
+        "ended_at": "2026-12-20T10:00:00+09:00",
+        "stop_kind": "completed",
+        "result_ref": ""
+      },
+      {
+        "token": "<TOKEN>",
+        "anima": "hina",
+        "task_id": "wake-fail",
+        "number": 1,
+        "identity_json": {
+          "pid": "<PID>",
+          "process_start_time": "<START>"
+        },
+        "started_at": "2026-12-20T10:00:00+09:00",
+        "ended_at": "2026-12-20T10:00:00+09:00",
+        "stop_kind": "owner_exited",
+        "result_ref": ""
+      }
+    ],
+    "task_aliases": [],
+    "task_imports": [],
+    "task_wakeups": [
+      {
+        "anima": "hina",
+        "task_id": "wake-fail",
+        "attempt_token": "<TOKEN>",
+        "reason": "owner_exited",
+        "created_at": "2026-12-20T10:00:00+09:00",
+        "acknowledged_at": "2026-12-20T10:00:00+09:00"
+      },
+      {
+        "anima": "hina",
+        "task_id": "wake-skip",
+        "attempt_token": "<TOKEN>",
+        "reason": "completion",
+        "created_at": "2026-12-20T10:00:00+09:00",
+        "acknowledged_at": "2026-12-20T10:00:00+09:00"
+      }
+    ],
+    "task_waits": [],
+    "task_claim_control": [],
+    "task_leases": [],
+    "task_delegation_keys": []
+  },
+  "result_files": {},
+  "notifications": {
+    "shared/inbox/hina/task-wakeup-<TOKEN>.json": "{\n  \"id\": \"task-wakeup-<TOKEN>\",\n  \"thread_id\": \"task-wakeup-<TOKEN>\",\n  \"reply_to\": \"\",\n  \"from_person\": \"hina\",\n  \"to_person\": \"hina\",\n  \"type\": \"system_alert\",\n  \"content\": \"[タスク失敗通知]\\nタスクID: wake-fail\\nタスク: Wakeup failure task\\nエラー: owner_exited\\n実行済みの操作・成果を確認し、継続、条件待ち、取り消しを判断してください。元の入力は保存されています。\",\n  \"attachments\": [],\n  \"intent\": \"report\",\n  \"timestamp\": \"2026-12-20T10:00:00+09:00\",\n  \"source\": \"anima\",\n  \"source_message_id\": \"\",\n  \"external_user_id\": \"\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [],\n  \"meta\": {\n    \"task_id\": \"wake-fail\",\n    \"attempt_token\": \"<TOKEN>\",\n    \"event\": \"task_needs_attention\"\n  }\n}",
+    "shared/inbox/manager/task-wakeup-<TOKEN>.json": "{\n  \"id\": \"task-wakeup-<TOKEN>\",\n  \"thread_id\": \"task-wakeup-<TOKEN>\",\n  \"reply_to\": \"\",\n  \"from_person\": \"hina\",\n  \"to_person\": \"manager\",\n  \"type\": \"system_alert\",\n  \"content\": \"[タスク失敗通知]\\nタスクID: wake-fail\\nタスク: Wakeup failure task\\nエラー: owner_exited\\n実行済みの操作・成果を確認し、継続、条件待ち、取り消しを判断してください。元の入力は保存されています。\",\n  \"attachments\": [],\n  \"intent\": \"report\",\n  \"timestamp\": \"2026-12-20T10:00:00+09:00\",\n  \"source\": \"anima\",\n  \"source_message_id\": \"\",\n  \"external_user_id\": \"\",\n  \"external_channel_id\": \"\",\n  \"external_thread_ts\": \"\",\n  \"origin_chain\": [],\n  \"meta\": {\n    \"task_id\": \"wake-fail\",\n    \"attempt_token\": \"<TOKEN>\",\n    \"event\": \"task_needs_attention\"\n  }\n}"
+  },
+  "activity": {
+    "animas/hina/activity_log/2026-12-20.jsonl": "{\"ts\": \"2026-12-20T10:00:00+09:00\", \"type\": \"message_sent\", \"content\": \"[タスク失敗通知]\\nタスクID: wake-fail\\nタスク: Wakeup failure task\\nエラー: owner_exited\\n実行済みの操作・成果を確認し、継続、条件待ち、取り消しを判断してください。元の入力は保存されています。\", \"summary\": \"→ hina: [タスク失敗通知]\\nタスクID: wake-fail\\nタスク: Wakeup failure task\\nエラー: owner_exited\\n実行済みの操作・成果\", \"meta\": {\"from_type\": \"anima\", \"message_id\": \"task-wakeup-<TOKEN>\", \"intent\": \"report\"}, \"to\": \"hina\"}\n{\"ts\": \"2026-12-20T10:00:00+09:00\", \"type\": \"message_sent\", \"content\": \"[タスク失敗通知]\\nタスクID: wake-fail\\nタスク: Wakeup failure task\\nエラー: owner_exited\\n実行済みの操作・成果を確認し、継続、条件待ち、取り消しを判断してください。元の入力は保存されています。\", \"summary\": \"→ manager: [タスク失敗通知]\\nタスクID: wake-fail\\nタスク: Wakeup failure task\\nエラー: owner_exited\\n実行済みの操作・成果\", \"meta\": {\"from_type\": \"anima\", \"message_id\": \"task-wakeup-<TOKEN>\", \"intent\": \"report\"}, \"to\": \"manager\"}\n{\"ts\": \"2026-12-20T10:00:00+09:00\", \"type\": \"task_completion_notify_skipped\", \"summary\": \"報告済みのため完了通知を省略: Wakeup already reported task\", \"meta\": {\"task_id\": \"wake-skip\", \"attempt_token\": \"<TOKEN>\", \"recipient\": \"manager\", \"reason\": \"already_reported\"}, \"ctx\": \"task:wake-skip\"}\n"
+  },
+  "seed_scratch": {
+    "scratch/task-wake-fail/item.txt": "scratch wake-fail\n"
+  },
+  "scratch_files": {
+    "scratch/task-wake-fail/item.txt": "scratch wake-fail\n"
+  }
+}

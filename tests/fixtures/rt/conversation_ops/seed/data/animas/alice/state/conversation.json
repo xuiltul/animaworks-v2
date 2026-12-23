@@ -1,0 +1,24 @@
+{
+  "anima_name": "alice",
+  "turns": [
+    {
+      "role": "user",
+      "content": "Alice prior message 01: synthetic conversation content.",
+      "timestamp": "2026-12-20T10:01:00+09:00",
+      "token_estimate": 8,
+      "attachments": [],
+      "tool_records": []
+    },
+    {
+      "role": "assistant",
+      "content": "Alice prior message 02: synthetic conversation content.",
+      "timestamp": "2026-12-20T10:02:00+09:00",
+      "token_estimate": 8,
+      "attachments": [],
+      "tool_records": []
+    }
+  ],
+  "compressed_summary": "",
+  "compressed_turn_count": 0,
+  "last_finalized_turn_index": 0
+}

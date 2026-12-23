@@ -1,0 +1,1 @@
+{"event": "anima.tool_activity", "data": {"name": "alice", "type": "message_sent", "kind": "", "tool": "", "is_error": false, "summary": "→ bob: hi", "content": "こんにちは → hello", "from_person": "alice", "to_person": "bob", "channel": "chat", "ctx": "chat", "ts": "2026-01-02T03:04:05.123456+09:00", "meta": {"message_id": "m1", "intent": "report"}}}

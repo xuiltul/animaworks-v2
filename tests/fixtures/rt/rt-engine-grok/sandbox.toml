@@ -1,0 +1,4 @@
+[profiles.animaworks]
+extends = "workspace"
+read_write = ["{{ROOT}}/data/animas/test-grok", "/", "{{ROOT}}/data/cache"]
+deny = ["/private/var/animaworks-denied"]

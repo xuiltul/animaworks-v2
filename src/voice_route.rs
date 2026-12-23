@@ -1,4 +1,5 @@
 //! Private, owner-pinned speech routes. No tool execution or credentials from the browser.
+#![allow(dead_code)] // VO3b: old native voice consumer removed in VO3a-1
 use crate::{data, external, native};
 use anyhow::{Context, Result, ensure};
 use serde::Deserialize;

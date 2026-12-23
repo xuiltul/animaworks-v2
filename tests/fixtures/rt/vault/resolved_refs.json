@@ -1,0 +1,13 @@
+{
+  "credentials": {
+    "anthropic": {
+      "api_key": "alpha-secret-日本語"
+    }
+  },
+  "nested": [
+    "beta-token",
+    "plain",
+    3
+  ],
+  "scalar": "keep"
+}

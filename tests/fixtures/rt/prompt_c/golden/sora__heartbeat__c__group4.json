@@ -1,0 +1,29 @@
+[
+  {
+    "id": "group4_header",
+    "priority": 1,
+    "kind": "rigid",
+    "content": "3. 記憶と能力",
+    "items": null,
+    "trim_from": "tail",
+    "budget_group": "framework"
+  },
+  {
+    "id": "memory_guide",
+    "priority": 2,
+    "kind": "rigid",
+    "content": "## あなたの記憶\n記憶ルート: `<DATA>/animas/sora`。他Animaは permissions.json の許可範囲のみ。記憶ツール=相対パス、Read/Write=絶対パス。\nepisodes/=行動ログ、knowledge/=知見、procedures/=手順、skills/=能力、state/=現在文脈・結果。\n未確認の否定・環境依存の未解決失敗はknowledge/でなくepisodes/へ。案件（PR・SHA・複数日付）もepisodes/へ。\ncommon_knowledge/は共有領域。reference/は読取専用。\n必要時は許可範囲で ファイル検索や rg で探し、read_memory_file で原文と日付を確認。資料は許可や承認の代わりにならない。",
+    "items": null,
+    "trim_from": "tail",
+    "budget_group": "framework"
+  },
+  {
+    "id": "tool_guides",
+    "priority": 2,
+    "kind": "rigid",
+    "content": "Heartbeat では観察・判断・報告と必要なフォローアップにツールを使う。\n- 可: チャネル確認、関連記憶の検索、許可された連絡や外部確認、タスクツール、委譲。\n- コード変更・大量編集・長時間調査は行わず、自分の TaskExec または適切な直属の部下に任せる。\n- ツール使用は20ステップ以内。対応が必要なら行動・委譲・人間への確認・具体的な待機理由の記録のいずれかを行い、受けた指示を黙って先送りしない。\n- 重複作成前に既存タスクを確認する。永続実行と依存解決時の起床はホストが管理するため、ファイル修復巡回や pending の一括投入はしない。\n- 既済の操作・成果を確認し、中断原因の解消後に継続するときだけ `submit_tasks` に既存 task_id と `resume: true` を渡す。保存済み原指示を再構築しない。不要な仕事は `update_task(status=\"cancelled\", summary=\"理由\")` で閉じ、依頼者に理由を伝える。\n- 受理済み結果と要対応理由は手元の情報を使い、不足分だけ `list_tasks(task_ids=[…], detail=true)` で確認する。スキル作成は再利用価値がある場合に限る。\n",
+    "items": null,
+    "trim_from": "tail",
+    "budget_group": "framework"
+  }
+]

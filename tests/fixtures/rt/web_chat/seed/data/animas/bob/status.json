@@ -1,0 +1,14 @@
+{
+  "name": "bob",
+  "display_name": "Bob B",
+  "model": "claude-sonnet-5-5",
+  "execution_mode": "A",
+  "role": "worker",
+  "supervisor": "alice",
+  "enabled": true,
+  "company": "acme",
+  "speciality": "support",
+  "fallback_models": [
+    "A:openai/bob-target"
+  ]
+}

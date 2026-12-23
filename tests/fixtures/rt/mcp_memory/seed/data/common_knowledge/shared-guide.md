@@ -1,0 +1,3 @@
+# Shared Guide
+
+Shared body.

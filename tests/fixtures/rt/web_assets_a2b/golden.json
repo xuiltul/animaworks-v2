@@ -1,0 +1,2245 @@
+{
+  "fixture": "web_assets_a2b",
+  "cases": [
+    {
+      "id": "generate-ok",
+      "section": "generate",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/generate",
+          "body_b64": "eyJwcm9tcHQiOiJmaXh0dXJlIGdlbmVyYXRlIHByb21wdCIsInN0ZXBzIjpbImZ1bGxib2R5IiwiaWNvbiJdLCJza2lwX2V4aXN0aW5nIjpmYWxzZX0=",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJmdWxsYm9keSI6IjxEQVRBPi9hbmltYXMvYWxpY2UvYXNzZXRzL2F2YXRhcl9mdWxsYm9keV9yZWFsaXN0aWMucG5nIiwiYnVzdHVwIjpudWxsLCJidXN0dXBfZXhwcmVzc2lvbnMiOnt9LCJpY29uIjoiPERBVEE+L2FuaW1hcy9hbGljZS9hc3NldHMvaWNvbl9yZWFsaXN0aWMucG5nIiwiY2hpYmkiOm51bGwsIm1vZGVsIjpudWxsLCJyaWdnZWRfbW9kZWwiOm51bGwsImFuaW1hdGlvbnMiOnt9LCJwaXhlbF9zaGVldCI6bnVsbCwiZXJyb3JzIjpbXSwic2tpcHBlZCI6W10sInJldHJ5X2FmdGVyIjpudWxsLCJyZXRyeWFibGUiOmZhbHNlfQ==",
+          "events": [
+            {
+              "type": "anima.assets_updated",
+              "data": {
+                "name": "alice",
+                "assets": [
+                  "avatar_fullbody.png",
+                  "icon_realistic.png"
+                ],
+                "errors": []
+              }
+            }
+          ],
+          "worker_calls": [
+            {
+              "step": "generate",
+              "anima_dir": "<DATA>/animas/alice",
+              "options": {
+                "prompt": "fixture generate prompt",
+                "negative_prompt": "",
+                "skip_existing": false,
+                "steps": [
+                  "fullbody",
+                  "icon"
+                ]
+              },
+              "image_config": null
+            }
+          ]
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/alice/assets",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/assets/avatar_fullbody_realistic.png",
+          "body_b64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mM8IafBwMDAxMDAwMDAAAANcgESO67NxQAAAABJRU5ErkJggkZBS0U6YWxpY2UvYXNzZXRzL2F2YXRhcl9mdWxsYm9keV9yZWFsaXN0aWMucG5n"
+        },
+        {
+          "path": "animas/alice/assets/icon_realistic.png",
+          "body_b64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mM8IafBwMDAxMDAwMDAAAANcgESO67NxQAAAABJRU5ErkJggkZBS0U6YWxpY2UvYXNzZXRzL2ljb25fcmVhbGlzdGljLnBuZw=="
+        },
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {}
+    },
+    {
+      "id": "generate-validation",
+      "section": "generate",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/generate",
+          "body_b64": "eyJwcm9tcHQiOjEsInN0ZXBzIjpbMV0sInNraXBfZXhpc3RpbmciOiJtYXliZSJ9",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 422,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOlt7InR5cGUiOiJzdHJpbmdfdHlwZSIsImxvYyI6WyJib2R5IiwicHJvbXB0Il0sIm1zZyI6IklucHV0IHNob3VsZCBiZSBhIHZhbGlkIHN0cmluZyIsImlucHV0IjoxfSx7InR5cGUiOiJzdHJpbmdfdHlwZSIsImxvYyI6WyJib2R5Iiwic3RlcHMiLDBdLCJtc2ciOiJJbnB1dCBzaG91bGQgYmUgYSB2YWxpZCBzdHJpbmciLCJpbnB1dCI6MX0seyJ0eXBlIjoiYm9vbF9wYXJzaW5nIiwibG9jIjpbImJvZHkiLCJza2lwX2V4aXN0aW5nIl0sIm1zZyI6IklucHV0IHNob3VsZCBiZSBhIHZhbGlkIGJvb2xlYW4sIHVuYWJsZSB0byBpbnRlcnByZXQgaW5wdXQiLCJpbnB1dCI6Im1heWJlIn1dfQ==",
+          "events": [],
+          "worker_calls": []
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {}
+    },
+    {
+      "id": "generate-empty-prompt",
+      "section": "generate",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/generate",
+          "body_b64": "eyJwcm9tcHQiOiIifQ==",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 400,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJwcm9tcHQgaXMgcmVxdWlyZWQifQ==",
+          "events": [],
+          "worker_calls": []
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {}
+    },
+    {
+      "id": "generate-unknown",
+      "section": "generate",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/nobody/assets/generate",
+          "body_b64": "eyJwcm9tcHQiOiJ4In0=",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 404,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJBbmltYSBub3QgZm91bmQ6IG5vYm9keSJ9",
+          "events": [],
+          "worker_calls": []
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {}
+    },
+    {
+      "id": "generate-step-failure",
+      "section": "generate",
+      "prepare": [
+        {
+          "path": "animas/alice/.fake_fail",
+          "body_b64": "ZmFrZSBzdGVwIGZhaWx1cmU="
+        }
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/generate",
+          "body_b64": "eyJwcm9tcHQiOiJmaXh0dXJlIGZhaWwgcHJvbXB0Iiwic3RlcHMiOlsiZnVsbGJvZHkiXX0=",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJmdWxsYm9keSI6bnVsbCwiYnVzdHVwIjpudWxsLCJidXN0dXBfZXhwcmVzc2lvbnMiOnt9LCJpY29uIjpudWxsLCJjaGliaSI6bnVsbCwibW9kZWwiOm51bGwsInJpZ2dlZF9tb2RlbCI6bnVsbCwiYW5pbWF0aW9ucyI6e30sInBpeGVsX3NoZWV0IjpudWxsLCJlcnJvcnMiOlsiZmFrZSBzdGVwIGZhaWx1cmUiXSwic2tpcHBlZCI6W10sInJldHJ5X2FmdGVyIjpudWxsLCJyZXRyeWFibGUiOmZhbHNlfQ==",
+          "events": [],
+          "worker_calls": [
+            {
+              "step": "generate",
+              "anima_dir": "<DATA>/animas/alice",
+              "options": {
+                "prompt": "fixture fail prompt",
+                "negative_prompt": "",
+                "skip_existing": true,
+                "steps": [
+                  "fullbody"
+                ]
+              },
+              "image_config": null
+            }
+          ]
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/alice/assets",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/.fake_fail",
+          "body_b64": "ZmFrZSBzdGVwIGZhaWx1cmU="
+        },
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {}
+    },
+    {
+      "id": "expression-ok",
+      "section": "generate-expression",
+      "prepare": [
+        {
+          "path": "animas/alice/assets/avatar_fullbody.png",
+          "body_b64": "Zml4dHVyZSBhbmltZSBmdWxsYm9keQ=="
+        }
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/generate-expression",
+          "body_b64": "eyJleHByZXNzaW9uIjoic21pbGUifQ==",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJleHByZXNzaW9uIjoic21pbGUiLCJwYXRoIjoiPERBVEE+L2FuaW1hcy9hbGljZS9hc3NldHMvYXZhdGFyX2J1c3R1cF9zbWlsZS5wbmciLCJ1cmwiOiIvYXBpL2FuaW1hcy9hbGljZS9hc3NldHMvYXZhdGFyX2J1c3R1cF9zbWlsZS5wbmcifQ==",
+          "events": [
+            {
+              "type": "anima.assets_updated",
+              "data": {
+                "name": "alice",
+                "assets": [
+                  "avatar_bustup_smile.png"
+                ],
+                "expression": "smile"
+              }
+            }
+          ],
+          "worker_calls": [
+            {
+              "step": "generate_expression",
+              "anima_dir": "<DATA>/animas/alice",
+              "options": {
+                "expression": "smile",
+                "reference_image_b64": "Zml4dHVyZSBhbmltZSBmdWxsYm9keQ=="
+              },
+              "image_config": {
+                "backend": "api",
+                "image_style": "anime",
+                "prefer_codex": false,
+                "style_reference": null,
+                "style_prefix": "STYLE_PREFIX ",
+                "style_suffix": " STYLE_SUFFIX",
+                "negative_prompt_extra": "extra_negative",
+                "vibe_strength": 0.7,
+                "vibe_info_extracted": 0.9,
+                "enable_3d": true,
+                "pixel_base_sheet": null,
+                "pixel_concurrency": 2,
+                "diffusers_text2img_model": "custom-model",
+                "diffusers_img2img_model": "auto",
+                "diffusers_text2img_model_realistic": "",
+                "diffusers_text2img_model_anime": "",
+                "diffusers_device": "cpu",
+                "diffusers_torch_dtype": "float32",
+                "diffusers_local_files_only": false,
+                "diffusers_num_inference_steps": 32,
+                "diffusers_img2img_strength": 0.45,
+                "ip_adapter_model": "h94/IP-Adapter",
+                "ip_adapter_scale": 0.4
+              }
+            }
+          ]
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/alice/assets",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/assets/avatar_bustup_smile.png",
+          "body_b64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mM8IafBwMDAxMDAwMDAAAANcgESO67NxQAAAABJRU5ErkJggkZBS0U6YWxpY2UvYXNzZXRzL2F2YXRhcl9idXN0dXBfc21pbGUucG5n"
+        },
+        {
+          "path": "animas/alice/assets/avatar_fullbody.png",
+          "body_b64": "Zml4dHVyZSBhbmltZSBmdWxsYm9keQ=="
+        },
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {}
+    },
+    {
+      "id": "expression-validation",
+      "section": "generate-expression",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/generate-expression",
+          "body_b64": "eyJleHByZXNzaW9uIjoiaGFwcGluZXNzIn0=",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 422,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOlt7InR5cGUiOiJ2YWx1ZV9lcnJvciIsImxvYyI6WyJib2R5IiwiZXhwcmVzc2lvbiJdLCJtc2ciOiJWYWx1ZSBlcnJvciwgSW52YWxpZCBleHByZXNzaW9uOiBoYXBwaW5lc3MuIFZhbGlkOiBlbWJhcnJhc3NlZCwgbGF1Z2gsIG5ldXRyYWwsIHNtaWxlLCBzdXJwcmlzZWQsIHRoaW5raW5nLCB0cm91YmxlZCIsImlucHV0IjoiaGFwcGluZXNzIiwiY3R4Ijp7ImVycm9yIjp7fX19XX0=",
+          "events": [],
+          "worker_calls": []
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {}
+    },
+    {
+      "id": "expression-missing-reference",
+      "section": "generate-expression",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/generate-expression",
+          "body_b64": "eyJleHByZXNzaW9uIjoic21pbGUifQ==",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 404,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJObyByZWZlcmVuY2UgaW1hZ2UgKGF2YXRhcl9mdWxsYm9keS5wbmcpIGZvdW5kIn0=",
+          "events": [],
+          "worker_calls": []
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {}
+    },
+    {
+      "id": "expression-unknown",
+      "section": "generate-expression",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/nobody/assets/generate-expression",
+          "body_b64": "eyJleHByZXNzaW9uIjoic21pbGUifQ==",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 404,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJBbmltYSBub3QgZm91bmQ6IG5vYm9keSJ9",
+          "events": [],
+          "worker_calls": []
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {}
+    },
+    {
+      "id": "expression-step-failure",
+      "section": "generate-expression",
+      "prepare": [
+        {
+          "path": "animas/alice/assets/avatar_fullbody_realistic.png",
+          "body_b64": "Zml4dHVyZSBvcmlnaW5hbCByZWFsaXN0aWMgZnVsbGJvZHk="
+        },
+        {
+          "path": "animas/alice/.fake_fail",
+          "body_b64": "ZmFrZSBzdGVwIGZhaWx1cmU="
+        }
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/generate-expression",
+          "body_b64": "eyJleHByZXNzaW9uIjoic21pbGUiLCJpbWFnZV9zdHlsZSI6InJlYWxpc3RpYyJ9",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJleHByZXNzaW9uIjoic21pbGUiLCJwYXRoIjpudWxsLCJ1cmwiOm51bGx9",
+          "events": [],
+          "worker_calls": [
+            {
+              "step": "generate_expression",
+              "anima_dir": "<DATA>/animas/alice",
+              "options": {
+                "expression": "smile",
+                "reference_image_b64": "Zml4dHVyZSBvcmlnaW5hbCByZWFsaXN0aWMgZnVsbGJvZHk="
+              },
+              "image_config": {
+                "backend": "api",
+                "image_style": "realistic",
+                "prefer_codex": false,
+                "style_reference": null,
+                "style_prefix": "STYLE_PREFIX ",
+                "style_suffix": " STYLE_SUFFIX",
+                "negative_prompt_extra": "extra_negative",
+                "vibe_strength": 0.7,
+                "vibe_info_extracted": 0.9,
+                "enable_3d": true,
+                "pixel_base_sheet": null,
+                "pixel_concurrency": 2,
+                "diffusers_text2img_model": "custom-model",
+                "diffusers_img2img_model": "auto",
+                "diffusers_text2img_model_realistic": "",
+                "diffusers_text2img_model_anime": "",
+                "diffusers_device": "cpu",
+                "diffusers_torch_dtype": "float32",
+                "diffusers_local_files_only": false,
+                "diffusers_num_inference_steps": 32,
+                "diffusers_img2img_strength": 0.45,
+                "ip_adapter_model": "h94/IP-Adapter",
+                "ip_adapter_scale": 0.4
+              }
+            }
+          ]
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/alice/assets",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/.fake_fail",
+          "body_b64": "ZmFrZSBzdGVwIGZhaWx1cmU="
+        },
+        {
+          "path": "animas/alice/assets/avatar_fullbody_realistic.png",
+          "body_b64": "Zml4dHVyZSBvcmlnaW5hbCByZWFsaXN0aWMgZnVsbGJvZHk="
+        },
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {}
+    },
+    {
+      "id": "regenerate-ok-bustup",
+      "section": "regenerate-step",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/regenerate-step",
+          "body_b64": "eyJzdGVwIjoiYnVzdHVwIiwicHJvbXB0IjoiZml4dHVyZSByZWdlbiBwcm9tcHQiLCJuZWdhdGl2ZV9wcm9tcHQiOiJuZWcifQ==",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJvayI6dHJ1ZSwiZnVsbGJvZHkiOm51bGwsImJ1c3R1cCI6IjxEQVRBPi9hbmltYXMvYWxpY2UvYXNzZXRzL2F2YXRhcl9idXN0dXAucG5nIiwiYnVzdHVwX2V4cHJlc3Npb25zIjp7Im5ldXRyYWwiOiI8REFUQT4vYW5pbWFzL2FsaWNlL2Fzc2V0cy9hdmF0YXJfYnVzdHVwLnBuZyIsInNtaWxlIjoiPERBVEE+L2FuaW1hcy9hbGljZS9hc3NldHMvYXZhdGFyX2J1c3R1cF9zbWlsZS5wbmciLCJsYXVnaCI6IjxEQVRBPi9hbmltYXMvYWxpY2UvYXNzZXRzL2F2YXRhcl9idXN0dXBfbGF1Z2gucG5nIiwidHJvdWJsZWQiOiI8REFUQT4vYW5pbWFzL2FsaWNlL2Fzc2V0cy9hdmF0YXJfYnVzdHVwX3Ryb3VibGVkLnBuZyIsInN1cnByaXNlZCI6IjxEQVRBPi9hbmltYXMvYWxpY2UvYXNzZXRzL2F2YXRhcl9idXN0dXBfc3VycHJpc2VkLnBuZyIsInRoaW5raW5nIjoiPERBVEE+L2FuaW1hcy9hbGljZS9hc3NldHMvYXZhdGFyX2J1c3R1cF90aGlua2luZy5wbmciLCJlbWJhcnJhc3NlZCI6IjxEQVRBPi9hbmltYXMvYWxpY2UvYXNzZXRzL2F2YXRhcl9idXN0dXBfZW1iYXJyYXNzZWQucG5nIn0sImljb24iOm51bGwsImNoaWJpIjpudWxsLCJtb2RlbCI6bnVsbCwicmlnZ2VkX21vZGVsIjpudWxsLCJhbmltYXRpb25zIjp7fSwicGl4ZWxfc2hlZXQiOiI8REFUQT4vYW5pbWFzL2FsaWNlL2Fzc2V0cy9waXhlbF9zaGVldC5wbmciLCJlcnJvcnMiOltdLCJza2lwcGVkIjpbXSwicmV0cnlfYWZ0ZXIiOm51bGwsInJldHJ5YWJsZSI6ZmFsc2V9",
+          "events": [
+            {
+              "type": "anima.assets_updated",
+              "data": {
+                "name": "alice",
+                "assets": [
+                  "avatar_bustup.png",
+                  "pixel_sheet.png"
+                ],
+                "errors": []
+              }
+            }
+          ],
+          "worker_calls": [
+            {
+              "step": "regenerate_step",
+              "anima_dir": "<DATA>/animas/alice",
+              "options": {
+                "prompt": "fixture regen prompt",
+                "negative_prompt": "neg",
+                "skip_existing": false,
+                "steps": [
+                  "bustup",
+                  "pixel"
+                ]
+              },
+              "image_config": {
+                "backend": "api",
+                "image_style": "anime",
+                "prefer_codex": true,
+                "style_reference": null,
+                "style_prefix": "",
+                "style_suffix": "",
+                "negative_prompt_extra": "",
+                "vibe_strength": 0.6,
+                "vibe_info_extracted": 0.8,
+                "enable_3d": true,
+                "pixel_base_sheet": null,
+                "pixel_concurrency": 4,
+                "diffusers_text2img_model": "auto",
+                "diffusers_img2img_model": "auto",
+                "diffusers_text2img_model_realistic": "",
+                "diffusers_text2img_model_anime": "",
+                "diffusers_device": "auto",
+                "diffusers_torch_dtype": "auto",
+                "diffusers_local_files_only": true,
+                "diffusers_num_inference_steps": 28,
+                "diffusers_img2img_strength": 0.55,
+                "ip_adapter_model": "h94/IP-Adapter",
+                "ip_adapter_scale": 0.6
+              }
+            }
+          ]
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/alice/assets",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/assets/avatar_bustup.png",
+          "body_b64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mM8IafBwMDAxMDAwMDAAAANcgESO67NxQAAAABJRU5ErkJggkZBS0U6YWxpY2UvYXNzZXRzL2F2YXRhcl9idXN0dXAucG5n"
+        },
+        {
+          "path": "animas/alice/assets/avatar_bustup_embarrassed.png",
+          "body_b64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mM8IafBwMDAxMDAwMDAAAANcgESO67NxQAAAABJRU5ErkJggkZBS0U6YWxpY2UvYXNzZXRzL2F2YXRhcl9idXN0dXBfZW1iYXJyYXNzZWQucG5n"
+        },
+        {
+          "path": "animas/alice/assets/avatar_bustup_laugh.png",
+          "body_b64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mM8IafBwMDAxMDAwMDAAAANcgESO67NxQAAAABJRU5ErkJggkZBS0U6YWxpY2UvYXNzZXRzL2F2YXRhcl9idXN0dXBfbGF1Z2gucG5n"
+        },
+        {
+          "path": "animas/alice/assets/avatar_bustup_smile.png",
+          "body_b64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mM8IafBwMDAxMDAwMDAAAANcgESO67NxQAAAABJRU5ErkJggkZBS0U6YWxpY2UvYXNzZXRzL2F2YXRhcl9idXN0dXBfc21pbGUucG5n"
+        },
+        {
+          "path": "animas/alice/assets/avatar_bustup_surprised.png",
+          "body_b64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mM8IafBwMDAxMDAwMDAAAANcgESO67NxQAAAABJRU5ErkJggkZBS0U6YWxpY2UvYXNzZXRzL2F2YXRhcl9idXN0dXBfc3VycHJpc2VkLnBuZw=="
+        },
+        {
+          "path": "animas/alice/assets/avatar_bustup_thinking.png",
+          "body_b64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mM8IafBwMDAxMDAwMDAAAANcgESO67NxQAAAABJRU5ErkJggkZBS0U6YWxpY2UvYXNzZXRzL2F2YXRhcl9idXN0dXBfdGhpbmtpbmcucG5n"
+        },
+        {
+          "path": "animas/alice/assets/avatar_bustup_troubled.png",
+          "body_b64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mM8IafBwMDAxMDAwMDAAAANcgESO67NxQAAAABJRU5ErkJggkZBS0U6YWxpY2UvYXNzZXRzL2F2YXRhcl9idXN0dXBfdHJvdWJsZWQucG5n"
+        },
+        {
+          "path": "animas/alice/assets/pixel_sheet.png",
+          "body_b64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mM8IafBwMDAxMDAwMDAAAANcgESO67NxQAAAABJRU5ErkJggkZBS0U6YWxpY2UvYXNzZXRzL3BpeGVsX3NoZWV0LnBuZw=="
+        },
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {}
+    },
+    {
+      "id": "regenerate-ok-fullbody-resolve",
+      "section": "regenerate-step",
+      "prepare": [
+        {
+          "path": "animas/alice/assets/prompt_realistic.txt",
+          "body_b64": "Zml4dHVyZSBmYWxsYmFjayBhbmltZSBwcm9tcHQK"
+        }
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/regenerate-step",
+          "body_b64": "eyJzdGVwIjoiZnVsbGJvZHkifQ==",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJvayI6dHJ1ZSwiZnVsbGJvZHkiOiI8REFUQT4vYW5pbWFzL2FsaWNlL2Fzc2V0cy9hdmF0YXJfZnVsbGJvZHkucG5nIiwiYnVzdHVwIjpudWxsLCJidXN0dXBfZXhwcmVzc2lvbnMiOnt9LCJpY29uIjpudWxsLCJjaGliaSI6bnVsbCwibW9kZWwiOm51bGwsInJpZ2dlZF9tb2RlbCI6bnVsbCwiYW5pbWF0aW9ucyI6e30sInBpeGVsX3NoZWV0IjpudWxsLCJlcnJvcnMiOltdLCJza2lwcGVkIjpbXSwicmV0cnlfYWZ0ZXIiOm51bGwsInJldHJ5YWJsZSI6ZmFsc2V9",
+          "events": [
+            {
+              "type": "anima.assets_updated",
+              "data": {
+                "name": "alice",
+                "assets": [
+                  "avatar_fullbody.png"
+                ],
+                "errors": []
+              }
+            }
+          ],
+          "worker_calls": [
+            {
+              "step": "resolve_prompt",
+              "anima_dir": "<DATA>/animas/alice",
+              "options": {
+                "style": "anime"
+              },
+              "image_config": null
+            },
+            {
+              "step": "regenerate_step",
+              "anima_dir": "<DATA>/animas/alice",
+              "options": {
+                "prompt": "fixture fallback anime prompt",
+                "negative_prompt": "",
+                "skip_existing": false,
+                "steps": [
+                  "fullbody"
+                ]
+              },
+              "image_config": {
+                "backend": "api",
+                "image_style": "anime",
+                "prefer_codex": true,
+                "style_reference": null,
+                "style_prefix": "",
+                "style_suffix": "",
+                "negative_prompt_extra": "",
+                "vibe_strength": 0.6,
+                "vibe_info_extracted": 0.8,
+                "enable_3d": true,
+                "pixel_base_sheet": null,
+                "pixel_concurrency": 4,
+                "diffusers_text2img_model": "auto",
+                "diffusers_img2img_model": "auto",
+                "diffusers_text2img_model_realistic": "",
+                "diffusers_text2img_model_anime": "",
+                "diffusers_device": "auto",
+                "diffusers_torch_dtype": "auto",
+                "diffusers_local_files_only": true,
+                "diffusers_num_inference_steps": 28,
+                "diffusers_img2img_strength": 0.55,
+                "ip_adapter_model": "h94/IP-Adapter",
+                "ip_adapter_scale": 0.6
+              }
+            }
+          ]
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/alice/assets",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/assets/avatar_fullbody.png",
+          "body_b64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mM8IafBwMDAxMDAwMDAAAANcgESO67NxQAAAABJRU5ErkJggkZBS0U6YWxpY2UvYXNzZXRzL2F2YXRhcl9mdWxsYm9keS5wbmc="
+        },
+        {
+          "path": "animas/alice/assets/prompt_realistic.txt",
+          "body_b64": "Zml4dHVyZSBmYWxsYmFjayBhbmltZSBwcm9tcHQK"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {}
+    },
+    {
+      "id": "regenerate-validation",
+      "section": "regenerate-step",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/regenerate-step",
+          "body_b64": "eyJzdGVwIjoiaGFpciJ9",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 422,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOlt7InR5cGUiOiJsaXRlcmFsX2Vycm9yIiwibG9jIjpbImJvZHkiLCJzdGVwIl0sIm1zZyI6IklucHV0IHNob3VsZCBiZSAnZnVsbGJvZHknLCAnYnVzdHVwJywgJ2ljb24nLCAnY2hpYmknLCAncGl4ZWwnLCAnM2QnLCAncmlnZ2luZycgb3IgJ2FuaW1hdGlvbnMnIiwiaW5wdXQiOiJoYWlyIiwiY3R4Ijp7ImV4cGVjdGVkIjoiJ2Z1bGxib2R5JywgJ2J1c3R1cCcsICdpY29uJywgJ2NoaWJpJywgJ3BpeGVsJywgJzNkJywgJ3JpZ2dpbmcnIG9yICdhbmltYXRpb25zJyJ9fV19",
+          "events": [],
+          "worker_calls": []
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {}
+    },
+    {
+      "id": "regenerate-missing-prompt",
+      "section": "regenerate-step",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/regenerate-step",
+          "body_b64": "eyJzdGVwIjoiZnVsbGJvZHkifQ==",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 400,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJwcm9tcHQgaXMgcmVxdWlyZWQgZm9yIGZ1bGxib2R5IHJlZ2VuZXJhdGlvbiAob3IgYWRkIGFzc2V0cy9wcm9tcHQudHh0KSJ9",
+          "events": [],
+          "worker_calls": [
+            {
+              "step": "resolve_prompt",
+              "anima_dir": "<DATA>/animas/alice",
+              "options": {
+                "style": "anime"
+              },
+              "image_config": null
+            }
+          ]
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {}
+    },
+    {
+      "id": "regenerate-unknown",
+      "section": "regenerate-step",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/nobody/assets/regenerate-step",
+          "body_b64": "eyJzdGVwIjoiZnVsbGJvZHkiLCJwcm9tcHQiOiJ4In0=",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 404,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJBbmltYSBub3QgZm91bmQ6IG5vYm9keSJ9",
+          "events": [],
+          "worker_calls": []
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {}
+    },
+    {
+      "id": "regenerate-step-failure",
+      "section": "regenerate-step",
+      "prepare": [
+        {
+          "path": "animas/alice/.fake_fail",
+          "body_b64": "ZmFrZSBzdGVwIGZhaWx1cmU="
+        }
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/regenerate-step",
+          "body_b64": "eyJzdGVwIjoiZnVsbGJvZHkiLCJwcm9tcHQiOiJmaXh0dXJlIGZhaWwgcHJvbXB0In0=",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJvayI6dHJ1ZSwiZnVsbGJvZHkiOm51bGwsImJ1c3R1cCI6bnVsbCwiYnVzdHVwX2V4cHJlc3Npb25zIjp7fSwiaWNvbiI6bnVsbCwiY2hpYmkiOm51bGwsIm1vZGVsIjpudWxsLCJyaWdnZWRfbW9kZWwiOm51bGwsImFuaW1hdGlvbnMiOnt9LCJwaXhlbF9zaGVldCI6bnVsbCwiZXJyb3JzIjpbImZha2Ugc3RlcCBmYWlsdXJlIl0sInNraXBwZWQiOltdLCJyZXRyeV9hZnRlciI6bnVsbCwicmV0cnlhYmxlIjpmYWxzZX0=",
+          "events": [],
+          "worker_calls": [
+            {
+              "step": "regenerate_step",
+              "anima_dir": "<DATA>/animas/alice",
+              "options": {
+                "prompt": "fixture fail prompt",
+                "negative_prompt": "",
+                "skip_existing": false,
+                "steps": [
+                  "fullbody"
+                ]
+              },
+              "image_config": {
+                "backend": "api",
+                "image_style": "anime",
+                "prefer_codex": true,
+                "style_reference": null,
+                "style_prefix": "",
+                "style_suffix": "",
+                "negative_prompt_extra": "",
+                "vibe_strength": 0.6,
+                "vibe_info_extracted": 0.8,
+                "enable_3d": true,
+                "pixel_base_sheet": null,
+                "pixel_concurrency": 4,
+                "diffusers_text2img_model": "auto",
+                "diffusers_img2img_model": "auto",
+                "diffusers_text2img_model_realistic": "",
+                "diffusers_text2img_model_anime": "",
+                "diffusers_device": "auto",
+                "diffusers_torch_dtype": "auto",
+                "diffusers_local_files_only": true,
+                "diffusers_num_inference_steps": 28,
+                "diffusers_img2img_strength": 0.55,
+                "ip_adapter_model": "h94/IP-Adapter",
+                "ip_adapter_scale": 0.6
+              }
+            }
+          ]
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/alice/assets",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/.fake_fail",
+          "body_b64": "ZmFrZSBzdGVwIGZhaWx1cmU="
+        },
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {}
+    },
+    {
+      "id": "preview-ok-default-fallback",
+      "section": "remake-preview",
+      "prepare": [
+        {
+          "path": "animas/alice/assets/avatar_fullbody_realistic.png",
+          "body_b64": "Zml4dHVyZSBvcmlnaW5hbCByZWFsaXN0aWMgZnVsbGJvZHk="
+        }
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/remake-preview",
+          "body_b64": "e30=",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 202,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJzdGF0dXMiOiJnZW5lcmF0aW5nIiwiYmFja3VwX2lkIjoiYXNzZXRzX2JhY2t1cF8yMDI2MTIyMF8xMjAwMDAifQ==",
+          "events": [
+            {
+              "type": "anima.image_gen_progress",
+              "data": {
+                "name": "alice",
+                "step": "fullbody",
+                "current": 0,
+                "total": 0,
+                "pct": 0,
+                "low_vram": false
+              }
+            },
+            {
+              "type": "anima.image_gen_progress",
+              "data": {
+                "name": "alice",
+                "step": "fullbody",
+                "current": 0,
+                "total": 1,
+                "pct": 0
+              }
+            },
+            {
+              "type": "anima.image_gen_progress",
+              "data": {
+                "name": "alice",
+                "step": "fullbody",
+                "current": 1,
+                "total": 1,
+                "pct": 100
+              }
+            },
+            {
+              "type": "anima.remake_preview_ready",
+              "data": {
+                "name": "alice",
+                "preview_url": "/api/animas/alice/assets/_preview_001_realistic.png?v=<TS>",
+                "preview_file": "_preview_001_realistic.png",
+                "seed_used": null,
+                "backup_id": "assets_backup_20261220_120000"
+              }
+            }
+          ],
+          "worker_calls": [
+            {
+              "step": "resolve_prompt",
+              "anima_dir": "<DATA>/animas/alice",
+              "options": {
+                "style": "realistic"
+              },
+              "image_config": null
+            },
+            {
+              "step": "extract_prompt",
+              "anima_dir": "<DATA>/animas/alice",
+              "options": {
+                "style": "realistic",
+                "synthesize": true
+              },
+              "image_config": null
+            },
+            {
+              "step": "remake_preview",
+              "anima_dir": "<DATA>/animas/alice",
+              "options": {
+                "prompt": "realistic full-length full-body photo of a professional young Japanese person named alice, solo, single subject, one person only, standing naturally, centered composition, facing camera, plain modern office lobby background, minimal background clutter, friendly approachable expression, neat appearance, clean professional attire, polished office style, natural lighting, high detail, no other people, no crowd, no duplicate body, no extra limbs",
+                "negative_prompt": "",
+                "skip_existing": false,
+                "steps": [
+                  "fullbody"
+                ],
+                "seed": null,
+                "num_inference_steps": 25
+              },
+              "image_config": {
+                "backend": "api",
+                "image_style": "realistic",
+                "prefer_codex": false,
+                "style_reference": null,
+                "style_prefix": "STYLE_PREFIX ",
+                "style_suffix": " STYLE_SUFFIX",
+                "negative_prompt_extra": "extra_negative",
+                "vibe_strength": 0.7,
+                "vibe_info_extracted": 0.9,
+                "enable_3d": true,
+                "pixel_base_sheet": null,
+                "pixel_concurrency": 2,
+                "diffusers_text2img_model": "custom-model",
+                "diffusers_img2img_model": "auto",
+                "diffusers_text2img_model_realistic": "",
+                "diffusers_text2img_model_anime": "",
+                "diffusers_device": "cpu",
+                "diffusers_torch_dtype": "float32",
+                "diffusers_local_files_only": false,
+                "diffusers_num_inference_steps": 32,
+                "diffusers_img2img_strength": 0.45,
+                "ip_adapter_model": "h94/IP-Adapter",
+                "ip_adapter_scale": 0.4
+              }
+            }
+          ]
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/alice/assets",
+        "animas/alice/assets_backup_20261220_120000",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/assets/_preview_001_realistic.png",
+          "body_b64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mM8IafBwMDAxMDAwMDAAAANcgESO67NxQAAAABJRU5ErkJggkZBS0U6YWxpY2UvYXNzZXRzL2F2YXRhcl9mdWxsYm9keV9yZWFsaXN0aWMucG5n"
+        },
+        {
+          "path": "animas/alice/assets/avatar_fullbody_realistic.png",
+          "body_b64": "Zml4dHVyZSBvcmlnaW5hbCByZWFsaXN0aWMgZnVsbGJvZHk="
+        },
+        {
+          "path": "animas/alice/assets/prompt_realistic.txt",
+          "body_b64": "cmVhbGlzdGljIGZ1bGwtbGVuZ3RoIGZ1bGwtYm9keSBwaG90byBvZiBhIHByb2Zlc3Npb25hbCB5b3VuZyBKYXBhbmVzZSBwZXJzb24gbmFtZWQgYWxpY2UsIHNvbG8sIHNpbmdsZSBzdWJqZWN0LCBvbmUgcGVyc29uIG9ubHksIHN0YW5kaW5nIG5hdHVyYWxseSwgY2VudGVyZWQgY29tcG9zaXRpb24sIGZhY2luZyBjYW1lcmEsIHBsYWluIG1vZGVybiBvZmZpY2UgbG9iYnkgYmFja2dyb3VuZCwgbWluaW1hbCBiYWNrZ3JvdW5kIGNsdXR0ZXIsIGZyaWVuZGx5IGFwcHJvYWNoYWJsZSBleHByZXNzaW9uLCBuZWF0IGFwcGVhcmFuY2UsIGNsZWFuIHByb2Zlc3Npb25hbCBhdHRpcmUsIHBvbGlzaGVkIG9mZmljZSBzdHlsZSwgbmF0dXJhbCBsaWdodGluZywgaGlnaCBkZXRhaWwsIG5vIG90aGVyIHBlb3BsZSwgbm8gY3Jvd2QsIG5vIGR1cGxpY2F0ZSBib2R5LCBubyBleHRyYSBsaW1icwo="
+        },
+        {
+          "path": "animas/alice/assets_backup_20261220_120000/avatar_fullbody_realistic.png",
+          "body_b64": "Zml4dHVyZSBvcmlnaW5hbCByZWFsaXN0aWMgZnVsbGJvZHk="
+        },
+        {
+          "path": "animas/alice/assets_backup_20261220_120000/prompt_realistic.txt",
+          "body_b64": "cmVhbGlzdGljIGZ1bGwtbGVuZ3RoIGZ1bGwtYm9keSBwaG90byBvZiBhIHByb2Zlc3Npb25hbCB5b3VuZyBKYXBhbmVzZSBwZXJzb24gbmFtZWQgYWxpY2UsIHNvbG8sIHNpbmdsZSBzdWJqZWN0LCBvbmUgcGVyc29uIG9ubHksIHN0YW5kaW5nIG5hdHVyYWxseSwgY2VudGVyZWQgY29tcG9zaXRpb24sIGZhY2luZyBjYW1lcmEsIHBsYWluIG1vZGVybiBvZmZpY2UgbG9iYnkgYmFja2dyb3VuZCwgbWluaW1hbCBiYWNrZ3JvdW5kIGNsdXR0ZXIsIGZyaWVuZGx5IGFwcHJvYWNoYWJsZSBleHByZXNzaW9uLCBuZWF0IGFwcGVhcmFuY2UsIGNsZWFuIHByb2Zlc3Npb25hbCBhdHRpcmUsIHBvbGlzaGVkIG9mZmljZSBzdHlsZSwgbmF0dXJhbCBsaWdodGluZywgaGlnaCBkZXRhaWwsIG5vIG90aGVyIHBlb3BsZSwgbm8gY3Jvd2QsIG5vIGR1cGxpY2F0ZSBib2R5LCBubyBleHRyYSBsaW1icwo="
+        },
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {}
+    },
+    {
+      "id": "preview-ok-confirm-cascade",
+      "section": "remake-preview",
+      "prepare": [
+        {
+          "path": "animas/alice/assets/avatar_fullbody_realistic.png",
+          "body_b64": "Zml4dHVyZSBvcmlnaW5hbCByZWFsaXN0aWMgZnVsbGJvZHk="
+        },
+        {
+          "path": "animas/alice/assets/prompt_realistic.txt",
+          "body_b64": "Zml4dHVyZSBjYXNjYWRlIHByb21wdAo="
+        }
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/remake-preview",
+          "body_b64": "eyJwcm9tcHQiOiJmaXh0dXJlIHByZXZpZXcgcHJvbXB0IiwiaW1hZ2Vfc3R5bGUiOiJyZWFsaXN0aWMiLCJzZWVkIjo0MiwibnVtX2luZmVyZW5jZV9zdGVwcyI6MTJ9",
+          "content_type": "application/json"
+        },
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/remake-confirm",
+          "body_b64": "eyJiYWNrdXBfaWQiOiJhc3NldHNfYmFja3VwXzIwMjYxMjIwXzEyMDAwMCIsImltYWdlX3N0eWxlIjoicmVhbGlzdGljIiwicHJldmlld19maWxlIjoiX3ByZXZpZXdfMDAxX3JlYWxpc3RpYy5wbmcifQ==",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 202,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJzdGF0dXMiOiJnZW5lcmF0aW5nIiwiYmFja3VwX2lkIjoiYXNzZXRzX2JhY2t1cF8yMDI2MTIyMF8xMjAwMDAifQ==",
+          "events": [
+            {
+              "type": "anima.image_gen_progress",
+              "data": {
+                "name": "alice",
+                "step": "fullbody",
+                "current": 0,
+                "total": 0,
+                "pct": 0,
+                "low_vram": false
+              }
+            },
+            {
+              "type": "anima.image_gen_progress",
+              "data": {
+                "name": "alice",
+                "step": "fullbody",
+                "current": 0,
+                "total": 1,
+                "pct": 0
+              }
+            },
+            {
+              "type": "anima.image_gen_progress",
+              "data": {
+                "name": "alice",
+                "step": "fullbody",
+                "current": 1,
+                "total": 1,
+                "pct": 100
+              }
+            },
+            {
+              "type": "anima.remake_preview_ready",
+              "data": {
+                "name": "alice",
+                "preview_url": "/api/animas/alice/assets/_preview_001_realistic.png?v=<TS>",
+                "preview_file": "_preview_001_realistic.png",
+                "seed_used": 42,
+                "backup_id": "assets_backup_20261220_120000"
+              }
+            }
+          ],
+          "worker_calls": [
+            {
+              "step": "remake_preview",
+              "anima_dir": "<DATA>/animas/alice",
+              "options": {
+                "prompt": "fixture preview prompt",
+                "negative_prompt": "",
+                "skip_existing": false,
+                "steps": [
+                  "fullbody"
+                ],
+                "seed": 42,
+                "num_inference_steps": 12
+              },
+              "image_config": {
+                "backend": "api",
+                "image_style": "realistic",
+                "prefer_codex": false,
+                "style_reference": null,
+                "style_prefix": "STYLE_PREFIX ",
+                "style_suffix": " STYLE_SUFFIX",
+                "negative_prompt_extra": "extra_negative",
+                "vibe_strength": 0.7,
+                "vibe_info_extracted": 0.9,
+                "enable_3d": true,
+                "pixel_base_sheet": null,
+                "pixel_concurrency": 2,
+                "diffusers_text2img_model": "custom-model",
+                "diffusers_img2img_model": "auto",
+                "diffusers_text2img_model_realistic": "",
+                "diffusers_text2img_model_anime": "",
+                "diffusers_device": "cpu",
+                "diffusers_torch_dtype": "float32",
+                "diffusers_local_files_only": false,
+                "diffusers_num_inference_steps": 32,
+                "diffusers_img2img_strength": 0.45,
+                "ip_adapter_model": "h94/IP-Adapter",
+                "ip_adapter_scale": 0.4
+              }
+            }
+          ]
+        },
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJzdGF0dXMiOiJzdGFydGVkIiwic3RlcHMiOlsiYnVzdHVwIiwicGl4ZWwiXX0=",
+          "events": [
+            {
+              "type": "anima.remake_progress",
+              "data": {
+                "name": "alice",
+                "step": "bustup",
+                "status": "generating",
+                "progress_pct": 0
+              }
+            },
+            {
+              "type": "anima.remake_progress",
+              "data": {
+                "name": "alice",
+                "step": "bustup",
+                "status": "completed",
+                "progress_pct": 100
+              }
+            },
+            {
+              "type": "anima.remake_progress",
+              "data": {
+                "name": "alice",
+                "step": "pixel",
+                "status": "generating",
+                "progress_pct": 0
+              }
+            },
+            {
+              "type": "anima.remake_progress",
+              "data": {
+                "name": "alice",
+                "step": "pixel",
+                "status": "completed",
+                "progress_pct": 100
+              }
+            },
+            {
+              "type": "anima.remake_complete",
+              "data": {
+                "name": "alice",
+                "steps_completed": [
+                  "bustup",
+                  "pixel"
+                ],
+                "errors": []
+              }
+            }
+          ],
+          "worker_calls": [
+            {
+              "step": "resolve_prompt",
+              "anima_dir": "<DATA>/animas/alice",
+              "options": {
+                "style": "realistic"
+              },
+              "image_config": null
+            },
+            {
+              "step": "remake_cascade",
+              "anima_dir": "<DATA>/animas/alice",
+              "options": {
+                "prompt": "fixture cascade prompt",
+                "negative_prompt": "",
+                "skip_existing": false,
+                "steps": [
+                  "bustup",
+                  "pixel"
+                ]
+              },
+              "image_config": {
+                "backend": "api",
+                "image_style": "realistic",
+                "prefer_codex": false,
+                "style_reference": null,
+                "style_prefix": "STYLE_PREFIX ",
+                "style_suffix": " STYLE_SUFFIX",
+                "negative_prompt_extra": "extra_negative",
+                "vibe_strength": 0.7,
+                "vibe_info_extracted": 0.9,
+                "enable_3d": true,
+                "pixel_base_sheet": null,
+                "pixel_concurrency": 2,
+                "diffusers_text2img_model": "custom-model",
+                "diffusers_img2img_model": "auto",
+                "diffusers_text2img_model_realistic": "",
+                "diffusers_text2img_model_anime": "",
+                "diffusers_device": "cpu",
+                "diffusers_torch_dtype": "float32",
+                "diffusers_local_files_only": false,
+                "diffusers_num_inference_steps": 32,
+                "diffusers_img2img_strength": 0.45,
+                "ip_adapter_model": "h94/IP-Adapter",
+                "ip_adapter_scale": 0.4
+              }
+            },
+            {
+              "step": "update_slack_avatar",
+              "anima_dir": "<DATA>/animas/alice",
+              "options": {
+                "name": "alice",
+                "assets_dir": "<DATA>/animas/alice/assets"
+              },
+              "image_config": null
+            }
+          ]
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/alice/assets",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/assets/_preview_001_realistic.png",
+          "body_b64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mM8IafBwMDAxMDAwMDAAAANcgESO67NxQAAAABJRU5ErkJggkZBS0U6YWxpY2UvYXNzZXRzL2F2YXRhcl9mdWxsYm9keV9yZWFsaXN0aWMucG5n"
+        },
+        {
+          "path": "animas/alice/assets/avatar_bustup_embarrassed_realistic.png",
+          "body_b64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mM8IafBwMDAxMDAwMDAAAANcgESO67NxQAAAABJRU5ErkJggkZBS0U6YWxpY2UvYXNzZXRzL2F2YXRhcl9idXN0dXBfZW1iYXJyYXNzZWRfcmVhbGlzdGljLnBuZw=="
+        },
+        {
+          "path": "animas/alice/assets/avatar_bustup_laugh_realistic.png",
+          "body_b64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mM8IafBwMDAxMDAwMDAAAANcgESO67NxQAAAABJRU5ErkJggkZBS0U6YWxpY2UvYXNzZXRzL2F2YXRhcl9idXN0dXBfbGF1Z2hfcmVhbGlzdGljLnBuZw=="
+        },
+        {
+          "path": "animas/alice/assets/avatar_bustup_realistic.png",
+          "body_b64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mM8IafBwMDAxMDAwMDAAAANcgESO67NxQAAAABJRU5ErkJggkZBS0U6YWxpY2UvYXNzZXRzL2F2YXRhcl9idXN0dXBfcmVhbGlzdGljLnBuZw=="
+        },
+        {
+          "path": "animas/alice/assets/avatar_bustup_smile_realistic.png",
+          "body_b64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mM8IafBwMDAxMDAwMDAAAANcgESO67NxQAAAABJRU5ErkJggkZBS0U6YWxpY2UvYXNzZXRzL2F2YXRhcl9idXN0dXBfc21pbGVfcmVhbGlzdGljLnBuZw=="
+        },
+        {
+          "path": "animas/alice/assets/avatar_bustup_surprised_realistic.png",
+          "body_b64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mM8IafBwMDAxMDAwMDAAAANcgESO67NxQAAAABJRU5ErkJggkZBS0U6YWxpY2UvYXNzZXRzL2F2YXRhcl9idXN0dXBfc3VycHJpc2VkX3JlYWxpc3RpYy5wbmc="
+        },
+        {
+          "path": "animas/alice/assets/avatar_bustup_thinking_realistic.png",
+          "body_b64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mM8IafBwMDAxMDAwMDAAAANcgESO67NxQAAAABJRU5ErkJggkZBS0U6YWxpY2UvYXNzZXRzL2F2YXRhcl9idXN0dXBfdGhpbmtpbmdfcmVhbGlzdGljLnBuZw=="
+        },
+        {
+          "path": "animas/alice/assets/avatar_bustup_troubled_realistic.png",
+          "body_b64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mM8IafBwMDAxMDAwMDAAAANcgESO67NxQAAAABJRU5ErkJggkZBS0U6YWxpY2UvYXNzZXRzL2F2YXRhcl9idXN0dXBfdHJvdWJsZWRfcmVhbGlzdGljLnBuZw=="
+        },
+        {
+          "path": "animas/alice/assets/avatar_fullbody_realistic.png",
+          "body_b64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mM8IafBwMDAxMDAwMDAAAANcgESO67NxQAAAABJRU5ErkJggkZBS0U6YWxpY2UvYXNzZXRzL2F2YXRhcl9mdWxsYm9keV9yZWFsaXN0aWMucG5n"
+        },
+        {
+          "path": "animas/alice/assets/pixel_sheet.png",
+          "body_b64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR42mM8IafBwMDAxMDAwMDAAAANcgESO67NxQAAAABJRU5ErkJggkZBS0U6YWxpY2UvYXNzZXRzL3BpeGVsX3NoZWV0LnBuZw=="
+        },
+        {
+          "path": "animas/alice/assets/prompt_realistic.txt",
+          "body_b64": "Zml4dHVyZSBjYXNjYWRlIHByb21wdAo="
+        },
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {
+        "slack-avatars/alice.png": "iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAFnElEQVR42u3VMQEAMAjAsDEh3PhXgSw88JJI6NPorAfAPV8CAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAAMAAADAMAAADAAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAAAAwAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAAAAwAAAMAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAAAAwAAAMAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAAAAMAwAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAADAAAAwDAAAAwAAAMAAADAAAAwAAAMAwAAAMAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAAAAwAAAMAwAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAAAAwAAAMAwAAAMAAADAAAAwAAAMAAADAMAAADAAAAwAAAMAAAA5AAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAAAAwAAAMAwAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwAAAMAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwAAAMAAADAAAAwAAAMADAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAHYGQ4gFDqz/ffgAAAAASUVORK5CYII"
+      }
+    },
+    {
+      "id": "preview-validation",
+      "section": "remake-preview",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/remake-preview",
+          "body_b64": "eyJ2aWJlX3N0cmVuZ3RoIjoxLjUsImJhY2t1cF9pZCI6IngiLCJmYWNlX3JlZmVyZW5jZV91cmwiOiJodHRwOi8vZXhhbXBsZS5jb20vYS5wbmciLCJudW1faW5mZXJlbmNlX3N0ZXBzIjoieCJ9",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 422,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOlt7InR5cGUiOiJ2YWx1ZV9lcnJvciIsImxvYyI6WyJib2R5IiwidmliZV9zdHJlbmd0aCJdLCJtc2ciOiJWYWx1ZSBlcnJvciwgVmFsdWUgbXVzdCBiZSBiZXR3ZWVuIDAuMCBhbmQgMS4wIChnb3QgMS41KSIsImlucHV0IjoxLjUsImN0eCI6eyJlcnJvciI6e319fSx7InR5cGUiOiJ2YWx1ZV9lcnJvciIsImxvYyI6WyJib2R5IiwiYmFja3VwX2lkIl0sIm1zZyI6IlZhbHVlIGVycm9yLCBJbnZhbGlkIGJhY2t1cF9pZCBmb3JtYXQ6IHguIEV4cGVjdGVkOiBhc3NldHNfYmFja3VwX1lZWVlNTUREX0hITU1TUyIsImlucHV0IjoieCIsImN0eCI6eyJlcnJvciI6e319fSx7InR5cGUiOiJ2YWx1ZV9lcnJvciIsImxvYyI6WyJib2R5IiwiZmFjZV9yZWZlcmVuY2VfdXJsIl0sIm1zZyI6IlZhbHVlIGVycm9yLCBPbmx5IEhUVFBTIFVSTHMgYXJlIGFsbG93ZWQgZm9yIGZhY2VfcmVmZXJlbmNlX3VybCIsImlucHV0IjoiaHR0cDovL2V4YW1wbGUuY29tL2EucG5nIiwiY3R4Ijp7ImVycm9yIjp7fX19LHsidHlwZSI6ImludF9wYXJzaW5nIiwibG9jIjpbImJvZHkiLCJudW1faW5mZXJlbmNlX3N0ZXBzIl0sIm1zZyI6IklucHV0IHNob3VsZCBiZSBhIHZhbGlkIGludGVnZXIsIHVuYWJsZSB0byBwYXJzZSBzdHJpbmcgYXMgYW4gaW50ZWdlciIsImlucHV0IjoieCJ9XX0=",
+          "events": [],
+          "worker_calls": []
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {}
+    },
+    {
+      "id": "preview-unknown",
+      "section": "remake-preview",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/nobody/assets/remake-preview",
+          "body_b64": "eyJwcm9tcHQiOiJ4In0=",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 404,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJBbmltYSBub3QgZm91bmQ6IG5vYm9keSJ9",
+          "events": [],
+          "worker_calls": []
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {}
+    },
+    {
+      "id": "preview-missing-backup",
+      "section": "remake-preview",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/remake-preview",
+          "body_b64": "eyJwcm9tcHQiOiJ4IiwiYmFja3VwX2lkIjoiYXNzZXRzX2JhY2t1cF8yMDI2MTIyMF8xMjAwMDEifQ==",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 404,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJCYWNrdXAgbm90IGZvdW5kOiBhc3NldHNfYmFja3VwXzIwMjYxMjIwXzEyMDAwMSJ9",
+          "events": [],
+          "worker_calls": []
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {}
+    },
+    {
+      "id": "preview-step-failure",
+      "section": "remake-preview",
+      "prepare": [
+        {
+          "path": "animas/alice/assets/avatar_fullbody_realistic.png",
+          "body_b64": "Zml4dHVyZSBvcmlnaW5hbCByZWFsaXN0aWMgZnVsbGJvZHk="
+        },
+        {
+          "path": "animas/alice/.fake_fail",
+          "body_b64": "ZmFrZSBzdGVwIGZhaWx1cmU="
+        }
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/remake-preview",
+          "body_b64": "eyJwcm9tcHQiOiJmaXh0dXJlIGZhaWwgcHJvbXB0IiwiaW1hZ2Vfc3R5bGUiOiJyZWFsaXN0aWMiLCJudW1faW5mZXJlbmNlX3N0ZXBzIjoyMDB9",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 202,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJzdGF0dXMiOiJnZW5lcmF0aW5nIiwiYmFja3VwX2lkIjoiYXNzZXRzX2JhY2t1cF8yMDI2MTIyMF8xMjAwMDAifQ==",
+          "events": [
+            {
+              "type": "anima.image_gen_progress",
+              "data": {
+                "name": "alice",
+                "step": "fullbody",
+                "current": 0,
+                "total": 0,
+                "pct": 0,
+                "low_vram": false
+              }
+            },
+            {
+              "type": "anima.image_gen_progress",
+              "data": {
+                "name": "alice",
+                "step": "fullbody",
+                "current": -1,
+                "total": -1,
+                "pct": -1,
+                "error": "fake step failure"
+              }
+            }
+          ],
+          "worker_calls": [
+            {
+              "step": "remake_preview",
+              "anima_dir": "<DATA>/animas/alice",
+              "options": {
+                "prompt": "fixture fail prompt",
+                "negative_prompt": "",
+                "skip_existing": false,
+                "steps": [
+                  "fullbody"
+                ],
+                "seed": null,
+                "num_inference_steps": 100
+              },
+              "image_config": {
+                "backend": "api",
+                "image_style": "realistic",
+                "prefer_codex": false,
+                "style_reference": null,
+                "style_prefix": "STYLE_PREFIX ",
+                "style_suffix": " STYLE_SUFFIX",
+                "negative_prompt_extra": "extra_negative",
+                "vibe_strength": 0.7,
+                "vibe_info_extracted": 0.9,
+                "enable_3d": true,
+                "pixel_base_sheet": null,
+                "pixel_concurrency": 2,
+                "diffusers_text2img_model": "custom-model",
+                "diffusers_img2img_model": "auto",
+                "diffusers_text2img_model_realistic": "",
+                "diffusers_text2img_model_anime": "",
+                "diffusers_device": "cpu",
+                "diffusers_torch_dtype": "float32",
+                "diffusers_local_files_only": false,
+                "diffusers_num_inference_steps": 32,
+                "diffusers_img2img_strength": 0.45,
+                "ip_adapter_model": "h94/IP-Adapter",
+                "ip_adapter_scale": 0.4
+              }
+            }
+          ]
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/alice/assets",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/.fake_fail",
+          "body_b64": "ZmFrZSBzdGVwIGZhaWx1cmU="
+        },
+        {
+          "path": "animas/alice/assets/avatar_fullbody_realistic.png",
+          "body_b64": "Zml4dHVyZSBvcmlnaW5hbCByZWFsaXN0aWMgZnVsbGJvZHk="
+        },
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {}
+    },
+    {
+      "id": "confirm-without-preview",
+      "section": "remake-confirm",
+      "prepare": [
+        {
+          "path": "animas/alice/assets_backup_20261220_120000/avatar_fullbody_realistic.png",
+          "body_b64": "b2xkLXJlYWxpc3RpYy1ib2R5"
+        }
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/remake-confirm",
+          "body_b64": "eyJiYWNrdXBfaWQiOiJhc3NldHNfYmFja3VwXzIwMjYxMjIwXzEyMDAwMCIsImltYWdlX3N0eWxlIjoicmVhbGlzdGljIn0=",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 400,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJObyBhdmF0YXJfZnVsbGJvZHlfcmVhbGlzdGljLnBuZyBwcmV2aWV3IGZvdW5kLiBSdW4gcmVtYWtlLXByZXZpZXcgZmlyc3QuIn0=",
+          "events": [],
+          "worker_calls": []
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/alice/assets_backup_20261220_120000",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/assets_backup_20261220_120000/avatar_fullbody_realistic.png",
+          "body_b64": "b2xkLXJlYWxpc3RpYy1ib2R5"
+        },
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {}
+    },
+    {
+      "id": "confirm-fullbody-only",
+      "section": "remake-confirm",
+      "prepare": [
+        {
+          "path": "animas/alice/assets/avatar_fullbody_realistic.png",
+          "body_b64": "Zml4dHVyZSBmdWxsYm9keSBwcmV2aWV3"
+        },
+        {
+          "path": "animas/alice/assets/prompt_realistic.txt",
+          "body_b64": "Zml4dHVyZSBjYXNjYWRlIHByb21wdAo="
+        },
+        {
+          "path": "animas/alice/assets_backup_20261220_120000/avatar_fullbody_realistic.png",
+          "body_b64": "b2xkLXJlYWxpc3RpYy1ib2R5"
+        }
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/remake-confirm",
+          "body_b64": "eyJiYWNrdXBfaWQiOiJhc3NldHNfYmFja3VwXzIwMjYxMjIwXzEyMDAwMCIsImltYWdlX3N0eWxlIjoicmVhbGlzdGljIiwiZnVsbGJvZHlfb25seSI6dHJ1ZX0=",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJzdGF0dXMiOiJzdGFydGVkIiwic3RlcHMiOlsiYnVzdHVwIiwiZXhwcmVzc2lvbjpzbWlsZSIsImV4cHJlc3Npb246bGF1Z2giLCJleHByZXNzaW9uOnRyb3VibGVkIiwiZXhwcmVzc2lvbjpzdXJwcmlzZWQiLCJleHByZXNzaW9uOnRoaW5raW5nIiwiZXhwcmVzc2lvbjplbWJhcnJhc3NlZCJdLCJtb2RlIjoiZnVsbGJvZHlfb25seSJ9",
+          "events": [
+            {
+              "type": "anima.remake_progress",
+              "data": {
+                "name": "alice",
+                "step": "bustup",
+                "status": "completed",
+                "progress_pct": 100
+              }
+            },
+            {
+              "type": "anima.remake_progress",
+              "data": {
+                "name": "alice",
+                "step": "expression:smile",
+                "status": "completed",
+                "progress_pct": 100
+              }
+            },
+            {
+              "type": "anima.remake_progress",
+              "data": {
+                "name": "alice",
+                "step": "expression:laugh",
+                "status": "completed",
+                "progress_pct": 100
+              }
+            },
+            {
+              "type": "anima.remake_progress",
+              "data": {
+                "name": "alice",
+                "step": "expression:troubled",
+                "status": "completed",
+                "progress_pct": 100
+              }
+            },
+            {
+              "type": "anima.remake_progress",
+              "data": {
+                "name": "alice",
+                "step": "expression:surprised",
+                "status": "completed",
+                "progress_pct": 100
+              }
+            },
+            {
+              "type": "anima.remake_progress",
+              "data": {
+                "name": "alice",
+                "step": "expression:thinking",
+                "status": "completed",
+                "progress_pct": 100
+              }
+            },
+            {
+              "type": "anima.remake_progress",
+              "data": {
+                "name": "alice",
+                "step": "expression:embarrassed",
+                "status": "completed",
+                "progress_pct": 100
+              }
+            },
+            {
+              "type": "anima.remake_complete",
+              "data": {
+                "name": "alice",
+                "steps_completed": [
+                  "fullbody_copy"
+                ],
+                "errors": []
+              }
+            }
+          ],
+          "worker_calls": []
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/alice/assets",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/assets/avatar_bustup_embarrassed_realistic.png",
+          "body_b64": "Zml4dHVyZSBmdWxsYm9keSBwcmV2aWV3"
+        },
+        {
+          "path": "animas/alice/assets/avatar_bustup_laugh_realistic.png",
+          "body_b64": "Zml4dHVyZSBmdWxsYm9keSBwcmV2aWV3"
+        },
+        {
+          "path": "animas/alice/assets/avatar_bustup_realistic.png",
+          "body_b64": "Zml4dHVyZSBmdWxsYm9keSBwcmV2aWV3"
+        },
+        {
+          "path": "animas/alice/assets/avatar_bustup_smile_realistic.png",
+          "body_b64": "Zml4dHVyZSBmdWxsYm9keSBwcmV2aWV3"
+        },
+        {
+          "path": "animas/alice/assets/avatar_bustup_surprised_realistic.png",
+          "body_b64": "Zml4dHVyZSBmdWxsYm9keSBwcmV2aWV3"
+        },
+        {
+          "path": "animas/alice/assets/avatar_bustup_thinking_realistic.png",
+          "body_b64": "Zml4dHVyZSBmdWxsYm9keSBwcmV2aWV3"
+        },
+        {
+          "path": "animas/alice/assets/avatar_bustup_troubled_realistic.png",
+          "body_b64": "Zml4dHVyZSBmdWxsYm9keSBwcmV2aWV3"
+        },
+        {
+          "path": "animas/alice/assets/avatar_fullbody_realistic.png",
+          "body_b64": "Zml4dHVyZSBmdWxsYm9keSBwcmV2aWV3"
+        },
+        {
+          "path": "animas/alice/assets/prompt_realistic.txt",
+          "body_b64": "Zml4dHVyZSBjYXNjYWRlIHByb21wdAo="
+        },
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {}
+    },
+    {
+      "id": "confirm-validation-missing",
+      "section": "remake-confirm",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/remake-confirm",
+          "body_b64": "e30=",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 422,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOlt7InR5cGUiOiJtaXNzaW5nIiwibG9jIjpbImJvZHkiLCJiYWNrdXBfaWQiXSwibXNnIjoiRmllbGQgcmVxdWlyZWQiLCJpbnB1dCI6e319XX0=",
+          "events": [],
+          "worker_calls": []
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {}
+    },
+    {
+      "id": "confirm-validation-invalid-backup",
+      "section": "remake-confirm",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/remake-confirm",
+          "body_b64": "eyJiYWNrdXBfaWQiOiJiYWQifQ==",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 422,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOlt7InR5cGUiOiJ2YWx1ZV9lcnJvciIsImxvYyI6WyJib2R5IiwiYmFja3VwX2lkIl0sIm1zZyI6IlZhbHVlIGVycm9yLCBJbnZhbGlkIGJhY2t1cF9pZCBmb3JtYXQ6IGJhZC4gRXhwZWN0ZWQ6IGFzc2V0c19iYWNrdXBfWVlZWU1NRERfSEhNTVNTIiwiaW5wdXQiOiJiYWQiLCJjdHgiOnsiZXJyb3IiOnt9fX1dfQ==",
+          "events": [],
+          "worker_calls": []
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {}
+    },
+    {
+      "id": "confirm-unknown",
+      "section": "remake-confirm",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/nobody/assets/remake-confirm",
+          "body_b64": "eyJiYWNrdXBfaWQiOiJhc3NldHNfYmFja3VwXzIwMjYxMjIwXzEyMDAwMCJ9",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 404,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJBbmltYSBub3QgZm91bmQ6IG5vYm9keSJ9",
+          "events": [],
+          "worker_calls": []
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {}
+    },
+    {
+      "id": "confirm-backup-not-found",
+      "section": "remake-confirm",
+      "prepare": [],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/remake-confirm",
+          "body_b64": "eyJiYWNrdXBfaWQiOiJhc3NldHNfYmFja3VwXzIwMjYxMjIwXzEyMDAwMCJ9",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 404,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJkZXRhaWwiOiJCYWNrdXAgbm90IGZvdW5kOiBhc3NldHNfYmFja3VwXzIwMjYxMjIwXzEyMDAwMCJ9",
+          "events": [],
+          "worker_calls": []
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {}
+    },
+    {
+      "id": "confirm-step-failure",
+      "section": "remake-confirm",
+      "prepare": [
+        {
+          "path": "animas/alice/assets/avatar_fullbody_realistic.png",
+          "body_b64": "Zml4dHVyZSBmdWxsYm9keSBwcmV2aWV3"
+        },
+        {
+          "path": "animas/alice/assets/prompt_realistic.txt",
+          "body_b64": "Zml4dHVyZSBjYXNjYWRlIHByb21wdAo="
+        },
+        {
+          "path": "animas/alice/assets_backup_20261220_120000/avatar_fullbody_realistic.png",
+          "body_b64": "b2xkLXJlYWxpc3RpYy1ib2R5"
+        },
+        {
+          "path": "animas/alice/.fake_fail",
+          "body_b64": "ZmFrZSBzdGVwIGZhaWx1cmU="
+        }
+      ],
+      "requests": [
+        {
+          "method": "POST",
+          "target": "/api/animas/alice/assets/remake-confirm",
+          "body_b64": "eyJiYWNrdXBfaWQiOiJhc3NldHNfYmFja3VwXzIwMjYxMjIwXzEyMDAwMCIsImltYWdlX3N0eWxlIjoicmVhbGlzdGljIn0=",
+          "content_type": "application/json"
+        }
+      ],
+      "responses": [
+        {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body_b64": "eyJzdGF0dXMiOiJzdGFydGVkIiwic3RlcHMiOlsiYnVzdHVwIiwicGl4ZWwiXX0=",
+          "events": [
+            {
+              "type": "anima.remake_complete",
+              "data": {
+                "name": "alice",
+                "steps_completed": [],
+                "errors": [
+                  "fake step failure"
+                ]
+              }
+            }
+          ],
+          "worker_calls": [
+            {
+              "step": "resolve_prompt",
+              "anima_dir": "<DATA>/animas/alice",
+              "options": {
+                "style": "realistic"
+              },
+              "image_config": null
+            },
+            {
+              "step": "remake_cascade",
+              "anima_dir": "<DATA>/animas/alice",
+              "options": {
+                "prompt": "fixture cascade prompt",
+                "negative_prompt": "",
+                "skip_existing": false,
+                "steps": [
+                  "bustup",
+                  "pixel"
+                ]
+              },
+              "image_config": {
+                "backend": "api",
+                "image_style": "realistic",
+                "prefer_codex": false,
+                "style_reference": null,
+                "style_prefix": "STYLE_PREFIX ",
+                "style_suffix": " STYLE_SUFFIX",
+                "negative_prompt_extra": "extra_negative",
+                "vibe_strength": 0.7,
+                "vibe_info_extracted": 0.9,
+                "enable_3d": true,
+                "pixel_base_sheet": null,
+                "pixel_concurrency": 2,
+                "diffusers_text2img_model": "custom-model",
+                "diffusers_img2img_model": "auto",
+                "diffusers_text2img_model_realistic": "",
+                "diffusers_text2img_model_anime": "",
+                "diffusers_device": "cpu",
+                "diffusers_torch_dtype": "float32",
+                "diffusers_local_files_only": false,
+                "diffusers_num_inference_steps": 32,
+                "diffusers_img2img_strength": 0.45,
+                "ip_adapter_model": "h94/IP-Adapter",
+                "ip_adapter_scale": 0.4
+              }
+            },
+            {
+              "step": "update_slack_avatar",
+              "anima_dir": "<DATA>/animas/alice",
+              "options": {
+                "name": "alice",
+                "assets_dir": "<DATA>/animas/alice/assets"
+              },
+              "image_config": null
+            }
+          ]
+        }
+      ],
+      "dirs": [
+        "animas",
+        "animas/alice",
+        "animas/alice/assets",
+        "animas/bob"
+      ],
+      "files": [
+        {
+          "path": "animas/alice/.fake_fail",
+          "body_b64": "ZmFrZSBzdGVwIGZhaWx1cmU="
+        },
+        {
+          "path": "animas/alice/assets/avatar_fullbody_realistic.png",
+          "body_b64": "Zml4dHVyZSBmdWxsYm9keSBwcmV2aWV3"
+        },
+        {
+          "path": "animas/alice/assets/prompt_realistic.txt",
+          "body_b64": "Zml4dHVyZSBjYXNjYWRlIHByb21wdAo="
+        },
+        {
+          "path": "animas/alice/status.json",
+          "body_b64": "ewogICJuYW1lIjogImFsaWNlIiwKICAiZGlzcGxheV9uYW1lIjogIkFsaWNlIEEiLAogICJtb2RlbCI6ICJvcGVuYWkvZ3B0LTUiLAogICJjcmVkZW50aWFsIjogIm9wZW5haSIsCiAgImV4ZWN1dGlvbl9tb2RlIjogIkMiLAogICJyb2xlIjogIm1hbmFnZXIiLAogICJzdXBlcnZpc29yIjogImJvc3MiLAogICJlbmFibGVkIjogdHJ1ZSwKICAiZGVwYXJ0bWVudCI6ICJFbmdpbmVlcmluZyIsCiAgInRpdGxlIjogIkxlYWQiLAogICJjb21wYW55IjogImFjbWUiLAogICJzcGVjaWFsaXR5IjogIm9wcyIsCiAgImhlYXJ0YmVhdF9pbnRlcnZhbF9taW51dGVzIjogMTUsCiAgIm1heF90b2tlbnMiOiAyMDQ4Cn0K"
+        },
+        {
+          "path": "animas/bob/status.json",
+          "body_b64": "ewogICJuYW1lIjogImJvYiIsCiAgImRpc3BsYXlfbmFtZSI6ICJCb2IgQiIsCiAgIm1vZGVsIjogImNsYXVkZS1zb25uZXQtNS01IiwKICAiZXhlY3V0aW9uX21vZGUiOiAiQSIsCiAgInJvbGUiOiAid29ya2VyIiwKICAic3VwZXJ2aXNvciI6ICJhbGljZSIsCiAgImVuYWJsZWQiOiB0cnVlLAogICJkZXBhcnRtZW50IjogIlN1cHBvcnQiLAogICJ0aXRsZSI6ICJBZ2VudCIsCiAgImNvbXBhbnkiOiAiYWNtZSIKfQo="
+        }
+      ],
+      "slack_avatars": {
+        "slack-avatars/alice.png": "iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAFnElEQVR42u3VMQEAMAjAsDEh3PhXgSw88JJI6NPorAfAPV8CAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAAMAAADAMAAADAAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAAAAwAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAAAAwAAAMAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAAAAwAAAMAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAAAAMAwAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAADAAAAwDAAAAwAAAMAAADAAAAwAAAMAwAAAMAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAAAAwAAAMAwAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAAAAwAAAMAwAAAMAAADAAAAwAAAMAAADAMAAADAAAAwAAAMAAAA5AAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAAAAwAAAMAwAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwAAAMAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwAAAMAAADAAAAwAAAMADAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAAwDAAAAwAAAMAAADAMAAADAAAAwAAAMAwAAAMAAADAAAHYGQ4gFDqz/ffgAAAAASUVORK5CYII"
+      }
+    }
+  ]
+}

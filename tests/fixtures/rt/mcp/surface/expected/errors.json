@@ -1,0 +1,15 @@
+{
+  "boss_chat": {
+    "submit_tasks": "{\"jsonrpc\":\"2.0\",\"id\":10,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\": \\\"error\\\", \\\"error_type\\\": \\\"ToolBlocked\\\", \\\"message\\\": \\\"Tool 'submit_tasks' is only available in explicit background task-authoring sessions\\\"}\"}],\"isError\":false}}",
+    "attach_file": "{\"jsonrpc\":\"2.0\",\"id\":11,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\": \\\"error\\\", \\\"error_type\\\": \\\"ToolBlocked\\\", \\\"message\\\": \\\"Tool 'attach_file' is only available while replying to a message in a web chat\\\"}\"}],\"isError\":false}}",
+    "heartbeat_done": "{\"jsonrpc\":\"2.0\",\"id\":12,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\": \\\"error\\\", \\\"error_type\\\": \\\"ToolNotFound\\\", \\\"message\\\": \\\"ツール 'heartbeat_done' はこの実行モードでは公開されていません\\\"}\"}],\"isError\":false}}",
+    "unknown_tool": "{\"jsonrpc\":\"2.0\",\"id\":13,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\": \\\"error\\\", \\\"error_type\\\": \\\"ToolNotFound\\\", \\\"message\\\": \\\"ツール 'unknown_tool' はこの実行モードでは公開されていません\\\"}\"}],\"isError\":false}}"
+  },
+  "bob_chat": {
+    "create_anima": "{\"jsonrpc\":\"2.0\",\"id\":10,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\": \\\"error\\\", \\\"error_type\\\": \\\"ToolBlocked\\\", \\\"message\\\": \\\"Tool 'create_anima' requires the newstaff skill. This anima does not have newstaff skill.\\\"}\"}],\"isError\":false}}",
+    "call_human": "{\"jsonrpc\":\"2.0\",\"id\":11,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\": \\\"error\\\", \\\"error_type\\\": \\\"ToolNotFound\\\", \\\"message\\\": \\\"ツール 'call_human' はこの実行モードでは公開されていません\\\"}\"}],\"isError\":false}}",
+    "delegate_task": "{\"jsonrpc\":\"2.0\",\"id\":12,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\": \\\"error\\\", \\\"error_type\\\": \\\"ToolNotFound\\\", \\\"message\\\": \\\"ツール 'delegate_task' はこの実行モードでは公開されていません\\\"}\"}],\"isError\":false}}",
+    "submit_tasks": "{\"jsonrpc\":\"2.0\",\"id\":13,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\": \\\"error\\\", \\\"error_type\\\": \\\"ToolBlocked\\\", \\\"message\\\": \\\"Tool 'submit_tasks' is only available in explicit background task-authoring sessions\\\"}\"}],\"isError\":false}}",
+    "attach_file": "{\"jsonrpc\":\"2.0\",\"id\":14,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"status\\\": \\\"error\\\", \\\"error_type\\\": \\\"ToolBlocked\\\", \\\"message\\\": \\\"Tool 'attach_file' is only available while replying to a message in a web chat\\\"}\"}],\"isError\":false}}"
+  }
+}

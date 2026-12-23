@@ -1,0 +1,1331 @@
+{
+  "fixed_iso": "2026-04-05T06:07:08+09:00",
+  "cases": [
+    {
+      "name": "agent_deny",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Agent",
+        "tool_input": {
+          "prompt": "x",
+          "description": "d"
+        },
+        "tool_use_id": "tu-agent"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "deny",
+          "permissionDecisionReason": "BLOCKED: Agent/Taskツールは無効です（サブエージェント起動は禁止）。以下の方法で作業してください:\n• **直接実行**: Read, Bash, Grep, Edit 等のツールで自分で作業する（推奨）\n• **部下に委譲**: `delegate_task` で部下にタスクを委任する（部下が実行する）\nAgent/Taskの代わりに上記を使ってください。"
+        }
+      }
+    },
+    {
+      "name": "task_deny",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Task",
+        "tool_input": {
+          "prompt": "y",
+          "description": "e"
+        },
+        "tool_use_id": "tu-task"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "deny",
+          "permissionDecisionReason": "BLOCKED: Agent/Taskツールは無効です（サブエージェント起動は禁止）。以下の方法で作業してください:\n• **直接実行**: Read, Bash, Grep, Edit 等のツールで自分で作業する（推奨）\n• **部下に委譲**: `delegate_task` で部下にタスクを委任する（部下が実行する）\nAgent/Taskの代わりに上記を使ってください。"
+        }
+      }
+    },
+    {
+      "name": "task_output_deny",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "TaskOutput",
+        "tool_input": {
+          "task_id": "t1",
+          "block": true
+        },
+        "tool_use_id": "tu-task-output"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "deny",
+          "permissionDecisionReason": "BLOCKED: Agent/Taskツールは無効です（サブエージェント起動は禁止）。以下の方法で作業してください:\n• **直接実行**: Read, Bash, Grep, Edit 等のツールで自分で作業する（推奨）\n• **部下に委譲**: `delegate_task` で部下にタスクを委任する（部下が実行する）\nAgent/Taskの代わりに上記を使ってください。"
+        }
+      }
+    },
+    {
+      "name": "agent_output_deny",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "AgentOutput",
+        "tool_input": {
+          "agent_id": "a1"
+        },
+        "tool_use_id": "tu-agent-output"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "deny",
+          "permissionDecisionReason": "BLOCKED: Agent/Taskツールは無効です（サブエージェント起動は禁止）。以下の方法で作業してください:\n• **直接実行**: Read, Bash, Grep, Edit 等のツールで自分で作業する（推奨）\n• **部下に委譲**: `delegate_task` で部下にタスクを委任する（部下が実行する）\nAgent/Taskの代わりに上記を使ってください。"
+        }
+      }
+    },
+    {
+      "name": "submit_tasks_task_session_denied",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "mcp__aw__submit_tasks",
+        "tool_input": {
+          "tasks": [
+            {
+              "title": "x"
+            }
+          ]
+        },
+        "tool_use_id": "tu-submit-task"
+      },
+      "trigger": "task:abc",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "deny",
+          "permissionDecisionReason": "BLOCKED: TaskExecセッション内でAgent/Task/submit_tasksサブタスクは起動できません（再帰防止）。自分で直接Bash/Read/Grep等のツールを使って作業してください。"
+        }
+      }
+    },
+    {
+      "name": "submit_tasks_chat_unavailable",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "submit_tasks",
+        "tool_input": {
+          "tasks": []
+        },
+        "tool_use_id": "tu-submit-chat"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "deny",
+          "permissionDecisionReason": "BLOCKED: submit_tasks を使えるのは heartbeat・cron・受信箱・バックグラウンド実行のときです。この場では Read/Bash/Grep/Edit 等で直接作業してください。"
+        }
+      }
+    },
+    {
+      "name": "submit_tasks_background_intercepted",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "submit_tasks",
+        "tool_input": {
+          "batch_id": "golden-batch",
+          "tasks": [
+            {
+              "task_id": "golden-task-1",
+              "title": "Do",
+              "description": "d"
+            }
+          ]
+        },
+        "tool_use_id": "tu-submit-bg"
+      },
+      "trigger": "background",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": "submit_tasks_intercepted",
+      "expected_output": {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "deny",
+          "permissionDecisionReason": "成功: submit_tasks でタスク golden-task-1 をキューに投入した。これらは自分の TaskExecutor が後で実行するため、このターンではそれ以上手を出さない。"
+        }
+      }
+    },
+    {
+      "name": "write_protected_denied",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": "${ROOT}/data/animas/alice/IDENTITY.md",
+          "content": "new"
+        },
+        "tool_use_id": "tu-write-protected"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "deny",
+          "permissionDecisionReason": "'IDENTITY.md' is a protected file (root-owned setting); use write_memory_file with this path to update it"
+        }
+      }
+    },
+    {
+      "name": "edit_outside_write_roots_denied",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Edit",
+        "tool_input": {
+          "file_path": "/tmp/animaworks-golden-outside.md",
+          "old_string": "a",
+          "new_string": "b"
+        },
+        "tool_use_id": "tu-edit-outside"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "deny",
+          "permissionDecisionReason": "Write access outside configured file roots is not allowed: /tmp/animaworks-golden-outside.md"
+        }
+      }
+    },
+    {
+      "name": "write_truncation_marker_denied",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": "${ROOT}/data/animas/alice/knowledge/note.md",
+          "content": "partial\n[Page: lines 1–10 of 20. Next: offset=10]\n"
+        },
+        "tool_use_id": "tu-write-truncation"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "deny",
+          "permissionDecisionReason": "書き込みを止めました。本文に切り詰めの印「[Page: lines」が入っています。この印は読み取り結果が途中で切れた所に付くので、この本文はファイルの一部です。offset で残りを読み、印を除いた完全な本文で書き直してください。印そのものを文書に書くときは、先頭の「[」を外して書いてください。"
+        }
+      }
+    },
+    {
+      "name": "edit_truncation_marker_denied",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Edit",
+        "tool_input": {
+          "file_path": "${ROOT}/data/animas/alice/knowledge/note.md",
+          "old_string": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "new_string": "starts [Truncated: showing 1 more]\n"
+        },
+        "tool_use_id": "tu-edit-truncation"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "deny",
+          "permissionDecisionReason": "書き込みを止めました。本文に切り詰めの印「[Truncated: showing」が入っています。この印は読み取り結果が途中で切れた所に付くので、この本文はファイルの一部です。offset で残りを読み、印を除いた完全な本文で書き直してください。印そのものを文書に書くときは、先頭の「[」を外して書いてください。"
+        }
+      }
+    },
+    {
+      "name": "write_allowed",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": "${ROOT}/data/animas/alice/knowledge/note.md",
+          "content": "hello"
+        },
+        "tool_use_id": "tu-write-ok"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {}
+    },
+    {
+      "name": "edit_allowed",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Edit",
+        "tool_input": {
+          "file_path": "${ROOT}/data/animas/alice/knowledge/note.md",
+          "old_string": "old text",
+          "new_string": "new text"
+        },
+        "tool_use_id": "tu-edit-ok"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {}
+    },
+    {
+      "name": "read_default_limit",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Read",
+        "tool_input": {
+          "file_path": "${ROOT}/data/animas/alice/knowledge/note.md"
+        },
+        "tool_use_id": "tu-read-default"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "allow",
+          "updatedInput": {
+            "file_path": "${ROOT}/data/animas/alice/knowledge/note.md",
+            "limit": 2000
+          }
+        }
+      }
+    },
+    {
+      "name": "read_explicit_limit",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Read",
+        "tool_input": {
+          "file_path": "${ROOT}/data/animas/alice/knowledge/note.md",
+          "offset": 5,
+          "limit": 10
+        },
+        "tool_use_id": "tu-read-explicit"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {}
+    },
+    {
+      "name": "read_null_limit",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Read",
+        "tool_input": {
+          "file_path": "${ROOT}/data/animas/alice/knowledge/note.md",
+          "limit": null
+        },
+        "tool_use_id": "tu-read-null"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "allow",
+          "updatedInput": {
+            "file_path": "${ROOT}/data/animas/alice/knowledge/note.md",
+            "limit": 2000
+          }
+        }
+      }
+    },
+    {
+      "name": "read_denied_internal_cache",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Read",
+        "tool_input": {
+          "file_path": "${ROOT}/data/animas/alice/.codex_home/auth.json"
+        },
+        "tool_use_id": "tu-read-denied"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "deny",
+          "permissionDecisionReason": "Direct access to internal runtime cache is not allowed: '${ROOT}/data/animas/alice/.codex_home/auth.json'"
+        }
+      }
+    },
+    {
+      "name": "read_denied_root",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Read",
+        "tool_input": {
+          "file_path": "/tmp/animaworks-golden-denied/secret.md"
+        },
+        "tool_use_id": "tu-read-denied-root"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "deny",
+          "permissionDecisionReason": "Access to denied directory is not allowed: /tmp/animaworks-golden-denied/secret.md"
+        }
+      }
+    },
+    {
+      "name": "grep_default_head_limit",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Grep",
+        "tool_input": {
+          "pattern": "needle",
+          "path": "${ROOT}/data/animas/alice"
+        },
+        "tool_use_id": "tu-grep-default"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "allow",
+          "updatedInput": {
+            "pattern": "needle",
+            "path": "${ROOT}/data/animas/alice",
+            "head_limit": 200
+          }
+        }
+      }
+    },
+    {
+      "name": "grep_explicit_head_limit",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Grep",
+        "tool_input": {
+          "pattern": "needle",
+          "head_limit": 5
+        },
+        "tool_use_id": "tu-grep-explicit"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {}
+    },
+    {
+      "name": "glob_default_head_limit",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Glob",
+        "tool_input": {
+          "pattern": "*.md"
+        },
+        "tool_use_id": "tu-glob-default"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "allow",
+          "updatedInput": {
+            "pattern": "*.md",
+            "head_limit": 500
+          }
+        }
+      }
+    },
+    {
+      "name": "glob_null_head_limit",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Glob",
+        "tool_input": {
+          "pattern": "*.md",
+          "head_limit": null
+        },
+        "tool_use_id": "tu-glob-null"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "allow",
+          "updatedInput": {
+            "pattern": "*.md",
+            "head_limit": 500
+          }
+        }
+      }
+    },
+    {
+      "name": "bash_wrapped_allow",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "echo hello",
+          "description": "say hi"
+        },
+        "tool_use_id": "tu-bash-allow"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "allow",
+          "updatedInput": {
+            "command": "_OUTDIR=\"${ROOT}/data/animas/alice/shortterm/tool_outputs\"\nmkdir -p \"$_OUTDIR\"\n_OUTF=\"$_OUTDIR/bash_$(date +%s%N).txt\"\n{ echo hello\n} < /dev/null > \"$_OUTF\" 2>&1\n_EC=$?\n_SZ=$(wc -c < \"$_OUTF\")\nif [ \"$_SZ\" -gt 10000 ]; then\n  head -c 5000 \"$_OUTF\"\n  echo \"\"\n  echo \"... [truncated: $_SZ bytes total] ...\"\n  echo \"\"\n  tail -c 3000 \"$_OUTF\"\n  echo \"\"\n  echo \"[Full output saved: $_OUTF]\"\n  echo \"[Use Read tool with file_path=$_OUTF to view full content]\"\nelse\n  cat \"$_OUTF\"\n  rm -f \"$_OUTF\"\nfi\nexit $_EC",
+            "description": "say hi"
+          }
+        }
+      }
+    },
+    {
+      "name": "bash_empty_command_original",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": ""
+        },
+        "tool_use_id": "tu-bash-empty"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "allow",
+          "updatedInput": {
+            "command": ""
+          }
+        }
+      }
+    },
+    {
+      "name": "bash_denied_by_policy",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "docker run nginx"
+        },
+        "tool_use_id": "tu-bash-deny"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "deny",
+          "permissionDecisionReason": "Command 'docker' is in denied list ('docker run')"
+        }
+      }
+    },
+    {
+      "name": "other_tool_generic_log",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "WebSearch",
+        "tool_input": {
+          "query": "hello",
+          "extra": {
+            "n": 1,
+            "b": true,
+            "s": "it's"
+          }
+        },
+        "tool_use_id": "tu-other"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {}
+    },
+    {
+      "name": "heartbeat_soft_timeout_warn",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Read",
+        "tool_input": {
+          "file_path": "${ROOT}/data/animas/alice/knowledge/note.md"
+        },
+        "tool_use_id": "tu-hb-warn"
+      },
+      "trigger": "heartbeat",
+      "session_type": "heartbeat",
+      "hb_soft_timeout": 300,
+      "state_group": "hb-warn",
+      "state_elapsed": 400.0,
+      "divergence": null,
+      "expected_output": {
+        "hookSpecificOutput": {
+          "hookEventName": "PreToolUse",
+          "permissionDecision": "allow",
+          "additionalContext": "⏰ Heartbeatの制限時間が近づいています。次の2つを済ませて終了してください:\n1. 未完了の作業は submit_tasks でタスクに入れる\n2. 観察と計画は write_memory_file で state/current_state.md に書く"
+        }
+      }
+    },
+    {
+      "name": "heartbeat_after_warn_continues",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "WebSearch",
+        "tool_input": {
+          "query": "after warn"
+        },
+        "tool_use_id": "tu-hb-after"
+      },
+      "trigger": "heartbeat",
+      "session_type": "heartbeat",
+      "hb_soft_timeout": 300,
+      "state_group": "hb-warn",
+      "state_elapsed": 400.0,
+      "divergence": null,
+      "expected_output": {}
+    },
+    {
+      "name": "heartbeat_timeout_zero_no_warn",
+      "mode": "pre",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "WebSearch",
+        "tool_input": {
+          "query": "zero timeout"
+        },
+        "tool_use_id": "tu-hb-zero"
+      },
+      "trigger": "heartbeat",
+      "session_type": "heartbeat",
+      "hb_soft_timeout": 0,
+      "state_group": "hb-zero",
+      "state_elapsed": 400.0,
+      "divergence": null,
+      "expected_output": {}
+    },
+    {
+      "name": "post_write_knowledge",
+      "mode": "post",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": "${ROOT}/data/animas/alice/knowledge/note.md",
+          "content": "# Note\n\nBody text\n"
+        },
+        "tool_use_id": "tu-post-write"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {
+        "async": true
+      }
+    },
+    {
+      "name": "post_edit_knowledge",
+      "mode": "post",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Edit",
+        "tool_input": {
+          "file_path": "${ROOT}/data/animas/alice/knowledge/other.md",
+          "old_string": "Other body",
+          "new_string": "Other body edited"
+        },
+        "tool_use_id": "tu-post-edit"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {
+        "async": true
+      }
+    },
+    {
+      "name": "post_write_missing_knowledge",
+      "mode": "post",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": "${ROOT}/data/animas/alice/knowledge/missing.md",
+          "content": "---\nversion: 1\n---\n\nx\n"
+        },
+        "tool_use_id": "tu-post-missing"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {
+        "async": true
+      }
+    },
+    {
+      "name": "post_write_no_frontmatter",
+      "mode": "post",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": "${ROOT}/data/animas/alice/knowledge/no_fm.md",
+          "content": "# No frontmatter\n\nunchanged\n"
+        },
+        "tool_use_id": "tu-post-nofm"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {
+        "async": true
+      }
+    },
+    {
+      "name": "post_write_nonknowledge",
+      "mode": "post",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": "${ROOT}/data/shared/public.md",
+          "content": "changed\n"
+        },
+        "tool_use_id": "tu-post-nonknowledge"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {}
+    },
+    {
+      "name": "post_edit_nonmd",
+      "mode": "post",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Edit",
+        "tool_input": {
+          "file_path": "${ROOT}/data/animas/alice/knowledge/plain.txt",
+          "old_string": "unchanged",
+          "new_string": "changed"
+        },
+        "tool_use_id": "tu-post-nonmd"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {}
+    },
+    {
+      "name": "post_bash_ignored",
+      "mode": "post",
+      "payload": {
+        "session_id": "golden-session",
+        "hook_event_name": "PostToolUse",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "echo ignored"
+        },
+        "tool_use_id": "tu-post-bash"
+      },
+      "trigger": "chat",
+      "session_type": "chat",
+      "hb_soft_timeout": 300,
+      "state_group": null,
+      "state_elapsed": 0.0,
+      "divergence": null,
+      "expected_output": {}
+    }
+  ],
+  "activity": [
+    {
+      "ts": "2026-04-05T06:07:08+09:00",
+      "type": "tool_use",
+      "content": "{'prompt': 'x', 'description': 'd'}",
+      "tool": "Agent",
+      "meta": {
+        "args": {
+          "prompt": "x",
+          "description": "d"
+        },
+        "tool_use_id": "tu-agent",
+        "blocked": true,
+        "reason": "Agent/Task hard-blocked"
+      },
+      "ctx": "chat"
+    },
+    {
+      "ts": "2026-04-05T06:07:08+09:00",
+      "type": "tool_use",
+      "content": "{'prompt': 'y', 'description': 'e'}",
+      "tool": "Task",
+      "meta": {
+        "args": {
+          "prompt": "y",
+          "description": "e"
+        },
+        "tool_use_id": "tu-task",
+        "blocked": true,
+        "reason": "Agent/Task hard-blocked"
+      },
+      "ctx": "chat"
+    },
+    {
+      "ts": "2026-04-05T06:07:08+09:00",
+      "type": "tool_use",
+      "content": "{'task_id': 't1', 'block': True}",
+      "tool": "TaskOutput",
+      "meta": {
+        "args": {
+          "task_id": "t1",
+          "block": true
+        },
+        "tool_use_id": "tu-task-output",
+        "blocked": true,
+        "reason": "Agent/Task disabled"
+      },
+      "ctx": "chat"
+    },
+    {
+      "ts": "2026-04-05T06:07:08+09:00",
+      "type": "tool_use",
+      "content": "{'agent_id': 'a1'}",
+      "tool": "AgentOutput",
+      "meta": {
+        "args": {
+          "agent_id": "a1"
+        },
+        "tool_use_id": "tu-agent-output",
+        "blocked": true,
+        "reason": "Agent/Task disabled"
+      },
+      "ctx": "chat"
+    },
+    {
+      "ts": "2026-04-05T06:07:08+09:00",
+      "type": "tool_use",
+      "content": "{'batch_id': 'golden-batch', 'tasks': [{'task_id': 'golden-task-1', 'title': 'Do', 'description': 'd'}]}",
+      "tool": "submit_tasks",
+      "meta": {
+        "args": {
+          "batch_id": "golden-batch",
+          "tasks": [
+            {
+              "task_id": "golden-task-1",
+              "title": "Do",
+              "description": "d"
+            }
+          ]
+        },
+        "tool_use_id": "tu-submit-bg"
+      },
+      "ctx": "background"
+    },
+    {
+      "ts": "2026-04-05T06:07:08+09:00",
+      "type": "tool_use",
+      "content": "${ROOT}/data/animas/alice/IDENTITY.md",
+      "tool": "Write",
+      "meta": {
+        "args": {
+          "file_path": "${ROOT}/data/animas/alice/IDENTITY.md",
+          "content_length": 3
+        },
+        "tool_use_id": "tu-write-protected",
+        "blocked": true,
+        "reason": "'IDENTITY.md' is a protected file (root-owned setting); use write_memory_file with this path to update it"
+      },
+      "ctx": "chat"
+    },
+    {
+      "ts": "2026-04-05T06:07:08+09:00",
+      "type": "tool_use",
+      "content": "/tmp/animaworks-golden-outside.md",
+      "tool": "Edit",
+      "meta": {
+        "args": {
+          "file_path": "/tmp/animaworks-golden-outside.md",
+          "old_string": "a",
+          "new_string": "b"
+        },
+        "tool_use_id": "tu-edit-outside",
+        "blocked": true,
+        "reason": "Write access outside configured file roots is not allowed: /tmp/animaworks-golden-outside.md"
+      },
+      "ctx": "chat"
+    },
+    {
+      "ts": "2026-04-05T06:07:08+09:00",
+      "type": "tool_use",
+      "content": "${ROOT}/data/animas/alice/knowledge/note.md",
+      "tool": "Write",
+      "meta": {
+        "args": {
+          "file_path": "${ROOT}/data/animas/alice/knowledge/note.md",
+          "content_length": 50
+        },
+        "tool_use_id": "tu-write-truncation",
+        "blocked": true,
+        "reason": "truncation marker in content"
+      },
+      "ctx": "chat"
+    },
+    {
+      "ts": "2026-04-05T06:07:08+09:00",
+      "type": "tool_use",
+      "content": "${ROOT}/data/animas/alice/knowledge/note.md",
+      "tool": "Edit",
+      "meta": {
+        "args": {
+          "file_path": "${ROOT}/data/animas/alice/knowledge/note.md",
+          "old_string": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "new_string": "starts [Truncated: showing 1 more]\n"
+        },
+        "tool_use_id": "tu-edit-truncation",
+        "blocked": true,
+        "reason": "truncation marker in content"
+      },
+      "ctx": "chat"
+    },
+    {
+      "ts": "2026-04-05T06:07:08+09:00",
+      "type": "tool_use",
+      "content": "${ROOT}/data/animas/alice/knowledge/note.md",
+      "tool": "Write",
+      "meta": {
+        "args": {
+          "file_path": "${ROOT}/data/animas/alice/knowledge/note.md",
+          "content_length": 5
+        },
+        "tool_use_id": "tu-write-ok"
+      },
+      "ctx": "chat"
+    },
+    {
+      "ts": "2026-04-05T06:07:08+09:00",
+      "type": "tool_use",
+      "content": "${ROOT}/data/animas/alice/knowledge/note.md",
+      "tool": "Edit",
+      "meta": {
+        "args": {
+          "file_path": "${ROOT}/data/animas/alice/knowledge/note.md",
+          "old_string": "old text",
+          "new_string": "new text"
+        },
+        "tool_use_id": "tu-edit-ok"
+      },
+      "ctx": "chat"
+    },
+    {
+      "ts": "2026-04-05T06:07:08+09:00",
+      "type": "tool_use",
+      "content": "${ROOT}/data/animas/alice/knowledge/note.md",
+      "tool": "Read",
+      "meta": {
+        "args": {
+          "file_path": "${ROOT}/data/animas/alice/knowledge/note.md"
+        },
+        "tool_use_id": "tu-read-default"
+      },
+      "ctx": "chat"
+    },
+    {
+      "ts": "2026-04-05T06:07:08+09:00",
+      "type": "tool_use",
+      "content": "${ROOT}/data/animas/alice/knowledge/note.md",
+      "tool": "Read",
+      "meta": {
+        "args": {
+          "file_path": "${ROOT}/data/animas/alice/knowledge/note.md",
+          "offset": 5,
+          "limit": 10
+        },
+        "tool_use_id": "tu-read-explicit"
+      },
+      "ctx": "chat"
+    },
+    {
+      "ts": "2026-04-05T06:07:08+09:00",
+      "type": "tool_use",
+      "content": "${ROOT}/data/animas/alice/knowledge/note.md",
+      "tool": "Read",
+      "meta": {
+        "args": {
+          "file_path": "${ROOT}/data/animas/alice/knowledge/note.md",
+          "limit": null
+        },
+        "tool_use_id": "tu-read-null"
+      },
+      "ctx": "chat"
+    },
+    {
+      "ts": "2026-04-05T06:07:08+09:00",
+      "type": "tool_use",
+      "content": "${ROOT}/data/animas/alice/.codex_home/auth.json",
+      "tool": "Read",
+      "meta": {
+        "args": {
+          "file_path": "${ROOT}/data/animas/alice/.codex_home/auth.json"
+        },
+        "tool_use_id": "tu-read-denied",
+        "blocked": true,
+        "reason": "Direct access to internal runtime cache is not allowed: '${ROOT}/data/animas/alice/.codex_home/auth.json'"
+      },
+      "ctx": "chat"
+    },
+    {
+      "ts": "2026-04-05T06:07:08+09:00",
+      "type": "tool_use",
+      "content": "/tmp/animaworks-golden-denied/secret.md",
+      "tool": "Read",
+      "meta": {
+        "args": {
+          "file_path": "/tmp/animaworks-golden-denied/secret.md"
+        },
+        "tool_use_id": "tu-read-denied-root",
+        "blocked": true,
+        "reason": "Access to denied directory is not allowed: /tmp/animaworks-golden-denied/secret.md"
+      },
+      "ctx": "chat"
+    },
+    {
+      "ts": "2026-04-05T06:07:08+09:00",
+      "type": "tool_use",
+      "content": "needle",
+      "tool": "Grep",
+      "meta": {
+        "args": {
+          "pattern": "needle",
+          "path": "${ROOT}/data/animas/alice"
+        },
+        "tool_use_id": "tu-grep-default"
+      },
+      "ctx": "chat"
+    },
+    {
+      "ts": "2026-04-05T06:07:08+09:00",
+      "type": "tool_use",
+      "content": "needle",
+      "tool": "Grep",
+      "meta": {
+        "args": {
+          "pattern": "needle",
+          "head_limit": 5
+        },
+        "tool_use_id": "tu-grep-explicit"
+      },
+      "ctx": "chat"
+    },
+    {
+      "ts": "2026-04-05T06:07:08+09:00",
+      "type": "tool_use",
+      "content": "*.md",
+      "tool": "Glob",
+      "meta": {
+        "args": {
+          "pattern": "*.md"
+        },
+        "tool_use_id": "tu-glob-default"
+      },
+      "ctx": "chat"
+    },
+    {
+      "ts": "2026-04-05T06:07:08+09:00",
+      "type": "tool_use",
+      "content": "*.md",
+      "tool": "Glob",
+      "meta": {
+        "args": {
+          "pattern": "*.md",
+          "head_limit": null
+        },
+        "tool_use_id": "tu-glob-null"
+      },
+      "ctx": "chat"
+    },
+    {
+      "ts": "2026-04-05T06:07:08+09:00",
+      "type": "tool_use",
+      "content": "echo hello",
+      "tool": "Bash",
+      "meta": {
+        "args": {
+          "command": "echo hello",
+          "description": "say hi"
+        },
+        "tool_use_id": "tu-bash-allow"
+      },
+      "ctx": "chat"
+    },
+    {
+      "ts": "2026-04-05T06:07:08+09:00",
+      "type": "tool_use",
+      "content": "(empty)",
+      "tool": "Bash",
+      "meta": {
+        "args": {
+          "command": ""
+        },
+        "tool_use_id": "tu-bash-empty"
+      },
+      "ctx": "chat"
+    },
+    {
+      "ts": "2026-04-05T06:07:08+09:00",
+      "type": "tool_use",
+      "content": "docker run nginx",
+      "tool": "Bash",
+      "meta": {
+        "args": {
+          "command": "docker run nginx"
+        },
+        "tool_use_id": "tu-bash-deny",
+        "blocked": true,
+        "reason": "Command 'docker' is in denied list ('docker run')"
+      },
+      "ctx": "chat"
+    },
+    {
+      "ts": "2026-04-05T06:07:08+09:00",
+      "type": "tool_use",
+      "content": "{'query': 'hello', 'extra': {'n': 1, 'b': True, 's': \"it's\"}}",
+      "tool": "WebSearch",
+      "meta": {
+        "args": {
+          "query": "hello",
+          "extra": {
+            "n": 1,
+            "b": true,
+            "s": "it's"
+          }
+        },
+        "tool_use_id": "tu-other"
+      },
+      "ctx": "chat"
+    },
+    {
+      "ts": "2026-04-05T06:07:08+09:00",
+      "type": "tool_use",
+      "content": "{'query': 'after warn'}",
+      "tool": "WebSearch",
+      "meta": {
+        "args": {
+          "query": "after warn"
+        },
+        "tool_use_id": "tu-hb-after"
+      },
+      "ctx": "heartbeat"
+    },
+    {
+      "ts": "2026-04-05T06:07:08+09:00",
+      "type": "tool_use",
+      "content": "{'query': 'zero timeout'}",
+      "tool": "WebSearch",
+      "meta": {
+        "args": {
+          "query": "zero timeout"
+        },
+        "tool_use_id": "tu-hb-zero"
+      },
+      "ctx": "heartbeat"
+    }
+  ],
+  "frontmatter": {
+    "animas/alice/knowledge/note.md": "---\nauto_consolidated: false\nconfidence: 0.7\ncreated_at: '2026-03-02T12:00:00+09:00'\nupdated_at: '2026-04-05T06:07:08+09:00'\nversion: 2\n---\n\n# Note\n\nBody text\n",
+    "animas/alice/knowledge/other.md": "---\nconfidence: 1.0\ncreated_at: 2026-03-01\ntags:\n- alpha\n- beta\ntitle: テスト\nupdated_at: '2026-04-05T06:07:08+09:00'\nversion: 1\n---\n\n# Other\n\nOther body\n",
+    "animas/alice/knowledge/plain.txt": "---\nversion: 1\n---\n\nunchanged\n",
+    "animas/alice/knowledge/no_fm.md": "# No frontmatter\n\nunchanged\n",
+    "animas/alice/knowledge/missing.md": null,
+    "animas/alice/outside.md": "---\nversion: 1\n---\n\noutside\n",
+    "shared/public.md": "public shared\n"
+  }
+}

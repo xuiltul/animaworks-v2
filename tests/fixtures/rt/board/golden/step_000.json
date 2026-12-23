@@ -1,0 +1,71 @@
+{
+  "clock": "2026-12-19T09:00:00+00:00",
+  "action": {
+    "method": "submit",
+    "anima": "alpha",
+    "entry": {
+      "task_id": "task-1",
+      "ts": "2026-12-19T09:00:00+00:00",
+      "source": "human",
+      "original_instruction": "root",
+      "assignee": "alpha",
+      "status": "pending",
+      "summary": "summary task-1",
+      "relay_chain": [],
+      "updated_at": "2026-12-19T09:00:00+00:00",
+      "meta": {
+        "custom": {
+          "nested": 1
+        }
+      }
+    },
+    "payload": {
+      "task_id": "task-1",
+      "instruction": "root input",
+      "reply_to": "task-1"
+    }
+  },
+  "result": true,
+  "tables": {
+    "tasks": [
+      {
+        "anima": "alpha",
+        "task_id": "task-1",
+        "entry_json": {
+          "task_id": "task-1",
+          "ts": "2026-12-19T09:00:00+00:00",
+          "source": "human",
+          "original_instruction": "root",
+          "assignee": "alpha",
+          "status": "pending",
+          "summary": "summary task-1",
+          "relay_chain": [],
+          "updated_at": "2026-12-19T09:00:00+00:00",
+          "meta": {
+            "custom": {
+              "nested": 1
+            }
+          }
+        },
+        "input_json": {
+          "task_id": "task-1",
+          "instruction": "root input",
+          "reply_to": "task-1"
+        },
+        "ready": 1,
+        "current_attempt": null,
+        "archived": 0
+      }
+    ],
+    "task_attempts": [],
+    "task_aliases": [],
+    "task_imports": [],
+    "task_wakeups": [],
+    "task_waits": [],
+    "task_claim_control": [],
+    "task_leases": [],
+    "task_delegation_keys": []
+  },
+  "activity": {},
+  "files": {}
+}

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "file_roots": [
+    "/"
+  ],
+  "file_roots_denied": [
+    "__DATA_ROOT__/denied_episodes"
+  ]
+}

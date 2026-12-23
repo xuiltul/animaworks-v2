@@ -1,0 +1,93 @@
+{
+  "case_id": "command_failing",
+  "task_id": "cmd-fail",
+  "claimed_task_ids": [
+    "cmd-fail"
+  ],
+  "cycles": [],
+  "tables": {
+    "tasks": [
+      {
+        "anima": "hina",
+        "task_id": "cmd-fail",
+        "entry_json": {
+          "task_id": "cmd-fail",
+          "ts": "2026-12-20T10:00:00+09:00",
+          "source": "human",
+          "original_instruction": "Run a command task that fails.",
+          "assignee": "hina",
+          "status": "pending",
+          "summary": "Run the failing command",
+          "relay_chain": [],
+          "updated_at": "2026-12-20T10:00:00+09:00",
+          "meta": {
+            "executor": "taskexec",
+            "reported_to": [],
+            "result_note": "[faketool:fail] failed: ToolExecutionError: Tool faketool:fail failed: boom from stderr",
+            "command_status": "failed",
+            "last_run_ended_at": "2026-12-20T10:00:00+09:00",
+            "last_run_stop_kind": "command_failed",
+            "last_run_note": "ToolExecutionError: Tool faketool:fail failed: boom from stderr",
+            "last_attempt_token": "<TOKEN>"
+          }
+        },
+        "input_json": {
+          "task_id": "cmd-fail",
+          "title": "Run the failing command",
+          "description": "Run a command task that fails.",
+          "task_type": "command",
+          "submitted_by": "human",
+          "tool_name": "faketool",
+          "subcommand": "fail",
+          "raw_args": [
+            "fail",
+            "--reason",
+            "bad"
+          ],
+          "anima_dir": "<DATA>/animas/hina",
+          "working_directory": "<DATA>/animas/hina/work",
+          "reply_to": {
+            "name": "hina"
+          }
+        },
+        "ready": 0,
+        "current_attempt": null,
+        "archived": 0
+      }
+    ],
+    "task_attempts": [
+      {
+        "token": "<TOKEN>",
+        "anima": "hina",
+        "task_id": "cmd-fail",
+        "number": 1,
+        "identity_json": {
+          "pid": "<PID>",
+          "process_start_time": "<START>"
+        },
+        "started_at": "2026-12-20T10:00:00+09:00",
+        "ended_at": "2026-12-20T10:00:00+09:00",
+        "stop_kind": "command_failed",
+        "result_ref": "state/task_results/cmd-fail/<TOKEN>.md"
+      }
+    ],
+    "task_aliases": [],
+    "task_imports": [],
+    "task_wakeups": [],
+    "task_waits": [],
+    "task_claim_control": [],
+    "task_leases": [],
+    "task_delegation_keys": []
+  },
+  "result_files": {
+    "animas/hina/state/task_results/cmd-fail/<TOKEN>.md": "ToolExecutionError: Tool faketool:fail failed: boom from stderr"
+  },
+  "notifications": {},
+  "activity": {},
+  "seed_scratch": {
+    "scratch/task-cmd-fail/item.txt": "scratch cmd-fail\n"
+  },
+  "scratch_files": {
+    "scratch/task-cmd-fail/item.txt": "scratch cmd-fail\n"
+  }
+}

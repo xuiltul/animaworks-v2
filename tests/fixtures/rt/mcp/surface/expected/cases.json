@@ -1,0 +1,74 @@
+[
+  {
+    "name": "boss_chat",
+    "anima": "boss",
+    "trigger": "chat",
+    "mcp_tools": null
+  },
+  {
+    "name": "boss_heartbeat",
+    "anima": "boss",
+    "trigger": "heartbeat",
+    "mcp_tools": null
+  },
+  {
+    "name": "boss_message_kaito",
+    "anima": "boss",
+    "trigger": "message:kaito",
+    "mcp_tools": null
+  },
+  {
+    "name": "boss_task_t1",
+    "anima": "boss",
+    "trigger": "task:t1",
+    "mcp_tools": null
+  },
+  {
+    "name": "boss_cron_daily",
+    "anima": "boss",
+    "trigger": "cron:daily",
+    "mcp_tools": null
+  },
+  {
+    "name": "boss_inbox_boss",
+    "anima": "boss",
+    "trigger": "inbox:boss",
+    "mcp_tools": null
+  },
+  {
+    "name": "boss_full",
+    "anima": "boss",
+    "trigger": "",
+    "mcp_tools": null
+  },
+  {
+    "name": "alice_chat",
+    "anima": "alice",
+    "trigger": "chat",
+    "mcp_tools": null
+  },
+  {
+    "name": "alice_full",
+    "anima": "alice",
+    "trigger": "",
+    "mcp_tools": null
+  },
+  {
+    "name": "bob_chat",
+    "anima": "bob",
+    "trigger": "chat",
+    "mcp_tools": null
+  },
+  {
+    "name": "bob_message_kaito",
+    "anima": "bob",
+    "trigger": "message:kaito",
+    "mcp_tools": null
+  },
+  {
+    "name": "boss_chat_filtered",
+    "anima": "boss",
+    "trigger": "chat",
+    "mcp_tools": "list_tasks,call_human,delegate_task,not_a_tool"
+  }
+]

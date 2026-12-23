@@ -1,0 +1,18 @@
+{
+  "locale": "ja",
+  "server": {
+    "internal_api_auth": "enforce"
+  },
+  "animas": {
+    "boss": {},
+    "alice": {
+      "supervisor": "boss"
+    },
+    "bob": {
+      "supervisor": "alice"
+    },
+    "carol": {
+      "supervisor": "boss"
+    }
+  }
+}

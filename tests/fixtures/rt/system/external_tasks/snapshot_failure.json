@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "last_collected_at": "2026-12-19T20:05:00+00:00",
+  "sources": {
+    "github": {
+      "status": "ok",
+      "collected_at": "2026-12-19T20:05:00+00:00",
+      "error": null
+    },
+    "slack": {
+      "status": "unavailable",
+      "collected_at": "2026-12-19T20:00:00+00:00",
+      "error": "collection_failed"
+    },
+    "chatwork": {
+      "status": "unavailable",
+      "collected_at": "2026-12-19T20:00:00+00:00",
+      "error": "collection_failed"
+    },
+    "gmail": {
+      "status": "unavailable",
+      "collected_at": "2026-12-19T20:00:00+00:00",
+      "error": "credential_missing"
+    }
+  },
+  "tasks": [
+    {
+      "id": "github-pr-acme-repo-alpha-42",
+      "title": "repo-alpha #42: Fix login flow",
+      "status": "open",
+      "source_type": "github",
+      "source_icon": "github",
+      "source_url": "https://github.com/acme/repo-alpha/pull/42",
+      "created_at": "2026-12-18T09:00:00Z",
+      "last_updated_at": "2026-12-18T10:00:00Z",
+      "priority": 90
+    },
+    {
+      "id": "github-issue-repo-beta-7",
+      "title": "repo-beta #7: Crash on startup",
+      "status": "open",
+      "source_type": "github",
+      "source_icon": "github",
+      "source_url": "https://github.com/acme/repo-beta/issues/7",
+      "created_at": "2026-12-09T09:00:00Z",
+      "last_updated_at": "2026-12-10T09:00:00Z",
+      "priority": 55
+    },
+    {
+      "id": "slack-D1-1797577200.000100",
+      "title": "#DM:Bob: hello privately",
+      "status": "open",
+      "source_type": "slack",
+      "source_icon": "slack",
+      "source_url": "https://slack.com/archives/D1/p1797577200000100",
+      "created_at": "2026-12-18T07:00:00.000100+00:00",
+      "last_updated_at": "2026-12-18T07:00:00.000100+00:00",
+      "priority": 80
+    },
+    {
+      "id": "slack-C1-1797336000.000100",
+      "title": "#general: <@U1> check deploy",
+      "status": "open",
+      "source_type": "slack",
+      "source_icon": "slack",
+      "source_url": "https://slack.com/archives/C1/p1797336000000100",
+      "created_at": "2026-12-15T12:00:00.000100+00:00",
+      "last_updated_at": "2026-12-15T12:00:00.000100+00:00",
+      "priority": 60
+    },
+    {
+      "id": "chatwork-task-t-open-1",
+      "title": "Ops: Restart server",
+      "status": "open",
+      "source_type": "chatwork",
+      "source_icon": "chatwork",
+      "source_url": "https://www.chatwork.com/#!rid101-m-open-1",
+      "created_at": "2026-12-14T09:00:00+00:00",
+      "last_updated_at": "2026-12-14T09:00:00+00:00",
+      "priority": 65
+    },
+    {
+      "id": "chatwork-task-t-open-2",
+      "title": "102: no room name",
+      "status": "open",
+      "source_type": "chatwork",
+      "source_icon": "chatwork",
+      "source_url": "https://www.chatwork.com/#!rid102",
+      "created_at": "2026-12-18T09:00:00+00:00",
+      "last_updated_at": "2026-12-18T09:00:00+00:00",
+      "priority": 85
+    },
+    {
+      "id": "chatwork-msg-202-m-dm-1",
+      "title": "Bob: dm question",
+      "status": "open",
+      "source_type": "chatwork",
+      "source_icon": "chatwork",
+      "source_url": "https://www.chatwork.com/#!rid202-m-dm-1",
+      "created_at": "2026-12-18T18:00:00+00:00",
+      "last_updated_at": "2026-12-18T18:00:00+00:00",
+      "priority": 80
+    },
+    {
+      "id": "chatwork-msg-101-m-mention-1",
+      "title": "Ops: check パスワード: ********",
+      "status": "open",
+      "source_type": "chatwork",
+      "source_icon": "chatwork",
+      "source_url": "https://www.chatwork.com/#!rid101-m-mention-1",
+      "created_at": "2026-12-14T12:00:00+00:00",
+      "last_updated_at": "2026-12-14T12:00:00+00:00",
+      "priority": 60
+    },
+    {
+      "id": "gmail-msg-1",
+      "title": "Alice Smith: Quarterly report",
+      "status": "open",
+      "source_type": "gmail",
+      "source_icon": "gmail",
+      "source_url": "https://mail.google.com/mail/u/0/#inbox/msg-1",
+      "created_at": "2026-12-18T09:00:00+00:00",
+      "last_updated_at": "2026-12-18T09:00:00+00:00",
+      "priority": 70
+    },
+    {
+      "id": "gmail-msg-2",
+      "title": "bob@example.com: (no subject)",
+      "status": "open",
+      "source_type": "gmail",
+      "source_icon": "gmail",
+      "source_url": "https://mail.google.com/mail/u/0/#inbox/msg-2",
+      "created_at": "2026-12-17T08:30:00-05:00",
+      "last_updated_at": "2026-12-17T08:30:00-05:00",
+      "priority": 70
+    }
+  ]
+}

@@ -1,0 +1,700 @@
+{
+  "fixed_now": "2026-07-21T09:30:15+09:00",
+  "claim_id": "0123456789abcdef0123456789abcdef",
+  "cases": [
+    {
+      "name": "direct_success",
+      "state": "ran",
+      "success": true,
+      "task": {
+        "name": "direct-success",
+        "schedule": "* * * * *",
+        "type": "command",
+        "description": "",
+        "command": "printf 'hello\\nworld\\n'",
+        "tool": null,
+        "args": null,
+        "skills": [],
+        "skip_pattern": null,
+        "trigger_heartbeat": true
+      },
+      "rerun": false,
+      "timeout_seconds": null,
+      "bridge_enabled": false,
+      "bridge_config": {},
+      "cancel_marker": null,
+      "result": {
+        "task": "direct-success",
+        "exit_code": 0,
+        "stdout": "hello\nworld\n",
+        "stderr": "",
+        "duration_ms": 0
+      },
+      "followup": {
+        "task": "direct-success",
+        "command_output": "hello\nworld"
+      },
+      "activity_lines": [
+        "{\"ts\": \"2026-07-21T09:30:15+09:00\", \"type\": \"cron_executed\", \"summary\": \"コマンド: direct-success\", \"meta\": {\"task_name\": \"direct-success\", \"exit_code\": 0, \"command\": \"printf 'hello\\\\nworld\\\\n'\", \"tool\": \"\"}}"
+      ],
+      "cron_log_lines": [
+        "{\"timestamp\": \"2026-07-21T09:30:15+09:00\", \"task\": \"direct-success\", \"exit_code\": 0, \"stdout_lines\": 2, \"stderr_lines\": 0, \"stdout_preview\": \"hello\\nworld\", \"stderr_preview\": \"\", \"duration_ms\":0}"
+      ],
+      "fingerprint_state": "{\n  \"direct-success\": {\n    \"first_seen\": \"2026-07-21T09:30:15+09:00\",\n    \"last_followup_at\": \"2026-07-21T09:30:15+09:00\",\n    \"sha256\": \"26c60a61d01db5836ca70fefd44a6a016620413c8ef5f259a6c5612d4f79d3b8\",\n    \"suppressed\": 0\n  }\n}\n",
+      "bridge_calls": []
+    },
+    {
+      "name": "direct_nonzero",
+      "state": "ran",
+      "success": false,
+      "task": {
+        "name": "direct-nonzero",
+        "schedule": "* * * * *",
+        "type": "command",
+        "description": "",
+        "command": "printf 'oops'; printf 'bad' >&2; exit 3",
+        "tool": null,
+        "args": null,
+        "skills": [],
+        "skip_pattern": null,
+        "trigger_heartbeat": true
+      },
+      "rerun": false,
+      "timeout_seconds": null,
+      "bridge_enabled": false,
+      "bridge_config": {},
+      "cancel_marker": null,
+      "result": {
+        "task": "direct-nonzero",
+        "exit_code": 3,
+        "stdout": "oops",
+        "stderr": "bad",
+        "duration_ms": 0
+      },
+      "followup": {
+        "task": "direct-nonzero",
+        "command_output": "{\"exit_code\": 3, \"stdout\": \"oops\", \"stderr\": \"bad\"}"
+      },
+      "activity_lines": [
+        "{\"ts\": \"2026-07-21T09:30:15+09:00\", \"type\": \"cron_executed\", \"summary\": \"コマンド: direct-nonzero\", \"meta\": {\"task_name\": \"direct-nonzero\", \"exit_code\": 3, \"command\": \"printf 'oops'; printf 'bad' >&2; exit 3\", \"tool\": \"\"}}"
+      ],
+      "cron_log_lines": [
+        "{\"timestamp\": \"2026-07-21T09:30:15+09:00\", \"task\": \"direct-nonzero\", \"exit_code\": 3, \"stdout_lines\": 1, \"stderr_lines\": 1, \"stdout_preview\": \"oops\", \"stderr_preview\": \"bad\", \"duration_ms\":0}",
+        "{\"timestamp\": \"2026-07-21T09:30:15+09:00\", \"task\": \"direct-nonzero\", \"event\": \"failed\", \"reason\": \"execution failed\", \"schedule\": \"* * * * *\"}"
+      ],
+      "fingerprint_state": "{\n  \"direct-nonzero\": {\n    \"first_seen\": \"2026-07-21T09:30:15+09:00\",\n    \"last_followup_at\": \"2026-07-21T09:30:15+09:00\",\n    \"sha256\": \"59b865638972e2e3ef5826ceb17bd6a2c0a21aba72f906539c48781008663c58\",\n    \"suppressed\": 0\n  }\n}\n",
+      "bridge_calls": []
+    },
+    {
+      "name": "direct_timeout",
+      "state": "ran",
+      "success": false,
+      "task": {
+        "name": "direct-timeout",
+        "schedule": "* * * * *",
+        "type": "command",
+        "description": "",
+        "command": "sleep 30",
+        "tool": null,
+        "args": null,
+        "skills": [],
+        "skip_pattern": null,
+        "trigger_heartbeat": true
+      },
+      "rerun": false,
+      "timeout_seconds": 0.25,
+      "bridge_enabled": false,
+      "bridge_config": {},
+      "cancel_marker": null,
+      "result": {
+        "task": "direct-timeout",
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "TimeoutError: cron command exceeded 0.25s limit",
+        "duration_ms": 0
+      },
+      "followup": {
+        "task": "direct-timeout",
+        "command_output": "{\"exit_code\": 1, \"stdout\": \"\", \"stderr\": \"TimeoutError: cron command exceeded 0.25s limit\"}"
+      },
+      "activity_lines": [
+        "{\"ts\": \"2026-07-21T09:30:15+09:00\", \"type\": \"cron_executed\", \"summary\": \"コマンド: direct-timeout\", \"meta\": {\"task_name\": \"direct-timeout\", \"exit_code\": 1, \"command\": \"sleep 30\", \"tool\": \"\"}}"
+      ],
+      "cron_log_lines": [
+        "{\"timestamp\": \"2026-07-21T09:30:15+09:00\", \"task\": \"direct-timeout\", \"exit_code\": 1, \"stdout_lines\": 0, \"stderr_lines\": 1, \"stdout_preview\": \"\", \"stderr_preview\": \"TimeoutError: cron command exceeded 0.25s limit\", \"duration_ms\":0}",
+        "{\"timestamp\": \"2026-07-21T09:30:15+09:00\", \"task\": \"direct-timeout\", \"event\": \"failed\", \"reason\": \"execution failed\", \"schedule\": \"* * * * *\"}"
+      ],
+      "fingerprint_state": "{\n  \"direct-timeout\": {\n    \"first_seen\": \"2026-07-21T09:30:15+09:00\",\n    \"last_followup_at\": \"2026-07-21T09:30:15+09:00\",\n    \"sha256\": \"99ecfd6b741b1188377eebd5652c8f45cfe3144091669207dc1f28e2cdc5bac0\",\n    \"suppressed\": 0\n  }\n}\n",
+      "bridge_calls": []
+    },
+    {
+      "name": "direct_large",
+      "state": "ran",
+      "success": true,
+      "task": {
+        "name": "direct-large",
+        "schedule": "* * * * *",
+        "type": "command",
+        "description": "",
+        "command": "long='abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij'; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do echo \"stdout-$i-$long\"; done; for i in 1 2 3 4 5 6 7 8 9 10 11 12; do echo \"stderr-$i\" >&2; done",
+        "tool": null,
+        "args": null,
+        "skills": [],
+        "skip_pattern": null,
+        "trigger_heartbeat": true
+      },
+      "rerun": false,
+      "timeout_seconds": null,
+      "bridge_enabled": false,
+      "bridge_config": {},
+      "cancel_marker": null,
+      "result": {
+        "task": "direct-large",
+        "exit_code": 0,
+        "stdout": "stdout-1-abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\nstdout-2-abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\nstdout-3-abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\nstdout-4-abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\nstdout-5-abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\nstdout-6-abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\nstdout-7-abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\nstdout-8-abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\nstdout-9-abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\nstdout-10-",
+        "stderr": "stderr-1\nstderr-2\nstderr-3\nstderr-4\nstderr-5\nstderr-6\nstderr-7\nstderr-8\nstderr-9\nstderr-10\nstderr-11\nstderr-12\n",
+        "duration_ms": 0
+      },
+      "followup": {
+        "task": "direct-large",
+        "command_output": "{\"exit_code\": 0, \"stdout\": \"stdout-1-abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\\nstdout-2-abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\\nstdout-3-abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\\nstdout-4-abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\\nstdout-5-abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\\nstdout-6-abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\\nstdout-7-abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\\nstdout-8-abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\\nstdout-9-abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\\nstdout-10-\", \"stderr\": \"stderr-1\\nstderr-2\\nstderr-3\\nstderr-4\\nstderr-5\\nstderr-6\\nstderr-7\\nstderr-8\\nstderr-9\\nstderr-10\\nstderr-11\\nstderr-12\"}"
+      },
+      "activity_lines": [
+        "{\"ts\": \"2026-07-21T09:30:15+09:00\", \"type\": \"cron_executed\", \"summary\": \"コマンド: direct-large\", \"meta\": {\"task_name\": \"direct-large\", \"exit_code\": 0, \"command\": \"long='abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij'; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do echo \\\"stdout-$i-$long\\\"; done; for i in 1 2 3 4 5 6 7 8 9 10 11 12; do echo \\\"stderr-$i\\\" >&2; done\", \"tool\": \"\"}}"
+      ],
+      "cron_log_lines": [
+        "{\"timestamp\": \"2026-07-21T09:30:15+09:00\", \"task\": \"direct-large\", \"exit_code\": 0, \"stdout_lines\": 15, \"stderr_lines\": 12, \"stdout_preview\": \"stdout-1-abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\\nstdout-2-abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\\nstdout-3-abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\\nstdout-4-abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\\nstdout-5-abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\\n...\\nstdout-11-abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\\nstdout-12-abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\\nstdout-13-abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\\nstdout-14-abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\\nst\", \"stderr_preview\": \"stderr-1\\nstderr-2\\nstderr-3\\nstderr-4\\nstderr-5\\n...\\nstderr-8\\nstderr-9\\nstderr-10\\nstderr-11\\nstderr-12\", \"duration_ms\":0}"
+      ],
+      "fingerprint_state": "{\n  \"direct-large\": {\n    \"first_seen\": \"2026-07-21T09:30:15+09:00\",\n    \"last_followup_at\": \"2026-07-21T09:30:15+09:00\",\n    \"sha256\": \"189599e58fca8e10f5290cafd67bea1a01e001a970dc4e4ad71a95d35ed62301\",\n    \"suppressed\": 0\n  }\n}\n",
+      "bridge_calls": []
+    },
+    {
+      "name": "direct_rerun",
+      "state": "ran",
+      "success": true,
+      "task": {
+        "name": "direct-rerun",
+        "schedule": "* * * * *",
+        "type": "command",
+        "description": "",
+        "command": "printf 'rerun\\n'",
+        "tool": null,
+        "args": null,
+        "skills": [],
+        "skip_pattern": null,
+        "trigger_heartbeat": true
+      },
+      "rerun": true,
+      "timeout_seconds": null,
+      "bridge_enabled": false,
+      "bridge_config": {},
+      "cancel_marker": null,
+      "result": {
+        "task": "direct-rerun",
+        "exit_code": 0,
+        "stdout": "rerun\n",
+        "stderr": "",
+        "duration_ms": 0
+      },
+      "followup": {
+        "task": "direct-rerun",
+        "command_output": "rerun"
+      },
+      "activity_lines": [
+        "{\"ts\": \"2026-07-21T09:30:15+09:00\", \"type\": \"cron_rerun\", \"summary\": \"中断された cron を再実行します: direct-rerun\", \"meta\": {\"task_name\": \"direct-rerun\", \"rerun\": true}, \"ctx\": \"cron:direct-rerun\"}",
+        "{\"ts\": \"2026-07-21T09:30:15+09:00\", \"type\": \"cron_executed\", \"summary\": \"コマンド: direct-rerun\", \"meta\": {\"task_name\": \"direct-rerun\", \"exit_code\": 0, \"command\": \"printf 'rerun\\\\n'\", \"tool\": \"\"}}"
+      ],
+      "cron_log_lines": [
+        "{\"timestamp\": \"2026-07-21T09:30:15+09:00\", \"task\": \"direct-rerun\", \"exit_code\": 0, \"stdout_lines\": 1, \"stderr_lines\": 0, \"stdout_preview\": \"rerun\", \"stderr_preview\": \"\", \"duration_ms\":0}"
+      ],
+      "fingerprint_state": "{\n  \"direct-rerun\": {\n    \"first_seen\": \"2026-07-21T09:30:15+09:00\",\n    \"last_followup_at\": \"2026-07-21T09:30:15+09:00\",\n    \"sha256\": \"1fae2d16b59d6f7805146bff66f1e5dd6d2746b633323a073e75381bd87bb198\",\n    \"suppressed\": 0\n  }\n}\n",
+      "bridge_calls": []
+    },
+    {
+      "name": "bridge_success",
+      "state": "ran",
+      "success": true,
+      "task": {
+        "name": "bridge-success",
+        "schedule": "*/5 * * * *",
+        "type": "command",
+        "description": "",
+        "command": "echo bridge ignored",
+        "tool": null,
+        "args": null,
+        "skills": [],
+        "skip_pattern": null,
+        "trigger_heartbeat": true
+      },
+      "rerun": false,
+      "timeout_seconds": null,
+      "bridge_enabled": true,
+      "bridge_config": {
+        "exec": {
+          "stdout": "bridge ok\n",
+          "stderr": "",
+          "exit_code": 0
+        }
+      },
+      "cancel_marker": null,
+      "result": {
+        "task": "bridge-success",
+        "exit_code": 0,
+        "stdout": "bridge ok\n",
+        "stderr": "",
+        "duration_ms": 0
+      },
+      "followup": {
+        "task": "bridge-success",
+        "command_output": "bridge ok"
+      },
+      "activity_lines": [
+        "{\"ts\": \"2026-07-21T09:30:15+09:00\", \"type\": \"cron_executed\", \"summary\": \"コマンド: bridge-success\", \"meta\": {\"task_name\": \"bridge-success\", \"exit_code\": 0, \"command\": \"echo bridge ignored\", \"tool\": \"\"}}"
+      ],
+      "cron_log_lines": [
+        "{\"timestamp\": \"2026-07-21T09:30:15+09:00\", \"task\": \"bridge-success\", \"exit_code\": 0, \"stdout_lines\": 1, \"stderr_lines\": 0, \"stdout_preview\": \"bridge ok\", \"stderr_preview\": \"\", \"duration_ms\":0}"
+      ],
+      "fingerprint_state": "{\n  \"bridge-success\": {\n    \"first_seen\": \"2026-07-21T09:30:15+09:00\",\n    \"last_followup_at\": \"2026-07-21T09:30:15+09:00\",\n    \"sha256\": \"ae369a83e515bf5881c251e1e563f27e90c28a0dcff8b1d36fb9017961c5a7bc\",\n    \"suppressed\": 0\n  }\n}\n",
+      "bridge_calls": [
+        {
+          "argv": [
+            "<BRIDGE>",
+            "bridge",
+            "claim",
+            "<DATA>",
+            "worker"
+          ],
+          "stdin": "{\"name\": \"bridge-success\", \"type\": \"command\", \"schedule\": \"*/5 * * * *\", \"command\": \"echo bridge ignored\"}"
+        },
+        {
+          "argv": [
+            "<BRIDGE>",
+            "bridge",
+            "exec",
+            "<DATA>",
+            "worker",
+            "0123456789abcdef0123456789abcdef"
+          ],
+          "stdin": ""
+        },
+        {
+          "argv": [
+            "<BRIDGE>",
+            "bridge",
+            "finish",
+            "<DATA>",
+            "0123456789abcdef0123456789abcdef",
+            "done"
+          ],
+          "stdin": ""
+        }
+      ]
+    },
+    {
+      "name": "bridge_failure",
+      "state": "ran",
+      "success": false,
+      "task": {
+        "name": "bridge-failure",
+        "schedule": "* * * * *",
+        "type": "command",
+        "description": "",
+        "command": "echo bridge ignored",
+        "tool": null,
+        "args": null,
+        "skills": [],
+        "skip_pattern": null,
+        "trigger_heartbeat": true
+      },
+      "rerun": false,
+      "timeout_seconds": null,
+      "bridge_enabled": true,
+      "bridge_config": {
+        "exec": {
+          "stdout": "boom\n",
+          "stderr": "bad\n",
+          "exit_code": 2
+        }
+      },
+      "cancel_marker": null,
+      "result": {
+        "task": "bridge-failure",
+        "exit_code": 2,
+        "stdout": "boom\n",
+        "stderr": "bad\n",
+        "duration_ms": 0
+      },
+      "followup": {
+        "task": "bridge-failure",
+        "command_output": "{\"exit_code\": 2, \"stdout\": \"boom\", \"stderr\": \"bad\"}"
+      },
+      "activity_lines": [
+        "{\"ts\": \"2026-07-21T09:30:15+09:00\", \"type\": \"cron_executed\", \"summary\": \"コマンド: bridge-failure\", \"meta\": {\"task_name\": \"bridge-failure\", \"exit_code\": 2, \"command\": \"echo bridge ignored\", \"tool\": \"\"}}"
+      ],
+      "cron_log_lines": [
+        "{\"timestamp\": \"2026-07-21T09:30:15+09:00\", \"task\": \"bridge-failure\", \"exit_code\": 2, \"stdout_lines\": 1, \"stderr_lines\": 1, \"stdout_preview\": \"boom\", \"stderr_preview\": \"bad\", \"duration_ms\":0}",
+        "{\"timestamp\": \"2026-07-21T09:30:15+09:00\", \"task\": \"bridge-failure\", \"event\": \"failed\", \"reason\": \"execution failed\", \"schedule\": \"* * * * *\"}"
+      ],
+      "fingerprint_state": "{\n  \"bridge-failure\": {\n    \"first_seen\": \"2026-07-21T09:30:15+09:00\",\n    \"last_followup_at\": \"2026-07-21T09:30:15+09:00\",\n    \"sha256\": \"44072afbe4d7703c3469eda528909c2ed048a00a4363bc582c911c988949b412\",\n    \"suppressed\": 0\n  }\n}\n",
+      "bridge_calls": [
+        {
+          "argv": [
+            "<BRIDGE>",
+            "bridge",
+            "claim",
+            "<DATA>",
+            "worker"
+          ],
+          "stdin": "{\"name\": \"bridge-failure\", \"type\": \"command\", \"schedule\": \"* * * * *\", \"command\": \"echo bridge ignored\"}"
+        },
+        {
+          "argv": [
+            "<BRIDGE>",
+            "bridge",
+            "exec",
+            "<DATA>",
+            "worker",
+            "0123456789abcdef0123456789abcdef"
+          ],
+          "stdin": ""
+        },
+        {
+          "argv": [
+            "<BRIDGE>",
+            "bridge",
+            "finish",
+            "<DATA>",
+            "0123456789abcdef0123456789abcdef",
+            "failed"
+          ],
+          "stdin": ""
+        }
+      ]
+    },
+    {
+      "name": "bridge_duplicate",
+      "state": "duplicate",
+      "success": true,
+      "task": {
+        "name": "bridge-duplicate",
+        "schedule": "* * * * *",
+        "type": "command",
+        "description": "",
+        "command": "echo bridge ignored",
+        "tool": null,
+        "args": null,
+        "skills": [],
+        "skip_pattern": null,
+        "trigger_heartbeat": true
+      },
+      "rerun": false,
+      "timeout_seconds": null,
+      "bridge_enabled": true,
+      "bridge_config": {
+        "claim": "duplicate"
+      },
+      "cancel_marker": null,
+      "result": null,
+      "followup": null,
+      "activity_lines": [],
+      "cron_log_lines": [
+        "{\"timestamp\": \"2026-07-21T09:30:15+09:00\", \"task\": \"bridge-duplicate\", \"event\": \"skipped\", \"reason\": \"duplicate scheduled minute\", \"schedule\": \"* * * * *\"}"
+      ],
+      "fingerprint_state": null,
+      "bridge_calls": [
+        {
+          "argv": [
+            "<BRIDGE>",
+            "bridge",
+            "claim",
+            "<DATA>",
+            "worker"
+          ],
+          "stdin": "{\"name\": \"bridge-duplicate\", \"type\": \"command\", \"schedule\": \"* * * * *\", \"command\": \"echo bridge ignored\"}"
+        }
+      ]
+    },
+    {
+      "name": "bridge_claim_failure",
+      "state": "claim_failed",
+      "success": false,
+      "task": {
+        "name": "bridge-claim-failure",
+        "schedule": "* * * * *",
+        "type": "command",
+        "description": "",
+        "command": "echo bridge ignored",
+        "tool": null,
+        "args": null,
+        "skills": [],
+        "skip_pattern": null,
+        "trigger_heartbeat": true
+      },
+      "rerun": false,
+      "timeout_seconds": null,
+      "bridge_enabled": true,
+      "bridge_config": {
+        "claim": "fail",
+        "claim_exit": 7,
+        "claim_stderr": "boom claim\n"
+      },
+      "cancel_marker": null,
+      "result": null,
+      "followup": null,
+      "activity_lines": [],
+      "cron_log_lines": [
+        "{\"timestamp\": \"2026-07-21T09:30:15+09:00\", \"task\": \"bridge-claim-failure\", \"event\": \"failed\", \"reason\": \"execution failed\", \"schedule\": \"* * * * *\"}"
+      ],
+      "fingerprint_state": null,
+      "bridge_calls": [
+        {
+          "argv": [
+            "<BRIDGE>",
+            "bridge",
+            "claim",
+            "<DATA>",
+            "worker"
+          ],
+          "stdin": "{\"name\": \"bridge-claim-failure\", \"type\": \"command\", \"schedule\": \"* * * * *\", \"command\": \"echo bridge ignored\"}"
+        }
+      ]
+    },
+    {
+      "name": "bridge_rerun_skip",
+      "state": "rerun_skipped",
+      "success": false,
+      "task": {
+        "name": "bridge-rerun-skip",
+        "schedule": "* * * * *",
+        "type": "command",
+        "description": "",
+        "command": "echo bridge ignored",
+        "tool": null,
+        "args": null,
+        "skills": [],
+        "skip_pattern": null,
+        "trigger_heartbeat": true
+      },
+      "rerun": true,
+      "timeout_seconds": null,
+      "bridge_enabled": true,
+      "bridge_config": {},
+      "cancel_marker": null,
+      "result": null,
+      "followup": null,
+      "activity_lines": [],
+      "cron_log_lines": [
+        "{\"timestamp\": \"2026-07-21T09:30:15+09:00\", \"task\": \"bridge-rerun-skip\", \"event\": \"skipped\", \"reason\": \"interrupted dispatch requires reconciliation\", \"schedule\": \"* * * * *\"}",
+        "{\"timestamp\": \"2026-07-21T09:30:15+09:00\", \"task\": \"bridge-rerun-skip\", \"event\": \"failed\", \"reason\": \"execution failed\", \"schedule\": \"* * * * *\"}"
+      ],
+      "fingerprint_state": null,
+      "bridge_calls": []
+    },
+    {
+      "name": "bridge_interrupted",
+      "state": "interrupted",
+      "success": false,
+      "task": {
+        "name": "bridge-interrupted",
+        "schedule": "* * * * *",
+        "type": "command",
+        "description": "",
+        "command": "echo bridge ignored",
+        "tool": null,
+        "args": null,
+        "skills": [],
+        "skip_pattern": null,
+        "trigger_heartbeat": true
+      },
+      "rerun": false,
+      "timeout_seconds": null,
+      "bridge_enabled": true,
+      "bridge_config": {
+        "exec": {
+          "marker": "exec-started",
+          "sleep": 30,
+          "stdout": "never\n",
+          "stderr": "",
+          "exit_code": 0
+        }
+      },
+      "cancel_marker": "exec-started",
+      "result": null,
+      "followup": null,
+      "activity_lines": [],
+      "cron_log_lines": [
+        "{\"timestamp\": \"2026-07-21T09:30:15+09:00\", \"task\": \"bridge-interrupted\", \"event\": \"failed\", \"reason\": \"execution failed\", \"schedule\": \"* * * * *\"}"
+      ],
+      "fingerprint_state": null,
+      "bridge_calls": [
+        {
+          "argv": [
+            "<BRIDGE>",
+            "bridge",
+            "claim",
+            "<DATA>",
+            "worker"
+          ],
+          "stdin": "{\"name\": \"bridge-interrupted\", \"type\": \"command\", \"schedule\": \"* * * * *\", \"command\": \"echo bridge ignored\"}"
+        },
+        {
+          "argv": [
+            "<BRIDGE>",
+            "bridge",
+            "exec",
+            "<DATA>",
+            "worker",
+            "0123456789abcdef0123456789abcdef"
+          ],
+          "stdin": ""
+        },
+        {
+          "argv": [
+            "<BRIDGE>",
+            "bridge",
+            "finish",
+            "<DATA>",
+            "0123456789abcdef0123456789abcdef",
+            "uncertain"
+          ],
+          "stdin": ""
+        }
+      ]
+    }
+  ],
+  "followup_sequence": {
+    "task": "repeat-task",
+    "output": "repeat output\n",
+    "decisions": [
+      false,
+      true,
+      false
+    ],
+    "fingerprint_states": [
+      "{\n  \"repeat-task\": {\n    \"first_seen\": \"2026-07-21T09:30:15+09:00\",\n    \"last_followup_at\": \"2026-07-21T09:30:15+09:00\",\n    \"sha256\": \"86ef3f49f7d5949d60bf2a8c329323c8dfd4813749125eab4a2e526bfa4807ab\",\n    \"suppressed\": 0\n  }\n}\n",
+      "{\n  \"repeat-task\": {\n    \"first_seen\": \"2026-07-21T09:30:15+09:00\",\n    \"last_followup_at\": \"2026-07-21T09:30:15+09:00\",\n    \"sha256\": \"86ef3f49f7d5949d60bf2a8c329323c8dfd4813749125eab4a2e526bfa4807ab\",\n    \"suppressed\": 1\n  }\n}\n",
+      "{\n  \"repeat-task\": {\n    \"first_seen\": \"2026-07-21T09:30:15+09:00\",\n    \"last_followup_at\": \"2026-07-21T16:30:15+09:00\",\n    \"sha256\": \"86ef3f49f7d5949d60bf2a8c329323c8dfd4813749125eab4a2e526bfa4807ab\",\n    \"suppressed\": 1\n  }\n}\n"
+    ]
+  },
+  "followup_policy": [
+    {
+      "name": "trigger_heartbeat_false",
+      "task": {
+        "name": "policy-1",
+        "schedule": "* * * * *",
+        "command": "ignored",
+        "type": "command",
+        "trigger_heartbeat": false,
+        "skip_pattern": null
+      },
+      "result": {
+        "exit_code": 0,
+        "stdout": "quiet\n",
+        "stderr": ""
+      },
+      "expected": null
+    },
+    {
+      "name": "nonzero_exit",
+      "task": {
+        "name": "policy-2",
+        "schedule": "* * * * *",
+        "command": "ignored",
+        "type": "command",
+        "trigger_heartbeat": true,
+        "skip_pattern": null
+      },
+      "result": {
+        "exit_code": 3,
+        "stdout": " out \n",
+        "stderr": ""
+      },
+      "expected": "{\"exit_code\": 3, \"stdout\": \"out\", \"stderr\": \"\"}"
+    },
+    {
+      "name": "stderr_nonempty",
+      "task": {
+        "name": "policy-3",
+        "schedule": "* * * * *",
+        "command": "ignored",
+        "type": "command",
+        "trigger_heartbeat": true,
+        "skip_pattern": null
+      },
+      "result": {
+        "exit_code": 0,
+        "stdout": "out\n",
+        "stderr": " warn \n"
+      },
+      "expected": "{\"exit_code\": 0, \"stdout\": \"out\", \"stderr\": \"warn\"}"
+    },
+    {
+      "name": "empty_stdout_success",
+      "task": {
+        "name": "policy-4",
+        "schedule": "* * * * *",
+        "command": "ignored",
+        "type": "command",
+        "trigger_heartbeat": true,
+        "skip_pattern": null
+      },
+      "result": {
+        "exit_code": 0,
+        "stdout": " \n",
+        "stderr": ""
+      },
+      "expected": null
+    },
+    {
+      "name": "skip_pattern_match",
+      "task": {
+        "name": "policy-5",
+        "schedule": "* * * * *",
+        "command": "ignored",
+        "type": "command",
+        "trigger_heartbeat": true,
+        "skip_pattern": "^quiet"
+      },
+      "result": {
+        "exit_code": 0,
+        "stdout": "quiet result\n",
+        "stderr": ""
+      },
+      "expected": null
+    },
+    {
+      "name": "skip_pattern_invalid",
+      "task": {
+        "name": "policy-6",
+        "schedule": "* * * * *",
+        "command": "ignored",
+        "type": "command",
+        "trigger_heartbeat": true,
+        "skip_pattern": "("
+      },
+      "result": {
+        "exit_code": 0,
+        "stdout": "visible result\n",
+        "stderr": ""
+      },
+      "expected": "visible result"
+    },
+    {
+      "name": "unicode_output",
+      "task": {
+        "name": "policy-7",
+        "schedule": "* * * * *",
+        "command": "ignored",
+        "type": "command",
+        "trigger_heartbeat": true,
+        "skip_pattern": null
+      },
+      "result": {
+        "exit_code": 0,
+        "stdout": "こんにちは\n",
+        "stderr": ""
+      },
+      "expected": "こんにちは"
+    }
+  ]
+}

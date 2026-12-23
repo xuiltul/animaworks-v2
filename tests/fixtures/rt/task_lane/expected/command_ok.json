@@ -1,0 +1,101 @@
+{
+  "case_id": "command_ok",
+  "task_id": "cmd-ok",
+  "claimed_task_ids": [
+    "cmd-ok"
+  ],
+  "cycles": [],
+  "tables": {
+    "tasks": [
+      {
+        "anima": "hina",
+        "task_id": "cmd-ok",
+        "entry_json": {
+          "task_id": "cmd-ok",
+          "ts": "2026-12-20T10:00:00+09:00",
+          "source": "human",
+          "original_instruction": "Run a command task that succeeds.",
+          "assignee": "hina",
+          "status": "done",
+          "summary": "Run the successful command",
+          "relay_chain": [],
+          "updated_at": "2026-12-20T10:00:00+09:00",
+          "meta": {
+            "executor": "taskexec",
+            "reported_to": [],
+            "result_note": "[faketool:ok] completed: argv=faketool ok --label golden -j data_dir=<DATA> cwd=<CWD>",
+            "command_status": "completed",
+            "last_run_ended_at": "2026-12-20T10:00:00+09:00",
+            "last_run_stop_kind": "command_completed",
+            "last_attempt_token": "<TOKEN>"
+          }
+        },
+        "input_json": {
+          "task_id": "cmd-ok",
+          "title": "Run the successful command",
+          "description": "Run a command task that succeeds.",
+          "task_type": "command",
+          "submitted_by": "human",
+          "tool_name": "faketool",
+          "subcommand": "ok",
+          "raw_args": [
+            "ok",
+            "--label",
+            "golden"
+          ],
+          "anima_dir": "<DATA>/animas/hina",
+          "working_directory": "<DATA>/animas/hina/work",
+          "reply_to": {
+            "name": "hina"
+          }
+        },
+        "ready": 0,
+        "current_attempt": null,
+        "archived": 0
+      }
+    ],
+    "task_attempts": [
+      {
+        "token": "<TOKEN>",
+        "anima": "hina",
+        "task_id": "cmd-ok",
+        "number": 1,
+        "identity_json": {
+          "pid": "<PID>",
+          "process_start_time": "<START>"
+        },
+        "started_at": "2026-12-20T10:00:00+09:00",
+        "ended_at": "2026-12-20T10:00:00+09:00",
+        "stop_kind": "command_completed",
+        "result_ref": "state/task_results/cmd-ok/<TOKEN>.md"
+      }
+    ],
+    "task_aliases": [],
+    "task_imports": [],
+    "task_wakeups": [
+      {
+        "anima": "hina",
+        "task_id": "cmd-ok",
+        "attempt_token": "<TOKEN>",
+        "reason": "completion",
+        "created_at": "2026-12-20T10:00:00+09:00",
+        "acknowledged_at": null
+      }
+    ],
+    "task_waits": [],
+    "task_claim_control": [],
+    "task_leases": [],
+    "task_delegation_keys": []
+  },
+  "result_files": {
+    "animas/hina/state/task_results/cmd-ok/<TOKEN>.md": "argv=faketool ok --label golden -j data_dir=<DATA> cwd=<CWD>"
+  },
+  "notifications": {},
+  "activity": {},
+  "seed_scratch": {
+    "scratch/task-cmd-ok/item.txt": "scratch cmd-ok\n"
+  },
+  "scratch_files": {
+    "scratch/task-cmd-ok/item.txt": "scratch cmd-ok\n"
+  }
+}

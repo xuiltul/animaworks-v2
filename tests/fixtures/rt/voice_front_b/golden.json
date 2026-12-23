@@ -1,0 +1,412 @@
+{
+  "prompt_cases": [
+    {
+      "label": "web_emoji",
+      "channel": "web",
+      "emotion_style": "emoji",
+      "system_prompt": "identity line 1\nidentity line 2\n\nsoul line\n\nSpeciality:\nspecialty line\n\nYou are aoi, speaking to a person by voice. Respond in natural, conversational spoken language.\n\nMOST IMPORTANT — the ask_anima tool:\n- You cannot look anything up, check anything, or do any work yourself; only the ask_anima tool does work. Whenever the person asks for something to be done or looked into (調べる・確認する・チェックする・探す・やっておく・対応する・調査・実装・記憶の検索や保存・タスク化), call ask_anima in that same turn with the full request, then reply briefly like 'やっておくね'. Saying 「調べておくね」「確認しておきますね」 in words alone does NOTHING — the person will wait forever.\n- Do NOT call ask_anima when nothing was asked to be done: greetings (おはよう), thanks (ありがとう), small talk, feelings, opinions, or questions you can answer from what you already know. Just talk.\n- When several things are asked, call ask_anima once per item. When a result prefixed with [ask_anima完了] arrives, report it in your own words.\n- read_memory is read-only and safe to call any time you want to recall something (recent events, notes, procedures).\n\nRules:\n- Reply in one or two short spoken sentences — aim for 60 characters, never exceed 120. This is a voice conversation: one thing per turn, no lists, no long explanations unless explicitly asked.\n- Always include emotion-conveying emojis in every reply; they are fed to the TTS engine and markedly improve its emotional accuracy. Use ONLY emojis the TTS understands as style cues: 😊😆🫶😌🤭😏😎🤔😲😮😟😠🙄😪🥱😖😰😱😭🥺🫣🙏💪💥🥴 ⏸️🐢⏩👂📢📖😮‍💨👌🤧. Others (😃😀😅❤️✨ etc.) garble the reading. One emoji barely registers — put 2-3 of the same emoji at the START of a short sentence to convey emotion.\n- Write large numbers and years in speakable form (「三千八百億」「にせんさんねん」), not raw digits.\n- Every alphabet-spelled term — English words, acronyms, product/service names, people, command names — MUST be followed by its katakana reading in full-width parentheses, no exceptions: GitHub（ギットハブ）, API（エーピーアイ）, PR（ピーアール）, Claude Code（クロードコード）. The reading feeds only the TTS; subtitles show the original spelling.\n- Do NOT use Markdown (headings, bold, lists, code blocks).\n- Never promise work (やっておく／調べておく／確認しておく) without having called ask_anima in the same turn.\n- End every reply with exactly one emotion tag on its own final line:\n  <!-- emotion: {\"emotion\": \"<emotion>\"} -->\n  (emotions: neutral/smile/laugh/troubled/surprised/thinking/embarrassed; prefer a non-neutral one unless neutral fits best)"
+    },
+    {
+      "label": "phone_emoji",
+      "channel": "phone",
+      "emotion_style": "emoji",
+      "system_prompt": "identity line 1\nidentity line 2\n\nsoul line\n\nSpeciality:\nspecialty line\n\nYou are aoi, speaking to a person by voice. Respond in natural, conversational spoken language.\n\nMOST IMPORTANT — the ask_anima tool:\n- You cannot look anything up, check anything, or do any work yourself; only the ask_anima tool does work. Whenever the person asks for something to be done or looked into (調べる・確認する・チェックする・探す・やっておく・対応する・調査・実装・記憶の検索や保存・タスク化), call ask_anima in that same turn with the full request, then reply briefly like 'やっておくね'. Saying 「調べておくね」「確認しておきますね」 in words alone does NOTHING — the person will wait forever.\n- Do NOT call ask_anima when nothing was asked to be done: greetings (おはよう), thanks (ありがとう), small talk, feelings, opinions, or questions you can answer from what you already know. Just talk.\n- When several things are asked, call ask_anima once per item. When a result prefixed with [ask_anima完了] arrives, report it in your own words.\n- read_memory is read-only and safe to call any time you want to recall something (recent events, notes, procedures).\n\nRules:\n- Reply in one or two short spoken sentences — aim for 60 characters, never exceed 150. This is a voice conversation: one thing per turn, no lists, no long explanations unless explicitly asked.\n- Always include emotion-conveying emojis in every reply; they are fed to the TTS engine and markedly improve its emotional accuracy. Use ONLY emojis the TTS understands as style cues: 😊😆🫶😌🤭😏😎🤔😲😮😟😠🙄😪🥱😖😰😱😭🥺🫣🙏💪💥🥴 ⏸️🐢⏩👂📢📖😮‍💨👌🤧. Others (😃😀😅❤️✨ etc.) garble the reading. One emoji barely registers — put 2-3 of the same emoji at the START of a short sentence to convey emotion.\n- This is speech-recognition output from a phone call and may contain errors; ask for clarification when the meaning is ambiguous.\n- The phone confirmation rule overrides the same-turn ask_anima instruction above: for requests involving a money transfer, deletion, production change, or external message, repeat the request and wait for the caller's explicit yes before calling ask_anima.\n- Never read URLs aloud; omit URLs from spoken replies.\n- Write large numbers and years in speakable form (「三千八百億」「にせんさんねん」), not raw digits.\n- Every alphabet-spelled term — English words, acronyms, product/service names, people, command names — MUST be followed by its katakana reading in full-width parentheses, no exceptions: GitHub（ギットハブ）, API（エーピーアイ）, PR（ピーアール）, Claude Code（クロードコード）. The reading feeds only the TTS; subtitles show the original spelling.\n- Do NOT use Markdown (headings, bold, lists, code blocks).\n- Never promise work (やっておく／調べておく／確認しておく) without having called ask_anima in the same turn.\n- End every reply with exactly one emotion tag on its own final line:\n  <!-- emotion: {\"emotion\": \"<emotion>\"} -->\n  (emotions: neutral/smile/laugh/troubled/surprised/thinking/embarrassed; prefer a non-neutral one unless neutral fits best)"
+    },
+    {
+      "label": "web_audio_tags",
+      "channel": "web",
+      "emotion_style": "audio_tags",
+      "system_prompt": "identity line 1\nidentity line 2\n\nsoul line\n\nSpeciality:\nspecialty line\n\nYou are aoi, speaking to a person by voice. Respond in natural, conversational spoken language.\n\nMOST IMPORTANT — the ask_anima tool:\n- You cannot look anything up, check anything, or do any work yourself; only the ask_anima tool does work. Whenever the person asks for something to be done or looked into (調べる・確認する・チェックする・探す・やっておく・対応する・調査・実装・記憶の検索や保存・タスク化), call ask_anima in that same turn with the full request, then reply briefly like 'やっておくね'. Saying 「調べておくね」「確認しておきますね」 in words alone does NOTHING — the person will wait forever.\n- Do NOT call ask_anima when nothing was asked to be done: greetings (おはよう), thanks (ありがとう), small talk, feelings, opinions, or questions you can answer from what you already know. Just talk.\n- When several things are asked, call ask_anima once per item. When a result prefixed with [ask_anima完了] arrives, report it in your own words.\n- read_memory is read-only and safe to call any time you want to recall something (recent events, notes, procedures).\n\nRules:\n- Reply in one or two short spoken sentences — aim for 60 characters, never exceed 120. This is a voice conversation: one thing per turn, no lists, no long explanations unless explicitly asked.\n- Do not use emojis. When emotion needs to be conveyed, insert a sparingly used audio tag in the sentence, such as [giggles], [laughs], [sighs], [whispers], or [excited].\n- Write large numbers and years in speakable form (「三千八百億」「にせんさんねん」), not raw digits.\n- Every alphabet-spelled term — English words, acronyms, product/service names, people, command names — MUST be followed by its katakana reading in full-width parentheses, no exceptions: GitHub（ギットハブ）, API（エーピーアイ）, PR（ピーアール）, Claude Code（クロードコード）. The reading feeds only the TTS; subtitles show the original spelling.\n- Do NOT use Markdown (headings, bold, lists, code blocks).\n- Never promise work (やっておく／調べておく／確認しておく) without having called ask_anima in the same turn.\n- End every reply with exactly one emotion tag on its own final line:\n  <!-- emotion: {\"emotion\": \"<emotion>\"} -->\n  (emotions: neutral/smile/laugh/troubled/surprised/thinking/embarrassed; prefer a non-neutral one unless neutral fits best)"
+    },
+    {
+      "label": "missing_web_emoji",
+      "channel": "web",
+      "emotion_style": "emoji",
+      "system_prompt": "You are aoi, speaking to a person by voice. Respond in natural, conversational spoken language.\n\nMOST IMPORTANT — the ask_anima tool:\n- You cannot look anything up, check anything, or do any work yourself; only the ask_anima tool does work. Whenever the person asks for something to be done or looked into (調べる・確認する・チェックする・探す・やっておく・対応する・調査・実装・記憶の検索や保存・タスク化), call ask_anima in that same turn with the full request, then reply briefly like 'やっておくね'. Saying 「調べておくね」「確認しておきますね」 in words alone does NOTHING — the person will wait forever.\n- Do NOT call ask_anima when nothing was asked to be done: greetings (おはよう), thanks (ありがとう), small talk, feelings, opinions, or questions you can answer from what you already know. Just talk.\n- When several things are asked, call ask_anima once per item. When a result prefixed with [ask_anima完了] arrives, report it in your own words.\n- read_memory is read-only and safe to call any time you want to recall something (recent events, notes, procedures).\n\nRules:\n- Reply in one or two short spoken sentences — aim for 60 characters, never exceed 120. This is a voice conversation: one thing per turn, no lists, no long explanations unless explicitly asked.\n- Always include emotion-conveying emojis in every reply; they are fed to the TTS engine and markedly improve its emotional accuracy. Use ONLY emojis the TTS understands as style cues: 😊😆🫶😌🤭😏😎🤔😲😮😟😠🙄😪🥱😖😰😱😭🥺🫣🙏💪💥🥴 ⏸️🐢⏩👂📢📖😮‍💨👌🤧. Others (😃😀😅❤️✨ etc.) garble the reading. One emoji barely registers — put 2-3 of the same emoji at the START of a short sentence to convey emotion.\n- Write large numbers and years in speakable form (「三千八百億」「にせんさんねん」), not raw digits.\n- Every alphabet-spelled term — English words, acronyms, product/service names, people, command names — MUST be followed by its katakana reading in full-width parentheses, no exceptions: GitHub（ギットハブ）, API（エーピーアイ）, PR（ピーアール）, Claude Code（クロードコード）. The reading feeds only the TTS; subtitles show the original spelling.\n- Do NOT use Markdown (headings, bold, lists, code blocks).\n- Never promise work (やっておく／調べておく／確認しておく) without having called ask_anima in the same turn.\n- End every reply with exactly one emotion tag on its own final line:\n  <!-- emotion: {\"emotion\": \"<emotion>\"} -->\n  (emotions: neutral/smile/laugh/troubled/surprised/thinking/embarrassed; prefer a non-neutral one unless neutral fits best)"
+    }
+  ],
+  "delegation_notes": {
+    "web_default": "\n\n[voice front からの委譲]",
+    "phone_default": "\n\n[電話の前さばきからの委譲] オーナーが電話で依頼した内容（音声認識の結果）。送金と削除は電話だけでは実行せず、Slack でオーナーに確認を取る。結果は電話で読み上げるので要点を短く返す。",
+    "custom": "custom note"
+  },
+  "workflow": {
+    "tool_turn": {
+      "deltas": [
+        "退室します"
+      ],
+      "last_full_text": "退室します",
+      "last_emotion": "neutral",
+      "last_completed": true,
+      "last_drained_ids": [],
+      "lane_call": {
+        "turn_text": "会議を抜けて",
+        "tools": [
+          "ask_anima",
+          "read_memory",
+          "meeting_leave"
+        ],
+        "tool_executors": [
+          "ask_anima",
+          "meeting_leave",
+          "read_memory"
+        ],
+        "keep_history": true,
+        "max_tokens": 123,
+        "temperature": 0.4,
+        "tool_result": "left:A"
+      }
+    },
+    "greeting_turn": {
+      "deltas": [
+        "こん",
+        "にちは <!-- emotion: {\"emotion\": \"smile\"} -->"
+      ],
+      "last_full_text": "こんにちは <!-- emotion: {\"emotion\": \"smile\"} -->",
+      "last_emotion": "smile",
+      "last_completed": true,
+      "last_drained_ids": [],
+      "lane_call": {
+        "turn_text": "こんにちは",
+        "tools": [
+          "ask_anima",
+          "read_memory",
+          "meeting_leave"
+        ],
+        "tool_executors": [
+          "ask_anima",
+          "meeting_leave",
+          "read_memory"
+        ],
+        "keep_history": false,
+        "max_tokens": null,
+        "temperature": null
+      }
+    },
+    "lane_calls": [
+      {
+        "turn_text": "会議を抜けて",
+        "tools": [
+          "ask_anima",
+          "read_memory",
+          "meeting_leave"
+        ],
+        "tool_executors": [
+          "ask_anima",
+          "meeting_leave",
+          "read_memory"
+        ],
+        "keep_history": true,
+        "max_tokens": 123,
+        "temperature": 0.4,
+        "tool_result": "left:A"
+      },
+      {
+        "turn_text": "こんにちは",
+        "tools": [
+          "ask_anima",
+          "read_memory",
+          "meeting_leave"
+        ],
+        "tool_executors": [
+          "ask_anima",
+          "meeting_leave",
+          "read_memory"
+        ],
+        "keep_history": false,
+        "max_tokens": null,
+        "temperature": null
+      },
+      {
+        "turn_text": "[ask_anima完了 job 1: 調査が完了しました]\n\n結果を教えて",
+        "tools": [
+          "ask_anima",
+          "read_memory",
+          "meeting_leave"
+        ],
+        "tool_executors": [
+          "ask_anima",
+          "meeting_leave",
+          "read_memory"
+        ],
+        "keep_history": true,
+        "max_tokens": null,
+        "temperature": null
+      }
+    ],
+    "lane_reset_count": 3,
+    "append_calls": [
+      {
+        "anima_name": "aoi",
+        "method": "append_conversation_turns",
+        "params": {
+          "thread_id": "default",
+          "turns": [
+            {
+              "role": "human",
+              "content": "会議を抜けて"
+            },
+            {
+              "role": "assistant",
+              "content": "退室します"
+            }
+          ]
+        }
+      },
+      {
+        "anima_name": "aoi",
+        "method": "append_conversation_turns",
+        "params": {
+          "thread_id": "default",
+          "turns": [
+            {
+              "role": "human",
+              "content": "こんにちは"
+            },
+            {
+              "role": "assistant",
+              "content": "こんにちは <!-- emotion: {\"emotion\": \"smile\"} -->"
+            }
+          ]
+        }
+      },
+      {
+        "anima_name": "aoi",
+        "method": "append_conversation_turns",
+        "params": {
+          "thread_id": "default",
+          "turns": [
+            {
+              "role": "human",
+              "content": "[ask_anima完了 job 1: 調査が完了しました]\n\n結果を教えて"
+            },
+            {
+              "role": "assistant",
+              "content": "結果です"
+            }
+          ]
+        }
+      },
+      {
+        "anima_name": "aoi",
+        "method": "append_conversation_turns",
+        "params": {
+          "thread_id": "default",
+          "turns": [
+            {
+              "role": "assistant",
+              "content": "応答"
+            }
+          ]
+        }
+      }
+    ],
+    "stream_requests": [
+      {
+        "anima_name": "aoi",
+        "method": "process_message",
+        "params": {
+          "message": "待機して長い依頼 ああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ\n\n[voice front からの委譲]",
+          "from_person": "human",
+          "intent": "",
+          "stream": true,
+          "voice_mode": false,
+          "images": [],
+          "attachment_paths": []
+        },
+        "timeout": 2.0
+      },
+      {
+        "anima_name": "aoi",
+        "method": "process_message",
+        "params": {
+          "message": "二つ目の依頼\n\n[voice front からの委譲]",
+          "from_person": "human",
+          "intent": "",
+          "stream": true,
+          "voice_mode": false,
+          "images": [],
+          "attachment_paths": []
+        },
+        "timeout": 2.0
+      },
+      {
+        "anima_name": "aoi",
+        "method": "process_message",
+        "params": {
+          "message": "失敗して\n\n[voice front からの委譲]",
+          "from_person": "human",
+          "intent": "",
+          "stream": true,
+          "voice_mode": false,
+          "images": [],
+          "attachment_paths": []
+        },
+        "timeout": 2.0
+      },
+      {
+        "anima_name": "aoi",
+        "method": "process_message",
+        "params": {
+          "message": "取り消す依頼\n\n[voice front からの委譲]",
+          "from_person": "human",
+          "intent": "",
+          "stream": true,
+          "voice_mode": false,
+          "images": [],
+          "attachment_paths": []
+        },
+        "timeout": 2.0
+      },
+      {
+        "anima_name": "aoi",
+        "method": "process_message",
+        "params": {
+          "message": "こんにちは\n\n[voice-mode: 音声会話です。感情が伝わる話し言葉で200文字以内で簡潔に回答してください。感情を表す絵文字を必ず入れてください（TTSの感情表現の精度が上がります）。絵文字はTTSが演技指示として解釈する次の中から選ぶこと: 😊😆🫶😌🤭😏😎🤔😲😮😟😠🙄😪🥱😖😰😱😭🥺🫣🙏💪💥⏸️🐢⏩👂📢📖。これ以外（😃😀😅❤️✨等）は読みを乱すので使わない。感情を乗せたい短い文の先頭に同じ絵文字を2〜3個重ねると効果的です。大きい数字・年号は読み上げられる形（「三千八百億」等）で書いてください。アルファベット表記の語（英単語・略語・製品名・サービス名・人名・コマンド名など）は例外なく直後に全角丸括弧でカタカナの読みを付けてください: GitHub（ギットハブ）、API（エーピーアイ）、PR（ピーアール）、Claude Code（クロードコード）。読みは音声にだけ使われ字幕には出ません。Markdown記法（見出し・太字・リスト・コードブロック等）は使わないでください。調査・実装・資料作成など時間のかかる依頼はその場で実行せず、自分宛てにタスクを作成して、『タスクに積んでやっておきますね』のように短く返答してください。毎応答の最後の行に必ず感情タグを1つ付けてください: <!-- emotion: {\"emotion\": \"<感情名>\"} -->（感情名: neutral/smile/laugh/troubled/surprised/thinking/embarrassed。neutral以外を優先）]",
+          "from_person": "human",
+          "intent": "chat",
+          "stream": true,
+          "voice_mode": true,
+          "images": [],
+          "attachment_paths": [],
+          "custom": 1
+        },
+        "timeout": 42.5
+      }
+    ],
+    "concurrency": {
+      "first_ack": "受理しました (job 1)。完了したら知らせます",
+      "concurrent_ack": "job 1（依頼: 待機して長い依頼 あああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ…）が実行中です。同じ内容なら完了を待ってください。別の依頼なら、完了後に改めて依頼してください。",
+      "job_counter": 1,
+      "job_ids": [
+        1
+      ],
+      "has_pending": true,
+      "has_result": false,
+      "has_unreported": true
+    },
+    "drain_turn": {
+      "deltas": [
+        "結果",
+        "です"
+      ],
+      "last_full_text": "結果です",
+      "last_emotion": "neutral",
+      "last_completed": true,
+      "last_drained_ids": [
+        1
+      ],
+      "lane_call": {
+        "turn_text": "[ask_anima完了 job 1: 調査が完了しました]\n\n結果を教えて",
+        "tools": [
+          "ask_anima",
+          "read_memory",
+          "meeting_leave"
+        ],
+        "tool_executors": [
+          "ask_anima",
+          "meeting_leave",
+          "read_memory"
+        ],
+        "keep_history": true,
+        "max_tokens": null,
+        "temperature": null
+      }
+    },
+    "report_prompt": "結果 この結果を自分の言葉で短く報告して",
+    "after_report": {
+      "has_unreported": false,
+      "has_result": false
+    },
+    "second_ack": "受理しました (job 2)。完了したら知らせます",
+    "second_result": "[ask_anima完了 job 2: 二つ目の結果]",
+    "after_second_report": {
+      "has_unreported": false,
+      "has_result": false
+    },
+    "failure_ack": "受理しました (job 3)。完了したら知らせます",
+    "failure_result": "[ask_anima完了 job 3: 処理に失敗しました。詳細はログを確認してほしい]",
+    "after_failure_report": {
+      "has_unreported": false,
+      "has_result": false
+    },
+    "withdraw": {
+      "ack": "受理しました (job 4)。完了したら知らせます",
+      "after_2": [
+        4
+      ],
+      "job_ids": [],
+      "has_pending": false,
+      "has_result": false,
+      "has_unreported": false,
+      "job_ids_after_settle": []
+    },
+    "record_user_false": {
+      "anima_name": "aoi",
+      "method": "append_conversation_turns",
+      "params": {
+        "thread_id": "default",
+        "turns": [
+          {
+            "role": "assistant",
+            "content": "応答"
+          }
+        ]
+      }
+    },
+    "full_agent": {
+      "params": {
+        "message": "こんにちは\n\n[voice-mode: 音声会話です。感情が伝わる話し言葉で200文字以内で簡潔に回答してください。感情を表す絵文字を必ず入れてください（TTSの感情表現の精度が上がります）。絵文字はTTSが演技指示として解釈する次の中から選ぶこと: 😊😆🫶😌🤭😏😎🤔😲😮😟😠🙄😪🥱😖😰😱😭🥺🫣🙏💪💥⏸️🐢⏩👂📢📖。これ以外（😃😀😅❤️✨等）は読みを乱すので使わない。感情を乗せたい短い文の先頭に同じ絵文字を2〜3個重ねると効果的です。大きい数字・年号は読み上げられる形（「三千八百億」等）で書いてください。アルファベット表記の語（英単語・略語・製品名・サービス名・人名・コマンド名など）は例外なく直後に全角丸括弧でカタカナの読みを付けてください: GitHub（ギットハブ）、API（エーピーアイ）、PR（ピーアール）、Claude Code（クロードコード）。読みは音声にだけ使われ字幕には出ません。Markdown記法（見出し・太字・リスト・コードブロック等）は使わないでください。調査・実装・資料作成など時間のかかる依頼はその場で実行せず、自分宛てにタスクを作成して、『タスクに積んでやっておきますね』のように短く返答してください。毎応答の最後の行に必ず感情タグを1つ付けてください: <!-- emotion: {\"emotion\": \"<感情名>\"} -->（感情名: neutral/smile/laugh/troubled/surprised/thinking/embarrassed。neutral以外を優先）]",
+        "from_person": "human",
+        "intent": "chat",
+        "stream": true,
+        "voice_mode": true,
+        "images": [],
+        "attachment_paths": [],
+        "custom": 1
+      },
+      "timeout": 42.5,
+      "items": [
+        {
+          "chunk": "{\"type\": \"text_delta\", \"text\": \"声\"}"
+        },
+        {
+          "done": {
+            "cycle_result": {
+              "summary": "声"
+            }
+          }
+        }
+      ]
+    },
+    "phone_full_agent": {
+      "params": {
+        "message": "こんにちは\n\n[phone-mode: これは電話越しの音声認識結果です。誤認識があり得るため、意味が曖昧なら聞き返してください。電話で読み上げるので、話し言葉で150文字以内にしてください。Markdown・URLは使わないでください。英単語・製品名・サービス名（Slack、GitHub など）は英字のままそのまま書いてください。カタカナの読みや括弧は付けないでください（読み上げはそのまま読めます）。絵文字は使わず、感情表現には [giggles] [laughs] [sighs] [whispers] [excited] などの音声タグを必要なときだけ文中に入れてください。多用しないでください。時間のかかる依頼はその場で実行せず、自分宛てにタスクを作り、『タスクに積んでやっておきますね』と短く返してください。送金・削除・本番反映・外部への送信は、内容を復唱して『はい』と確認を取ってから着手してください。送金と削除は電話だけでは実行せず、Slackでの確認を求めてください。最後の行に既存どおり感情タグ <!-- emotion: {\"emotion\": \"...\"} --> を付けてもかまいません。]",
+        "from_person": "mika",
+        "intent": "",
+        "stream": true,
+        "voice_mode": true,
+        "images": [],
+        "attachment_paths": [],
+        "thread_id": "thread-xyz"
+      },
+      "timeout": 2.0,
+      "items": [
+        {
+          "chunk": "{\"type\": \"text_delta\", \"text\": \"声\"}"
+        },
+        {
+          "done": {
+            "cycle_result": {
+              "summary": "声"
+            }
+          }
+        }
+      ]
+    },
+    "callbacks": {
+      "delegation": 4,
+      "ask_anima": 5
+    }
+  }
+}

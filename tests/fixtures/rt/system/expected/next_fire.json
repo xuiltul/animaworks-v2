@@ -1,0 +1,560 @@
+{
+  "cases": [
+    {
+      "name": "default",
+      "config": {
+        "activity_log": {
+          "rotation_enabled": true,
+          "rotation_time": "05:00"
+        },
+        "housekeeping": {
+          "enabled": true,
+          "run_time": "05:30",
+          "workspace_sweep_enabled": true
+        },
+        "heartbeat": {
+          "initiative_evaluation_enabled": true,
+          "initiative_evaluation_time": "thu:06:00"
+        }
+      },
+      "present_jobs": [
+        "system_activity_log_rotation",
+        "system_housekeeping",
+        "system_workspace_sweep",
+        "system_initiative_evaluation",
+        "system_activity_schedule"
+      ],
+      "fires": [
+        {
+          "job": "system_activity_log_rotation",
+          "now": "2026-01-01T00:00:00+09:00",
+          "next": "2026-01-01T05:00:00+09:00"
+        },
+        {
+          "job": "system_activity_log_rotation",
+          "now": "2026-01-01T05:00:00+09:00",
+          "next": "2026-01-02T05:00:00+09:00"
+        },
+        {
+          "job": "system_activity_log_rotation",
+          "now": "2026-01-01T05:00:00.000001+09:00",
+          "next": "2026-01-02T05:00:00+09:00"
+        },
+        {
+          "job": "system_activity_log_rotation",
+          "now": "2026-01-01T12:00:00+09:00",
+          "next": "2026-01-02T05:00:00+09:00"
+        },
+        {
+          "job": "system_activity_log_rotation",
+          "now": "2026-01-01T23:59:59+09:00",
+          "next": "2026-01-02T05:00:00+09:00"
+        },
+        {
+          "job": "system_activity_log_rotation",
+          "now": "2026-01-07T23:59:59+09:00",
+          "next": "2026-01-08T05:00:00+09:00"
+        },
+        {
+          "job": "system_activity_log_rotation",
+          "now": "2026-01-08T06:00:00+09:00",
+          "next": "2026-01-09T05:00:00+09:00"
+        },
+        {
+          "job": "system_housekeeping",
+          "now": "2026-01-01T00:00:00+09:00",
+          "next": "2026-01-01T05:30:00+09:00"
+        },
+        {
+          "job": "system_housekeeping",
+          "now": "2026-01-01T05:00:00+09:00",
+          "next": "2026-01-01T05:30:00+09:00"
+        },
+        {
+          "job": "system_housekeeping",
+          "now": "2026-01-01T05:00:00.000001+09:00",
+          "next": "2026-01-01T05:30:00+09:00"
+        },
+        {
+          "job": "system_housekeeping",
+          "now": "2026-01-01T12:00:00+09:00",
+          "next": "2026-01-02T05:30:00+09:00"
+        },
+        {
+          "job": "system_housekeeping",
+          "now": "2026-01-01T23:59:59+09:00",
+          "next": "2026-01-02T05:30:00+09:00"
+        },
+        {
+          "job": "system_housekeeping",
+          "now": "2026-01-07T23:59:59+09:00",
+          "next": "2026-01-08T05:30:00+09:00"
+        },
+        {
+          "job": "system_housekeeping",
+          "now": "2026-01-08T06:00:00+09:00",
+          "next": "2026-01-09T05:30:00+09:00"
+        },
+        {
+          "job": "system_workspace_sweep",
+          "now": "2026-01-01T00:00:00+09:00",
+          "next": "2026-01-01T01:00:00+09:00"
+        },
+        {
+          "job": "system_workspace_sweep",
+          "now": "2026-01-01T05:00:00+09:00",
+          "next": "2026-01-01T06:00:00+09:00"
+        },
+        {
+          "job": "system_workspace_sweep",
+          "now": "2026-01-01T05:00:00.000001+09:00",
+          "next": "2026-01-01T06:00:00+09:00"
+        },
+        {
+          "job": "system_workspace_sweep",
+          "now": "2026-01-01T12:00:00+09:00",
+          "next": "2026-01-01T13:00:00+09:00"
+        },
+        {
+          "job": "system_workspace_sweep",
+          "now": "2026-01-01T23:59:59+09:00",
+          "next": "2026-01-02T00:00:00+09:00"
+        },
+        {
+          "job": "system_workspace_sweep",
+          "now": "2026-01-07T23:59:59+09:00",
+          "next": "2026-01-08T00:00:00+09:00"
+        },
+        {
+          "job": "system_workspace_sweep",
+          "now": "2026-01-08T06:00:00+09:00",
+          "next": "2026-01-08T07:00:00+09:00"
+        },
+        {
+          "job": "system_initiative_evaluation",
+          "now": "2026-01-01T00:00:00+09:00",
+          "next": "2026-01-01T06:00:00+09:00"
+        },
+        {
+          "job": "system_initiative_evaluation",
+          "now": "2026-01-01T05:00:00+09:00",
+          "next": "2026-01-01T06:00:00+09:00"
+        },
+        {
+          "job": "system_initiative_evaluation",
+          "now": "2026-01-01T05:00:00.000001+09:00",
+          "next": "2026-01-01T06:00:00+09:00"
+        },
+        {
+          "job": "system_initiative_evaluation",
+          "now": "2026-01-01T12:00:00+09:00",
+          "next": "2026-01-08T06:00:00+09:00"
+        },
+        {
+          "job": "system_initiative_evaluation",
+          "now": "2026-01-01T23:59:59+09:00",
+          "next": "2026-01-08T06:00:00+09:00"
+        },
+        {
+          "job": "system_initiative_evaluation",
+          "now": "2026-01-07T23:59:59+09:00",
+          "next": "2026-01-08T06:00:00+09:00"
+        },
+        {
+          "job": "system_initiative_evaluation",
+          "now": "2026-01-08T06:00:00+09:00",
+          "next": "2026-01-15T06:00:00+09:00"
+        },
+        {
+          "job": "system_activity_schedule",
+          "now": "2026-01-01T00:00:00+09:00",
+          "next": "2026-01-01T00:01:00+09:00"
+        },
+        {
+          "job": "system_activity_schedule",
+          "now": "2026-01-01T05:00:00+09:00",
+          "next": "2026-01-01T05:01:00+09:00"
+        },
+        {
+          "job": "system_activity_schedule",
+          "now": "2026-01-01T05:00:00.000001+09:00",
+          "next": "2026-01-01T05:01:00+09:00"
+        },
+        {
+          "job": "system_activity_schedule",
+          "now": "2026-01-01T12:00:00+09:00",
+          "next": "2026-01-01T12:01:00+09:00"
+        },
+        {
+          "job": "system_activity_schedule",
+          "now": "2026-01-01T23:59:59+09:00",
+          "next": "2026-01-02T00:00:00+09:00"
+        },
+        {
+          "job": "system_activity_schedule",
+          "now": "2026-01-07T23:59:59+09:00",
+          "next": "2026-01-08T00:00:00+09:00"
+        },
+        {
+          "job": "system_activity_schedule",
+          "now": "2026-01-08T06:00:00+09:00",
+          "next": "2026-01-08T06:01:00+09:00"
+        }
+      ]
+    },
+    {
+      "name": "disabled",
+      "config": {
+        "activity_log": {
+          "rotation_enabled": false,
+          "rotation_time": "05:00"
+        },
+        "housekeeping": {
+          "enabled": false,
+          "run_time": "05:30",
+          "workspace_sweep_enabled": false
+        },
+        "heartbeat": {
+          "initiative_evaluation_enabled": false,
+          "initiative_evaluation_time": "thu:06:00"
+        }
+      },
+      "present_jobs": [
+        "system_activity_schedule"
+      ],
+      "fires": [
+        {
+          "job": "system_activity_schedule",
+          "now": "2026-01-01T00:00:00+09:00",
+          "next": "2026-01-01T00:01:00+09:00"
+        },
+        {
+          "job": "system_activity_schedule",
+          "now": "2026-01-01T05:00:00+09:00",
+          "next": "2026-01-01T05:01:00+09:00"
+        },
+        {
+          "job": "system_activity_schedule",
+          "now": "2026-01-01T05:00:00.000001+09:00",
+          "next": "2026-01-01T05:01:00+09:00"
+        },
+        {
+          "job": "system_activity_schedule",
+          "now": "2026-01-01T12:00:00+09:00",
+          "next": "2026-01-01T12:01:00+09:00"
+        },
+        {
+          "job": "system_activity_schedule",
+          "now": "2026-01-01T23:59:59+09:00",
+          "next": "2026-01-02T00:00:00+09:00"
+        },
+        {
+          "job": "system_activity_schedule",
+          "now": "2026-01-07T23:59:59+09:00",
+          "next": "2026-01-08T00:00:00+09:00"
+        },
+        {
+          "job": "system_activity_schedule",
+          "now": "2026-01-08T06:00:00+09:00",
+          "next": "2026-01-08T06:01:00+09:00"
+        }
+      ]
+    },
+    {
+      "name": "initiative_hhmm_defaults_thursday",
+      "config": {
+        "activity_log": {
+          "rotation_enabled": false,
+          "rotation_time": "05:00"
+        },
+        "housekeeping": {
+          "enabled": false,
+          "run_time": "05:30",
+          "workspace_sweep_enabled": false
+        },
+        "heartbeat": {
+          "initiative_evaluation_enabled": true,
+          "initiative_evaluation_time": "06:00"
+        }
+      },
+      "present_jobs": [
+        "system_initiative_evaluation",
+        "system_activity_schedule"
+      ],
+      "fires": [
+        {
+          "job": "system_initiative_evaluation",
+          "now": "2026-01-01T00:00:00+09:00",
+          "next": "2026-01-01T06:00:00+09:00"
+        },
+        {
+          "job": "system_initiative_evaluation",
+          "now": "2026-01-01T05:00:00+09:00",
+          "next": "2026-01-01T06:00:00+09:00"
+        },
+        {
+          "job": "system_initiative_evaluation",
+          "now": "2026-01-01T05:00:00.000001+09:00",
+          "next": "2026-01-01T06:00:00+09:00"
+        },
+        {
+          "job": "system_initiative_evaluation",
+          "now": "2026-01-01T12:00:00+09:00",
+          "next": "2026-01-08T06:00:00+09:00"
+        },
+        {
+          "job": "system_initiative_evaluation",
+          "now": "2026-01-01T23:59:59+09:00",
+          "next": "2026-01-08T06:00:00+09:00"
+        },
+        {
+          "job": "system_initiative_evaluation",
+          "now": "2026-01-07T23:59:59+09:00",
+          "next": "2026-01-08T06:00:00+09:00"
+        },
+        {
+          "job": "system_initiative_evaluation",
+          "now": "2026-01-08T06:00:00+09:00",
+          "next": "2026-01-15T06:00:00+09:00"
+        },
+        {
+          "job": "system_activity_schedule",
+          "now": "2026-01-01T00:00:00+09:00",
+          "next": "2026-01-01T00:01:00+09:00"
+        },
+        {
+          "job": "system_activity_schedule",
+          "now": "2026-01-01T05:00:00+09:00",
+          "next": "2026-01-01T05:01:00+09:00"
+        },
+        {
+          "job": "system_activity_schedule",
+          "now": "2026-01-01T05:00:00.000001+09:00",
+          "next": "2026-01-01T05:01:00+09:00"
+        },
+        {
+          "job": "system_activity_schedule",
+          "now": "2026-01-01T12:00:00+09:00",
+          "next": "2026-01-01T12:01:00+09:00"
+        },
+        {
+          "job": "system_activity_schedule",
+          "now": "2026-01-01T23:59:59+09:00",
+          "next": "2026-01-02T00:00:00+09:00"
+        },
+        {
+          "job": "system_activity_schedule",
+          "now": "2026-01-07T23:59:59+09:00",
+          "next": "2026-01-08T00:00:00+09:00"
+        },
+        {
+          "job": "system_activity_schedule",
+          "now": "2026-01-08T06:00:00+09:00",
+          "next": "2026-01-08T06:01:00+09:00"
+        }
+      ]
+    },
+    {
+      "name": "custom_times_cross_midnight",
+      "config": {
+        "activity_log": {
+          "rotation_enabled": true,
+          "rotation_time": "23:15"
+        },
+        "housekeeping": {
+          "enabled": true,
+          "run_time": "00:05",
+          "workspace_sweep_enabled": true
+        },
+        "heartbeat": {
+          "initiative_evaluation_enabled": true,
+          "initiative_evaluation_time": "mon:00:00"
+        }
+      },
+      "present_jobs": [
+        "system_activity_log_rotation",
+        "system_housekeeping",
+        "system_workspace_sweep",
+        "system_initiative_evaluation",
+        "system_activity_schedule"
+      ],
+      "fires": [
+        {
+          "job": "system_activity_log_rotation",
+          "now": "2026-01-01T00:00:00+09:00",
+          "next": "2026-01-01T23:15:00+09:00"
+        },
+        {
+          "job": "system_activity_log_rotation",
+          "now": "2026-01-01T05:00:00+09:00",
+          "next": "2026-01-01T23:15:00+09:00"
+        },
+        {
+          "job": "system_activity_log_rotation",
+          "now": "2026-01-01T05:00:00.000001+09:00",
+          "next": "2026-01-01T23:15:00+09:00"
+        },
+        {
+          "job": "system_activity_log_rotation",
+          "now": "2026-01-01T12:00:00+09:00",
+          "next": "2026-01-01T23:15:00+09:00"
+        },
+        {
+          "job": "system_activity_log_rotation",
+          "now": "2026-01-01T23:59:59+09:00",
+          "next": "2026-01-02T23:15:00+09:00"
+        },
+        {
+          "job": "system_activity_log_rotation",
+          "now": "2026-01-07T23:59:59+09:00",
+          "next": "2026-01-08T23:15:00+09:00"
+        },
+        {
+          "job": "system_activity_log_rotation",
+          "now": "2026-01-08T06:00:00+09:00",
+          "next": "2026-01-08T23:15:00+09:00"
+        },
+        {
+          "job": "system_housekeeping",
+          "now": "2026-01-01T00:00:00+09:00",
+          "next": "2026-01-01T00:05:00+09:00"
+        },
+        {
+          "job": "system_housekeeping",
+          "now": "2026-01-01T05:00:00+09:00",
+          "next": "2026-01-02T00:05:00+09:00"
+        },
+        {
+          "job": "system_housekeeping",
+          "now": "2026-01-01T05:00:00.000001+09:00",
+          "next": "2026-01-02T00:05:00+09:00"
+        },
+        {
+          "job": "system_housekeeping",
+          "now": "2026-01-01T12:00:00+09:00",
+          "next": "2026-01-02T00:05:00+09:00"
+        },
+        {
+          "job": "system_housekeeping",
+          "now": "2026-01-01T23:59:59+09:00",
+          "next": "2026-01-02T00:05:00+09:00"
+        },
+        {
+          "job": "system_housekeeping",
+          "now": "2026-01-07T23:59:59+09:00",
+          "next": "2026-01-08T00:05:00+09:00"
+        },
+        {
+          "job": "system_housekeeping",
+          "now": "2026-01-08T06:00:00+09:00",
+          "next": "2026-01-09T00:05:00+09:00"
+        },
+        {
+          "job": "system_workspace_sweep",
+          "now": "2026-01-01T00:00:00+09:00",
+          "next": "2026-01-01T01:00:00+09:00"
+        },
+        {
+          "job": "system_workspace_sweep",
+          "now": "2026-01-01T05:00:00+09:00",
+          "next": "2026-01-01T06:00:00+09:00"
+        },
+        {
+          "job": "system_workspace_sweep",
+          "now": "2026-01-01T05:00:00.000001+09:00",
+          "next": "2026-01-01T06:00:00+09:00"
+        },
+        {
+          "job": "system_workspace_sweep",
+          "now": "2026-01-01T12:00:00+09:00",
+          "next": "2026-01-01T13:00:00+09:00"
+        },
+        {
+          "job": "system_workspace_sweep",
+          "now": "2026-01-01T23:59:59+09:00",
+          "next": "2026-01-02T00:00:00+09:00"
+        },
+        {
+          "job": "system_workspace_sweep",
+          "now": "2026-01-07T23:59:59+09:00",
+          "next": "2026-01-08T00:00:00+09:00"
+        },
+        {
+          "job": "system_workspace_sweep",
+          "now": "2026-01-08T06:00:00+09:00",
+          "next": "2026-01-08T07:00:00+09:00"
+        },
+        {
+          "job": "system_initiative_evaluation",
+          "now": "2026-01-01T00:00:00+09:00",
+          "next": "2026-01-05T00:00:00+09:00"
+        },
+        {
+          "job": "system_initiative_evaluation",
+          "now": "2026-01-01T05:00:00+09:00",
+          "next": "2026-01-05T00:00:00+09:00"
+        },
+        {
+          "job": "system_initiative_evaluation",
+          "now": "2026-01-01T05:00:00.000001+09:00",
+          "next": "2026-01-05T00:00:00+09:00"
+        },
+        {
+          "job": "system_initiative_evaluation",
+          "now": "2026-01-01T12:00:00+09:00",
+          "next": "2026-01-05T00:00:00+09:00"
+        },
+        {
+          "job": "system_initiative_evaluation",
+          "now": "2026-01-01T23:59:59+09:00",
+          "next": "2026-01-05T00:00:00+09:00"
+        },
+        {
+          "job": "system_initiative_evaluation",
+          "now": "2026-01-07T23:59:59+09:00",
+          "next": "2026-01-12T00:00:00+09:00"
+        },
+        {
+          "job": "system_initiative_evaluation",
+          "now": "2026-01-08T06:00:00+09:00",
+          "next": "2026-01-12T00:00:00+09:00"
+        },
+        {
+          "job": "system_activity_schedule",
+          "now": "2026-01-01T00:00:00+09:00",
+          "next": "2026-01-01T00:01:00+09:00"
+        },
+        {
+          "job": "system_activity_schedule",
+          "now": "2026-01-01T05:00:00+09:00",
+          "next": "2026-01-01T05:01:00+09:00"
+        },
+        {
+          "job": "system_activity_schedule",
+          "now": "2026-01-01T05:00:00.000001+09:00",
+          "next": "2026-01-01T05:01:00+09:00"
+        },
+        {
+          "job": "system_activity_schedule",
+          "now": "2026-01-01T12:00:00+09:00",
+          "next": "2026-01-01T12:01:00+09:00"
+        },
+        {
+          "job": "system_activity_schedule",
+          "now": "2026-01-01T23:59:59+09:00",
+          "next": "2026-01-02T00:00:00+09:00"
+        },
+        {
+          "job": "system_activity_schedule",
+          "now": "2026-01-07T23:59:59+09:00",
+          "next": "2026-01-08T00:00:00+09:00"
+        },
+        {
+          "job": "system_activity_schedule",
+          "now": "2026-01-08T06:00:00+09:00",
+          "next": "2026-01-08T06:01:00+09:00"
+        }
+      ]
+    }
+  ]
+}

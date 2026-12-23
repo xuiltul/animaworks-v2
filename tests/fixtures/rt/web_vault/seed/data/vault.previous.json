@@ -1,0 +1,14 @@
+{
+  "shared": {
+    "ALPHA_API_KEY": {
+      "value": "58LKT8qe304GGC8HTFeAoagIRzzTxFbIr2HFpOq4KXdIH3+TZ2fxNtT2PfGqFefpx4gNjUIOg2hAhA7P1kk=",
+      "replaced_at": "2026-11-30T00:00:00+00:00",
+      "replaced_by": "owner"
+    },
+    "LOCAL_HISTORY": {
+      "value": "BjlFTOjo8Gl9Ne21x/Tz7CERvCTDwUX8jqIq2Uy7ThAObYYjJ/RjTSKkDa2ALS4FiUhNjCeJmZVMKKw1FnZ/7g==",
+      "replaced_at": "2026-12-01T00:00:00+00:00",
+      "replaced_by": "owner"
+    }
+  }
+}

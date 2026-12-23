@@ -1,0 +1,9 @@
+{
+  "company": "alpha",
+  "model": "ollama/qwen3:14b",
+  "credential": "ollama",
+  "execution_mode": "A",
+  "thinking": true,
+  "max_tokens": 4096,
+  "enabled": true
+}

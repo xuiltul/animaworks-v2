@@ -1,0 +1,5 @@
+{"ts": "2026-01-01T09:00:00+09:00", "op": "open", "id": "ini-wait", "objective": "外部確認の返答を待つ", "evidence": "確認依頼を送付済み", "trigger": "返答が届いたら着手", "next_step": "返答内容を確認する"}
+{"ts": "2026-01-01T09:30:00+09:00", "op": "state", "id": "ini-wait", "state": "waiting"}
+{"ts": "2026-01-01T10:00:00+09:00", "op": "open", "id": "ini-open", "objective": "週次レポートを完成させる", "evidence": "素材が揃っている", "trigger": "定期タスクの次回実行", "next_step": "本文を確認する"}
+{"ts": "2026-01-01T11:00:00+09:00", "op": "step", "id": "ini-open", "step": "構成を確認した", "artifacts": ["docs/weekly.md"], "next_step": "本文を確認する"}
+{"ts": "2026-01-01T12:00:00+09:00", "op": "evaluate", "id": "ini-open", "verdict": "accepted", "note": "方向性は妥当", "source": "review", "by": "reviewer"}

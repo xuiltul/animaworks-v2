@@ -1,0 +1,10 @@
+{
+  "models-json-model": {
+    "mode": "c",
+    "context_window": 777000
+  },
+  "fixture-prefix/*": {
+    "mode": "s",
+    "context_window": 555000
+  }
+}

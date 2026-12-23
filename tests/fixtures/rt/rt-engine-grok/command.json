@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "{{ROOT}}/bin/grok",
+    "agent",
+    "--always-approve",
+    "--no-leader",
+    "-m",
+    "grok-4.5",
+    "stdio"
+  ],
+  "cwd": "{{ROOT}}/data/animas/test-grok/.grok-workspace",
+  "env": {
+    "ANIMAWORKS_SCRATCH_DIR": "{{ROOT}}/data/animas/test-grok/scratch/misc",
+    "ANIMAWORKS_BOARD_REPLY_CHANNELS": "",
+    "ANIMAWORKS_RUN_TRIGGERS": "[]",
+    "UV_CACHE_DIR": "{{ROOT}}/data/cache/uv",
+    "PIP_CACHE_DIR": "{{ROOT}}/data/cache/pip",
+    "npm_config_cache": "{{ROOT}}/data/cache/npm",
+    "npm_config_store_dir": "{{ROOT}}/data/cache/pnpm-store",
+    "GRADLE_USER_HOME": "{{ROOT}}/data/cache/gradle",
+    "NUGET_PACKAGES": "{{ROOT}}/data/cache/nuget-packages",
+    "COMPOSER_CACHE_DIR": "{{ROOT}}/data/cache/composer",
+    "GROK_SANDBOX": "animaworks",
+    "GROK_CLAUDE_SKILLS_ENABLED": "false"
+  }
+}

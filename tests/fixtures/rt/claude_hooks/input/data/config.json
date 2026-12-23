@@ -1,0 +1,10 @@
+{
+  "animas": {
+    "alice": {
+      "supervisor": null
+    },
+    "bob": {
+      "supervisor": "alice"
+    }
+  }
+}

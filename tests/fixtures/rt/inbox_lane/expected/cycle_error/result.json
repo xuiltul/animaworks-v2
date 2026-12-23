@@ -1,0 +1,8 @@
+{
+  "trigger": "inbox:kaito, mika, sora",
+  "thread_id": "inbox",
+  "model": "claude-sonnet-4-6",
+  "action": "error",
+  "stop_kind": "stream_error",
+  "summary": "synthetic provider failure"
+}

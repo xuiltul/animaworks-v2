@@ -1,0 +1,11 @@
+[
+  {
+    "id": "group6_header",
+    "priority": 1,
+    "kind": "rigid",
+    "content": "5. メタ設定",
+    "items": null,
+    "trim_from": "tail",
+    "budget_group": "framework"
+  }
+]

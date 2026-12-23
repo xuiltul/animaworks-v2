@@ -1,0 +1,19 @@
+{
+  "id": "20260102_010000_000016",
+  "thread_id": "",
+  "reply_to": "",
+  "from_person": "sora",
+  "to_person": "hana",
+  "type": "message",
+  "content": "別件の連絡です",
+  "attachments": [],
+  "intent": "",
+  "timestamp": "2026-01-02T03:16:05.123456+09:00",
+  "source": "anima",
+  "source_message_id": "",
+  "external_user_id": "",
+  "external_channel_id": "",
+  "external_thread_ts": "",
+  "origin_chain": [],
+  "meta": {}
+}

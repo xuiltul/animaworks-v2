@@ -1,0 +1,1 @@
+<Response><Say language="ja-JP">暗証番号が違います。もう一度入力してください。</Say><Gather input="dtmf" numDigits="4" action="https://phone.example.test/api/webhooks/twilio/pin" actionOnEmptyResult="true" method="POST" timeout="8"><Say language="ja-JP">暗証番号を入力してください。</Say></Gather></Response>

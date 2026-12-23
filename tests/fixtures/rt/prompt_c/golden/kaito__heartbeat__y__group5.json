@@ -1,0 +1,29 @@
+[
+  {
+    "id": "group5_header",
+    "priority": 1,
+    "kind": "rigid",
+    "content": "4. 組織とコミュニケーション",
+    "items": null,
+    "trim_from": "tail",
+    "budget_group": "framework"
+  },
+  {
+    "id": "org_context",
+    "priority": 2,
+    "kind": "rigid",
+    "content": "担当 Designer / 上司 riku / 直属 —",
+    "items": null,
+    "trim_from": "tail",
+    "budget_group": "framework"
+  },
+  {
+    "id": "messaging",
+    "priority": 2,
+    "kind": "rigid",
+    "content": "報告・質問は send_message（同一宛先は1回）。部下への委任は delegate_task。他部署へは上司経由。詳細は reference/communication/messaging-guide.md。",
+    "items": null,
+    "trim_from": "tail",
+    "budget_group": "framework"
+  }
+]

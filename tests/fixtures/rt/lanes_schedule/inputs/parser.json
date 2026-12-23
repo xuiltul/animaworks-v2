@@ -1,0 +1,126 @@
+{
+  "cron": [
+    {
+      "id": "basic_quotes_comments",
+      "text": "## 朝の挨拶\nschedule: \"0 9 * * *\"  # 毎朝\ntype: command # コマンド\ndescription: 朝の挨拶\ncommand: \"echo hello\" # 出力\nskip_pattern: \"hello\" # skip\ntrigger_heartbeat: FALSE # no heartbeat\n"
+    },
+    {
+      "id": "tool_args_skills",
+      "text": "## ツール実行\nschedule: */10 * * * *\ntype: command\ntool: notify\nargs:\n  channel: general\n  count: 3\nskills:\n  - skill/a\n  - skill/b\ntrigger_heartbeat: no\n"
+    },
+    {
+      "id": "llm_code_block",
+      "text": "## コード付き\nschedule: 0 9 * * 1-5\ntype: llm\nHere is code:\n```bash\necho hi\n```\n"
+    },
+    {
+      "id": "empty_schedule_command",
+      "text": "## 空のスケジュール\nschedule:\ntype: command\ncommand: echo hi\n"
+    },
+    {
+      "id": "invalid_skip_pattern",
+      "text": "## 壊れたスキップ\nschedule: 5 4 * * *\ndescription line\nskip_pattern: \"[\"\n"
+    },
+    {
+      "id": "invalid_args_yaml",
+      "text": "## args壊れ\nschedule: 0 1 * * *\nargs:\n  key: [unclosed\n"
+    },
+    {
+      "id": "invalid_skills_yaml",
+      "text": "## skills壊れ\nschedule: 0 2 * * *\nskills: [unclosed\n"
+    },
+    {
+      "id": "skills_flow_list",
+      "text": "## skillsフロー\nschedule: 0 2 * * *\nskills: [alpha, beta]\n"
+    },
+    {
+      "id": "skip_quotes_hash",
+      "text": "## スキップ\nschedule: 0 3 * * *\nskip_pattern: \"x#y\" # comment\ntrigger_heartbeat: 0\n"
+    },
+    {
+      "id": "list_prefix_html_comment",
+      "text": "<!--\n## コメント内\nschedule: 0 0 * * *\n-->\n## 実タスク\n- schedule: 7 8 * * 1-5\n- type: command\n- command: /bin/true # comment\n- trigger_heartbeat: yes\n"
+    },
+    {
+      "id": "multiline_description",
+      "text": "## 説明タスク\nschedule: 30 12 * * *\ntype: llm\nLine one\nLine two\n\nAfter blank\n"
+    },
+    {
+      "id": "posix_dow_nested_args",
+      "text": "## 曜日\nschedule: 0 6 * * 0-4\ntype: command\ntool: run\nargs:\n  a: 1\n  nested:\n    b: true\n"
+    },
+    {
+      "id": "quoted_trigger_false",
+      "text": "## 引用トリガー\nschedule: 0 7 * * *\ntype: llm\ntrigger_heartbeat: \"false\"\n"
+    },
+    {
+      "id": "invalid_cron_and_quoted_skip",
+      "text": "## 不正な cron\nschedule: 61 9 * * *\ntype: command\ncommand: echo bad\n## 引用スキップ\nschedule: 0 4 * * *\nskip_pattern: 'a\"b'\n"
+    },
+    {
+      "id": "mixed_inline_comments",
+      "text": "## mixed fields\nschedule: \"0 11 * * *\" # daily\ntype: llm # model\ntool: t # inline\nskip_pattern: \"x # not comment\" # comment\ntrigger_heartbeat: False # off\n"
+    }
+  ],
+  "strip": [
+    {
+      "id": "comments_and_fence",
+      "text": "Before\n<!-- schedule: 0 9 * * * -->\n```\n## Fenced\nschedule: */5 * * * *\n```\nAfter\n"
+    },
+    {
+      "id": "nested_markers",
+      "text": "## Real\nschedule: 0 9 * * *\n```md\n<!-- not a comment marker inside fence -->\n```\nText\n"
+    },
+    {
+      "id": "no_docs",
+      "text": "## Plain\nschedule: 15 10 * * *\n"
+    }
+  ],
+  "heartbeat": [
+    {
+      "id": "section_japanese_cross_midnight",
+      "text": "## 活動時間\n22:00 - 06:00\n"
+    },
+    {
+      "id": "section_kansu_daytime",
+      "text": "### 稼働時間\n9:00-17:30\n## Other\n"
+    },
+    {
+      "id": "label_active_hours_full_day",
+      "text": "Active Hours: 0:00 - 24:00\n"
+    },
+    {
+      "id": "section_korean",
+      "text": "## 활동 시간\n7:30 - 20:00\n"
+    },
+    {
+      "id": "label_japanese_invalid_end",
+      "text": "活動時間：23:00 - 25:00\n"
+    },
+    {
+      "id": "heading_boundary_no_range",
+      "text": "## 活動時間\n説明だけ\n## 別見出し\n8:00-9:00\n"
+    }
+  ],
+  "schedules": [
+    "0 9 * * *",
+    "*/5 * * * *",
+    "0,30 8-18 * * 1-5",
+    "15 10 * * 0-4",
+    "15 10 * * 0,6",
+    "0 0 * * 7",
+    "0 0 * * 1-5/2",
+    "0 0 * * */2",
+    "0 0 29 2 *",
+    "0 0 * * SUN",
+    " 0 9 * * * ",
+    "",
+    "   ",
+    "not a cron",
+    "0 9 * *",
+    "0 9 * * * *",
+    "60 9 * * *",
+    "0 25 * * *",
+    "*/0 * * * *",
+    "0 0 31 2 *"
+  ]
+}

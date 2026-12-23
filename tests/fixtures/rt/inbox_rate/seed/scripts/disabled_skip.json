@@ -1,0 +1,180 @@
+{
+  "name": "disabled_skip",
+  "quiet_seconds": 0.0,
+  "max_wait_seconds": 0.0,
+  "steps": [
+    {
+      "at": 0,
+      "op": "set_enabled",
+      "enabled": false
+    },
+    {
+      "at": 0,
+      "op": "message",
+      "file": "m1.json",
+      "message": {
+        "id": "m1",
+        "thread_id": "",
+        "reply_to": "",
+        "from_person": "bob",
+        "to_person": "alice",
+        "type": "message",
+        "content": "routine inbox update",
+        "attachments": [],
+        "intent": "question",
+        "timestamp": "2026-01-02T03:04:05+09:00",
+        "source": "human",
+        "source_message_id": "",
+        "external_user_id": "",
+        "external_channel_id": "",
+        "external_thread_ts": "",
+        "origin_chain": [],
+        "meta": {}
+      }
+    },
+    {
+      "at": 0,
+      "op": "next_due"
+    },
+    {
+      "at": 0,
+      "op": "begin"
+    },
+    {
+      "at": 0,
+      "op": "next_due"
+    },
+    {
+      "at": 20,
+      "op": "message",
+      "file": "m2.json",
+      "message": {
+        "id": "m2",
+        "thread_id": "",
+        "reply_to": "",
+        "from_person": "bob",
+        "to_person": "alice",
+        "type": "message",
+        "content": "routine inbox update",
+        "attachments": [],
+        "intent": "question",
+        "timestamp": "2026-01-02T03:04:05+09:00",
+        "source": "human",
+        "source_message_id": "",
+        "external_user_id": "",
+        "external_channel_id": "",
+        "external_thread_ts": "",
+        "origin_chain": [],
+        "meta": {}
+      }
+    },
+    {
+      "at": 20,
+      "op": "next_due"
+    },
+    {
+      "at": 20,
+      "op": "begin"
+    },
+    {
+      "at": 20,
+      "op": "next_due"
+    },
+    {
+      "at": 35,
+      "op": "message",
+      "file": "m3.json",
+      "message": {
+        "id": "m3",
+        "thread_id": "",
+        "reply_to": "",
+        "from_person": "bob",
+        "to_person": "alice",
+        "type": "message",
+        "content": "routine inbox update",
+        "attachments": [],
+        "intent": "question",
+        "timestamp": "2026-01-02T03:04:05+09:00",
+        "source": "human",
+        "source_message_id": "",
+        "external_user_id": "",
+        "external_channel_id": "",
+        "external_thread_ts": "",
+        "origin_chain": [],
+        "meta": {}
+      }
+    },
+    {
+      "at": 35,
+      "op": "next_due"
+    },
+    {
+      "at": 35,
+      "op": "begin"
+    },
+    {
+      "at": 35,
+      "op": "set_enabled",
+      "enabled": true
+    },
+    {
+      "at": 35,
+      "op": "message",
+      "file": "m4.json",
+      "message": {
+        "id": "m4",
+        "thread_id": "",
+        "reply_to": "",
+        "from_person": "bob",
+        "to_person": "alice",
+        "type": "message",
+        "content": "routine inbox update",
+        "attachments": [],
+        "intent": "question",
+        "timestamp": "2026-01-02T03:04:05+09:00",
+        "source": "human",
+        "source_message_id": "",
+        "external_user_id": "",
+        "external_channel_id": "",
+        "external_thread_ts": "",
+        "origin_chain": [],
+        "meta": {}
+      }
+    },
+    {
+      "at": 35,
+      "op": "begin"
+    },
+    {
+      "at": 35,
+      "op": "remove_file",
+      "file": "m1.json"
+    },
+    {
+      "at": 35,
+      "op": "remove_file",
+      "file": "m2.json"
+    },
+    {
+      "at": 35,
+      "op": "remove_file",
+      "file": "m3.json"
+    },
+    {
+      "at": 35,
+      "op": "remove_file",
+      "file": "m4.json"
+    },
+    {
+      "at": 35,
+      "op": "finish",
+      "success": true,
+      "action": "responded",
+      "reason": ""
+    },
+    {
+      "at": 35,
+      "op": "next_due"
+    }
+  ]
+}

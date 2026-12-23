@@ -1,0 +1,188 @@
+{
+  "cases": [
+    {
+      "box": {
+        "left": 45,
+        "side": 210,
+        "top": 0
+      },
+      "crop_config": [
+        0.15,
+        0.0,
+        0.7
+      ],
+      "crop_source": null,
+      "emotion": "neutral",
+      "id": "neutral_default_s",
+      "output_size": [
+        96,
+        96
+      ],
+      "size": "S",
+      "source": "avatar_bustup.png",
+      "style": "anime",
+      "thumb": "thumbs/neutral_default_s.webp"
+    },
+    {
+      "box": {
+        "left": 45,
+        "side": 210,
+        "top": 0
+      },
+      "crop_config": [
+        0.15,
+        0.0,
+        0.7
+      ],
+      "crop_source": null,
+      "emotion": "neutral",
+      "id": "neutral_default_m",
+      "output_size": [
+        192,
+        192
+      ],
+      "size": "M",
+      "source": "avatar_bustup.png",
+      "style": "anime",
+      "thumb": "thumbs/neutral_default_m.webp"
+    },
+    {
+      "box": {
+        "left": 60,
+        "side": 180,
+        "top": 20
+      },
+      "crop_config": [
+        0.2,
+        0.05,
+        0.6
+      ],
+      "crop_source": "face_crop.json",
+      "emotion": "smile",
+      "id": "emotion_smile_s",
+      "output_size": [
+        96,
+        96
+      ],
+      "size": "S",
+      "source": "avatar_bustup_smile.png",
+      "style": "anime",
+      "thumb": "thumbs/emotion_smile_s.webp"
+    },
+    {
+      "box": {
+        "left": 0,
+        "side": 64,
+        "top": 8
+      },
+      "crop_config": [
+        0.15,
+        0.0,
+        0.7
+      ],
+      "crop_source": null,
+      "emotion": "surprised",
+      "id": "icon_fallback_m",
+      "output_size": [
+        192,
+        192
+      ],
+      "size": "M",
+      "source": "icon.png",
+      "style": "anime",
+      "thumb": "thumbs/icon_fallback_m.webp"
+    },
+    {
+      "box": {
+        "left": 90,
+        "side": 165,
+        "top": 40
+      },
+      "crop_config": [
+        0.3,
+        0.1,
+        0.55
+      ],
+      "crop_source": "face_crop.json",
+      "emotion": "neutral",
+      "id": "realistic_style_m",
+      "output_size": [
+        192,
+        192
+      ],
+      "size": "M",
+      "source": "avatar_bustup_realistic.png",
+      "style": "realistic",
+      "thumb": "thumbs/realistic_style_m.webp"
+    },
+    {
+      "box": {
+        "left": 45,
+        "side": 210,
+        "top": 0
+      },
+      "crop_config": [
+        0.15,
+        0.0,
+        0.7
+      ],
+      "crop_source": "face_crop_invalid.json",
+      "emotion": "neutral",
+      "id": "invalid_crop_s",
+      "output_size": [
+        96,
+        96
+      ],
+      "size": "S",
+      "source": "avatar_bustup.png",
+      "style": "anime",
+      "thumb": "thumbs/invalid_crop_s.webp"
+    },
+    {
+      "box": {
+        "left": 90,
+        "side": 210,
+        "top": 120
+      },
+      "crop_config": [
+        0.85,
+        0.3,
+        0.7
+      ],
+      "crop_source": "face_crop_clamped.json",
+      "emotion": "neutral",
+      "id": "clamped_x_m",
+      "output_size": [
+        192,
+        192
+      ],
+      "size": "M",
+      "source": "avatar_bustup.png",
+      "style": "anime",
+      "thumb": "thumbs/clamped_x_m.webp"
+    },
+    {
+      "box": {
+        "left": 10,
+        "side": 45,
+        "top": 0
+      },
+      "crop_config": [
+        0.15,
+        0.0,
+        0.7
+      ],
+      "crop_source": null,
+      "emotion": "thinking",
+      "id": "palette_source_s",
+      "output_size": [
+        96,
+        96
+      ],
+      "size": "S",
+      "source": "avatar_bustup_thinking.png",
+      "style": "anime",
+      "thumb": "thumbs/palette_source_s.webp"
+    }
+  ]
+}

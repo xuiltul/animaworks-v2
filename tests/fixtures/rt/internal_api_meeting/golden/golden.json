@@ -1,0 +1,692 @@
+{
+  "auth_secret_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "cases": [
+    {
+      "name": "chat_no_auth",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-chat",
+      "headers": {},
+      "auth_mode": "enforce",
+      "json_body": {
+        "text": "hello",
+        "anima": "alpha"
+      },
+      "raw_body": null,
+      "content_type": null,
+      "status": 401,
+      "json": {
+        "detail": "内部 API の認証に失敗しました"
+      },
+      "text": null
+    },
+    {
+      "name": "chat_log_no_auth",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-chat",
+      "headers": {},
+      "auth_mode": "log",
+      "json_body": {
+        "text": "hello",
+        "anima": "alpha"
+      },
+      "raw_body": null,
+      "content_type": null,
+      "status": 401,
+      "json": {
+        "detail": "Internal authentication is required"
+      },
+      "text": null
+    },
+    {
+      "name": "board_no_auth",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-board",
+      "headers": {},
+      "auth_mode": "enforce",
+      "json_body": {
+        "text": "# board",
+        "anima": "alpha"
+      },
+      "raw_body": null,
+      "content_type": null,
+      "status": 401,
+      "json": {
+        "detail": "内部 API の認証に失敗しました"
+      },
+      "text": null
+    },
+    {
+      "name": "board_log_no_auth",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-board",
+      "headers": {},
+      "auth_mode": "log",
+      "json_body": {
+        "text": "# board",
+        "anima": "alpha"
+      },
+      "raw_body": null,
+      "content_type": null,
+      "status": 401,
+      "json": {
+        "detail": "Internal authentication is required"
+      },
+      "text": null
+    },
+    {
+      "name": "leave_no_auth",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-leave",
+      "headers": {},
+      "auth_mode": "enforce",
+      "json_body": null,
+      "raw_body": "",
+      "content_type": null,
+      "status": 401,
+      "json": {
+        "detail": "内部 API の認証に失敗しました"
+      },
+      "text": null
+    },
+    {
+      "name": "leave_log_no_auth",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-leave",
+      "headers": {},
+      "auth_mode": "log",
+      "json_body": null,
+      "raw_body": "",
+      "content_type": null,
+      "status": 401,
+      "json": {
+        "detail": "Internal authentication is required"
+      },
+      "text": null
+    },
+    {
+      "name": "chat_operator_no_anima",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-chat",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a"
+      },
+      "auth_mode": "enforce",
+      "json_body": {
+        "text": "hello"
+      },
+      "raw_body": null,
+      "content_type": null,
+      "status": 400,
+      "json": {
+        "detail": "anima is required"
+      },
+      "text": null
+    },
+    {
+      "name": "board_operator_no_anima",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-board",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a"
+      },
+      "auth_mode": "enforce",
+      "json_body": {
+        "text": "# board"
+      },
+      "raw_body": null,
+      "content_type": null,
+      "status": 400,
+      "json": {
+        "detail": "anima is required"
+      },
+      "text": null
+    },
+    {
+      "name": "board_markdown_operator_no_anima",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-board",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "content-type": "text/markdown"
+      },
+      "auth_mode": "enforce",
+      "json_body": null,
+      "raw_body": "# board",
+      "content_type": "text/markdown",
+      "status": 400,
+      "json": {
+        "detail": "anima is required"
+      },
+      "text": null
+    },
+    {
+      "name": "leave_operator_no_anima",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-leave",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a"
+      },
+      "auth_mode": "enforce",
+      "json_body": {},
+      "raw_body": null,
+      "content_type": null,
+      "status": 400,
+      "json": {
+        "detail": "anima is required"
+      },
+      "text": null
+    },
+    {
+      "name": "chat_operator_alpha",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-chat",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a"
+      },
+      "auth_mode": "enforce",
+      "json_body": {
+        "text": "hello",
+        "anima": "alpha"
+      },
+      "raw_body": null,
+      "content_type": null,
+      "status": 409,
+      "json": {
+        "posted": false,
+        "error": "not in a meeting"
+      },
+      "text": null
+    },
+    {
+      "name": "board_operator_alpha",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-board",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a"
+      },
+      "auth_mode": "enforce",
+      "json_body": {
+        "text": "# board",
+        "anima": "alpha"
+      },
+      "raw_body": null,
+      "content_type": null,
+      "status": 409,
+      "json": {
+        "ok": false,
+        "shared": false,
+        "error": "not in a meeting"
+      },
+      "text": null
+    },
+    {
+      "name": "board_markdown_operator_alpha",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-board?anima=alpha",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "content-type": "text/markdown"
+      },
+      "auth_mode": "enforce",
+      "json_body": null,
+      "raw_body": "# board",
+      "content_type": "text/markdown",
+      "status": 409,
+      "json": {
+        "ok": false,
+        "shared": false,
+        "error": "not in a meeting"
+      },
+      "text": null
+    },
+    {
+      "name": "leave_operator_alpha",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-leave",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a"
+      },
+      "auth_mode": "enforce",
+      "json_body": {
+        "anima": "alpha"
+      },
+      "raw_body": null,
+      "content_type": null,
+      "status": 409,
+      "json": {
+        "leaving": false,
+        "error": "not in a meeting"
+      },
+      "text": null
+    },
+    {
+      "name": "chat_anima_alpha",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-chat",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alpha.0d48c1b5f178a8c698de113b27429991f19b3f3f2b80185864eee827292ef517"
+      },
+      "auth_mode": "enforce",
+      "json_body": {
+        "text": "hello"
+      },
+      "raw_body": null,
+      "content_type": null,
+      "status": 409,
+      "json": {
+        "posted": false,
+        "error": "not in a meeting"
+      },
+      "text": null
+    },
+    {
+      "name": "board_anima_alpha",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-board",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alpha.0d48c1b5f178a8c698de113b27429991f19b3f3f2b80185864eee827292ef517"
+      },
+      "auth_mode": "enforce",
+      "json_body": {
+        "text": "# board"
+      },
+      "raw_body": null,
+      "content_type": null,
+      "status": 409,
+      "json": {
+        "ok": false,
+        "shared": false,
+        "error": "not in a meeting"
+      },
+      "text": null
+    },
+    {
+      "name": "leave_anima_alpha",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-leave",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alpha.0d48c1b5f178a8c698de113b27429991f19b3f3f2b80185864eee827292ef517"
+      },
+      "auth_mode": "enforce",
+      "json_body": {},
+      "raw_body": null,
+      "content_type": null,
+      "status": 409,
+      "json": {
+        "leaving": false,
+        "error": "not in a meeting"
+      },
+      "text": null
+    },
+    {
+      "name": "chat_missing_text",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-chat",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a"
+      },
+      "auth_mode": "enforce",
+      "json_body": {
+        "anima": "alpha"
+      },
+      "raw_body": null,
+      "content_type": null,
+      "status": 422,
+      "json": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "text"
+            ],
+            "msg": "Field required",
+            "input": {
+              "anima": "alpha"
+            }
+          }
+        ]
+      },
+      "text": null
+    },
+    {
+      "name": "chat_no_auth_missing_text",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-chat",
+      "headers": {},
+      "auth_mode": "enforce",
+      "json_body": {
+        "anima": "alpha"
+      },
+      "raw_body": null,
+      "content_type": null,
+      "status": 401,
+      "json": {
+        "detail": "内部 API の認証に失敗しました"
+      },
+      "text": null
+    },
+    {
+      "name": "chat_no_auth_bad_json",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-chat",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "json_body": null,
+      "raw_body": "{not json",
+      "content_type": "application/json",
+      "status": 422,
+      "json": {
+        "detail": [
+          {
+            "type": "json_invalid",
+            "loc": [
+              "body",
+              1
+            ],
+            "msg": "JSON decode error",
+            "input": {},
+            "ctx": {
+              "error": "Expecting property name enclosed in double quotes"
+            }
+          }
+        ]
+      },
+      "text": null
+    },
+    {
+      "name": "chat_text_wrong_type",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-chat",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a"
+      },
+      "auth_mode": "enforce",
+      "json_body": {
+        "text": 123,
+        "anima": "alpha"
+      },
+      "raw_body": null,
+      "content_type": null,
+      "status": 422,
+      "json": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "text"
+            ],
+            "msg": "Input should be a valid string",
+            "input": 123
+          }
+        ]
+      },
+      "text": null
+    },
+    {
+      "name": "board_json_bad",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-board",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "content-type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "json_body": null,
+      "raw_body": "not json",
+      "content_type": "application/json",
+      "status": 422,
+      "json": {
+        "detail": "JSON {\"text\": \"…\"} is expected"
+      },
+      "text": null
+    },
+    {
+      "name": "board_json_charset_bad",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-board",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "content-type": "Application/JSON; charset=utf-8"
+      },
+      "auth_mode": "enforce",
+      "json_body": null,
+      "raw_body": "not json",
+      "content_type": "Application/JSON; charset=utf-8",
+      "status": 422,
+      "json": {
+        "detail": "JSON {\"text\": \"…\"} is expected"
+      },
+      "text": null
+    },
+    {
+      "name": "board_json_missing_text",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-board",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a"
+      },
+      "auth_mode": "enforce",
+      "json_body": {
+        "anima": "alpha"
+      },
+      "raw_body": null,
+      "content_type": null,
+      "status": 422,
+      "json": {
+        "detail": "JSON {\"text\": \"…\"} is expected"
+      },
+      "text": null
+    },
+    {
+      "name": "board_markdown_anima_fallback",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-board?anima=alpha",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "content-type": "text/markdown; charset=utf-8"
+      },
+      "auth_mode": "enforce",
+      "json_body": null,
+      "raw_body": "# ボード\n\n本文",
+      "content_type": "text/markdown; charset=utf-8",
+      "status": 409,
+      "json": {
+        "ok": false,
+        "shared": false,
+        "error": "not in a meeting"
+      },
+      "text": null
+    },
+    {
+      "name": "leave_empty_operator",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-leave",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a"
+      },
+      "auth_mode": "enforce",
+      "json_body": null,
+      "raw_body": "",
+      "content_type": null,
+      "status": 400,
+      "json": {
+        "detail": "anima is required"
+      },
+      "text": null
+    },
+    {
+      "name": "leave_object_operator",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-leave",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a"
+      },
+      "auth_mode": "enforce",
+      "json_body": {},
+      "raw_body": null,
+      "content_type": null,
+      "status": 400,
+      "json": {
+        "detail": "anima is required"
+      },
+      "text": null
+    },
+    {
+      "name": "leave_null_operator",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-leave",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "content-type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "json_body": null,
+      "raw_body": "null",
+      "content_type": "application/json",
+      "status": 400,
+      "json": {
+        "detail": "anima is required"
+      },
+      "text": null
+    },
+    {
+      "name": "leave_empty_alpha",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-leave",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alpha.0d48c1b5f178a8c698de113b27429991f19b3f3f2b80185864eee827292ef517"
+      },
+      "auth_mode": "enforce",
+      "json_body": null,
+      "raw_body": "",
+      "content_type": null,
+      "status": 409,
+      "json": {
+        "leaving": false,
+        "error": "not in a meeting"
+      },
+      "text": null
+    },
+    {
+      "name": "leave_object_alpha",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-leave",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alpha.0d48c1b5f178a8c698de113b27429991f19b3f3f2b80185864eee827292ef517"
+      },
+      "auth_mode": "enforce",
+      "json_body": {},
+      "raw_body": null,
+      "content_type": null,
+      "status": 409,
+      "json": {
+        "leaving": false,
+        "error": "not in a meeting"
+      },
+      "text": null
+    },
+    {
+      "name": "leave_null_alpha",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-leave",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alpha.0d48c1b5f178a8c698de113b27429991f19b3f3f2b80185864eee827292ef517",
+        "content-type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "json_body": null,
+      "raw_body": "null",
+      "content_type": "application/json",
+      "status": 409,
+      "json": {
+        "leaving": false,
+        "error": "not in a meeting"
+      },
+      "text": null
+    },
+    {
+      "name": "leave_bad_json",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-leave",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a",
+        "content-type": "application/json"
+      },
+      "auth_mode": "enforce",
+      "json_body": null,
+      "raw_body": "{not json",
+      "content_type": "application/json",
+      "status": 422,
+      "json": {
+        "detail": [
+          {
+            "type": "json_invalid",
+            "loc": [
+              "body",
+              1
+            ],
+            "msg": "JSON decode error",
+            "input": {},
+            "ctx": {
+              "error": "Expecting property name enclosed in double quotes"
+            }
+          }
+        ]
+      },
+      "text": null
+    },
+    {
+      "name": "leave_json_alpha_caller",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-leave",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "alpha.0d48c1b5f178a8c698de113b27429991f19b3f3f2b80185864eee827292ef517"
+      },
+      "auth_mode": "enforce",
+      "json_body": {
+        "anima": "beta"
+      },
+      "raw_body": null,
+      "content_type": null,
+      "status": 409,
+      "json": {
+        "leaving": false,
+        "error": "not in a meeting"
+      },
+      "text": null
+    },
+    {
+      "name": "leave_invalid_anima_type",
+      "method": "POST",
+      "path": "/api/internal/voice/meeting-leave",
+      "headers": {
+        "X-AnimaWorks-Internal-Auth": "operator.9e404dc2142e4568e50bb481dabeb7f4e0cee8d00bf0f79fe6d377ab11b2155a"
+      },
+      "auth_mode": "enforce",
+      "json_body": {
+        "anima": 1
+      },
+      "raw_body": null,
+      "content_type": null,
+      "status": 422,
+      "json": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "anima"
+            ],
+            "msg": "Input should be a valid string",
+            "input": 1
+          }
+        ]
+      },
+      "text": null
+    }
+  ]
+}

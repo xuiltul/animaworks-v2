@@ -1,346 +1,537 @@
+use std::collections::HashMap;
 // Session-only projections over native events and versioned legacy snapshots.
 use super::*;
-use axum::http::Uri;
-use rusqlite::OpenFlags;
+use serde_json::Map;
+use std::collections::BTreeSet;
 
 pub fn routes() -> Router<Shared> {
     Router::new()
         .route("/api/system/scheduler", get(scheduler))
         .route("/api/org/chart", get(chart))
-        .route("/api/usage", get(usage))
-        .route("/api/task-board", get(board))
-        .route("/api/task-board/summary", get(board))
-        .route("/api/task-board/outcomes", get(board))
-        .route("/api/external-tasks", get(external))
-        .route("/api/channels", get(channels))
-        .route("/api/channels/{name}", get(channel))
-        .route("/api/activity/recent", get(activity))
-        .route("/api/timeline", get(activity))
+        .route("/api/usage", get(crate::rt::usage::web::usage))
+        .route(
+            "/api/usage/claude/relogin",
+            post(crate::rt::usage::web::relogin_claude),
+        )
+        .route(
+            "/api/usage/openai/relogin",
+            post(crate::rt::usage::web::relogin_openai),
+        )
+        .route("/api/timeline", get(timeline))
+        .route("/api/timeline/read", post(timeline_read))
 }
+fn collect_cron_last_runs(
+    anima_dir: &std::path::Path,
+    task_names: &BTreeSet<String>,
+) -> HashMap<String, String> {
+    let mut last_runs = HashMap::new();
+    if task_names.is_empty() {
+        return last_runs;
+    }
+    let log_dir = anima_dir.join("state/cron_logs");
+    let Ok(entries) = std::fs::read_dir(&log_dir) else {
+        return last_runs;
+    };
+    let mut paths: Vec<_> = entries
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| path.extension().and_then(|ext| ext.to_str()) == Some("jsonl"))
+        .collect();
+    paths.sort();
+    for path in paths {
+        let Ok(text) = std::fs::read_to_string(&path) else {
+            continue;
+        };
+        for line in text.lines() {
+            let line = line.trim();
+            if line.is_empty() {
+                continue;
+            }
+            let Ok(entry) = serde_json::from_str::<Value>(line) else {
+                continue;
+            };
+            let Some(object) = entry.as_object() else {
+                continue;
+            };
+            if let Some(event) = object.get("event")
+                && !event.is_null()
+                && event.as_str() != Some("fired")
+            {
+                continue;
+            }
+            let Some(task) = object.get("task").and_then(Value::as_str) else {
+                continue;
+            };
+            if !task_names.contains(task) {
+                continue;
+            }
+            let Some(timestamp) = object.get("timestamp").and_then(Value::as_str) else {
+                continue;
+            };
+            if last_runs
+                .get(task)
+                .is_none_or(|current: &String| timestamp > current.as_str())
+            {
+                last_runs.insert(task.to_string(), timestamp.to_string());
+            }
+        }
+    }
+    last_runs
+}
+
 async fn scheduler(State(a): State<Shared>) -> Api {
-    let Json(rows) = schedule(State(a.clone())).await?;
-    let jobs=rows.as_array().ok_or(ERR)?.iter().map(|r|{
-        let j=&r["job"];
-        json!({"id":r["digest"],"anima":r["anima"],"name":j["name"],"schedule":j["schedule"],"next_run":r["next"],"active":r["active"]})
-    }).collect::<Vec<_>>();
-    Ok(Json(json!({"running":!a.auto.is_empty(),"jobs":jobs})))
+    let anima_names = crate::rt::paths::enabled_anima_names_in(&a.root);
+    let now = (a.now)().with_timezone(&crate::rt::state::app_offset());
+    let mut anima_jobs = Vec::new();
+    for anima in anima_names {
+        let anima_dir = a.root.join("animas").join(&anima);
+        let cron_path = anima_dir.join("cron.md");
+        if !cron_path.exists() {
+            continue;
+        }
+        let Ok(content) = std::fs::read_to_string(&cron_path) else {
+            continue;
+        };
+        let tasks = crate::rt::runtime::schedule::parser::parse_cron_md(&content);
+        let task_names: BTreeSet<String> = tasks
+            .iter()
+            .map(|task| task.name.clone())
+            .filter(|name| !name.is_empty())
+            .collect();
+        let last_runs = collect_cron_last_runs(&anima_dir, &task_names);
+        for (idx, task) in tasks.iter().enumerate() {
+            let trigger = crate::rt::runtime::schedule::parser::parse_schedule(&task.schedule);
+            let next_run = trigger
+                .as_ref()
+                .and_then(|trigger| trigger.next_fire_time(None, now))
+                .map(|next| crate::rt::state::format_iso(&next));
+            let diagnostics = trigger
+                .as_ref()
+                .map(|trigger| {
+                    crate::rt::runtime::schedule::cron_state::diagnose_cron_task(task, trigger, now)
+                })
+                .unwrap_or_default();
+            anima_jobs.push(json!({
+                "id": format!("cron-{anima}-{idx}"),
+                "name": &task.name,
+                "anima": &anima,
+                "type": &task.r#type,
+                "schedule": &task.schedule,
+                "last_run": last_runs.get(&task.name),
+                "next_run": next_run,
+                "diagnostics": diagnostics,
+            }));
+        }
+    }
+    Ok(Json(json!({
+        "running": !a.auto.is_empty(),
+        "system_jobs": [],
+        "anima_jobs": anima_jobs,
+    })))
 }
 #[derive(Deserialize, Default)]
 struct Filter {
     include_disabled: Option<bool>,
-    status: Option<String>,
-    limit: Option<usize>,
-    offset: Option<usize>,
-    anima: Option<String>,
 }
 async fn chart(State(a): State<Shared>, Query(q): Query<Filter>) -> Api {
-    let mut nodes = BTreeMap::new();
-    for name in a.people.keys() {
-        let p = a.current(name)?;
-        if p.enabled || q.include_disabled == Some(true) {
-            nodes.insert(name.clone(), p);
-        }
-    }
-    fn branch(
-        p: &Profile,
-        people: &BTreeMap<String, Profile>,
-        seen: &mut std::collections::HashSet<String>,
-    ) -> Value {
-        seen.insert(p.name.clone());
-        let mut children = vec![];
-        for child in people.values() {
-            if child.supervisor.as_ref() == Some(&p.name) && !seen.contains(&child.name) {
-                children.push(branch(child, people, seen))
-            }
-        }
-        let mut v = json!(p);
-        v["children"] = json!(children);
-        v
-    }
-    let mut seen = std::collections::HashSet::new();
-    let mut tree = Vec::new();
-    for p in nodes
-        .values()
-        .filter(|p| p.supervisor.as_ref().is_none_or(|s| !nodes.contains_key(s)))
-        .chain(nodes.values())
-    {
-        if !seen.contains(&p.name) {
-            tree.push(branch(p, &nodes, &mut seen))
-        }
-    }
-    Ok(Json(json!({"tree":tree,"total":nodes.len()})))
-}
-async fn usage(State(a): State<Shared>) -> Api {
-    let db = a.db.lock().unwrap();
-    let local: Value = db
-        .query_row(
-            "SELECT count(*),coalesce(sum(commands),0) FROM events WHERE status='done'",
-            [],
-            |r| Ok(json!({"completed":r.get::<_,i64>(0)?,"commands":r.get::<_,i64>(1)?})),
-        )
-        .map_err(|_| ERR)?;
-    Ok(Json(
-        json!({"local":local,"provider_usage_available":false}),
-    ))
-}
-fn board_rows(a: &App) -> Result<Vec<Value>> {
-    let path = a.root.join("shared/taskboard.sqlite3");
-    let mut tasks = Vec::new();
-    if path.try_exists()? {
-        ensure!(path.canonicalize()? == path, "invalid board");
-        let db = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
-        let mut stmt=db.prepare("SELECT anima,task_id,entry_json,ready FROM tasks WHERE archived=0 ORDER BY rowid DESC LIMIT 2000")?;
-        let mut rows = stmt.query([])?;
-        while let Some(row) = rows.next()? {
-            let mut v: Value = serde_json::from_str(row.get_ref(2)?.as_str()?)?;
-            ensure!(v.is_object(), "invalid task");
-            v["anima"] = json!(row.get::<_, String>(0)?);
-            v["task_id"] = json!(row.get::<_, String>(1)?);
-            if row.get::<_, bool>(3)? {
-                v["readiness"] = json!("ready")
-            }
-            tasks.push(v)
-        }
-    }
-    let db = a.db.lock().unwrap();
-    let mut stmt=db.prepare("SELECT name,id,status,message,created,finished FROM events WHERE kind='task' ORDER BY rowid DESC LIMIT 1000")?;
-    for task in stmt.query_map([],|r|{
-        let status=r.get::<_,String>(2)?;
-        Ok(json!({"anima":r.get::<_,String>(0)?,"task_id":r.get::<_,String>(1)?,"status":match status.as_str(){"running"=>"in_progress","queued"=>"pending",s=>s},"summary":r.get::<_,String>(3)?,"ts":r.get::<_,String>(4)?,"updated_at":r.get::<_,Option<String>>(5)?}))
-    })?{tasks.push(task?)}
-    Ok(tasks)
-}
-async fn board(State(a): State<Shared>, uri: Uri, Query(q): Query<Filter>) -> Api {
-    let mut tasks = tokio::task::spawn_blocking(move || board_rows(&a))
-        .await
-        .map_err(|_| ERR)?
-        .map_err(|_| ERR)?;
-    tasks.retain(|t| q.anima.as_ref().is_none_or(|n| t["anima"] == *n));
-    let mut counts = BTreeMap::<String, usize>::new();
-    for t in &tasks {
-        *counts
-            .entry(t["status"].as_str().unwrap_or("unknown").into())
-            .or_default() += 1;
-    }
-    if uri.path().ends_with("/summary") {
-        return Ok(Json(json!(counts)));
-    }
-    if uri.path().ends_with("/outcomes") {
-        tasks.retain(|t| matches!(t["status"].as_str(), Some("done" | "failed" | "completed")));
-        tasks.truncate(20);
-        return Ok(Json(json!({"items":tasks})));
-    }
-    tasks.retain(|v| {
-        q.status
-            .as_ref()
-            .is_none_or(|s| s.split(',').any(|n| v["status"] == n))
-    });
-    Ok(Json(json!({"tasks":tasks,"summary":counts})))
-}
-async fn external(State(a): State<Shared>, Query(q): Query<Filter>) -> Api {
-    let rel = "shared/external_tasks.json";
-    let snapshot = if a.root.join(rel).try_exists().map_err(|_| ERR)? {
-        serde_json::from_str(&data::read(&a.root, rel).map_err(|_| ERR)?).map_err(|_| ERR)?
-    } else {
-        json!({"tasks":[]})
-    };
-    let mut tasks = snapshot["tasks"]
-        .as_array()
-        .ok_or(ERR)?
-        .iter()
-        .filter(|t| {
-            q.status
-                .as_ref()
-                .is_none_or(|s| s.split(',').any(|v| t["status"] == v))
-        })
-        .collect::<Vec<_>>();
-    tasks.sort_by_key(|v| std::cmp::Reverse(v["priority"].as_i64()));
-    let count = tasks.len();
-    let page = tasks
-        .into_iter()
-        .skip(q.offset.unwrap_or(0))
-        .take(q.limit.unwrap_or(50).min(500))
-        .collect::<Vec<_>>();
-    Ok(Json(
-        json!({"data":page,"meta":{"total_count":count,"last_collected_at":snapshot["last_collected_at"]}}),
-    ))
-}
-
-#[derive(Deserialize, Default)]
-struct Window {
-    q: Option<String>,
-    since: Option<String>,
-    kind: Option<String>,
-    limit: Option<usize>,
-    offset: Option<usize>,
-    hours: Option<u32>,
-    anima: Option<String>,
-    grouped: Option<bool>,
-    group_limit: Option<usize>,
-    group_offset: Option<usize>,
-}
-
-// Read the most recent portion only. A partial first record is discarded.
-fn tail(path: &std::path::Path, cap: u64) -> Result<Vec<Value>> {
-    use std::io::{Read, Seek, SeekFrom};
-    use std::os::unix::fs::OpenOptionsExt;
-    if !path.try_exists()? {
-        return Ok(vec![]);
-    }
-    ensure!(path.canonicalize()? == path, "invalid log");
-    let mut f = fs::OpenOptions::new()
-        .read(true)
-        .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
-        .open(path)?;
-    let m = f.metadata()?;
-    ensure!(m.is_file(), "invalid log");
-    let start = m.len().saturating_sub(cap);
-    f.seek(SeekFrom::Start(start))?;
-    let mut data = Vec::new();
-    f.take(cap).read_to_end(&mut data)?;
-    Ok(data
-        .split(|b| *b == b'\n')
-        .skip(usize::from(start > 0))
-        .filter_map(|line| serde_json::from_slice::<Value>(line).ok())
-        .filter(Value::is_object)
-        .collect())
-}
-
-fn messages(a: &App, name: &str) -> Result<(Value, Vec<Value>)> {
-    ensure!(data::valid(name), "invalid channel");
-    let dir = a.root.join("shared/channels");
-    ensure!(dir.canonicalize()? == dir, "invalid channel directory");
-    let path = dir.join(format!("{name}.jsonl"));
-    ensure!(path.try_exists()?, "missing channel");
-    let meta = dir.join(format!("{name}.meta.json"));
-    let meta: Value = if meta.try_exists()? {
-        ensure!(meta.canonicalize()? == meta, "invalid metadata");
-        serde_json::from_str(&data::read(&dir, &format!("{name}.meta.json"))?)?
-    } else {
-        json!({})
-    };
-    ensure!(meta.is_object(), "invalid metadata");
-    let access = if meta["closed"] == true {
-        "closed"
-    } else if meta["members"].as_array().is_some_and(|v| !v.is_empty()) {
-        "members"
-    } else {
-        "open"
-    };
-    let rows = tail(&path, 4 << 20)?;
-    let last = rows.last().unwrap_or(&Value::Null);
-    Ok((
-        json!({"name":name,"message_count":rows.len(),"last_post_ts":last["ts"],"last_from":last["from"],"access":access,"writable":false,"members":meta["members"].as_array().cloned().unwrap_or_default(),"description":meta["description"],"company":meta["company"]}),
-        rows,
-    ))
-}
-async fn channels(State(a): State<Shared>) -> Api {
-    let values = tokio::task::spawn_blocking(move || -> Result<Vec<Value>> {
-        let dir = a.root.join("shared/channels");
-        if !dir.try_exists()? {
-            return Ok(vec![]);
-        }
-        ensure!(dir.canonicalize()? == dir, "invalid channels");
-        let mut values = BTreeMap::new();
-        for entry in fs::read_dir(dir)?.take(1024) {
-            let name = entry?.file_name();
-            if let Some(name) = name.to_str().and_then(|v| v.strip_suffix(".jsonl"))
-                && let Ok((summary, _)) = messages(&a, name)
-            {
-                values.insert(name.to_owned(), summary);
-            }
-        }
-        Ok(values.into_values().collect())
-    })
-    .await
-    .map_err(|_| ERR)?
-    .map_err(|_| ERR)?;
-    Ok(Json(json!(values)))
-}
-async fn channel(
-    State(a): State<Shared>,
-    Path(name): Path<String>,
-    Query(q): Query<Window>,
-) -> Api {
-    let (_, mut rows) = messages(&a, &name).map_err(|_| StatusCode::NOT_FOUND)?;
-    rows.retain(|r| {
-        q.since
-            .as_ref()
-            .is_none_or(|s| r["ts"].as_str().is_some_and(|ts| ts > s.as_str()))
-            && q.q.as_ref().is_none_or(|s| {
-                ["text", "from"].iter().any(|key| {
-                    r[key]
-                        .as_str()
-                        .is_some_and(|v| v.to_lowercase().contains(&s.to_lowercase()))
+    let enabled_names = crate::rt::paths::enabled_anima_names_in(&a.root);
+    let enabled_set: BTreeSet<String> = enabled_names.iter().cloned().collect();
+    let mut names = enabled_names.clone();
+    if q.include_disabled == Some(true) {
+        let animas_dir = a.root.join("animas");
+        if let Ok(entries) = std::fs::read_dir(&animas_dir) {
+            let mut extra: Vec<String> = entries
+                .flatten()
+                .filter(|entry| {
+                    let path = entry.path();
+                    path.is_dir() && path.join("IDENTITY.md").exists()
                 })
-            })
-            && q.kind
-                .as_ref()
-                .is_none_or(|k| k.is_empty() || r["kind"] == *k)
-    });
-    let limit = q.limit.unwrap_or(50).min(500);
-    let offset = q.offset.unwrap_or(0);
-    let end = rows.len().saturating_sub(offset);
-    let start = end.saturating_sub(limit);
-    Ok(Json(
-        json!({"channel":name,"messages":&rows[start..end],"total":rows.len(),"offset":offset,"limit":limit,"has_more":start>0}),
-    ))
-}
-async fn activity(State(a): State<Shared>, uri: Uri, Query(q): Query<Window>) -> Api {
-    let now = chrono::Local::now();
-    let hours = q.hours.unwrap_or(24).clamp(1, 168);
-    let since = now - chrono::Duration::hours(i64::from(hours));
-    let mut events = tokio::task::spawn_blocking(move || -> Result<Vec<Value>> {
-        let mut out = vec![];
-        for p in a
-            .people
-            .values()
-            .filter(|p| q.anima.as_ref().is_none_or(|s| s == &p.name))
-        {
-            for day in 0..=hours.div_ceil(24) {
-                let date = now.date_naive() - chrono::Days::new(day.into());
-                for mut v in tail(&p.dir.join(format!("activity_log/{date}.jsonl")), 1 << 20)? {
-                    if v["ts"]
-                        .as_str()
-                        .and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok())
-                        .is_some_and(|ts| ts >= since)
-                    {
-                        v["anima"] = json!(p.name);
-                        out.push(v)
-                    }
-                }
-            }
+                .filter_map(|entry| entry.file_name().into_string().ok())
+                .filter(|name| !enabled_set.contains(name))
+                .collect();
+            extra.sort();
+            names.extend(extra);
         }
-        Ok(out)
-    })
-    .await
-    .map_err(|_| ERR)?
-    .map_err(|_| ERR)?;
-    events.sort_by(|x, y| y["ts"].as_str().cmp(&x["ts"].as_str()));
-    let total = events.len();
-    if q.grouped == Some(true) {
-        let offset = q.group_offset.unwrap_or(0);
-        let groups=events.into_iter().skip(offset).take(q.group_limit.unwrap_or(50).min(200)).map(|e|{
-            use sha2::Digest;
-            let id=format!("{:x}",sha2::Sha256::digest(e.to_string()));
-            json!({"id":id,"type":"single","anima":e["anima"],"start_ts":e["ts"],"end_ts":e["ts"],"events":[e],"event_count":1})
-        }).collect::<Vec<_>>();
-        return Ok(Json(
-            json!({"groups":groups,"total_groups":total,"total_events":total,"has_more":offset.saturating_add(groups.len())<total}),
+    }
+    let config = crate::rt::config::load_config(a.root.join("config.json")).map_err(|_| ERR)?;
+    let mut flat: BTreeMap<String, Value> = BTreeMap::new();
+    for name in &names {
+        let dir = a.root.join("animas").join(name);
+        let mut model = Value::Null;
+        let mut supervisor = Value::Null;
+        let mut speciality = Value::Null;
+        if let Ok((resolved, _)) =
+            crate::rt::config::resolve_anima_config(&config, name, Some(&dir))
+        {
+            model = json!(resolved.model);
+            supervisor = resolved
+                .supervisor
+                .map(Value::String)
+                .unwrap_or(Value::Null);
+            speciality = resolved
+                .speciality
+                .map(Value::String)
+                .unwrap_or(Value::Null);
+        }
+        let mut department = json!("");
+        let mut title = json!("");
+        let mut company = json!("");
+        if let Ok(text) = std::fs::read_to_string(dir.join("status.json"))
+            && let Ok(Value::Object(status)) = serde_json::from_str::<Value>(&text)
+        {
+            department = status.get("department").cloned().unwrap_or(json!(""));
+            title = status.get("title").cloned().unwrap_or(json!(""));
+            company = status.get("company").cloned().unwrap_or(json!(""));
+        }
+        let enabled = enabled_set.contains(name);
+        // v1 `proc_status.get("status", "unknown")`, then "disabled" for a disabled anima.
+        let status = if enabled {
+            crate::api::anima_process_status(&a, name, &dir)
+                .get("status")
+                .cloned()
+                .unwrap_or_else(|| json!("unknown"))
+        } else {
+            json!("disabled")
+        };
+        flat.insert(
+            name.clone(),
+            json!({
+                "name": name,
+                "speciality": speciality,
+                "supervisor": supervisor,
+                "model": model,
+                "department": department,
+                "title": title,
+                "company": company,
+                "status": status,
+                "enabled": enabled,
+            }),
+        );
+    }
+
+    fn build_node(name: &str, flat: &BTreeMap<String, Value>) -> Value {
+        let info = &flat[name];
+        let children: Vec<Value> = flat
+            .iter()
+            .filter(|(child, value)| value["supervisor"].as_str() == Some(name) && *child != name)
+            .map(|(child, _)| build_node(child, flat))
+            .collect();
+        json!({
+            "name": info["name"],
+            "speciality": info["speciality"],
+            "model": info["model"],
+            "department": info["department"],
+            "title": info["title"],
+            "company": info["company"],
+            "status": info["status"],
+            "enabled": info["enabled"],
+            "children": children,
+        })
+    }
+    let roots: Vec<Value> = flat
+        .iter()
+        .filter(|(_, value)| value["supervisor"].is_null())
+        .map(|(name, _)| build_node(name, &flat))
+        .collect();
+
+    let mut companies = Map::new();
+    let companies_dir = a.root.join("companies");
+    if let Ok(entries) = std::fs::read_dir(&companies_dir) {
+        let mut dirs: Vec<(String, std::path::PathBuf)> = entries
+            .flatten()
+            .filter(|entry| entry.path().is_dir())
+            .filter_map(|entry| {
+                let name = entry.file_name().into_string().ok()?;
+                if !valid_company_name(&name) {
+                    return None;
+                }
+                Some((name, entry.path()))
+            })
+            .collect();
+        dirs.sort();
+        for (name, dir) in dirs {
+            let mut display_name = name.clone();
+            if let Ok(text) = std::fs::read_to_string(dir.join("company.json"))
+                && let Ok(Value::Object(cfg)) = serde_json::from_str::<Value>(&text)
+                && let Some(value) = cfg.get("display_name").and_then(Value::as_str)
+                && !value.is_empty()
+            {
+                display_name = value.to_string();
+            }
+            companies.insert(name, json!({"display_name": display_name}));
+        }
+    }
+
+    Ok(Json(json!({
+        "generated_at": crate::api::now_jst_iso(),
+        "total": flat.len(),
+        "tree": roots,
+        "flat": flat,
+        "companies": companies,
+    })))
+}
+
+fn valid_company_name(name: &str) -> bool {
+    let mut chars = name.chars();
+    let Some(first) = chars.next() else {
+        return false;
+    };
+    (first.is_ascii_lowercase() || first.is_ascii_digit())
+        && chars.all(|ch| ch.is_ascii_lowercase() || ch.is_ascii_digit() || ch == '_' || ch == '-')
+}
+
+fn timeline_error(status: StatusCode, detail: String) -> axum::response::Response {
+    use axum::response::IntoResponse;
+    (status, Json(json!({"detail": detail}))).into_response()
+}
+
+fn timeline_validation(details: Vec<Value>) -> axum::response::Response {
+    use axum::response::IntoResponse;
+    (
+        StatusCode::UNPROCESSABLE_ENTITY,
+        Json(json!({"detail": details})),
+    )
+        .into_response()
+}
+
+async fn timeline(
+    State(a): State<Shared>,
+    Query(q): Query<HashMap<String, String>>,
+    user: Option<axum::extract::Extension<crate::auth::RequestUser>>,
+) -> Result<Json<Value>, axum::response::Response> {
+    let limit = match q.get("limit") {
+        None => 50,
+        Some(raw) => match raw.parse::<i64>() {
+            Ok(limit) => limit,
+            Err(_) => raw
+                .parse::<i128>()
+                .map(|value| value.clamp(i64::MIN as i128, i64::MAX as i128) as i64)
+                .map_err(|_| {
+                    timeline_validation(vec![json!({
+                        "type": "int_parsing",
+                        "loc": ["query", "limit"],
+                        "msg": "Input should be a valid integer, unable to parse string as an integer",
+                        "input": raw,
+                    })])
+                })?,
+        },
+    };
+    if limit < 1 {
+        return Err(timeline_error(
+            StatusCode::BAD_REQUEST,
+            crate::rt::assets::t(
+                "server.timeline_invalid_request",
+                &[("detail", "limit must be positive")],
+            ),
         ));
     }
-    let offset = q.offset.unwrap_or(0);
-    let page = events
-        .into_iter()
-        .skip(offset)
-        .take(q.limit.unwrap_or(100).min(500))
-        .collect::<Vec<_>>();
-    let key = if uri.path().ends_with("timeline") {
-        "items"
-    } else {
-        "events"
+    let hub = crate::rt::timeline::hub_timeline(&a.root).unwrap_or_default();
+    if !hub.timeline_enabled {
+        return Ok(Json(json!({"enabled": false, "items": [], "unread": 0})));
+    }
+    let username = user
+        .map(|axum::extract::Extension(u)| u.username)
+        .filter(|u| !u.is_empty())
+        .unwrap_or_else(|| "human".to_string());
+    let reader = format!("human:{username}");
+    let shared_dir = a.root.join("shared");
+    let now = (a.now)().with_timezone(&crate::rt::state::app_offset());
+    let since = q.get("since").map(String::as_str).filter(|s| !s.is_empty());
+    let all_items =
+        crate::rt::timeline::list_items_at(&shared_dir, &hub.company, since, Some(100_000), now);
+    let reads = crate::rt::timeline::load_timeline_reads(&shared_dir);
+    let limited: Vec<Value> = all_items.iter().take(limit as usize).cloned().collect();
+    let items =
+        crate::rt::timeline::decorate_items(&limited, &reads, &reader, Some(all_items.as_slice()));
+    let unread = crate::rt::timeline::count_unread(&all_items, &reads, &reader, &["activity"]);
+    let (upto_id, upto_ts) = crate::rt::timeline::reader_record(&reads, &reader);
+    Ok(Json(json!({
+        "enabled": true,
+        "company": hub.company,
+        "items": items,
+        "unread": unread,
+        "reader": {"upto_id": upto_id, "upto_ts": upto_ts},
+    })))
+}
+
+#[derive(Deserialize)]
+struct TimelineReadBody {
+    upto_id: String,
+}
+
+async fn timeline_read(
+    State(a): State<Shared>,
+    user: Option<axum::extract::Extension<crate::auth::RequestUser>>,
+    body: Result<Json<TimelineReadBody>, axum::extract::rejection::JsonRejection>,
+) -> Result<Json<Value>, axum::response::Response> {
+    let body = match body {
+        Ok(Json(body)) => body,
+        Err(rejection) => {
+            let text = rejection.body_text();
+            if text.contains("missing field `upto_id`") {
+                return Err(timeline_validation(vec![json!({
+                    "type": "missing",
+                    "loc": ["body", "upto_id"],
+                    "msg": "Field required",
+                    "input": {},
+                })]));
+            }
+            if matches!(
+                rejection,
+                axum::extract::rejection::JsonRejection::JsonSyntaxError(_)
+            ) {
+                return Err(timeline_validation(vec![json!({
+                    "type": "json_invalid",
+                    "loc": ["body"],
+                    "msg": "JSON decode error",
+                    "input": {},
+                })]));
+            }
+            return Err(timeline_validation(vec![json!({
+                "type": "string_type",
+                "loc": ["body", "upto_id"],
+                "msg": "Input should be a valid string",
+                "input": text,
+            })]));
+        }
     };
-    Ok(Json(
-        json!({(key):page,"total":total,"has_more":offset.saturating_add(page.len())<total}),
-    ))
+    if body.upto_id.is_empty() {
+        return Err(timeline_validation(vec![json!({
+            "type": "string_too_short",
+            "loc": ["body", "upto_id"],
+            "msg": "String should have at least 1 character",
+            "input": "",
+            "ctx": {"min_length": 1},
+        })]));
+    }
+    let hub = crate::rt::timeline::hub_timeline(&a.root).unwrap_or_default();
+    if !hub.timeline_enabled {
+        return Err(timeline_error(
+            StatusCode::CONFLICT,
+            crate::rt::assets::t("server.timeline_disabled", &[]),
+        ));
+    }
+    let shared_dir = a.root.join("shared");
+    let item = crate::rt::timeline::find_item(&shared_dir, &body.upto_id)
+        .filter(|item| item.get("company").and_then(Value::as_str) == Some(hub.company.as_str()));
+    let Some(item) = item else {
+        return Err(timeline_error(
+            StatusCode::NOT_FOUND,
+            crate::rt::assets::t(
+                "server.timeline_item_not_found",
+                &[("item_id", body.upto_id.as_str())],
+            ),
+        ));
+    };
+    let username = user
+        .map(|axum::extract::Extension(u)| u.username)
+        .filter(|u| !u.is_empty())
+        .unwrap_or_else(|| "human".to_string());
+    let reader = format!("human:{username}");
+    let now = (a.now)().with_timezone(&crate::rt::state::app_offset());
+    let changed =
+        crate::rt::timeline::advance_timeline_read(&shared_dir, &reader, &body.upto_id, now);
+    let reads = crate::rt::timeline::load_timeline_reads(&shared_dir);
+    let (upto_id, upto_ts) = crate::rt::timeline::reader_record(&reads, &reader);
+    let upto_id = if upto_id.is_empty() {
+        body.upto_id.clone()
+    } else {
+        upto_id
+    };
+    let upto_ts = if upto_ts.is_empty() {
+        item.get("ts")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_string()
+    } else {
+        upto_ts
+    };
+    Ok(Json(json!({
+        "changed": changed,
+        "upto_id": upto_id,
+        "upto_ts": upto_ts,
+    })))
+}
+
+#[cfg(test)]
+mod scheduler_tests {
+    use super::*;
+    use std::fs;
+    use std::sync::Arc;
+
+    fn frozen_now() -> chrono::DateTime<chrono::Utc> {
+        chrono::DateTime::parse_from_rfc3339("2026-12-20T12:00:00+09:00")
+            .unwrap()
+            .with_timezone(&chrono::Utc)
+    }
+
+    #[tokio::test]
+    async fn scheduler_reads_cron_logs_and_diagnostics() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let alice = root.join("animas/alice");
+        fs::create_dir_all(alice.join("state/cron_logs")).unwrap();
+        fs::write(alice.join("IDENTITY.md"), "Alice").unwrap();
+        fs::write(
+            alice.join("cron.md"),
+            "## daily\nschedule: 0 9 * * *\ntype: llm\nDaily report\n## fast\nschedule: */5 * * * *\ntype: llm\nFast\n",
+        )
+        .unwrap();
+        let logs = alice.join("state/cron_logs");
+        fs::write(
+            logs.join("2026-12-19.jsonl"),
+            "{\"task\":\"daily\",\"timestamp\":\"2026-12-19T09:00:00+09:00\",\"event\":\"fired\"}\n",
+        )
+        .unwrap();
+        fs::write(
+            logs.join("2026-12-20.jsonl"),
+            "{\"task\":\"daily\",\"timestamp\":\"2026-12-20T09:00:00+09:00\",\"event\":\"fired\"}\n{\"task\":\"daily\",\"timestamp\":\"2026-12-21T09:00:00+09:00\",\"event\":\"skipped\"}\n{\"task\":\"daily\",\"timestamp\":\"2026-12-18T09:00:00+09:00\"}\nnot-json\n{\"task\":\"other\",\"timestamp\":\"2026-12-20T10:00:00+09:00\",\"event\":\"fired\"}\n",
+        )
+        .unwrap();
+        let bob = root.join("animas/bob");
+        fs::create_dir_all(&bob).unwrap();
+        fs::write(
+            bob.join("cron.md"),
+            "## bob-only\nschedule: 0 9 * * *\ntype: llm\nBob\n",
+        )
+        .unwrap();
+
+        let app = Arc::new(App {
+            c1b: Default::default(),
+            setup: crate::web_setup::SetupState::new(crate::auth::setup_complete_at_startup(root)),
+            voice: Default::default(),
+            root: root.to_path_buf(),
+            state: root.join("state"),
+            people: Default::default(),
+            db: Mutex::new(rusqlite::Connection::open_in_memory().unwrap()),
+            auto: Vec::new(),
+            internal_auth: Arc::new(crate::rt::internal_auth::InternalAuth::from_secret([0; 32])),
+            read_only: false,
+            chat: Default::default(),
+            events: Default::default(),
+            cli: None,
+            now: frozen_now,
+            static_config: crate::web::StaticConfig::default(),
+            startup: Default::default(),
+            media_proxy: Default::default(),
+            system: Default::default(),
+        });
+        let Json(body) = scheduler(State(app)).await.unwrap();
+        assert_eq!(body["running"], false);
+        assert_eq!(body["system_jobs"], json!([]));
+        let jobs = body["anima_jobs"].as_array().unwrap();
+        assert_eq!(jobs.len(), 2);
+        assert_eq!(jobs[0]["id"], "cron-alice-0");
+        assert_eq!(jobs[0]["name"], "daily");
+        assert_eq!(jobs[0]["anima"], "alice");
+        assert_eq!(jobs[0]["type"], "llm");
+        assert_eq!(jobs[0]["last_run"], "2026-12-20T09:00:00+09:00");
+        assert_eq!(jobs[0]["next_run"], "2026-12-21T09:00:00+09:00");
+        assert_eq!(jobs[0]["diagnostics"], json!([]));
+        assert_eq!(jobs[1]["id"], "cron-alice-1");
+        assert_eq!(jobs[1]["name"], "fast");
+        assert_eq!(jobs[1]["last_run"], Value::Null);
+        assert_eq!(jobs[1]["next_run"], "2026-12-20T12:00:00+09:00");
+        assert_eq!(jobs[1]["diagnostics"], json!(["high_frequency_llm"]));
+    }
 }

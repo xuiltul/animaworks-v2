@@ -1,0 +1,46 @@
+[
+  {
+    "model": "claude-sonnet-4-6",
+    "context_window": 128000
+  },
+  {
+    "model": "openai/gpt-4o",
+    "context_window": 128000
+  },
+  {
+    "model": "jp.anthropic.claude-opus-4-6",
+    "context_window": 128000
+  },
+  {
+    "model": "gemini-2.5-pro",
+    "context_window": 1048576
+  },
+  {
+    "model": "custom-model",
+    "context_window": 90000
+  },
+  {
+    "model": "provider/custom-model",
+    "context_window": 90000
+  },
+  {
+    "model": "override/special",
+    "context_window": 64000
+  },
+  {
+    "model": "models-json-model",
+    "context_window": 777000
+  },
+  {
+    "model": "fixture-prefix/test-model",
+    "context_window": 555000
+  },
+  {
+    "model": "provider/fixture-prefix/test-model",
+    "context_window": 128000
+  },
+  {
+    "model": "mystery-model",
+    "context_window": 128000
+  }
+]

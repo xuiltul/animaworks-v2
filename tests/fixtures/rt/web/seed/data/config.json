@@ -1,0 +1,79 @@
+{
+  "locale": "ja",
+  "setup_complete": true,
+  "system": {
+    "mode": "server",
+    "timezone": "Asia/Tokyo"
+  },
+  "credentials": {
+    "anthropic": {
+      "type": "api_key",
+      "api_key": "sk-test",
+      "base_url": null
+    },
+    "openai": {
+      "type": "api_key",
+      "keys": {
+        "k": "v"
+      },
+      "base_url": "https://example.test/v1"
+    },
+    "ollama": {
+      "type": "local_llm",
+      "base_url": "http://localhost:11434"
+    }
+  },
+  "animas": {
+    "alice": {
+      "supervisor": "boss",
+      "company": "acme",
+      "speciality": "ops",
+      "model": "claude-sonnet-5-5",
+      "enabled": true,
+      "aliases": [
+        "alice-old"
+      ]
+    },
+    "bob": {
+      "supervisor": "alice",
+      "company": "acme",
+      "speciality": "support",
+      "heartbeat_enabled": false
+    }
+  },
+  "anima_defaults": {
+    "model": "claude-sonnet-5-5",
+    "credential": "anthropic",
+    "max_tokens": 4096,
+    "heartbeat_interval_minutes": 45
+  },
+  "model_modes": {
+    "claude-*": "A",
+    "openai/*": "C"
+  },
+  "heartbeat": {
+    "interval_minutes": 20
+  },
+  "activity_level": 100,
+  "activity_schedule": [],
+  "hub": {
+    "enabled": true,
+    "timeline_enabled": true,
+    "company": "acme",
+    "board": "hub",
+    "extra_boards": [
+      "general"
+    ]
+  },
+  "image_gen": {
+    "image_style": "anime"
+  },
+  "external_messaging": {
+    "user_aliases": {
+      "alice": {"slack_user_id": "U1"}
+    }
+  },
+  "skills": {
+    "external_roots": []
+  }
+}

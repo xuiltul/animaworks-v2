@@ -1,0 +1,17 @@
+{
+  "credentials": {
+    "anthropic": {
+      "api_key": {
+        "$vault": "ALPHA_API_KEY"
+      }
+    }
+  },
+  "nested": [
+    {
+      "$vault": "BETA_TOKEN"
+    },
+    "plain",
+    3
+  ],
+  "scalar": "keep"
+}

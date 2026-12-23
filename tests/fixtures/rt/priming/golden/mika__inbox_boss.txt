@@ -1,0 +1,6 @@
+<priming source="recent_outbound" trust="trusted">
+## 直近のアウトバウンド行動
+- [11:20] yuki にメッセージ送信済み: 「→ yuki: latest report」
+- [11:40] #general に投稿済み: 「general: tests passing」
+- [11:50] yuki にメッセージ送信済み: 「→ yuki: final reminder」
+</priming>

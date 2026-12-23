@@ -1,0 +1,8 @@
+{
+  "set_at": "2026-01-02T03:04:05.123456+09:00",
+  "due_at": "2026-01-02T03:29:05.123456+09:00",
+  "minutes": 25,
+  "requested_minutes": 25,
+  "interval_minutes": 30,
+  "reason": "golden synthetic wake"
+}

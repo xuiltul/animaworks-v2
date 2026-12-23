@@ -1,0 +1,37 @@
+[
+  {
+    "prompt": "Sender hint that must be ignored",
+    "trigger": "message:alice",
+    "sender": "alice"
+  },
+  {
+    "prompt": "Sender hint that must be ignored",
+    "trigger": "message:alice:team",
+    "sender": "alice:team"
+  },
+  {
+    "prompt": "Sender hint that must be ignored",
+    "trigger": "message:",
+    "sender": ""
+  },
+  {
+    "prompt": "Sender hint that must be ignored",
+    "trigger": "chat",
+    "sender": "chat"
+  },
+  {
+    "prompt": "Sender hint that must be ignored",
+    "trigger": "heartbeat",
+    "sender": "heartbeat"
+  },
+  {
+    "prompt": "Sender hint that must be ignored",
+    "trigger": "inbox:boss",
+    "sender": "inbox:boss"
+  },
+  {
+    "prompt": "Sender hint that must be ignored",
+    "trigger": "task:t1",
+    "sender": "task:t1"
+  }
+]

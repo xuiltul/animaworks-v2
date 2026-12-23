@@ -1,0 +1,14 @@
+{
+  "deleted_files": 11,
+  "archive_deleted": 2,
+  "thread_dirs_deleted": 3,
+  "deleted_by_subdir": {
+    "chat": 7,
+    "heartbeat": 1,
+    "cron": 1,
+    "inbox": 1,
+    "task": 1
+  },
+  "episodified_sessions": 3,
+  "skipped_substeps": {}
+}

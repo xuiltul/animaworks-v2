@@ -1,0 +1,21 @@
+{
+  "id": "20260102_010000_000006",
+  "thread_id": "",
+  "reply_to": "",
+  "from_person": "mika",
+  "to_person": "hana",
+  "type": "message",
+  "content": "[タスク委譲]\n請求データの集計\n\nタスクID: a1b2c3d4e5f6",
+  "attachments": [],
+  "intent": "delegation",
+  "timestamp": "2026-01-02T03:06:05.123456+09:00",
+  "source": "anima",
+  "source_message_id": "",
+  "external_user_id": "",
+  "external_channel_id": "",
+  "external_thread_ts": "",
+  "origin_chain": [],
+  "meta": {
+    "task_id": "a1b2c3d4e5f6"
+  }
+}

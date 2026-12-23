@@ -22,11 +22,11 @@ fn default_file_roots() -> Vec<String> {
 #[derive(Deserialize)]
 pub struct Rules {
     #[serde(default = "yes")]
-    allow_all: bool,
+    pub(crate) allow_all: bool,
     #[serde(default)]
-    allow: Vec<String>,
+    pub(crate) allow: Vec<String>,
     #[serde(default)]
-    deny: Vec<String>,
+    pub(crate) deny: Vec<String>,
 }
 impl Default for Rules {
     fn default() -> Self {
@@ -40,15 +40,15 @@ impl Default for Rules {
 #[derive(Deserialize)]
 pub struct Policy {
     #[serde(default)]
-    commands: Rules,
+    pub(crate) commands: Rules,
     #[serde(default)]
-    external_tools: Rules,
+    pub(crate) external_tools: Rules,
     #[serde(default = "default_file_roots")]
-    file_roots: Vec<String>,
+    pub(crate) file_roots: Vec<String>,
     #[serde(default)]
-    file_roots_denied: Vec<String>,
+    pub(crate) file_roots_denied: Vec<String>,
     #[serde(default)]
-    file_roots_readonly: Vec<String>,
+    pub(crate) file_roots_readonly: Vec<String>,
 }
 impl Default for Policy {
     fn default() -> Self {
@@ -62,7 +62,7 @@ impl Default for Policy {
     }
 }
 
-fn lexical_abs(path: &Path) -> PathBuf {
+pub(crate) fn lexical_abs(path: &Path) -> PathBuf {
     let abs = if path.is_absolute() {
         path.to_path_buf()
     } else {
@@ -126,10 +126,10 @@ fn resolve_depth(path: &Path, depth: u8) -> PathBuf {
     out
 }
 // Equivalent to Python Path.resolve(strict=False), including nonexistent tails.
-fn resolve(path: &Path) -> PathBuf {
+pub(crate) fn resolve(path: &Path) -> PathBuf {
     resolve_depth(path, 0)
 }
-fn expand_user(raw: &str) -> PathBuf {
+pub(crate) fn expand_user(raw: &str) -> PathBuf {
     if raw == "~" {
         if let Some(home) = std::env::var_os("HOME") {
             return PathBuf::from(home);
@@ -141,7 +141,7 @@ fn expand_user(raw: &str) -> PathBuf {
     }
     PathBuf::from(raw)
 }
-fn is_symlink(path: &Path) -> bool {
+pub(crate) fn is_symlink(path: &Path) -> bool {
     fs::symlink_metadata(path)
         .map(|m| m.file_type().is_symlink())
         .unwrap_or(false)
@@ -149,10 +149,10 @@ fn is_symlink(path: &Path) -> bool {
 
 pub(crate) fn parse_permissions_json(text: &str) -> Result<Policy> {
     let raw: Value = serde_json::from_str(text)?;
-    ensure!(
-        raw["commands"].is_object() && raw["external_tools"].is_object(),
-        "incomplete policy"
-    );
+    ensure!(raw["commands"].is_object(), "incomplete policy");
+    if let Some(external) = raw.get("external_tools") {
+        ensure!(external.is_object(), "incomplete policy");
+    }
     let mut pol: Policy = serde_json::from_str(text).context("invalid permissions.json")?;
     for root in pol
         .file_roots
@@ -182,7 +182,7 @@ pub(crate) fn parse_permissions_json(text: &str) -> Result<Policy> {
     Ok(pol)
 }
 
-fn parse_permissions_md(text: &str) -> Policy {
+pub(crate) fn parse_permissions_md(text: &str) -> Policy {
     let file_roots = md_file_roots(text);
     let commands = md_commands(text);
     let external_tools = md_external_tools(text);
@@ -351,6 +351,108 @@ fn md_external_tools(text: &str) -> Rules {
             deny,
         }
     }
+}
+
+/// Load the per-anima policy used to build Codex sandbox permission rules.
+/// v1 Codex setup accepts `permissions.json` documents that omit the
+/// `commands` block (PermissionsConfig defaults it) and do not require a
+/// local policy when only a global policy exists. Route through a tolerant
+/// wrapper so the stricter cron command-policy parser stays unchanged.
+pub(crate) fn codex_permissions(anima_dir: &Path) -> Result<Policy> {
+    let dir = resolve(anima_dir);
+    let json = dir.join("permissions.json");
+    let exists = match fs::symlink_metadata(&json) {
+        Ok(_) => true,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => false,
+        Err(e) => return Err(e.into()),
+    };
+    if !exists {
+        return load_command_permissions(&dir);
+    }
+    ensure!(!json.is_symlink(), "policy symlink");
+    let text = data::read(&dir, "permissions.json")?;
+    let mut raw: Value = serde_json::from_str(&text)?;
+    if let Some(obj) = raw.as_object_mut()
+        && !obj.contains_key("commands")
+    {
+        obj.insert(
+            "commands".to_string(),
+            serde_json::json!({"allow_all": true, "allow": [], "deny": []}),
+        );
+    }
+    parse_permissions_json(&raw.to_string()).context("load permissions.json for codex")
+}
+
+/// Effective canonical write roots for Codex (v1 `effective_write_roots`), including task cwd.
+pub(crate) fn codex_write_roots(
+    anima_dir: &Path,
+    policy: &Policy,
+    task_cwd: Option<&Path>,
+) -> Result<Vec<PathBuf>> {
+    let anima_root = resolve(anima_dir);
+    let data_root = anima_root
+        .parent()
+        .and_then(Path::parent)
+        .map(Path::to_path_buf)
+        .unwrap_or_else(|| PathBuf::from("/"));
+    let mut roots = effective_write_roots(anima_dir, &anima_root, &data_root, policy)?;
+    if let Some(cwd) = task_cwd {
+        let resolved = resolve(&expand_user(&cwd.to_string_lossy()));
+        if !roots.contains(&resolved) {
+            roots.push(resolved);
+        }
+    }
+    Ok(roots)
+}
+
+/// Effective canonical denied roots including other companies (v1 `resolve_effective_denied_roots`).
+pub(crate) fn codex_denied_roots(anima_dir: &Path, policy: &Policy) -> Vec<PathBuf> {
+    let anima_root = resolve(anima_dir);
+    let data_root = anima_root
+        .parent()
+        .and_then(Path::parent)
+        .map(Path::to_path_buf)
+        .unwrap_or_else(|| PathBuf::from("/"));
+    effective_denied_roots(anima_dir, &anima_root, &data_root, policy)
+}
+
+/// Shared external-tool cache root (v1 `shared_tool_cache_write_root`).
+pub(crate) fn codex_tool_cache_root(anima_dir: &Path) -> Option<PathBuf> {
+    let data_dir = resolve(anima_dir).parent()?.parent()?.to_path_buf();
+    let cache_root = data_dir.join("cache");
+    if is_symlink(&cache_root) {
+        return None;
+    }
+    if fs::create_dir_all(&cache_root).is_err() {
+        return None;
+    }
+    let resolved = resolve(&cache_root);
+    if resolved.parent() != Some(data_dir.as_path()) {
+        return None;
+    }
+    Some(resolved)
+}
+
+/// Company name from status.json (v1 `read_anima_company`).
+pub(crate) fn codex_status_company(anima_dir: &Path) -> Option<String> {
+    status_company(anima_dir)
+}
+
+/// Load per-anima permissions for the command policy hook without the cron
+/// policy's requirement that a missing local policy next to a global file errors.
+pub(crate) fn load_command_permissions(dir: &Path) -> Result<Policy> {
+    let json = dir.join("permissions.json");
+    let json_exists = match fs::symlink_metadata(&json) {
+        Ok(_) => true,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => false,
+        Err(e) => return Err(e.into()),
+    };
+    if !json_exists && !dir.join("permissions.md").try_exists()? {
+        return Ok(Policy::default());
+    }
+    let mut profile: Profile = serde_json::from_str(r#"{"model":"hook"}"#)?;
+    profile.dir = dir.to_path_buf();
+    load_permissions(&profile)
 }
 
 fn load_permissions(p: &Profile) -> Result<Policy> {

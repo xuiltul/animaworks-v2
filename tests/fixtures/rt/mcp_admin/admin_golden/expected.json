@@ -1,0 +1,36 @@
+{
+  "create_anima": {
+    "content": "Anima 'newbie' created successfully at <DATA>/animas/newbie. Reload the server to activate.",
+    "relative_sheet": "Anima 'from_sheet' created successfully at <DATA>/animas/from_sheet. Reload the server to activate.",
+    "absolute_sheet": "Anima 'sheetanima' created successfully at <DATA>/animas/sheetanima. Reload the server to activate.",
+    "missing_parameter": "{\"status\": \"error\", \"error_type\": \"MissingParameter\", \"message\": \"Either character_sheet_content or character_sheet_path is required\"}",
+    "missing_file": "{\"status\": \"error\", \"error_type\": \"FileNotFound\", \"message\": \"Character sheet not found: <DATA>/animas/alice/missing.md\", \"suggestion\": \"Use character_sheet_content to pass content directly, or ensure the file exists\"}",
+    "outside_path": "{\"status\": \"error\", \"error_type\": \"PermissionDenied\", \"message\": \"character_sheet_path must be within anima directory.\"}",
+    "exists": "{\"status\": \"error\", \"error_type\": \"AnimaExists\", \"message\": \"{'name': 'taken'}\", \"suggestion\": \"Choose a different name\"}",
+    "invalid_sheet": "{\"status\": \"error\", \"error_type\": \"InvalidCharacterSheet\", \"message\": \"{'section': '基本情報', 'reason': 'missing'}\"}",
+    "host_error": "{\"status\": \"error\", \"error_type\": \"PermissionDenied\", \"message\": \"Cannot create anima: root API failed (root API exploded)\"}"
+  },
+  "grant_workspace_access": {
+    "invalid_alias": "{\"status\": \"error\", \"error_type\": \"InvalidArguments\", \"message\": \"alias must be 1-64 characters and contain only letters, numbers, dot, underscore, or dash.\"}",
+    "missing_path": "{\"status\": \"error\", \"error_type\": \"InvalidArguments\", \"message\": \"path is required\"}",
+    "no_human_origin": "{\"status\": \"error\", \"error_type\": \"PermissionDenied\", \"message\": \"grant_workspace_access requires an explicit human-origin instruction.\", \"context\": {\"origin\": \"\", \"trigger\": \"\"}}",
+    "not_top_level": "{\"status\": \"error\", \"error_type\": \"PermissionDenied\", \"message\": \"Only top-level Animas can grant workspace access.\", \"context\": {\"caller\": \"bob\"}}",
+    "target_not_found": "{\"status\": \"error\", \"error_type\": \"AnimaNotFound\", \"message\": \"Target Anima not found: nobody\"}",
+    "target_not_descendant": "{\"status\": \"error\", \"error_type\": \"PermissionDenied\", \"message\": \"Top-level Animas can grant workspace access only to themselves or descendants.\", \"context\": {\"caller\": \"alice\", \"target_anima\": \"dave\"}}",
+    "target_dir_missing": "{\"status\": \"error\", \"error_type\": \"AnimaNotFound\", \"message\": \"Target Anima directory not found: <DATA>/animas/ghost\"}",
+    "path_not_dir": "{\"status\": \"error\", \"error_type\": \"InvalidArguments\", \"message\": \"Workspace path is not an existing directory: <WORKSPACE>/sheet.txt\"}",
+    "path_animas": "{\"status\": \"error\", \"error_type\": \"PermissionDenied\", \"message\": \"grant_workspace_access cannot grant Anima home directories as workspaces.\"}",
+    "offline_self_unrestricted": "{\n  \"status\": \"ok\",\n  \"qualified_alias\": \"proj#<HASH>\",\n  \"alias\": \"proj\",\n  \"path\": \"<WORKSPACE>\",\n  \"target_anima\": \"alice\",\n  \"global_workspace_registered\": true,\n  \"permissions_changed\": false,\n  \"permissions_unrestricted\": true,\n  \"default_workspace_changed\": true,\n  \"effective_next_codex_run\": true\n}",
+    "offline_descendant_permissions": "{\n  \"status\": \"ok\",\n  \"qualified_alias\": \"share#<HASH>\",\n  \"alias\": \"share\",\n  \"path\": \"<WORKSPACE>\",\n  \"target_anima\": \"bob\",\n  \"global_workspace_registered\": true,\n  \"permissions_changed\": true,\n  \"permissions_unrestricted\": false,\n  \"default_workspace_changed\": true,\n  \"effective_next_codex_run\": true\n}",
+    "offline_deep_already_allowed": "{\n  \"status\": \"ok\",\n  \"qualified_alias\": \"deep#<HASH>\",\n  \"alias\": \"deep\",\n  \"path\": \"<WORKSPACE>/existing\",\n  \"target_anima\": \"carol\",\n  \"global_workspace_registered\": true,\n  \"permissions_changed\": false,\n  \"permissions_unrestricted\": false,\n  \"default_workspace_changed\": false,\n  \"effective_next_codex_run\": true\n}",
+    "offline_default_unchanged": "{\n  \"status\": \"ok\",\n  \"qualified_alias\": \"proj#<HASH>\",\n  \"alias\": \"proj\",\n  \"path\": \"<WORKSPACE>\",\n  \"target_anima\": \"alice\",\n  \"global_workspace_registered\": true,\n  \"permissions_changed\": false,\n  \"permissions_unrestricted\": true,\n  \"default_workspace_changed\": false,\n  \"effective_next_codex_run\": true\n}",
+    "root_offline": "{\n  \"status\": \"ok\",\n  \"qualified_alias\": \"rootspace#<HASH>\",\n  \"alias\": \"rootspace\",\n  \"path\": \"<WORKSPACE>/existing\",\n  \"target_anima\": \"alice\",\n  \"global_workspace_registered\": true,\n  \"permissions_changed\": false,\n  \"permissions_unrestricted\": true,\n  \"default_workspace_changed\": false,\n  \"effective_next_codex_run\": true\n}",
+    "host_success": "{\n  \"status\": \"ok\",\n  \"qualified_alias\": \"hostproj#<HASH>\",\n  \"alias\": \"hostproj\",\n  \"path\": \"<WORKSPACE>\",\n  \"target_anima\": \"carol\",\n  \"default_workspace_changed\": true\n}",
+    "host_400": "{\"status\": \"error\", \"error_type\": \"InvalidArguments\", \"message\": \"{'field': 'alias', 'message': 'bad'}\"}",
+    "host_403": "{\"status\": \"error\", \"error_type\": \"PermissionDenied\", \"message\": \"forbidden by host\"}",
+    "host_404": "{\"status\": \"error\", \"error_type\": \"AnimaNotFound\", \"message\": \"missing target\"}",
+    "host_409": "{\"status\": \"error\", \"error_type\": \"ConfigError\", \"message\": \"alias busy\"}",
+    "host_500": "{\"status\": \"error\", \"error_type\": \"HostAPIError\", \"message\": \"host exploded\"}",
+    "host_null_bool": "{\n  \"status\": \"ok\",\n  \"qualified_alias\": \"nullbool#<HASH>\",\n  \"alias\": \"nullbool\",\n  \"path\": \"<WORKSPACE>\",\n  \"target_anima\": \"alice\",\n  \"default_workspace_changed\": false\n}"
+  }
+}

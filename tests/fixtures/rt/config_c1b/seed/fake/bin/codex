@@ -1,0 +1,7 @@
+#!/bin/sh
+if [ "$1" = "--help" ]; then echo 'codex help'; exit 0; fi
+if [ "$1" = "login" ] && [ "$2" = "status" ]; then
+  if [ -f "$HOME/.codex/auth.json" ]; then echo 'Logged in'; exit 0; fi
+  echo 'Not logged in'; exit 0
+fi
+exit 1

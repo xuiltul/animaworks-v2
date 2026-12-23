@@ -1,0 +1,259 @@
+{
+  "seed": "tests/fixtures/rt/web_logs/seed",
+  "mtimes": {
+    "home/.animaworks/logs/animaworks.log": 1767225700,
+    "home/.animaworks/logs/.hidden.log": 1767225800,
+    "home/.animaworks/logs/dup.log": 1767225900,
+    "home/.animaworks/logs/nested/dup.log": 1767226000,
+    "home/.animaworks/logs/nested/deep/inner.log": 1767226100,
+    "home/.animaworks/logs/nested/deep/notes.txt": 1767226150,
+    "home/.animaworks/logs/large.log": 1767226200,
+    "home/.animaworks/logs/stream.log": 1767226300,
+    "outside.log": 1767226400
+  },
+  "cases": [
+    {
+      "id": "list",
+      "path": "/api/system/logs",
+      "status": 200,
+      "content_type": "application/json",
+      "body_text": "{\"files\":[{\"name\":\"escape.log\",\"path\":\"escape.log\",\"size_bytes\":16,\"modified\":\"2026-01-01T00:13:20+00:00\"},{\"name\":\"stream.log\",\"path\":\"stream.log\",\"size_bytes\":16,\"modified\":\"2026-01-01T00:11:40+00:00\"},{\"name\":\"large.log\",\"path\":\"large.log\",\"size_bytes\":85085,\"modified\":\"2026-01-01T00:10:00+00:00\"},{\"name\":\"inner.log\",\"path\":\"nested/deep/inner.log\",\"size_bytes\":16,\"modified\":\"2026-01-01T00:08:20+00:00\"},{\"name\":\"dup.log\",\"path\":\"dup.log\",\"size_bytes\":8,\"modified\":\"2026-01-01T00:05:00+00:00\"},{\"name\":\".hidden.log\",\"path\":\".hidden.log\",\"size_bytes\":7,\"modified\":\"2026-01-01T00:03:20+00:00\"},{\"name\":\"animaworks.log\",\"path\":\"animaworks.log\",\"size_bytes\":66,\"modified\":\"2026-01-01T00:01:40+00:00\"}]}"
+    },
+    {
+      "id": "read-top-level-default",
+      "path": "/api/system/logs/animaworks.log",
+      "status": 200,
+      "content_type": "application/json",
+      "body_text": "{\"filename\":\"animaworks.log\",\"total_lines\":5,\"offset\":0,\"limit\":200,\"lines\":[\"alpha line 1\",\"beta line 2\",\"\",\"  indented line 3  \",\"last line no newline\"]}"
+    },
+    {
+      "id": "read-large-offset-limit",
+      "path": "/api/system/logs/large.log?offset=2&limit=3",
+      "status": 200,
+      "content_type": "application/json",
+      "body_text": "{\"filename\":\"large.log\",\"total_lines\":5005,\"offset\":2,\"limit\":3,\"lines\":[\"large line 00002\",\"large line 00003\",\"large line 00004\"]}"
+    },
+    {
+      "id": "read-large-offset-end",
+      "path": "/api/system/logs/large.log?offset=5005&limit=5000",
+      "status": 200,
+      "content_type": "application/json",
+      "body_text": "{\"filename\":\"large.log\",\"total_lines\":5005,\"offset\":5005,\"limit\":5000,\"lines\":[]}"
+    },
+    {
+      "id": "read-large-offset-beyond",
+      "path": "/api/system/logs/large.log?offset=999999&limit=1",
+      "status": 200,
+      "content_type": "application/json",
+      "body_text": "{\"filename\":\"large.log\",\"total_lines\":5005,\"offset\":999999,\"limit\":1,\"lines\":[]}"
+    },
+    {
+      "id": "read-large-limit-one",
+      "path": "/api/system/logs/large.log?offset=0&limit=1",
+      "status": 200,
+      "content_type": "application/json",
+      "body_text": "{\"filename\":\"large.log\",\"total_lines\":5005,\"offset\":0,\"limit\":1,\"lines\":[\"large line 00000\"]}"
+    },
+    {
+      "id": "read-offset-invalid",
+      "path": "/api/system/logs/animaworks.log?offset=-1",
+      "status": 422,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"offset\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":\"-1\",\"ctx\":{\"ge\":0}}]}"
+    },
+    {
+      "id": "read-limit-zero",
+      "path": "/api/system/logs/animaworks.log?limit=0",
+      "status": 422,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":\"0\",\"ctx\":{\"ge\":1}}]}"
+    },
+    {
+      "id": "read-limit-too-large",
+      "path": "/api/system/logs/animaworks.log?limit=5001",
+      "status": 422,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be less than or equal to 5000\",\"input\":\"5001\",\"ctx\":{\"le\":5000}}]}"
+    },
+    {
+      "id": "read-offset-not-int",
+      "path": "/api/system/logs/animaworks.log?offset=abc",
+      "status": 422,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"offset\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}"
+    },
+    {
+      "id": "read-both-invalid",
+      "path": "/api/system/logs/animaworks.log?offset=-1&limit=0",
+      "status": 422,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"offset\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":\"-1\",\"ctx\":{\"ge\":0}},{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":\"0\",\"ctx\":{\"ge\":1}}]}"
+    },
+    {
+      "id": "read-missing-invalid-offset",
+      "path": "/api/system/logs/missing.log?offset=-1",
+      "status": 422,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"offset\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":\"-1\",\"ctx\":{\"ge\":0}}]}"
+    },
+    {
+      "id": "read-ambiguous-newest",
+      "path": "/api/system/logs/dup.log",
+      "status": 200,
+      "content_type": "application/json",
+      "body_text": "{\"filename\":\"dup.log\",\"total_lines\":1,\"offset\":0,\"limit\":200,\"lines\":[\"nested dup\"]}"
+    },
+    {
+      "id": "read-dotfile",
+      "path": "/api/system/logs/.hidden.log",
+      "status": 400,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":\"Invalid filename\"}"
+    },
+    {
+      "id": "read-dotdot",
+      "path": "/api/system/logs/%2E%2E",
+      "status": 400,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":\"Invalid filename\"}"
+    },
+    {
+      "id": "read-missing",
+      "path": "/api/system/logs/missing.log",
+      "status": 404,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":\"Log file not found: missing.log\"}"
+    },
+    {
+      "id": "read-escaping-symlink",
+      "path": "/api/system/logs/escape.log",
+      "status": 404,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":\"Log file not found: escape.log\"}"
+    },
+    {
+      "id": "read-file-nested",
+      "path": "/api/system/logs/file/read?file=nested/deep/inner.log",
+      "status": 200,
+      "content_type": "application/json",
+      "body_text": "{\"filename\":\"inner.log\",\"path\":\"nested/deep/inner.log\",\"total_lines\":2,\"offset\":0,\"limit\":200,\"lines\":[\"inner 1\",\"inner 2\"]}"
+    },
+    {
+      "id": "read-file-top",
+      "path": "/api/system/logs/file/read?file=animaworks.log&offset=1&limit=2",
+      "status": 200,
+      "content_type": "application/json",
+      "body_text": "{\"filename\":\"animaworks.log\",\"path\":\"animaworks.log\",\"total_lines\":5,\"offset\":1,\"limit\":2,\"lines\":[\"beta line 2\",\"\"]}"
+    },
+    {
+      "id": "read-file-ambiguous",
+      "path": "/api/system/logs/file/read?file=dup.log",
+      "status": 200,
+      "content_type": "application/json",
+      "body_text": "{\"filename\":\"dup.log\",\"path\":\"dup.log\",\"total_lines\":1,\"offset\":0,\"limit\":200,\"lines\":[\"nested dup\"]}"
+    },
+    {
+      "id": "read-file-absolute",
+      "path": "/api/system/logs/file/read?file=%2Fetc%2Fpasswd",
+      "status": 400,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":\"Invalid file reference\"}"
+    },
+    {
+      "id": "read-file-dotdot",
+      "path": "/api/system/logs/file/read?file=..",
+      "status": 400,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":\"Invalid file reference\"}"
+    },
+    {
+      "id": "read-file-dotfile",
+      "path": "/api/system/logs/file/read?file=.hidden.log",
+      "status": 400,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":\"Invalid file reference\"}"
+    },
+    {
+      "id": "read-file-missing",
+      "path": "/api/system/logs/file/read?file=missing.log",
+      "status": 404,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":\"Log file not found: missing.log\"}"
+    },
+    {
+      "id": "read-file-escaping-symlink",
+      "path": "/api/system/logs/file/read?file=escape.log",
+      "status": 404,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":\"Log file not found: escape.log\"}"
+    },
+    {
+      "id": "read-file-blank",
+      "path": "/api/system/logs/file/read?file=%20%20",
+      "status": 400,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":\"Invalid file reference\"}"
+    },
+    {
+      "id": "read-file-empty",
+      "path": "/api/system/logs/file/read?file=",
+      "status": 422,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":[{\"type\":\"string_too_short\",\"loc\":[\"query\",\"file\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1}}]}"
+    },
+    {
+      "id": "read-file-required",
+      "path": "/api/system/logs/file/read",
+      "status": 422,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"query\",\"file\"],\"msg\":\"Field required\",\"input\":null}]}"
+    },
+    {
+      "id": "read-file-offset-invalid",
+      "path": "/api/system/logs/file/read?file=animaworks.log&offset=-1",
+      "status": 422,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"offset\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":\"-1\",\"ctx\":{\"ge\":0}}]}"
+    },
+    {
+      "id": "read-file-limit-too-large",
+      "path": "/api/system/logs/file/read?file=animaworks.log&limit=5001",
+      "status": 422,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be less than or equal to 5000\",\"input\":\"5001\",\"ctx\":{\"le\":5000}}]}"
+    },
+    {
+      "id": "read-file-all-invalid",
+      "path": "/api/system/logs/file/read?file=&offset=abc&limit=0",
+      "status": 422,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":[{\"type\":\"string_too_short\",\"loc\":[\"query\",\"file\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1}},{\"type\":\"int_parsing\",\"loc\":[\"query\",\"offset\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"},{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":\"0\",\"ctx\":{\"ge\":1}}]}"
+    },
+    {
+      "id": "stream-invalid-name",
+      "path": "/api/system/logs/stream?file=..",
+      "status": 400,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":\"Invalid filename\"}"
+    },
+    {
+      "id": "stream-missing-file",
+      "path": "/api/system/logs/stream?file=missing.log",
+      "status": 404,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":\"Log file not found: missing.log\"}"
+    }
+  ],
+  "stream": {
+    "id": "stream-two-lines",
+    "path": "/api/system/logs/stream?file=stream.log",
+    "file": "stream.log",
+    "append_text": "こんにちは \"world\"\nsecond\tline   \n",
+    "status": 200,
+    "content_type": "text/event-stream; charset=utf-8",
+    "events": [
+      "data: {\"line\": \"\\u3053\\u3093\\u306b\\u3061\\u306f \\\"world\\\"\"}\n\n",
+      "data: {\"line\": \"second\\tline\"}\n\n"
+    ]
+  }
+}

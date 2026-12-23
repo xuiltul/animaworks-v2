@@ -1,0 +1,37 @@
+{
+  "locale": "ja",
+  "heartbeat": {
+    "interval_minutes": 30,
+    "min_next_wake_minutes": 20
+  },
+  "consolidation": {
+    "curator_auto_apply_enabled": false
+  },
+  "skills": {
+    "external_roots": [
+      {
+        "path": "<DATA>/external/claude-skills",
+        "engine": "claude",
+        "trust_level": "trusted",
+        "enabled": true
+      }
+    ],
+    "promotion": {
+      "success_count_threshold": 3,
+      "confidence_threshold": 0.8,
+      "failure_count_max": 1,
+      "last_used_within_days": 180
+    }
+  },
+  "animas": {
+    "alice": {
+      "supervisor": "boss"
+    },
+    "bob": {
+      "supervisor": "alice"
+    },
+    "carol": {
+      "supervisor": "boss"
+    }
+  }
+}

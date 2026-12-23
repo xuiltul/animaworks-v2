@@ -1,0 +1,1542 @@
+{
+  "greeting_cases": [
+    {
+      "expected": "さくらです。AI として会議に参加しています。用があるときは「さくら」と呼んでください。",
+      "name": "default_greeting",
+      "settings": {
+        "ack": "了解",
+        "anima_name": "sakura",
+        "chunk_interval_seconds": 60.0,
+        "chunk_max_chars": 4000,
+        "context_lines": 15,
+        "context_max_chars": 24000,
+        "display_name": "さくら",
+        "greeting": null,
+        "instructions": "丁寧に",
+        "meeting_id": "meeting-1",
+        "resume_grace_seconds": 90.0,
+        "speaker_batch_seconds": 90.0,
+        "speaker_interval_seconds": 30.0,
+        "title": "定例",
+        "wake_exclude": [
+          "桜井",
+          "さくらんぼ",
+          "井"
+        ],
+        "wake_words": [
+          "さくら",
+          "桜",
+          "sakura"
+        ]
+      }
+    },
+    {
+      "expected": "ようこそ さくら さん",
+      "name": "profile_greeting_with_name",
+      "settings": {
+        "ack": "了解",
+        "anima_name": "sakura",
+        "chunk_interval_seconds": 60.0,
+        "chunk_max_chars": 4000,
+        "context_lines": 15,
+        "context_max_chars": 24000,
+        "display_name": "さくら",
+        "greeting": "ようこそ {name} さん",
+        "instructions": "丁寧に",
+        "meeting_id": "meeting-1",
+        "resume_grace_seconds": 90.0,
+        "speaker_batch_seconds": 90.0,
+        "speaker_interval_seconds": 30.0,
+        "title": "定例",
+        "wake_exclude": [
+          "桜井",
+          "さくらんぼ",
+          "井"
+        ],
+        "wake_words": [
+          "さくら",
+          "桜",
+          "sakura"
+        ]
+      }
+    },
+    {
+      "expected": "さくら と さくら です",
+      "name": "profile_greeting_repeated_name",
+      "settings": {
+        "ack": "了解",
+        "anima_name": "sakura",
+        "chunk_interval_seconds": 60.0,
+        "chunk_max_chars": 4000,
+        "context_lines": 15,
+        "context_max_chars": 24000,
+        "display_name": "さくら",
+        "greeting": "{name} と {name} です",
+        "instructions": "丁寧に",
+        "meeting_id": "meeting-1",
+        "resume_grace_seconds": 90.0,
+        "speaker_batch_seconds": 90.0,
+        "speaker_interval_seconds": 30.0,
+        "title": "定例",
+        "wake_exclude": [
+          "桜井",
+          "さくらんぼ",
+          "井"
+        ],
+        "wake_words": [
+          "さくら",
+          "桜",
+          "sakura"
+        ]
+      }
+    },
+    {
+      "expected": "名前なし",
+      "name": "profile_greeting_without_name",
+      "settings": {
+        "ack": "了解",
+        "anima_name": "sakura",
+        "chunk_interval_seconds": 60.0,
+        "chunk_max_chars": 4000,
+        "context_lines": 15,
+        "context_max_chars": 24000,
+        "display_name": "さくら",
+        "greeting": "名前なし",
+        "instructions": "丁寧に",
+        "meeting_id": "meeting-1",
+        "resume_grace_seconds": 90.0,
+        "speaker_batch_seconds": 90.0,
+        "speaker_interval_seconds": 30.0,
+        "title": "定例",
+        "wake_exclude": [
+          "桜井",
+          "さくらんぼ",
+          "井"
+        ],
+        "wake_words": [
+          "さくら",
+          "桜",
+          "sakura"
+        ]
+      }
+    },
+    {
+      "expected": "",
+      "name": "empty_greeting_silent",
+      "settings": {
+        "ack": "了解",
+        "anima_name": "sakura",
+        "chunk_interval_seconds": 60.0,
+        "chunk_max_chars": 4000,
+        "context_lines": 15,
+        "context_max_chars": 24000,
+        "display_name": "さくら",
+        "greeting": "",
+        "instructions": "丁寧に",
+        "meeting_id": "meeting-1",
+        "resume_grace_seconds": 90.0,
+        "speaker_batch_seconds": 90.0,
+        "speaker_interval_seconds": 30.0,
+        "title": "定例",
+        "wake_exclude": [
+          "桜井",
+          "さくらんぼ",
+          "井"
+        ],
+        "wake_words": [
+          "さくら",
+          "桜",
+          "sakura"
+        ]
+      }
+    },
+    {
+      "expected": "桜です。AI として会議に参加しています。用があるときは「桜」と呼んでください。",
+      "name": "other_display_name",
+      "settings": {
+        "ack": "了解",
+        "anima_name": "sakura",
+        "chunk_interval_seconds": 60.0,
+        "chunk_max_chars": 4000,
+        "context_lines": 15,
+        "context_max_chars": 24000,
+        "display_name": "桜",
+        "greeting": null,
+        "instructions": "丁寧に",
+        "meeting_id": "meeting-1",
+        "resume_grace_seconds": 90.0,
+        "speaker_batch_seconds": 90.0,
+        "speaker_interval_seconds": 30.0,
+        "title": "定例",
+        "wake_exclude": [
+          "桜井",
+          "さくらんぼ",
+          "井"
+        ],
+        "wake_words": [
+          "さくら",
+          "桜",
+          "sakura"
+        ]
+      }
+    }
+  ],
+  "matching_cases": [
+    {
+      "checks": [
+        {
+          "expected": true,
+          "kind": "addressed",
+          "text": "さくら、元気？"
+        },
+        {
+          "expected": true,
+          "kind": "addressed",
+          "text": "ＳＡＫＵＲＡ"
+        },
+        {
+          "expected": true,
+          "kind": "addressed",
+          "text": "さ く ら"
+        },
+        {
+          "expected": true,
+          "kind": "addressed",
+          "text": "桜です"
+        },
+        {
+          "expected": false,
+          "kind": "addressed",
+          "text": "さくらんぼ"
+        },
+        {
+          "expected": false,
+          "kind": "addressed",
+          "text": "桜井さん"
+        },
+        {
+          "expected": false,
+          "kind": "addressed",
+          "text": "佐藤"
+        },
+        {
+          "expected": true,
+          "kind": "addressed",
+          "text": "さくら"
+        },
+        {
+          "expected": true,
+          "kind": "called",
+          "text": "さくら"
+        },
+        {
+          "expected": true,
+          "kind": "called",
+          "text": "さくら、自己紹介して"
+        },
+        {
+          "expected": true,
+          "kind": "called",
+          "text": "さくらさん？"
+        },
+        {
+          "expected": true,
+          "kind": "called",
+          "text": "さくらさん、自己紹介して"
+        },
+        {
+          "expected": false,
+          "kind": "called",
+          "text": "さくらさん自己紹介して"
+        },
+        {
+          "expected": true,
+          "kind": "called",
+          "text": "さくらー"
+        },
+        {
+          "expected": true,
+          "kind": "called",
+          "text": "さくら~"
+        },
+        {
+          "expected": true,
+          "kind": "called",
+          "text": "さくら～"
+        },
+        {
+          "expected": true,
+          "kind": "called",
+          "text": "さくらちゃん"
+        },
+        {
+          "expected": true,
+          "kind": "called",
+          "text": "さくらくん"
+        },
+        {
+          "expected": true,
+          "kind": "called",
+          "text": "さくら。自己紹介"
+        },
+        {
+          "expected": true,
+          "kind": "called",
+          "text": "さくら！"
+        },
+        {
+          "expected": true,
+          "kind": "called",
+          "text": "さくら（呼んだ）"
+        },
+        {
+          "expected": true,
+          "kind": "called",
+          "text": "さくら…"
+        },
+        {
+          "expected": true,
+          "kind": "called",
+          "text": "さくら・"
+        },
+        {
+          "expected": true,
+          "kind": "called",
+          "text": "ＳＡＫＵＲＡ？"
+        },
+        {
+          "expected": true,
+          "kind": "called",
+          "text": "さくらさくら"
+        },
+        {
+          "expected": false,
+          "kind": "called",
+          "text": "サクラちゃんが参加してますね"
+        },
+        {
+          "expected": false,
+          "kind": "called",
+          "text": "サクラに指示して"
+        },
+        {
+          "expected": false,
+          "kind": "called",
+          "text": "さくらと話す"
+        },
+        {
+          "expected": false,
+          "kind": "called",
+          "text": "桜井さん？"
+        },
+        {
+          "expected": false,
+          "kind": "called",
+          "text": "さくら ？"
+        },
+        {
+          "expected": false,
+          "kind": "called",
+          "text": "さくらんぼ"
+        }
+      ],
+      "name": "wake_words_exclusions_honorifics_and_pauses",
+      "settings": {
+        "ack": "了解",
+        "anima_name": "sakura",
+        "chunk_interval_seconds": 60.0,
+        "chunk_max_chars": 4000,
+        "context_lines": 15,
+        "context_max_chars": 24000,
+        "display_name": "さくら",
+        "greeting": null,
+        "instructions": "丁寧に",
+        "meeting_id": "meeting-1",
+        "resume_grace_seconds": 90.0,
+        "speaker_batch_seconds": 90.0,
+        "speaker_interval_seconds": 30.0,
+        "title": "定例",
+        "wake_exclude": [
+          "桜井",
+          "さくらんぼ",
+          "井"
+        ],
+        "wake_words": [
+          "さくら",
+          "桜",
+          "sakura"
+        ]
+      }
+    }
+  ],
+  "meeting_cases": [
+    {
+      "answers": [],
+      "expected_requests": [],
+      "name": "utterances_own_attendees_and_prompts",
+      "settings": {
+        "ack": "了解",
+        "anima_name": "sakura",
+        "chunk_interval_seconds": 60.0,
+        "chunk_max_chars": 4000,
+        "context_lines": 3,
+        "context_max_chars": 1000,
+        "display_name": "さくら",
+        "greeting": null,
+        "instructions": "丁寧に",
+        "meeting_id": "m-1",
+        "resume_grace_seconds": 90.0,
+        "speaker_batch_seconds": 90.0,
+        "speaker_interval_seconds": 30.0,
+        "title": "定例",
+        "wake_exclude": [
+          "桜井",
+          "さくらんぼ",
+          "井"
+        ],
+        "wake_words": [
+          "さくら",
+          "桜",
+          "sakura"
+        ]
+      },
+      "steps": [
+        {
+          "audio": null,
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225600000000,
+                "speaker": "参加者",
+                "text": "こんにちは"
+              }
+            ],
+            "recent": [
+              "参加者(09:00:00): こんにちは"
+            ],
+            "result": "参加者(09:00:00): こんにちは"
+          },
+          "op": "add_utterance",
+          "started_at_us": null,
+          "text": "  こんにちは  "
+        },
+        {
+          "board": false,
+          "chat": false,
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225600000000,
+                "speaker": "参加者",
+                "text": "こんにちは"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "今日の議題"
+              }
+            ],
+            "recent": [
+              "参加者(09:00:00): こんにちは",
+              "さくら(09:00:00): 今日の議題"
+            ],
+            "result": null
+          },
+          "op": "add_own",
+          "text": " 今日の議題 "
+        },
+        {
+          "board": false,
+          "chat": true,
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225600000000,
+                "speaker": "参加者",
+                "text": "こんにちは"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "今日の議題"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "[チャットに書き込み] メモ"
+              }
+            ],
+            "recent": [
+              "参加者(09:00:00): こんにちは",
+              "さくら(09:00:00): 今日の議題",
+              "さくら(09:00:00): [チャットに書き込み] メモ"
+            ],
+            "result": null
+          },
+          "op": "add_own",
+          "text": "メモ"
+        },
+        {
+          "board": true,
+          "chat": false,
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225600000000,
+                "speaker": "参加者",
+                "text": "こんにちは"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "今日の議題"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "[チャットに書き込み] メモ"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "[ボードに記載] 図"
+              }
+            ],
+            "recent": [
+              "さくら(09:00:00): 今日の議題",
+              "さくら(09:00:00): [チャットに書き込み] メモ",
+              "さくら(09:00:00): [ボードに記載] 図"
+            ],
+            "result": null
+          },
+          "op": "add_own",
+          "text": "図"
+        },
+        {
+          "board": false,
+          "chat": false,
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225600000000,
+                "speaker": "参加者",
+                "text": "こんにちは"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "今日の議題"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "[チャットに書き込み] メモ"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "[ボードに記載] 図"
+              }
+            ],
+            "recent": [
+              "さくら(09:00:00): 今日の議題",
+              "さくら(09:00:00): [チャットに書き込み] メモ",
+              "さくら(09:00:00): [ボードに記載] 図"
+            ],
+            "result": null
+          },
+          "op": "add_own",
+          "text": "   "
+        },
+        {
+          "acked": false,
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225600000000,
+                "speaker": "参加者",
+                "text": "こんにちは"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "今日の議題"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "[チャットに書き込み] メモ"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "[ボードに記載] 図"
+              }
+            ],
+            "recent": [
+              "さくら(09:00:00): 今日の議題",
+              "さくら(09:00:00): [チャットに書き込み] メモ",
+              "さくら(09:00:00): [ボードに記載] 図"
+            ],
+            "result": "[Zoom会議であなたの名前が出ました | 会議: 定例 (m-1)]\nあなたは今、この会議に「さくら（AI）」として音声で参加しています。あなたの返事はそのまま読み上げられ、参加者全員に聞こえます。2〜3文で短く、話し言葉で答えてください。患者さんの名前は口に出さないでください。\nあなたへの呼びかけ・質問・頼みごとなら、声で答えてください。ほかの人どうしの話の中で名前が出ただけなら、[silent] とだけ書いてください（何も読み上げられません）。\n調べものや記録などの作業が要るときは、先にひとこと声で返事をしてから取りかかってください。\n会議の記録は別にチャンクであなたの受信箱に届きます。\n丁寧に\n返事の最後に付ける表情の合図（emotion）は、会議に映っているあなたの顔の表情になります。\n以下は今までの会話内容です（会議の最初から今まで・古い順）。話者は区別できません（「参加者」）。「さくら」はあなた自身の発言です。\n---\n参加者(09:00:00): こんにちは\nさくら(09:00:00): 今日の議題\nさくら(09:00:00): [チャットに書き込み] メモ\nさくら(09:00:00): [ボードに記載] 図\n---\nあなたの名前が出た発言: さくら、議題は？"
+          },
+          "op": "addressed_prompt",
+          "screen": false,
+          "text": " さくら、議題は？ "
+        },
+        {
+          "attendees": [
+            {
+              "muted": false,
+              "name": "佐藤"
+            },
+            {
+              "muted": true,
+              "name": "鈴木"
+            },
+            {
+              "muted": false,
+              "name": "さくら（AI）"
+            }
+          ],
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225600000000,
+                "speaker": "参加者",
+                "text": "こんにちは"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "今日の議題"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "[チャットに書き込み] メモ"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "[ボードに記載] 図"
+              }
+            ],
+            "recent": [
+              "さくら(09:00:00): 今日の議題",
+              "さくら(09:00:00): [チャットに書き込み] メモ",
+              "さくら(09:00:00): [ボードに記載] 図"
+            ],
+            "result": null
+          },
+          "op": "note_attendees"
+        },
+        {
+          "audio": null,
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225600000000,
+                "speaker": "参加者",
+                "text": "こんにちは"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "今日の議題"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "[チャットに書き込み] メモ"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "[ボードに記載] 図"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "参加者",
+                "text": "さくら、次は？"
+              }
+            ],
+            "recent": [
+              "さくら(09:00:00): [チャットに書き込み] メモ",
+              "さくら(09:00:00): [ボードに記載] 図",
+              "佐藤(09:00:00): さくら、次は？"
+            ],
+            "result": "佐藤(09:00:00): さくら、次は？"
+          },
+          "op": "add_utterance",
+          "started_at_us": null,
+          "text": "さくら、次は？"
+        },
+        {
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225600000000,
+                "speaker": "参加者",
+                "text": "こんにちは"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "今日の議題"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "[チャットに書き込み] メモ"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "[ボードに記載] 図"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "参加者",
+                "text": "さくら、次は？"
+              }
+            ],
+            "recent": [
+              "さくら(09:00:00): [チャットに書き込み] メモ",
+              "さくら(09:00:00): [ボードに記載] 図",
+              "佐藤(09:00:00): さくら、次は？"
+            ],
+            "result": [
+              "さくら(09:00:00): [チャットに書き込み] メモ",
+              "さくら(09:00:00): [ボードに記載] 図",
+              "佐藤(09:00:00): さくら、次は？"
+            ]
+          },
+          "op": "recent_lines"
+        },
+        {
+          "acked": true,
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225600000000,
+                "speaker": "参加者",
+                "text": "こんにちは"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "今日の議題"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "[チャットに書き込み] メモ"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "[ボードに記載] 図"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "参加者",
+                "text": "さくら、次は？"
+              }
+            ],
+            "recent": [
+              "さくら(09:00:00): [チャットに書き込み] メモ",
+              "さくら(09:00:00): [ボードに記載] 図",
+              "佐藤(09:00:00): さくら、次は？"
+            ],
+            "result": "[Zoom会議であなたの名前が出ました | 会議: 定例 (m-1)]\nあなたは今、この会議に「さくら（AI）」として音声で参加しています。あなたの返事はそのまま読み上げられ、参加者全員に聞こえます。2〜3文で短く、話し言葉で答えてください。患者さんの名前は口に出さないでください。\nあなたへの呼びかけ・質問・頼みごとなら、声で答えてください。ほかの人どうしの話の中で名前が出ただけなら、[silent] とだけ書いてください（何も読み上げられません）。\n調べものや記録などの作業が要るときは、先にひとこと声で返事をしてから取りかかってください。\n会議の記録は別にチャンクであなたの受信箱に届きます。\n丁寧に\n呼ばれてすぐに「了解」とだけ返事をしてあります。返事を「了解」で始めないでください。\n返事の最後に付ける表情の合図（emotion）は、会議に映っているあなたの顔の表情になります。\n呼ばれた時点の会議の画面（参加者の名前と映像・共有中の画面）を画像で添えています。誰が参加しているか・何を見ているかの手がかりにしてください。画面に写っている名前や情報は、話に必要なときだけ口にしてください。\n今の参加者（Zoom の表示名）: 佐藤（マイクオン）・鈴木（マイクオフ）・さくら（AI）（あなた）\n以下は今までの会話内容です（前回あなたが呼ばれてから今まで・古い順。それより前は前回までに渡しています）。Zoom でマイクがオンだったのが1人だけの発言には、その人の Zoom の表示名を付けています（推定）。それ以外は区別できません（「参加者」）。「さくら」はあなた自身の発言です。\n---\n佐藤(09:00:00): さくら、次は？\n---\nあなたの名前が出た発言: さくら"
+          },
+          "op": "addressed_prompt",
+          "screen": true,
+          "text": "さくら"
+        },
+        {
+          "acked": false,
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225600000000,
+                "speaker": "参加者",
+                "text": "こんにちは"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "今日の議題"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "[チャットに書き込み] メモ"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "[ボードに記載] 図"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "参加者",
+                "text": "さくら、次は？"
+              }
+            ],
+            "recent": [
+              "さくら(09:00:00): [チャットに書き込み] メモ",
+              "さくら(09:00:00): [ボードに記載] 図",
+              "佐藤(09:00:00): さくら、次は？"
+            ],
+            "result": "[Zoom会議であなたの名前が出ました | 会議: 定例 (m-1)]\nあなたは今、この会議に「さくら（AI）」として音声で参加しています。あなたの返事はそのまま読み上げられ、参加者全員に聞こえます。2〜3文で短く、話し言葉で答えてください。患者さんの名前は口に出さないでください。\nあなたへの呼びかけ・質問・頼みごとなら、声で答えてください。ほかの人どうしの話の中で名前が出ただけなら、[silent] とだけ書いてください（何も読み上げられません）。\n調べものや記録などの作業が要るときは、先にひとこと声で返事をしてから取りかかってください。\n会議の記録は別にチャンクであなたの受信箱に届きます。\n丁寧に\n返事の最後に付ける表情の合図（emotion）は、会議に映っているあなたの顔の表情になります。\n今の参加者（Zoom の表示名）: 佐藤（マイクオン）・鈴木（マイクオフ）・さくら（AI）（あなた）\n以下は今までの会話内容です（前回あなたが呼ばれてから今まで・古い順。それより前は前回までに渡しています）。Zoom でマイクがオンだったのが1人だけの発言には、その人の Zoom の表示名を付けています（推定）。それ以外は区別できません（「参加者」）。「さくら」はあなた自身の発言です。\n---\n(まだありません)\n---\nあなたの名前が出た発言: さくら"
+          },
+          "op": "addressed_prompt",
+          "screen": false,
+          "text": "さくら"
+        }
+      ]
+    },
+    {
+      "answers": [
+        {
+          "words": [
+            {
+              "end": 0.9,
+              "speaker_id": "speaker_0",
+              "start": 0.1,
+              "text": "こんにちは、さくら",
+              "type": "word"
+            }
+          ]
+        },
+        {
+          "words": [
+            {
+              "end": 0.9,
+              "speaker_id": "speaker_0",
+              "start": 0.0,
+              "text": "遅い発言",
+              "type": "word"
+            }
+          ]
+        }
+      ],
+      "expected_requests": [
+        {
+          "len": 57600,
+          "sha256": "753a0e0c72dc03e005d95c364e7d8edbfac929fd0cd9d4ef3b74bd9313c76c3e"
+        },
+        {
+          "len": 57600,
+          "sha256": "b99ebb69af30ee69958d7ebd541c9fa87bfca8df09fb7f42095a71ed45f564e7"
+        }
+      ],
+      "name": "speaker_labeling_mic_vote_and_prompts",
+      "settings": {
+        "ack": "了解",
+        "anima_name": "sakura",
+        "chunk_interval_seconds": 60.0,
+        "chunk_max_chars": 4000,
+        "context_lines": 10,
+        "context_max_chars": 2000,
+        "display_name": "さくら",
+        "greeting": null,
+        "instructions": "短く",
+        "meeting_id": "m-2",
+        "resume_grace_seconds": 90.0,
+        "speaker_batch_seconds": 90.0,
+        "speaker_interval_seconds": 30.0,
+        "title": "声の会議",
+        "wake_exclude": [
+          "桜井",
+          "さくらんぼ",
+          "井"
+        ],
+        "wake_words": [
+          "さくら",
+          "桜",
+          "sakura"
+        ]
+      },
+      "steps": [
+        {
+          "attendees": [
+            {
+              "muted": false,
+              "name": "佐藤"
+            },
+            {
+              "muted": true,
+              "name": "鈴木"
+            },
+            {
+              "muted": false,
+              "name": "さくら（AI）"
+            }
+          ],
+          "expected": {
+            "conversation": [],
+            "recent": [],
+            "result": null
+          },
+          "op": "note_attendees"
+        },
+        {
+          "expected": {
+            "conversation": [],
+            "recent": [],
+            "result": null
+          },
+          "op": "use_speakers"
+        },
+        {
+          "audio": {
+            "fill": 1,
+            "len": 32000
+          },
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225599000000,
+                "speaker": "話者未確定",
+                "text": "こんにちは、さくら"
+              }
+            ],
+            "recent": [
+              "佐藤(09:00:00): こんにちは、さくら"
+            ],
+            "result": "佐藤(09:00:00): こんにちは、さくら"
+          },
+          "op": "add_utterance",
+          "started_at_us": null,
+          "text": "こんにちは、さくら"
+        },
+        {
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225599100000,
+                "speaker": "話者A",
+                "text": "こんにちは、さくら"
+              }
+            ],
+            "recent": [
+              "佐藤(09:00:00): こんにちは、さくら"
+            ],
+            "result": null
+          },
+          "op": "label_pending"
+        },
+        {
+          "audio": {
+            "fill": 2,
+            "len": 32000
+          },
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225599100000,
+                "speaker": "話者A",
+                "text": "こんにちは、さくら"
+              },
+              {
+                "at_us": 1767225602000000,
+                "speaker": "話者未確定",
+                "text": "遅い発言"
+              }
+            ],
+            "recent": [
+              "佐藤(09:00:00): こんにちは、さくら",
+              "佐藤(09:00:00): 遅い発言"
+            ],
+            "result": "佐藤(09:00:00): 遅い発言"
+          },
+          "op": "add_utterance",
+          "started_at_us": 1767225602000000,
+          "text": "遅い発言"
+        },
+        {
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225599100000,
+                "speaker": "話者A",
+                "text": "こんにちは、さくら"
+              },
+              {
+                "at_us": 1767225602000000,
+                "speaker": "話者B",
+                "text": "遅い発言"
+              }
+            ],
+            "recent": [
+              "佐藤(09:00:00): こんにちは、さくら",
+              "佐藤(09:00:00): 遅い発言"
+            ],
+            "result": null
+          },
+          "op": "label_pending"
+        },
+        {
+          "acked": false,
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225599100000,
+                "speaker": "話者A",
+                "text": "こんにちは、さくら"
+              },
+              {
+                "at_us": 1767225602000000,
+                "speaker": "話者B",
+                "text": "遅い発言"
+              }
+            ],
+            "recent": [
+              "佐藤(09:00:00): こんにちは、さくら",
+              "佐藤(09:00:00): 遅い発言"
+            ],
+            "result": "[Zoom会議であなたの名前が出ました | 会議: 声の会議 (m-2)]\nあなたは今、この会議に「さくら（AI）」として音声で参加しています。あなたの返事はそのまま読み上げられ、参加者全員に聞こえます。2〜3文で短く、話し言葉で答えてください。患者さんの名前は口に出さないでください。\nあなたへの呼びかけ・質問・頼みごとなら、声で答えてください。ほかの人どうしの話の中で名前が出ただけなら、[silent] とだけ書いてください（何も読み上げられません）。\n調べものや記録などの作業が要るときは、先にひとこと声で返事をしてから取りかかってください。\n会議の記録は別にチャンクであなたの受信箱に届きます。\n短く\n返事の最後に付ける表情の合図（emotion）は、会議に映っているあなたの顔の表情になります。\n今の参加者（Zoom の表示名）: 佐藤（マイクオン）・鈴木（マイクオフ）・さくら（AI）（あなた）\n以下は今までの会話内容です（会議の最初から今まで・古い順）。Zoom でマイクがオンだったのが1人だけの発言には、その人の Zoom の表示名を付けています（推定）。それ以外の話者は声で聞き分けた仮の名前（話者A・話者B…）で、取り違えることがあります。名乗りや呼びかけ・画面から誰か分かれば、その人として考えてください。「話者未確定」はまだ聞き分けていない直近の発言で、次に呼ばれたときに話者を付けて改めて載せます。「さくら」はあなた自身の発言です。\n---\n佐藤(08:59:59): こんにちは、さくら\n佐藤(09:00:02): 遅い発言\n---\nあなたの名前が出た発言: さくら、まとめて"
+          },
+          "op": "addressed_prompt",
+          "screen": false,
+          "text": " さくら、まとめて "
+        },
+        {
+          "board": false,
+          "chat": false,
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225599100000,
+                "speaker": "話者A",
+                "text": "こんにちは、さくら"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "了解しました"
+              },
+              {
+                "at_us": 1767225602000000,
+                "speaker": "話者B",
+                "text": "遅い発言"
+              }
+            ],
+            "recent": [
+              "佐藤(09:00:00): こんにちは、さくら",
+              "佐藤(09:00:00): 遅い発言",
+              "さくら(09:00:00): 了解しました"
+            ],
+            "result": null
+          },
+          "op": "add_own",
+          "text": "了解しました"
+        },
+        {
+          "acked": true,
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225599100000,
+                "speaker": "話者A",
+                "text": "こんにちは、さくら"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "了解しました"
+              },
+              {
+                "at_us": 1767225602000000,
+                "speaker": "話者B",
+                "text": "遅い発言"
+              }
+            ],
+            "recent": [
+              "佐藤(09:00:00): こんにちは、さくら",
+              "佐藤(09:00:00): 遅い発言",
+              "さくら(09:00:00): 了解しました"
+            ],
+            "result": "[Zoom会議であなたの名前が出ました | 会議: 声の会議 (m-2)]\nあなたは今、この会議に「さくら（AI）」として音声で参加しています。あなたの返事はそのまま読み上げられ、参加者全員に聞こえます。2〜3文で短く、話し言葉で答えてください。患者さんの名前は口に出さないでください。\nあなたへの呼びかけ・質問・頼みごとなら、声で答えてください。ほかの人どうしの話の中で名前が出ただけなら、[silent] とだけ書いてください（何も読み上げられません）。\n調べものや記録などの作業が要るときは、先にひとこと声で返事をしてから取りかかってください。\n会議の記録は別にチャンクであなたの受信箱に届きます。\n短く\n呼ばれてすぐに「了解」とだけ返事をしてあります。返事を「了解」で始めないでください。\n返事の最後に付ける表情の合図（emotion）は、会議に映っているあなたの顔の表情になります。\n呼ばれた時点の会議の画面（参加者の名前と映像・共有中の画面）を画像で添えています。誰が参加しているか・何を見ているかの手がかりにしてください。画面に写っている名前や情報は、話に必要なときだけ口にしてください。\n今の参加者（Zoom の表示名）: 佐藤（マイクオン）・鈴木（マイクオフ）・さくら（AI）（あなた）\n以下は今までの会話内容です（前回あなたが呼ばれてから今まで・古い順。それより前は前回までに渡しています）。Zoom でマイクがオンだったのが1人だけの発言には、その人の Zoom の表示名を付けています（推定）。それ以外の話者は声で聞き分けた仮の名前（話者A・話者B…）で、取り違えることがあります。名乗りや呼びかけ・画面から誰か分かれば、その人として考えてください。「話者未確定」はまだ聞き分けていない直近の発言で、次に呼ばれたときに話者を付けて改めて載せます。「さくら」はあなた自身の発言です。\n---\nさくら(09:00:00): 了解しました\n---\nあなたの名前が出た発言: さくら"
+          },
+          "op": "addressed_prompt",
+          "screen": true,
+          "text": "さくら"
+        },
+        {
+          "acked": false,
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225599100000,
+                "speaker": "話者A",
+                "text": "こんにちは、さくら"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "了解しました"
+              },
+              {
+                "at_us": 1767225602000000,
+                "speaker": "話者B",
+                "text": "遅い発言"
+              }
+            ],
+            "recent": [
+              "佐藤(09:00:00): こんにちは、さくら",
+              "佐藤(09:00:00): 遅い発言",
+              "さくら(09:00:00): 了解しました"
+            ],
+            "result": "[Zoom会議であなたの名前が出ました | 会議: 声の会議 (m-2)]\nあなたは今、この会議に「さくら（AI）」として音声で参加しています。あなたの返事はそのまま読み上げられ、参加者全員に聞こえます。2〜3文で短く、話し言葉で答えてください。患者さんの名前は口に出さないでください。\nあなたへの呼びかけ・質問・頼みごとなら、声で答えてください。ほかの人どうしの話の中で名前が出ただけなら、[silent] とだけ書いてください（何も読み上げられません）。\n調べものや記録などの作業が要るときは、先にひとこと声で返事をしてから取りかかってください。\n会議の記録は別にチャンクであなたの受信箱に届きます。\n短く\n返事の最後に付ける表情の合図（emotion）は、会議に映っているあなたの顔の表情になります。\n今の参加者（Zoom の表示名）: 佐藤（マイクオン）・鈴木（マイクオフ）・さくら（AI）（あなた）\n以下は今までの会話内容です（前回あなたが呼ばれてから今まで・古い順。それより前は前回までに渡しています）。Zoom でマイクがオンだったのが1人だけの発言には、その人の Zoom の表示名を付けています（推定）。それ以外の話者は声で聞き分けた仮の名前（話者A・話者B…）で、取り違えることがあります。名乗りや呼びかけ・画面から誰か分かれば、その人として考えてください。「話者未確定」はまだ聞き分けていない直近の発言で、次に呼ばれたときに話者を付けて改めて載せます。「さくら」はあなた自身の発言です。\n---\n(まだありません)\n---\nあなたの名前が出た発言: さくら"
+          },
+          "op": "addressed_prompt",
+          "screen": false,
+          "text": "さくら"
+        }
+      ]
+    },
+    {
+      "answers": [
+        null,
+        null,
+        null,
+        {
+          "words": [
+            {
+              "end": 0.5,
+              "speaker_id": "speaker_0",
+              "start": 0.0,
+              "text": "次の発言",
+              "type": "word"
+            }
+          ]
+        }
+      ],
+      "expected_requests": [
+        {
+          "len": 57600,
+          "sha256": "606db7e87e2d082dabe5b883d19a425d355c0a74a25290a10915d854cefe3522"
+        },
+        {
+          "len": 57600,
+          "sha256": "606db7e87e2d082dabe5b883d19a425d355c0a74a25290a10915d854cefe3522"
+        },
+        {
+          "len": 57600,
+          "sha256": "606db7e87e2d082dabe5b883d19a425d355c0a74a25290a10915d854cefe3522"
+        },
+        {
+          "len": 57600,
+          "sha256": "f1cb03cd725e33ffb6d9cc53e2e1b4b8d9673449f92d86c1686851a01545e483"
+        }
+      ],
+      "name": "label_failures_fallback_and_omitted_lines",
+      "settings": {
+        "ack": "",
+        "anima_name": "sakura",
+        "chunk_interval_seconds": 60.0,
+        "chunk_max_chars": 4000,
+        "context_lines": 2,
+        "context_max_chars": 40,
+        "display_name": "さくら",
+        "greeting": null,
+        "instructions": "",
+        "meeting_id": "m-3",
+        "resume_grace_seconds": 90.0,
+        "speaker_batch_seconds": 90.0,
+        "speaker_interval_seconds": 30.0,
+        "title": "短い",
+        "wake_exclude": [
+          "桜井",
+          "さくらんぼ",
+          "井"
+        ],
+        "wake_words": [
+          "さくら",
+          "桜",
+          "sakura"
+        ]
+      },
+      "steps": [
+        {
+          "expected": {
+            "conversation": [],
+            "recent": [],
+            "result": null
+          },
+          "op": "use_speakers"
+        },
+        {
+          "audio": {
+            "fill": 3,
+            "len": 32000
+          },
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225600000000,
+                "speaker": "話者未確定",
+                "text": "最初の発言"
+              }
+            ],
+            "recent": [
+              "参加者(09:00:00): 最初の発言"
+            ],
+            "result": "参加者(09:00:00): 最初の発言"
+          },
+          "op": "add_utterance",
+          "started_at_us": 1767225600000000,
+          "text": "最初の発言"
+        },
+        {
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225600000000,
+                "speaker": "話者未確定",
+                "text": "最初の発言"
+              }
+            ],
+            "recent": [
+              "参加者(09:00:00): 最初の発言"
+            ],
+            "result": null
+          },
+          "op": "label_pending"
+        },
+        {
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225600000000,
+                "speaker": "話者未確定",
+                "text": "最初の発言"
+              }
+            ],
+            "recent": [
+              "参加者(09:00:00): 最初の発言"
+            ],
+            "result": null
+          },
+          "op": "label_pending"
+        },
+        {
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225600000000,
+                "speaker": "話者未確定",
+                "text": "最初の発言"
+              }
+            ],
+            "recent": [
+              "参加者(09:00:00): 最初の発言"
+            ],
+            "result": null
+          },
+          "op": "label_pending"
+        },
+        {
+          "audio": {
+            "fill": 4,
+            "len": 32000
+          },
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225600000000,
+                "speaker": "話者未確定",
+                "text": "最初の発言"
+              },
+              {
+                "at_us": 1767225601000000,
+                "speaker": "話者未確定",
+                "text": "次の発言"
+              }
+            ],
+            "recent": [
+              "参加者(09:00:00): 最初の発言",
+              "参加者(09:00:00): 次の発言"
+            ],
+            "result": "参加者(09:00:00): 次の発言"
+          },
+          "op": "add_utterance",
+          "started_at_us": 1767225601000000,
+          "text": "次の発言"
+        },
+        {
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225600000000,
+                "speaker": "話者未確定",
+                "text": "最初の発言"
+              },
+              {
+                "at_us": 1767225601000000,
+                "speaker": "話者A",
+                "text": "次の発言"
+              }
+            ],
+            "recent": [
+              "参加者(09:00:00): 最初の発言",
+              "参加者(09:00:00): 次の発言"
+            ],
+            "result": null
+          },
+          "op": "label_pending"
+        },
+        {
+          "board": false,
+          "chat": false,
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225600000000,
+                "speaker": "話者未確定",
+                "text": "最初の発言"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "あいうえお"
+              },
+              {
+                "at_us": 1767225601000000,
+                "speaker": "話者A",
+                "text": "次の発言"
+              }
+            ],
+            "recent": [
+              "参加者(09:00:00): 次の発言",
+              "さくら(09:00:00): あいうえお"
+            ],
+            "result": null
+          },
+          "op": "add_own",
+          "text": "あいうえお"
+        },
+        {
+          "board": false,
+          "chat": false,
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225600000000,
+                "speaker": "話者未確定",
+                "text": "最初の発言"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "あいうえお"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "かきくけこ"
+              },
+              {
+                "at_us": 1767225601000000,
+                "speaker": "話者A",
+                "text": "次の発言"
+              }
+            ],
+            "recent": [
+              "さくら(09:00:00): あいうえお",
+              "さくら(09:00:00): かきくけこ"
+            ],
+            "result": null
+          },
+          "op": "add_own",
+          "text": "かきくけこ"
+        },
+        {
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225600000000,
+                "speaker": "話者未確定",
+                "text": "最初の発言"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "あいうえお"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "かきくけこ"
+              },
+              {
+                "at_us": 1767225601000000,
+                "speaker": "話者A",
+                "text": "次の発言"
+              }
+            ],
+            "recent": [
+              "さくら(09:00:00): あいうえお",
+              "さくら(09:00:00): かきくけこ"
+            ],
+            "result": [
+              "さくら(09:00:00): あいうえお",
+              "さくら(09:00:00): かきくけこ"
+            ]
+          },
+          "op": "recent_lines"
+        },
+        {
+          "acked": true,
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225600000000,
+                "speaker": "話者未確定",
+                "text": "最初の発言"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "あいうえお"
+              },
+              {
+                "at_us": 1767225600000000,
+                "speaker": "さくら",
+                "text": "かきくけこ"
+              },
+              {
+                "at_us": 1767225601000000,
+                "speaker": "話者A",
+                "text": "次の発言"
+              }
+            ],
+            "recent": [
+              "さくら(09:00:00): あいうえお",
+              "さくら(09:00:00): かきくけこ"
+            ],
+            "result": "[Zoom会議であなたの名前が出ました | 会議: 短い (m-3)]\nあなたは今、この会議に「さくら（AI）」として音声で参加しています。あなたの返事はそのまま読み上げられ、参加者全員に聞こえます。2〜3文で短く、話し言葉で答えてください。患者さんの名前は口に出さないでください。\nあなたへの呼びかけ・質問・頼みごとなら、声で答えてください。ほかの人どうしの話の中で名前が出ただけなら、[silent] とだけ書いてください（何も読み上げられません）。\n調べものや記録などの作業が要るときは、先にひとこと声で返事をしてから取りかかってください。\n会議の記録は別にチャンクであなたの受信箱に届きます。\n返事の最後に付ける表情の合図（emotion）は、会議に映っているあなたの顔の表情になります。\n以下は今までの会話内容です（会議の最初から今まで・古い順）。それ以外の話者は声で聞き分けた仮の名前（話者A・話者B…）で、取り違えることがあります。名乗りや呼びかけ・画面から誰か分かれば、その人として考えてください。「話者未確定」はまだ聞き分けていない直近の発言で、次に呼ばれたときに話者を付けて改めて載せます。「さくら」はあなた自身の発言です。\n---\n…（ここより前は省略。会議の記録チャンクにあります）\n話者A(09:00:01): 次の発言\n---\nあなたの名前が出た発言: さくら、まとめて"
+          },
+          "op": "addressed_prompt",
+          "screen": false,
+          "text": "さくら、まとめて"
+        }
+      ]
+    },
+    {
+      "answers": [],
+      "expected_requests": [],
+      "name": "muted_unknown_mic_and_mic_only_prompt",
+      "settings": {
+        "ack": "了解",
+        "anima_name": "sakura",
+        "chunk_interval_seconds": 60.0,
+        "chunk_max_chars": 4000,
+        "context_lines": 5,
+        "context_max_chars": 1000,
+        "display_name": "さくら",
+        "greeting": null,
+        "instructions": "丁寧に",
+        "meeting_id": "m-4",
+        "resume_grace_seconds": 90.0,
+        "speaker_batch_seconds": 90.0,
+        "speaker_interval_seconds": 30.0,
+        "title": "マイク",
+        "wake_exclude": [
+          "桜井",
+          "さくらんぼ",
+          "井"
+        ],
+        "wake_words": [
+          "さくら",
+          "桜",
+          "sakura"
+        ]
+      },
+      "steps": [
+        {
+          "attendees": [
+            {
+              "muted": null,
+              "name": "高橋"
+            },
+            {
+              "muted": true,
+              "name": "鈴木"
+            },
+            {
+              "muted": false,
+              "name": "さくら（AI）"
+            }
+          ],
+          "expected": {
+            "conversation": [],
+            "recent": [],
+            "result": null
+          },
+          "op": "note_attendees"
+        },
+        {
+          "audio": null,
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225600000000,
+                "speaker": "参加者",
+                "text": "さくら、聞こえますか？"
+              }
+            ],
+            "recent": [
+              "高橋(09:00:00): さくら、聞こえますか？"
+            ],
+            "result": "高橋(09:00:00): さくら、聞こえますか？"
+          },
+          "op": "add_utterance",
+          "started_at_us": null,
+          "text": "さくら、聞こえますか？"
+        },
+        {
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225600000000,
+                "speaker": "参加者",
+                "text": "さくら、聞こえますか？"
+              }
+            ],
+            "recent": [
+              "高橋(09:00:00): さくら、聞こえますか？"
+            ],
+            "result": [
+              "高橋(09:00:00): さくら、聞こえますか？"
+            ]
+          },
+          "op": "recent_lines"
+        },
+        {
+          "acked": false,
+          "expected": {
+            "conversation": [
+              {
+                "at_us": 1767225600000000,
+                "speaker": "参加者",
+                "text": "さくら、聞こえますか？"
+              }
+            ],
+            "recent": [
+              "高橋(09:00:00): さくら、聞こえますか？"
+            ],
+            "result": "[Zoom会議であなたの名前が出ました | 会議: マイク (m-4)]\nあなたは今、この会議に「さくら（AI）」として音声で参加しています。あなたの返事はそのまま読み上げられ、参加者全員に聞こえます。2〜3文で短く、話し言葉で答えてください。患者さんの名前は口に出さないでください。\nあなたへの呼びかけ・質問・頼みごとなら、声で答えてください。ほかの人どうしの話の中で名前が出ただけなら、[silent] とだけ書いてください（何も読み上げられません）。\n調べものや記録などの作業が要るときは、先にひとこと声で返事をしてから取りかかってください。\n会議の記録は別にチャンクであなたの受信箱に届きます。\n丁寧に\n返事の最後に付ける表情の合図（emotion）は、会議に映っているあなたの顔の表情になります。\n今の参加者（Zoom の表示名）: 高橋（マイク不明）・鈴木（マイクオフ）・さくら（AI）（あなた）\n以下は今までの会話内容です（会議の最初から今まで・古い順）。Zoom でマイクがオンだったのが1人だけの発言には、その人の Zoom の表示名を付けています（推定）。それ以外は区別できません（「参加者」）。「さくら」はあなた自身の発言です。\n---\n高橋(09:00:00): さくら、聞こえますか？\n---\nあなたの名前が出た発言: さくら"
+          },
+          "op": "addressed_prompt",
+          "screen": false,
+          "text": "さくら"
+        }
+      ]
+    }
+  ]
+}

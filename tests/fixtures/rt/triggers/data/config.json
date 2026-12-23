@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "locale": "ja",
+  "system": {
+    "mode": "server",
+    "log_level": "DEBUG",
+    "timezone": "Asia/Tokyo"
+  },
+  "credentials": {
+    "anthropic": {
+      "api_key": "",
+      "base_url": null
+    },
+    "openai": {
+      "api_key": "",
+      "base_url": null
+    },
+    "ollama": {
+      "api_key": "",
+      "base_url": "http://localhost:11434"
+    }
+  },
+  "anima_defaults": {
+    "model": "claude-sonnet-4-6",
+    "max_tokens": 1024,
+    "credential": "anthropic",
+    "context_threshold": 0.5,
+    "conversation_history_threshold": 0.3
+  },
+  "animas": {
+    "hana": {},
+    "mika": {},
+    "sora": {}
+  },
+  "skills": {
+    "external_roots": []
+  },
+  "external_messaging": {
+    "slack": {
+      "enabled": true,
+      "auto_response": false
+    },
+    "discord": {
+      "enabled": true,
+      "auto_response": false
+    },
+    "chatwork": {
+      "enabled": true
+    }
+  }
+}

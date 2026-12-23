@@ -39,7 +39,8 @@ export function createAnimaController(ctx) {
         for (const thread of state.threads[name] || []) {
           if (!thread?.id || thread.id === state.selectedThreadId && name === state.selectedAnima) continue;
           const previous = previousLastTs.get(thread.id) || 0;
-          if (threadTimeValue(thread.lastTs || "") > previous) setThreadUnread(ctx, name, thread.id, true);
+          // Without an earlier time (just loaded) there is nothing to call new.
+          if (previous && threadTimeValue(thread.lastTs || "") > previous) setThreadUnread(ctx, name, thread.id, true);
         }
         refreshAnimaUnread(ctx, name);
 
@@ -51,6 +52,7 @@ export function createAnimaController(ctx) {
           ctx.controllers.anima.renderAnimaTabs();
           ctx.controllers.thread.renderThreadTabs();
         }
+        void ctx.controllers.thread.refreshTitles?.(name);
         return sessionsData;
       })
       .catch(() => null)

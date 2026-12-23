@@ -1,0 +1,16 @@
+{"ts": "2026-12-20T00:10:00+09:00", "type": "message_received", "content": "thread hello", "channel": "chat", "from": "human", "meta": {"thread_id": "thread-a", "from_type": "human"}}
+{"ts": "2026-12-20T00:10:05+09:00", "type": "response_sent", "content": "thread reply", "channel": "chat", "meta": {"thread_id": "thread-a"}}
+{"ts": "2026-12-20T08:00:00+09:00", "type": "message_sent", "content": "hello bob", "from": "alice", "to": "bob", "channel": "dm", "meta": {"message_id": "m1"}}
+{"ts": "2026-12-20T08:05:00+09:00", "type": "human_notify", "content": "Need approval\nDetails", "summary": "Approval needed", "channel": "chat", "meta": {"needs_reply": true}}
+{"ts": "2026-12-20T08:06:00+09:00", "type": "human_reply", "content": "approved", "channel": "chat", "meta": {}}
+{"ts": "2026-12-20T09:00:00+09:00", "type": "heartbeat_start", "content": "hb start", "ctx": "heartbeat"}
+{"ts": "2026-12-20T09:02:00+09:00", "type": "heartbeat_end", "content": "hb done", "summary": "Heartbeat done", "ctx": "heartbeat"}
+{"ts": "2026-12-20T09:05:00+09:00", "type": "cron_executed", "content": "cron run", "summary": "Daily", "ctx": "cron:daily"}
+{"ts": "2026-12-20T09:30:00+09:00", "type": "message_received", "content": "[Thread context]\nold\n[/Thread context]\n[slack: C123]\nHello <@U1>", "channel": "slack", "from": "U1", "meta": {"from_type": "slack", "trigger": "inbox:slack:U1,C123"}}
+{"ts": "2026-12-20T09:35:00+09:00", "type": "message_received", "content": "inbox channel", "channel": "inbox", "from": "guest", "meta": {}}
+{"ts": "2026-12-20T09:36:00+09:00", "type": "message_received", "content": "inbox session", "channel": "chat", "from": "guest", "meta": {"session_type": "inbox"}}
+{"ts": "2026-12-20T09:37:00+09:00", "type": "message_received", "content": "inbox trigger", "channel": "chat", "from": "guest", "meta": {"trigger": "inbox"}}
+{"ts": "2026-12-20T09:38:00+09:00", "type": "message_received", "content": "inbox colon trigger", "channel": "chat", "from": "guest", "meta": {"trigger": "inbox:other"}}
+{"ts": "2026-12-20T09:45:00+09:00", "type": "tool_use", "tool": "Bash", "channel": "chat", "content": "", "meta": {"tool_use_id": "tu-slack-1", "args": {"command": "animaworks-tool slack send #ops \"<@U1> hi <#C1|general> <https://x.test|link> *bold* ~~strike~~ &amp;\" --thread 123"}}}
+{"ts": "2026-12-20T09:45:02+09:00", "type": "tool_result", "tool": "Bash", "channel": "chat", "content": "ok", "meta": {"tool_use_id": "tu-slack-1", "is_error": false}}
+{"ts": "2026-12-20T11:00:00+09:00", "type": "external_reply_sent", "content": "external response", "channel": "slack", "via": "slack", "from": "alice", "to": "U1", "meta": {"thread_id": "default"}}

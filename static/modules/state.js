@@ -1,5 +1,6 @@
 /* ── State & DOM refs ──────────────────────── */
 
+import { bracketLinkedPaths, linkedFileKind, linkedFilePath, linkedFileUrl } from "../shared/chat/linked-file.js";
 import { basePath } from "/shared/base-path.js";
 import {
   escapeAttr,
@@ -57,8 +58,14 @@ function _ensureKatex() {
   if (typeof markedKatex !== "undefined") {
     marked.use(markedKatex({ throwOnError: false, output: "htmlAndMathml" }));
   }
-  marked.use({ extensions: [_cjkStrongExtension] });
+  marked.use({ extensions: [_cjkStrongExtension], tokenizer: { del: _doubleTildeOnly } });
   _katexInitialized = true;
+}
+
+// Only "~~" strikes text out. With marked's single "~" too, paths such as
+// "com~apple~CloudDocs" and ranges such as "10~20" lose their tildes.
+function _doubleTildeOnly(src) {
+  return /^~(?!~)/.test(src) ? undefined : false; // false: marked's own rule
 }
 
 // CommonMark only closes "**" when it is followed by a space or punctuation,
@@ -81,13 +88,29 @@ const _cjkStrongExtension = {
 const _markedRenderer = new marked.Renderer();
 const _origLinkRenderer = _markedRenderer.link.bind(_markedRenderer);
 _markedRenderer.link = function (token) {
+  const path = _mdAnimaCtx && linkedFilePath(token.href);
+  if (path) return _linkedFileHtml(path, this.parser.parseInline(token.tokens));
   const html = _origLinkRenderer(token);
   return html.replace(/^<a /, '<a target="_blank" rel="noopener noreferrer" ');
 };
 let _mdAnimaCtx = null;
 
+/** A link to a file on the server opens in the file viewer, or downloads if it has no view. */
+function _linkedFileHtml(path, label) {
+  const name = path.split("/").pop();
+  const kind = linkedFileKind(name);
+  const href = escapeAttr(basePath + linkedFileUrl(_mdAnimaCtx, path));
+  const viewer = kind === "other"
+    ? ` download="${escapeAttr(name)}"`
+    : ` data-chat-file-preview data-anima="${escapeAttr(_mdAnimaCtx)}" data-path="${escapeAttr(path)}"`
+      + ` data-name="${escapeAttr(name)}" data-kind="${kind}"`;
+  return `<a href="${href}" class="chat-linked-file" title="${escapeAttr(name)}"${viewer}>${label}</a>`;
+}
+
 function _resolveAnimaSrc(src) {
   if (!_mdAnimaCtx || !src) return src;
+  const path = linkedFilePath(src);
+  if (path) return escapeAttr(`${basePath}${linkedFileUrl(_mdAnimaCtx, path)}?inline=1`);
   if (src.startsWith("attachments/")) {
     const file = src.slice("attachments/".length);
     return `${basePath}/api/animas/${encodeURIComponent(_mdAnimaCtx)}/attachments/${encodeURIComponent(file)}`;
@@ -100,6 +123,9 @@ function _resolveAnimaSrc(src) {
 }
 
 _markedRenderer.image = function (token) {
+  // Models also write videos and documents as images.
+  const path = _mdAnimaCtx && linkedFilePath(token.href);
+  if (path && linkedFileKind(path) !== "image") return _linkedFileHtml(path, escapeHtml(token.text || path.split("/").pop()));
   const src = _resolveAnimaSrc(token.href || "");
   const alt = escapeHtml(token.text || "Image");
   return `<img src="${src}" alt="${alt}" class="chat-attached-image" loading="lazy" onerror="this.onerror=null;this.classList.add('chat-attached-image-error');this.alt='Image unavailable';" />`;
@@ -169,7 +195,7 @@ export function renderMarkdown(text, animaName) {
   _ensureKatex();
   _mdAnimaCtx = animaName || null;
   try {
-    return _ensureClosedTags(marked.parse(breakSetextHeadings(text), _markedOptions));
+    return _ensureClosedTags(marked.parse(bracketLinkedPaths(breakSetextHeadings(text)), _markedOptions));
   } catch {
     return escapeHtml(text);
   } finally {

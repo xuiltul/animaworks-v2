@@ -1,0 +1,9 @@
+{
+  "shared": {
+    "ALPHA_API_KEY": "ZnTfcn6zunvEQDxuF2t70884/Nt4wLGBOoBEouZwwiD8xziu4/lnkTjsnligBCyrRpdXo/MIw0DnmoQxxNqU98ETIpeIvQ==",
+    "BETA_TOKEN": "EFYHHb4WvJLRSyFlCJYfEqqLS5rBpOM97cMORHyQSFKWrFPUYh2uSdrxmNeqQqYdpYp3DKr+z3ewSA=="
+  },
+  "alice": {
+    "ALICE_KEY": "1AtdM+dLkB/Iv8oPhtSc9pIPUImK0UfkUWG7LYUZngcPOf35QOJ1oSIiLl8Gp51sjJ/QfRtHNuxSWXgy"
+  }
+}

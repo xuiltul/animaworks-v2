@@ -1,0 +1,4 @@
+<priming source="sender_profile" trust="medium">
+<DATA>/shared/users/yuki/index.md
+<DATA>/animas/mika/peers/yuki.md
+</priming>

@@ -1,0 +1,23 @@
+[
+  "read_memory_file",
+  "write_memory_file",
+  "archive_memory_file",
+  "report_procedure_outcome",
+  "report_knowledge_outcome",
+  "send_message",
+  "call_human",
+  "delegate_task",
+  "update_task",
+  "list_tasks",
+  "review_initiative",
+  "grant_workspace_access",
+  "create_skill",
+  "promote_procedure_to_skill",
+  "curate_skills",
+  "archive_skill",
+  "restore_skill",
+  "block_skill",
+  "unblock_skill",
+  "delete_skill",
+  "set_skill_lifecycle"
+]

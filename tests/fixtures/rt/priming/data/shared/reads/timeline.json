@@ -1,0 +1,11 @@
+{
+  "stream": "timeline",
+  "readers": {
+    "human:mika": {
+      "upto_id": "tl_8b5a635ac42c6fa4",
+      "upto_ts": "2026-01-02T12:00:00+09:00",
+      "updated_at": "2026-12-19T21:02:50.498897+09:00"
+    }
+  },
+  "picked": {}
+}

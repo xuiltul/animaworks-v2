@@ -1,0 +1,7 @@
+{"type":"context_update","context_usage_ratio":0.04,"input_tokens":8000,"context_window":200000,"threshold":0.5}
+{"type":"text_delta","text":"First pass"}
+{"type":"tool_start","tool_name":"Read","tool_id":"tool-1"}
+{"type":"tool_detail","tool_id":"tool-1","tool_name":"Read","detail":"/x"}
+{"type":"tool_end","tool_id":"tool-1","tool_name":"Read"}
+{"type":"context_update","context_usage_ratio":0.0575,"input_tokens":11500,"context_window":200000,"threshold":0.5}
+{"type":"text_delta","text":"Second pass"}

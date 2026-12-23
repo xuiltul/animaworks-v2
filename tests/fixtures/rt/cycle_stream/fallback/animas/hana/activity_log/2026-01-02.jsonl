@@ -1,0 +1,1 @@
+{"ts": "2026-01-02T03:04:05.123456+09:00", "type": "model_fallback", "summary": "Model fallback: claude-opus-4-6 -> s:claude-sonnet-4-6", "channel": "chat", "meta": {"primary": "claude-opus-4-6", "fallback": "s:claude-sonnet-4-6", "reason": "rate_guard_blocked:overloaded", "remaining": 60.0, "phase": "runtime_retry"}, "ctx": "chat"}

@@ -1,0 +1,22 @@
+{
+  "post_general": "#general に投稿しました",
+  "post_mention": "#general に投稿しました\n通知しました: bob",
+  "post_ops_outbound": "#ops に投稿しました",
+  "post_invalid_name": "{\"status\": \"error\", \"error_type\": \"InvalidArguments\", \"message\": \"Invalid channel name: 'Bad Channel'\"}",
+  "post_acl_denied": "Error: #restricted へのアクセス権がありません。`animaworks-tool internal manage-channel info restricted` でメンバーを確認してください。",
+  "post_reply_suppressed": "#general に投稿しました",
+  "post_same_run_duplicate": {
+    "first": "#general に投稿しました",
+    "second": "Error: このrunで既に #general に投稿済みです。同一チャネルへの連投はできません。 別のチャネル（#ops）への投稿、またはsend_message（intent: question/report）は可能です。"
+  },
+  "read_unread": "#general の未読 5 件のうち、最新 2 件を出します。最新だけを見るときは `--latest`。\n[\n  {\n    \"ts\": \"2026-01-02T03:14:05.123456+09:00\",\n    \"from\": \"alice\",\n    \"text\": \"@bob reply in thread\",\n    \"source\": \"anima\",\n    \"id\": \"5555555555555555\",\n    \"kind\": \"anima\",\n    \"reply_to\": \"gen-6\",\n    \"trigger\": {\n      \"type\": \"board_mention\",\n      \"id\": \"gen-6\"\n    }\n  },\n  {\n    \"ts\": \"2026-01-02T03:15:05.123456+09:00\",\n    \"from\": \"alice\",\n    \"text\": \"first run post\",\n    \"source\": \"anima\",\n    \"id\": \"6666666666666666\",\n    \"kind\": \"anima\"\n  }\n]",
+  "read_human_only": "[\n  {\n    \"ts\": \"2026-01-02T02:01:00+09:00\",\n    \"from\": \"human\",\n    \"text\": \"human note one\",\n    \"source\": \"human\",\n    \"id\": \"gen-2\",\n    \"kind\": \"human\"\n  },\n  {\n    \"ts\": \"2026-01-02T02:04:00+09:00\",\n    \"from\": \"human\",\n    \"text\": \"human note two\",\n    \"source\": \"human\",\n    \"id\": \"gen-5\",\n    \"kind\": \"human\"\n  }\n]",
+  "read_none": "#general に新しい投稿はありません。\n[]",
+  "read_cursor_limit": "#team の未読 3 件のうち、古い順に 2 件を出します。残り 2 件。最新だけを見るときは `--latest`。\n[\n  {\n    \"ts\": \"2026-01-02T02:11:00+09:00\",\n    \"from\": \"alice\",\n    \"text\": \"team beta\",\n    \"source\": \"anima\",\n    \"id\": \"team-2\",\n    \"kind\": \"anima\"\n  },\n  {\n    \"ts\": \"2026-01-02T02:12:00+09:00\",\n    \"from\": \"bob\",\n    \"text\": \"team gamma\",\n    \"source\": \"anima\",\n    \"id\": \"team-3\",\n    \"kind\": \"anima\"\n  }\n]",
+  "read_cursor_continuation": "#team の未読 2 件のうち、古い順に 2 件を出します。残り 0 件。最新だけを見るときは `--latest`。\n[\n  {\n    \"ts\": \"2026-01-02T02:13:00+09:00\",\n    \"from\": \"human\",\n    \"text\": \"team delta\",\n    \"source\": \"human\",\n    \"id\": \"team-4\",\n    \"kind\": \"human\"\n  },\n  {\n    \"ts\": \"2026-01-02T02:14:00+09:00\",\n    \"from\": \"bob\",\n    \"text\": \"team epsilon\",\n    \"source\": \"anima\",\n    \"id\": \"team-5\",\n    \"kind\": \"anima\"\n  }\n]",
+  "read_invalid_name": "{\"status\": \"error\", \"error_type\": \"InvalidArguments\", \"message\": \"Invalid channel name: 'Bad Channel'\"}",
+  "read_acl_denied": "Error: #restricted へのアクセス権がありません。`animaworks-tool internal manage-channel info restricted` でメンバーを確認してください。",
+  "dm_history": "[\n  {\n    \"ts\": \"2026-01-02T02:20:00+09:00\",\n    \"from\": \"alice\",\n    \"to\": \"bob\",\n    \"text\": \"hello bob dm\",\n    \"source\": \"activity_log\"\n  },\n  {\n    \"ts\": \"2026-01-02T02:21:00+09:00\",\n    \"from\": \"bob\",\n    \"to\": \"alice\",\n    \"text\": \"reply from bob\",\n    \"source\": \"activity_log\"\n  },\n  {\n    \"ts\": \"2026-01-02T02:23:00+09:00\",\n    \"from\": \"alice\",\n    \"to\": \"bob\",\n    \"text\": \"another bob update\",\n    \"source\": \"activity_log\"\n  }\n]",
+  "dm_history_filtered": "[\n  {\n    \"ts\": \"2026-01-02T02:23:00+09:00\",\n    \"from\": \"alice\",\n    \"to\": \"bob\",\n    \"text\": \"another bob update\",\n    \"source\": \"activity_log\"\n  }\n]",
+  "dm_history_empty": "No DM history with bob"
+}

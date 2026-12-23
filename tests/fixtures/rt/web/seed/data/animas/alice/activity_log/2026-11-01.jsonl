@@ -1,0 +1,6 @@
+{"ts": "2026-11-01T10:00:00+09:00", "type": "message_sent", "content": "tool reply", "channel": "chat", "meta": {}}
+{"ts": "2026-11-01T10:00:01+09:00", "type": "tool_use", "tool": "Bash", "channel": "chat", "content": "", "meta": {"tool_use_id": "tu-old-1", "args": {"command": "echo hi"}}}
+{"ts": "2026-11-01T10:00:02+09:00", "type": "tool_result", "tool": "Bash", "channel": "chat", "content": "hi", "meta": {"tool_use_id": "tu-old-1", "is_error": false}}
+{"ts": "2026-11-01T10:05:00+09:00", "type": "message_sent", "content": "thread tool reply", "channel": "chat", "meta": {"thread_id": "thread-a"}}
+{"ts": "2026-11-01T10:05:01+09:00", "type": "tool_use", "tool": "Read", "channel": "chat", "content": "", "meta": {"tool_use_id": "tu-old-2", "args": {"path": "/tmp/x"}, "thread_id": "thread-a"}}
+{"ts": "2026-11-01T10:05:02+09:00", "type": "tool_result", "tool": "Read", "channel": "chat", "content": "x", "meta": {"tool_use_id": "tu-old-2", "is_error": true, "thread_id": "thread-a"}}

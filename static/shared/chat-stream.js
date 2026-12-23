@@ -105,7 +105,10 @@ export async function fetchStreamProgress(animaName, responseId) {
  * @param {function(string): void} [callbacks.onTextDelta] - Text delta received
  * @param {function(string): void} [callbacks.onToolStart] - Tool execution started (tool name)
  * @param {function(): void} [callbacks.onToolEnd] - Tool execution ended
- * @param {function({summary: string, emotion: string, images: Array}): void} [callbacks.onDone] - Stream completed
+ * @param {function({summary: string, emotion: string, images: Array, interrupted: boolean}): void} [callbacks.onDone] - Stream completed
+ * @param {function({message: string, ts: string}): void} [callbacks.onSteered] - Another message was steered into the reply
+ * @param {function({ts: string}): void} [callbacks.onSteerRead] - A steered message was read by the engine
+ * @param {function({message: string, ts: string}): void} [callbacks.onSteerLost] - The reply ended before a steered message was read
  * @param {function({message: string}): void} [callbacks.onError] - SSE error event received
  * @param {function(object): void} [callbacks.onBootstrap] - Bootstrap event (data object)
  * @param {function(): void} [callbacks.onChainStart] - Chain continuation event
@@ -271,9 +274,25 @@ async function _processStream(res, callbacks, setResponseId, setLastEventId, sig
               inputTokens: data.input_tokens || 0,
               contextWindow: data.context_window || 0,
               contextThreshold: data.context_threshold || 0,
+              interrupted: Boolean(data.interrupted),
             });
             break;
           }
+
+          case "steered":
+            callbacks.onSteered?.({
+              message: data.message || "",
+              ts: data.ts || "",
+            });
+            break;
+
+          case "steer_read":
+            callbacks.onSteerRead?.({ ts: data.ts || "" });
+            break;
+
+          case "steer_lost":
+            callbacks.onSteerLost?.({ message: data.message || "", ts: data.ts || "" });
+            break;
 
           case "error":
             logger.info(`[SSE-FE] EVENT error code=${data.code || "?"} msg=${getErrorMessage(data)} id=${id}`);

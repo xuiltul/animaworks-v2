@@ -1,0 +1,61 @@
+{
+  "locale": "ja",
+  "system": {
+    "mode": "server",
+    "timezone": "Asia/Tokyo"
+  },
+  "credentials": {
+    "anthropic": {
+      "type": "api_key",
+      "api_key": "sk-test",
+      "base_url": null
+    },
+    "openai": {
+      "type": "api_key",
+      "keys": {
+        "k": "v"
+      },
+      "base_url": "https://example.test/v1"
+    },
+    "ollama": {
+      "type": "local_llm",
+      "base_url": "http://localhost:11434"
+    }
+  },
+  "animas": {
+    "alice": {
+      "supervisor": "boss",
+      "company": "acme",
+      "speciality": "default-speciality",
+      "model": "claude-sonnet-5-5",
+      "enabled": true,
+      "heartbeat_enabled": true,
+      "token_budget_monthly": 500,
+      "aliases": [
+        "alice-old"
+      ]
+    },
+    "bob": {
+      "supervisor": "alice",
+      "speciality": "support",
+      "heartbeat_enabled": false,
+      "token_budget_monthly": 250
+    },
+    "carol": {
+      "model": "claude-sonnet-5-5"
+    }
+  },
+  "anima_defaults": {
+    "model": "claude-sonnet-5-5",
+    "credential": "anthropic",
+    "max_tokens": 4096,
+    "heartbeat_interval_minutes": 45
+  },
+  "model_modes": {
+    "claude-*": "A",
+    "openai/*": "C"
+  },
+  "heartbeat": {
+    "interval_minutes": 20
+  }
+}

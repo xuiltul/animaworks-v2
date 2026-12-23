@@ -11,6 +11,7 @@ import { createAvatarController } from "./avatar-controller.js";
 import { createActivityController } from "./activity-controller.js";
 import { createMemoryPopover } from "./memory-popover.js";
 import { createStreamingController } from "./streaming-controller.js";
+import { createEditController } from "./edit-controller.js";
 import { createEventsController } from "./events-controller.js";
 import { createImageVoiceController } from "./image-voice-controller.js";
 import { createWorkIndicatorController } from "./work-indicator-controller.js";
@@ -24,6 +25,7 @@ import { createAnimaRail } from "./anima-rail.js";
 import { createPresencePanel } from "./presence-panel.js";
 import { createSlashPalette } from "./slash-palette.js";
 import { startSessionsRefreshFallback } from "./session-refresh.js";
+import { renderReplyChipMarkup } from "../../shared/chat/reply-target.js";
 
 const LAYOUT_KEY = "aw-chat-pane-layout";
 const PHONE_QUERY = window.matchMedia("(max-width: 560px)");
@@ -103,21 +105,23 @@ function paneHtml(embedded) {
             <polyline points="6 9 12 15 18 9"></polyline>
           </svg>
         </button>
-        <div class="chat-line-reply-chip" data-chat-id="chatReplyChip" hidden>
-          <span data-chat-id="chatReplyText"></span>
-          <button type="button" data-chat-id="chatReplyCancel" aria-label="${t("chat.line.cancel_reply")}">×</button>
-        </div>
         <div class="image-preview-bar" data-chat-id="chatPagePreviewBar" style="display:none"></div>
-        <div class="chat-work-indicator" data-chat-id="chatWorkIndicator" hidden></div>
         <div class="pending-queue-bar" data-chat-id="chatPagePending" style="display:none">
           <div class="pending-queue-header">
             <span class="pending-queue-label" data-chat-id="chatPagePendingLabel">${t("chat.queue_label")}</span>
-            <button class="pending-queue-clear" data-chat-id="chatPagePendingCancel" type="button" title="${t("chat.queue_clear_all")}" aria-label="${escapeHtml(t("chat.queue_clear_all"))}">✕ all</button>
+            <button class="pending-queue-clear" data-chat-id="chatPagePendingCancel" type="button" title="${escapeHtml(t("chat.queue_clear_all"))}" aria-label="${escapeHtml(t("chat.queue_clear_all"))}">${escapeHtml(t("chat.queue_clear_all"))}</button>
           </div>
           <div data-chat-id="chatPagePendingList"></div>
         </div>
+        <div class="chat-stopped-notice" data-chat-id="chatPageStoppedNotice" hidden>
+          <span data-chat-id="chatPageStoppedText">${escapeHtml(t("chat.queue_stopped_message"))}</span>
+          <button type="button" class="chat-stopped-send-btn" data-chat-id="chatPageStoppedSend">${escapeHtml(t("chat.queue_send"))}</button>
+        </div>
         <div class="chat-prompt-chips" data-chat-id="chatPromptChips" style="display:none"></div>
         <div class="chat-input-wrap">
+          <div class="chat-line-reply-slot" data-chat-id="chatReplySlot" hidden>
+            <div class="chat-line-reply-chip" data-chat-id="chatReplyChip" hidden>${renderReplyChipMarkup(t, escapeHtml, null)}</div>
+          </div>
           <textarea
             data-chat-id="chatPageInput"
             class="chat-input"
@@ -142,13 +146,15 @@ function paneHtml(embedded) {
               </svg>
             </div>
             <div class="voice-controls-slot"></div>
-            <button type="submit" class="chat-send-btn" data-chat-id="chatPageSendBtn" disabled aria-label="${escapeHtml(t("chat.send"))}">
+            <button type="button" class="chat-queue-later-btn" data-chat-id="chatQueueLaterBtn" hidden title="${escapeHtml(t("chat.queue_later"))}" aria-label="${escapeHtml(t("chat.queue_later"))}">${escapeHtml(t("chat.queue_later"))}</button>
+            <button type="submit" class="chat-send-btn" data-chat-id="chatPageSendBtn" disabled title="${escapeHtml(t("chat.send"))} (Ctrl / ⌘ + Enter)" aria-label="${escapeHtml(t("chat.send"))}">
               <svg class="chat-send-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path d="M12 19V5M5 12l7-7 7 7" />
               </svg>
             </button>
           </div>
         </div>
+        <div class="chat-stream-hint" data-chat-id="chatStreamHint" hidden>${escapeHtml(t("chat.stream_hint"))}</div>
         <input type="file" data-chat-id="chatPageFileInput" multiple style="display:none" />
       </form>
     </div>
@@ -315,6 +321,7 @@ export function createPaneHost(rootContainer, options = {}) {
     ctx.controllers.activity = createActivityController(ctx);
     ctx.controllers.memoryPopover = createMemoryPopover(ctx);
     ctx.controllers.streaming = createStreamingController(ctx);
+    ctx.controllers.edit = createEditController(ctx);
     ctx.controllers.events = createEventsController(ctx);
     ctx.controllers.imageVoice = createImageVoiceController(ctx);
     ctx.controllers.workIndicator = createWorkIndicatorController(ctx);
@@ -572,6 +579,7 @@ export function createPaneHost(rootContainer, options = {}) {
     pane.intervals = [];
     ctx.controllers.renderer.clearBootstrapInterval();
     ctx.controllers.memoryPopover?.destroy();
+    ctx.controllers.edit?.destroy();
     ctx.controllers.workIndicator?.destroy();
     ctx.controllers.presencePanel?.destroy();
     ctx.controllers.slash?.destroy();
@@ -589,8 +597,10 @@ export function createPaneHost(rootContainer, options = {}) {
       ctx.state.chatObserver = null;
     }
     if (ctx.state.manager) {
+      // Panes share one session store: a conversation another pane shows must survive.
+      const shown = new Set(panes.filter((p) => p !== pane).map((p) => p.ctx.state.selectedAnima));
       for (const anima of ctx.state.animas) {
-        ctx.state.manager.destroyAllForAnima(anima.name);
+        if (!shown.has(anima.name)) ctx.state.manager.destroyAllForAnima(anima.name);
       }
     }
     ctx.controllers.avatar.removeBustupOverlay();
@@ -603,8 +613,7 @@ export function createPaneHost(rootContainer, options = {}) {
     _sharedListeners.length = 0;
     _sharedBound = false;
 
-    for (const pane of panes) _destroyPane(pane);
-    panes.length = 0;
+    for (const pane of panes.splice(0)) _destroyPane(pane);
     for (const off of _presenceOffs) off();
     _presenceOffs.length = 0;
     presence.setVisibleAnimas([]);

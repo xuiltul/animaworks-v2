@@ -1,0 +1,21 @@
+{
+  "session_id": "sdk-handoff",
+  "timestamp": "2026-12-20T10:00:00+09:00",
+  "trigger": "chat",
+  "original_prompt": "Please summarize the release notes.",
+  "accumulated_response": "Handoff response\nline two",
+  "tool_uses": [
+    {
+      "name": "search",
+      "input": "query=rust",
+      "result": "found docs"
+    },
+    {
+      "name": "read",
+      "input": "path=README.md"
+    }
+  ],
+  "context_usage_ratio": 0.55,
+  "turn_count": 4,
+  "notes": ""
+}

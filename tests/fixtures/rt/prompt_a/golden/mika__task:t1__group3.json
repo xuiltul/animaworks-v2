@@ -1,0 +1,83 @@
+[
+  {
+    "id": "group3_header",
+    "priority": 1,
+    "kind": "rigid",
+    "content": "6. 現在の状況",
+    "items": null,
+    "trim_from": "tail",
+    "budget_group": "framework"
+  },
+  {
+    "id": "current_time",
+    "priority": 1,
+    "kind": "rigid",
+    "content": "**現在時刻**: 2026-03-15 10:30 (JST)",
+    "items": null,
+    "trim_from": "tail",
+    "budget_group": "framework"
+  },
+  {
+    "id": "current_state",
+    "priority": 2,
+    "kind": "elastic",
+    "content": "## 進行中（current_state.md）— idle と判定する前に確認し、続きから始める\nstatus: active\ncurrent_focus: リリース準備\n## 2026-03-15\n最新の更新: リリース準備の進捗を確認し、承認待ちの項目を整理している。リリース準備の進捗を確認し、承認待ちの項目を整理している。リリース準備の進捗を確認し、承認待ちの項目を整理している。リリース準備の進捗を確認し、承認待ちの項目を整理している。リリース準備の進捗を確認し、承認待ちの項目を整理して\n… [state/current_state.md] …\nス準備の進捗を確認し、承認待ちの項目を整理している。リリース準備の進捗を確認し、承認待ちの項目を整理している。リリース準備の進捗を確認し、承認待ちの項目を整理している。リリース準備の進捗を確認し、承認待ちの項目を整理している。リリース準備の進捗を確認し、承認待ちの項目を整理している。リリース準備の進捗を確認し、承認待ちの項目を整理している。リリース準備の進捗を確認し、承認待ちの項目を整理している。",
+    "items": null,
+    "trim_from": "head",
+    "budget_group": "framework"
+  },
+  {
+    "id": "resolved_approvals",
+    "priority": 1,
+    "kind": "rigid",
+    "content": "## 解決済み承認（直近48h）\n\n以下の承認依頼は既に人間が回答済み。current_state.mdにこれらの「承認待ち」blockerが残っていれば閉じること。回答済みの件で再通知(call_human)しないこと。\n\n- callback_id: cb-approval-001 — 「approve」 by alice (slack, 2026-03-14 16:00 JST)",
+    "items": null,
+    "trim_from": "tail",
+    "budget_group": "framework"
+  },
+  {
+    "id": "resolution_registry",
+    "priority": 2,
+    "kind": "rigid",
+    "content": "## 解決済み案件（直近7日）— 以下は再調査・再報告不要\n- [2026-03-15T08:00] mika: 議事録の整理",
+    "items": null,
+    "trim_from": "tail",
+    "budget_group": "framework"
+  },
+  {
+    "id": "pending_tasks",
+    "priority": 1,
+    "kind": "rigid",
+    "content": "### 未完了タスク\n<priming source=\"pending_tasks\" trust=\"medium\">\n- Follow up with the design review\n- Confirm the deployment window\n</priming>",
+    "items": null,
+    "trim_from": "tail",
+    "budget_group": "framework"
+  },
+  {
+    "id": "recent_outbound",
+    "priority": 1,
+    "kind": "rigid",
+    "content": "<priming source=\"recent_outbound\" trust=\"trusted\">\nReplied to Alice about the roadmap and release checklist.\n</priming>",
+    "items": null,
+    "trim_from": "tail",
+    "budget_group": "framework"
+  },
+  {
+    "id": "sender_profile",
+    "priority": 2,
+    "kind": "elastic",
+    "content": "<priming source=\"sender_profile\" trust=\"medium\">\nSender is Alice, an external partner manager.\n</priming>",
+    "items": null,
+    "trim_from": "tail",
+    "budget_group": "recall"
+  },
+  {
+    "id": "shortterm",
+    "priority": 3,
+    "kind": "elastic",
+    "content": "Recent turns discussed the release checklist, pending approval, and design review.",
+    "items": null,
+    "trim_from": "head",
+    "budget_group": "framework"
+  }
+]

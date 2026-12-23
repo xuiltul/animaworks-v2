@@ -1,0 +1,2 @@
+ANIMAWORKS_BOARD_REPLY_CHANNELS=
+ANIMAWORKS_RUN_TRIGGERS=[{"id": "20260102_020000_000001", "from": "kaito", "type": "message"}, {"id": "20260102_020000_000002", "from": "kaito", "type": "message"}, {"id": "20260102_020000_000003", "from": "kaito", "type": "message"}, {"id": "20260102_020000_000004", "from": "kaito", "type": "message"}, {"id": "20260102_020000_000005", "from": "kaito", "type": "message"}, {"id": "20260102_020000_000006", "from": "mika", "type": "message"}]

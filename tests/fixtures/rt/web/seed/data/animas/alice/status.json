@@ -1,0 +1,16 @@
+{
+  "name": "alice",
+  "display_name": "Alice A",
+  "model": "openai/gpt-5",
+  "credential": "openai",
+  "execution_mode": "C",
+  "role": "manager",
+  "supervisor": "boss",
+  "enabled": true,
+  "department": "Engineering",
+  "title": "Lead",
+  "company": "acme",
+  "speciality": "ops",
+  "heartbeat_interval_minutes": 15,
+  "max_tokens": 2048
+}

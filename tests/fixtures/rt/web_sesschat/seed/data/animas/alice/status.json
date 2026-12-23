@@ -1,0 +1,12 @@
+{
+  "name": "alice",
+  "display_name": "Alice",
+  "model": "claude-sonnet-5-5",
+  "credential": "anthropic",
+  "execution_mode": "A",
+  "role": "worker",
+  "supervisor": null,
+  "enabled": true,
+  "company": "acme",
+  "speciality": "general"
+}

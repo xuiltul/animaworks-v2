@@ -1,0 +1,335 @@
+{
+  "all_skills": [
+    {
+      "name": "archived-skill",
+      "kind": "personal",
+      "engine": "",
+      "pointer": "skills/archived-skill.md",
+      "path": "<ROOT>/animas/hana/skills/archived-skill.md"
+    },
+    {
+      "name": "Case_Tool",
+      "kind": "personal",
+      "engine": "",
+      "pointer": "skills/Case-Tool.md",
+      "path": "<ROOT>/animas/hana/skills/Case-Tool.md"
+    },
+    {
+      "name": "inferred",
+      "kind": "personal",
+      "engine": "",
+      "pointer": "skills/inferred.md",
+      "path": "<ROOT>/animas/hana/skills/inferred.md"
+    },
+    {
+      "name": "native-personal",
+      "kind": "personal",
+      "engine": "",
+      "pointer": "skills/native-personal/SKILL.md",
+      "path": "<ROOT>/animas/hana/skills/native-personal/SKILL.md"
+    },
+    {
+      "name": "common-tool",
+      "kind": "common",
+      "engine": "",
+      "pointer": "common_skills/common-tool/SKILL.md",
+      "path": "<ROOT>/common_skills/common-tool/SKILL.md"
+    },
+    {
+      "name": "company-tool",
+      "kind": "common",
+      "engine": "",
+      "pointer": "companies/Acme/skills/company-tool/SKILL.md",
+      "path": "<ROOT>/companies/Acme/skills/company-tool/SKILL.md"
+    },
+    {
+      "name": "nested-tool",
+      "kind": "common",
+      "engine": "",
+      "pointer": "common_skills/team/nested-tool/SKILL.md",
+      "path": "<ROOT>/common_skills/team/nested-tool/SKILL.md"
+    },
+    {
+      "name": "Alpha_Tool",
+      "kind": "external",
+      "engine": "claude",
+      "pointer": "external/claude/Alpha_Tool/SKILL.md",
+      "path": "<ROOT>/ext_a/Alpha_Tool/SKILL.md"
+    },
+    {
+      "name": "diff-tool",
+      "kind": "external",
+      "engine": "claude",
+      "pointer": "external/claude/diff-tool/SKILL.md",
+      "path": "<ROOT>/ext_a/diff-tool/SKILL.md"
+    },
+    {
+      "name": "linked-skill",
+      "kind": "external",
+      "engine": "grok",
+      "pointer": "external/grok/linked-skill/SKILL.md",
+      "path": "<ROOT>/targets/linked-skill/SKILL.md"
+    },
+    {
+      "name": "only-ext-b",
+      "kind": "external",
+      "engine": "codex",
+      "pointer": "external/codex/only-ext-b/SKILL.md",
+      "path": "<ROOT>/ext_b/only-ext-b/SKILL.md"
+    },
+    {
+      "name": "only-ext-c",
+      "kind": "external",
+      "engine": "grok",
+      "pointer": "external/grok/only-ext-c/SKILL.md",
+      "path": "<ROOT>/ext_c/only-ext-c/SKILL.md"
+    },
+    {
+      "name": "pointer-tool",
+      "kind": "external",
+      "engine": "claude",
+      "pointer": "external/claude/pointer-tool/SKILL.md",
+      "path": "<ROOT>/ext_a/pointer-tool/SKILL.md"
+    },
+    {
+      "name": "same-tool",
+      "kind": "external",
+      "engine": "claude",
+      "pointer": "external/claude/same-tool/SKILL.md",
+      "path": "<ROOT>/ext_a/same-tool/SKILL.md"
+    },
+    {
+      "name": "incident-runbook",
+      "kind": "procedure",
+      "engine": "",
+      "pointer": "procedures/incident-runbook.md",
+      "path": "<ROOT>/animas/hana/procedures/incident-runbook.md"
+    }
+  ],
+  "shadowed": [
+    {
+      "dropped_name": "alpha-tool",
+      "dropped_path": "<ROOT>/ext_b/alpha-tool/SKILL.md",
+      "dropped_engine": "codex",
+      "kept_name": "Alpha_Tool",
+      "kept_path": "<ROOT>/ext_a/Alpha_Tool/SKILL.md",
+      "kept_engine": "claude",
+      "reason": "shadowed_by_priority"
+    },
+    {
+      "dropped_name": "case_tool",
+      "dropped_path": "<ROOT>/ext_a/CASE_TOOL/SKILL.md",
+      "dropped_engine": "claude",
+      "kept_name": "Case_Tool",
+      "kept_path": "<ROOT>/animas/hana/skills/Case-Tool.md",
+      "kept_engine": "",
+      "reason": "shadowed_by_native"
+    },
+    {
+      "dropped_name": "diff-tool",
+      "dropped_path": "<ROOT>/ext_b/diff-tool/SKILL.md",
+      "dropped_engine": "codex",
+      "kept_name": "diff-tool",
+      "kept_path": "<ROOT>/ext_a/diff-tool/SKILL.md",
+      "kept_engine": "claude",
+      "reason": "shadowed_by_priority"
+    },
+    {
+      "dropped_name": "same-tool",
+      "dropped_path": "<ROOT>/ext_b/same-tool/SKILL.md",
+      "dropped_engine": "codex",
+      "kept_name": "same-tool",
+      "kept_path": "<ROOT>/ext_a/same-tool/SKILL.md",
+      "kept_engine": "claude",
+      "reason": "duplicate_identical"
+    }
+  ],
+  "excluded": [
+    [
+      "<ROOT>/ext_b/denied-skill",
+      "denied"
+    ]
+  ],
+  "resolve": [
+    {
+      "ref": "Case_Tool",
+      "result": {
+        "name": "Case_Tool",
+        "kind": "personal",
+        "engine": "",
+        "pointer": "skills/Case-Tool.md",
+        "path": "<ROOT>/animas/hana/skills/Case-Tool.md"
+      }
+    },
+    {
+      "ref": "Case-Tool",
+      "result": null
+    },
+    {
+      "ref": "skills/Case-Tool.md",
+      "result": null
+    },
+    {
+      "ref": "skills/inferred.md",
+      "result": null
+    },
+    {
+      "ref": "inferred",
+      "result": {
+        "name": "inferred",
+        "kind": "personal",
+        "engine": "",
+        "pointer": "skills/inferred.md",
+        "path": "<ROOT>/animas/hana/skills/inferred.md"
+      }
+    },
+    {
+      "ref": "common_skills/common-tool/SKILL.md",
+      "result": {
+        "name": "common-tool",
+        "kind": "common",
+        "engine": "",
+        "pointer": "common_skills/common-tool/SKILL.md",
+        "path": "<ROOT>/common_skills/common-tool/SKILL.md"
+      }
+    },
+    {
+      "ref": "common_skills/team/nested-tool/SKILL.md",
+      "result": {
+        "name": "nested-tool",
+        "kind": "common",
+        "engine": "",
+        "pointer": "common_skills/team/nested-tool/SKILL.md",
+        "path": "<ROOT>/common_skills/team/nested-tool/SKILL.md"
+      }
+    },
+    {
+      "ref": "companies/Acme/skills/company-tool/SKILL.md",
+      "result": {
+        "name": "company-tool",
+        "kind": "common",
+        "engine": "",
+        "pointer": "companies/Acme/skills/company-tool/SKILL.md",
+        "path": "<ROOT>/companies/Acme/skills/company-tool/SKILL.md"
+      }
+    },
+    {
+      "ref": "companies/Other/skills/company-tool/SKILL.md",
+      "result": null
+    },
+    {
+      "ref": "external/claude/same-tool/SKILL.md",
+      "result": {
+        "name": "same-tool",
+        "kind": "external",
+        "engine": "claude",
+        "pointer": "external/claude/same-tool/SKILL.md",
+        "path": "<ROOT>/ext_a/same-tool/SKILL.md"
+      }
+    },
+    {
+      "ref": "external/codex/same-tool/SKILL.md",
+      "result": {
+        "name": "same-tool",
+        "kind": "personal",
+        "engine": "",
+        "pointer": "ext_b/same-tool/SKILL.md",
+        "path": "<ROOT>/ext_b/same-tool/SKILL.md"
+      }
+    },
+    {
+      "ref": "external/grok/only-ext-c/SKILL.md",
+      "result": {
+        "name": "only-ext-c",
+        "kind": "external",
+        "engine": "grok",
+        "pointer": "external/grok/only-ext-c/SKILL.md",
+        "path": "<ROOT>/ext_c/only-ext-c/SKILL.md"
+      }
+    },
+    {
+      "ref": "external/grok/linked-skill/SKILL.md",
+      "result": {
+        "name": "linked-skill",
+        "kind": "external",
+        "engine": "grok",
+        "pointer": "external/grok/linked-skill/SKILL.md",
+        "path": "<ROOT>/targets/linked-skill/SKILL.md"
+      }
+    },
+    {
+      "ref": "external/claude/Alpha_Tool/SKILL.md",
+      "result": {
+        "name": "Alpha_Tool",
+        "kind": "external",
+        "engine": "claude",
+        "pointer": "external/claude/Alpha_Tool/SKILL.md",
+        "path": "<ROOT>/ext_a/Alpha_Tool/SKILL.md"
+      }
+    },
+    {
+      "ref": "external/claude/alpha-tool/SKILL.md",
+      "result": null
+    },
+    {
+      "ref": "external/codex/denied-skill/SKILL.md",
+      "result": {
+        "name": "denied-skill",
+        "kind": "personal",
+        "engine": "",
+        "pointer": "ext_b/denied-skill/SKILL.md",
+        "path": "<ROOT>/ext_b/denied-skill/SKILL.md"
+      }
+    },
+    {
+      "ref": "denied-skill",
+      "result": null
+    },
+    {
+      "ref": "nested-tool",
+      "result": {
+        "name": "nested-tool",
+        "kind": "common",
+        "engine": "",
+        "pointer": "common_skills/team/nested-tool/SKILL.md",
+        "path": "<ROOT>/common_skills/team/nested-tool/SKILL.md"
+      }
+    },
+    {
+      "ref": "incident-runbook",
+      "result": {
+        "name": "incident-runbook",
+        "kind": "procedure",
+        "engine": "",
+        "pointer": "procedures/incident-runbook.md",
+        "path": "<ROOT>/animas/hana/procedures/incident-runbook.md"
+      }
+    },
+    {
+      "ref": "archived-skill",
+      "result": {
+        "name": "archived-skill",
+        "kind": "personal",
+        "engine": "",
+        "pointer": "skills/archived-skill.md",
+        "path": "<ROOT>/animas/hana/skills/archived-skill.md"
+      }
+    },
+    {
+      "ref": "../skills/native-personal/SKILL.md",
+      "result": null
+    },
+    {
+      "ref": "skills/missing/SKILL.md",
+      "result": null
+    },
+    {
+      "ref": "external/claude/.hidden-skill/SKILL.md",
+      "result": null
+    },
+    {
+      "ref": "disabled-tool",
+      "result": null
+    }
+  ]
+}

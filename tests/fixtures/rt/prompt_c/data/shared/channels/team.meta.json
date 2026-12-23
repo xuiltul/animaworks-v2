@@ -1,0 +1,5 @@
+{
+  "company": "acme",
+  "members": ["riku", "sora"],
+  "closed": false
+}

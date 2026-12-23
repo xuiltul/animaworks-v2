@@ -9,33 +9,43 @@ publish = false
 [dependencies]
 anyhow = "1"
 icu_normalizer = {version="2",default-features=false,features=["compiled_data"]}
-axum = {version="0.8",features=["ws"]}
+axum = {version="0.8",features=["ws", "multipart"]}
 tokio = {version="1",features=["full"]}
 serde = {version="1",features=["derive"]}
-serde_json = "1"
-rusqlite = {version="0.37",features=["bundled"]}
+serde_json = {version="1",features=["preserve_order"]}
+rusqlite = {version="0.37",features=["bundled", "backup"]}
 chrono = {version="0.4",features=["serde"]}
 cron = "0.15"
 uuid = {version="1",features=["v4"]}
 libc = "0.2"
 sha2 = "0.10"
-reqwest = {version="0.12",default-features=false,features=["json","rustls-tls","stream"]}
+reqwest = {version="0.12",default-features=false,features=["json","rustls-tls","stream","blocking"]}
 fancy-regex = "0.16"
 mime_guess = "2"
 async-stream = "0.3"
 shlex = "1"
 
 futures-util="0.3"
+tokio-tungstenite = {version="0.29",features=["rustls-tls-webpki-roots"]}
 base64="0.22"
+crypto_box = {version="0.9.1",features=["seal"]}
+indexmap = {version="2",features=["serde"]}
 zip = { version = "4", default-features = false, features = ["deflate-flate2"] }
 roxmltree = "0.21"
 flate2 = "1"
 regex = "1"
+crc32fast = "1"
 ring = "0.17"
 csv = "1"
 encoding_rs = "0.8"
 html-escape = "0.2"
+image = { version = "0.25.10", default-features = false, features = ["png", "webp"] }
+argon2 = { version = "0.5", features = ["std"] }
+yaml-rust2 = "0.13.2"
 
 [dev-dependencies]
+# paused time for tests only (tokio::time::pause)
+tokio = {version="1",features=["test-util"]}
 tempfile="3"
 png="0.17"
+tower = { version = "0.5", features = ["util"] }

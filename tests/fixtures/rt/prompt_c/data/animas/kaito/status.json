@@ -1,0 +1,10 @@
+{
+  "name": "kaito",
+  "enabled": false,
+  "role": "designer",
+  "supervisor": "riku",
+  "company": "acme",
+  "speciality": "Designer",
+  "model": "gemini-2.5-pro",
+  "execution_mode": "a"
+}

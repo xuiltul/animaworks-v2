@@ -1,0 +1,12 @@
+{
+  "animas": {
+    "sakura": {}
+  },
+  "external_messaging": {
+    "preferred_channel": "slack",
+    "slack": {
+      "enabled": true,
+      "mode": "socket"
+    }
+  }
+}

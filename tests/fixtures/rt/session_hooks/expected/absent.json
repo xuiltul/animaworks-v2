@@ -1,0 +1,10 @@
+[
+  "animas/clear/state/current_session_chat.json",
+  "animas/clear/shortterm/chat/codex_thread_id.txt",
+  "animas/clear/shortterm/chat/cursor_chat_id.txt",
+  "animas/clear/shortterm/chat/default/grok_session_id.txt",
+  "animas/clear/shortterm/chat/default/agy_session_id.txt",
+  "animas/compact/state/current_session_chat.json",
+  "animas/guard_ceiling/state/current_session_chat.json",
+  "animas/guard_age/state/current_session_chat.json"
+]

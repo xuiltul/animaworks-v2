@@ -1,0 +1,21 @@
+{
+  "id": "deliv-1",
+  "thread_id": "deliv-1",
+  "reply_to": "",
+  "from_person": "alice",
+  "to_person": "bob",
+  "type": "message",
+  "content": "hello from alice",
+  "attachments": [],
+  "intent": "report",
+  "timestamp": "2026-01-02T03:04:05.123456+09:00",
+  "source": "anima",
+  "source_message_id": "",
+  "external_user_id": "",
+  "external_channel_id": "",
+  "external_thread_ts": "",
+  "origin_chain": [],
+  "meta": {
+    "trigger_id": "trig-1"
+  }
+}

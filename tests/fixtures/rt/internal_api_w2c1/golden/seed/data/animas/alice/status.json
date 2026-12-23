@@ -1,0 +1,8 @@
+{
+  "company": "alpha",
+  "model": "claude-sonnet-5-5",
+  "credential": "anthropic",
+  "execution_mode": "A",
+  "thinking": true,
+  "max_tokens": 2048
+}

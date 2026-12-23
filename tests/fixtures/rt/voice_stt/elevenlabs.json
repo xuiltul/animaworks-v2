@@ -1,0 +1,367 @@
+{
+  "inputs": {
+    "api_key": "test-elevenlabs-key",
+    "audio_b64": "AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5wMfO1dzj6vH4/wYNFBsiKTA3PkVMU1phaG92fYSLkpmgp661vMPK0djf5u30+wIJEBceJSwzOkFIT1ZdZGtyeYCHjpWco6qxuL/GzdTb4unw9/4FDBMaISgvNj1ES1JZYGdudXyDipGYn6attLvCydDX3uXs8/oBCA8WHSQrMjlAR05VXGNqcXh/ho2Um6KpsLe+xczT2uHo7/b9BAsSGSAnLjU8Q0pRWF9mbXR7gomQl56lrLO6wcjP1t3k6/L5AAcOFRwjKjE4P0ZNVFtiaXB3foWMk5qhqK+2vcTL0tng5+71/AMKERgfJi00O0JJUFdeZWxzeoGIj5adpKuyucDHztXc4+rx+P8GDRQbIikwNz5FTFNaYWhvdn2Ei5KZoKeutbzDytHY3+bt9PsCCRAXHiUsMzpBSE9WXWRrcnmAh46VnKOqsbi/xs3U2+Lp8Pf+BQwTGiEoLzY9REtSWWBnbnV8g4qRmJ+mrbS7wsnQ197l7A==",
+    "cases": [
+      {
+        "call": "transcribe",
+        "keyterms": [
+          "Anima",
+          "  ",
+          "声"
+        ],
+        "language": "ja",
+        "model_id": "scribe_v3",
+        "name": "normal",
+        "response": {
+          "body": "{\"ignored\":true,\"language_code\":\"jpn\",\"text\":\" こんにちは 世界 \"}",
+          "status": 200
+        },
+        "timeout": 30.0
+      },
+      {
+        "call": "diarize",
+        "keyterms": [
+          "Anima"
+        ],
+        "language": "ja",
+        "model_id": "scribe_v3",
+        "name": "diarized",
+        "response": {
+          "body": "{\"language_code\":\"jpn\",\"speakers\":[\"speaker_1\",\"speaker_2\"],\"text\":\"こんにちは 世界\",\"words\":[{\"end\":0.5,\"speaker_id\":\"speaker_1\",\"start\":0.0,\"text\":\"こんにちは\",\"type\":\"word\"},{\"end\":1.0,\"speaker_id\":\"speaker_2\",\"start\":0.5,\"text\":\"世界\",\"type\":\"word\"}]}",
+          "status": 200
+        },
+        "timeout": 30.0
+      },
+      {
+        "call": "transcribe",
+        "keyterms": [
+          "ignored"
+        ],
+        "language": "en",
+        "model_id": "scribe_v2",
+        "name": "custom_model",
+        "response": {
+          "body": "{\"language_code\":\"eng\",\"text\":\"hello\"}",
+          "status": 200
+        },
+        "timeout": 2.0
+      },
+      {
+        "call": "transcribe",
+        "keyterms": [],
+        "language": "ja",
+        "model_id": "scribe_v3",
+        "name": "http_422",
+        "response": {
+          "body": "422: あああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ",
+          "status": 422
+        },
+        "timeout": 30.0
+      },
+      {
+        "call": "transcribe",
+        "keyterms": [],
+        "language": "ja",
+        "model_id": "scribe_v3",
+        "name": "http_500",
+        "response": {
+          "body": "internal server error",
+          "status": 500
+        },
+        "timeout": 30.0
+      }
+    ]
+  },
+  "output": {
+    "cases": [
+      {
+        "error": null,
+        "name": "normal",
+        "request": {
+          "boundary": {
+            "is_hex": true,
+            "length": 32
+          },
+          "headers": {
+            "content-length": "1401",
+            "content-type": "multipart/form-data; boundary=<boundary>",
+            "xi-api-key": "<redacted>"
+          },
+          "method": "POST",
+          "multipart": [
+            {
+              "content_type": "audio/wav",
+              "data_b64": "UklGRrQBAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YZABAAADChEYHyYtNDtCSVBXXmVsc3qBiI+WnaSrsrnAx87V3OPq8fj/Bg0UGyIpMDc+RUxTWmFob3Z9hIuSmaCnrrW8w8rR2N/m7fT7AgkQFx4lLDM6QUhPVl1ka3J5gIeOlZyjqrG4v8bN1Nvi6fD3/gUMExohKC82PURLUllgZ251fIOKkZifpq20u8LJ0Nfe5ezz+gEIDxYdJCsyOUBHTlVcY2pxeH+GjZSboqmwt77FzNPa4ejv9v0ECxIZICcuNTxDSlFYX2ZtdHuCiZCXnqWss7rByM/W3eTr8vkABw4VHCMqMTg/Rk1UW2JpcHd+hYyTmqGor7a9xMvS2eDn7vX8AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5wMfO1dzj6vH4/wYNFBsiKTA3PkVMU1phaG92fYSLkpmgp661vMPK0djf5u30+wIJEBceJSwzOkFIT1ZdZGtyeYCHjpWco6qxuL/GzdTb4unw9/4FDBMaISgvNj1ES1JZYGdudXyDipGYn6attLvCydDX3uXs",
+              "filename": "utterance.wav",
+              "name": "file"
+            },
+            {
+              "name": "model_id",
+              "value": "scribe_v3"
+            },
+            {
+              "name": "language_code",
+              "value": "ja"
+            },
+            {
+              "name": "tag_audio_events",
+              "value": "false"
+            },
+            {
+              "name": "diarize",
+              "value": "false"
+            },
+            {
+              "name": "numbers_format",
+              "value": "digits"
+            },
+            {
+              "name": "secondary_language_codes",
+              "value": "en"
+            },
+            {
+              "name": "keyterms",
+              "value": "Anima"
+            },
+            {
+              "name": "keyterms",
+              "value": "声"
+            }
+          ],
+          "path": "/v1/speech-to-text"
+        },
+        "result": {
+          "language": "ja",
+          "raw_text": "こんにちは 世界"
+        }
+      },
+      {
+        "error": null,
+        "name": "diarized",
+        "request": {
+          "boundary": {
+            "is_hex": true,
+            "length": 32
+          },
+          "headers": {
+            "content-length": "1415",
+            "content-type": "multipart/form-data; boundary=<boundary>",
+            "xi-api-key": "<redacted>"
+          },
+          "method": "POST",
+          "multipart": [
+            {
+              "content_type": "audio/wav",
+              "data_b64": "UklGRrQBAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YZABAAADChEYHyYtNDtCSVBXXmVsc3qBiI+WnaSrsrnAx87V3OPq8fj/Bg0UGyIpMDc+RUxTWmFob3Z9hIuSmaCnrrW8w8rR2N/m7fT7AgkQFx4lLDM6QUhPVl1ka3J5gIeOlZyjqrG4v8bN1Nvi6fD3/gUMExohKC82PURLUllgZ251fIOKkZifpq20u8LJ0Nfe5ezz+gEIDxYdJCsyOUBHTlVcY2pxeH+GjZSboqmwt77FzNPa4ejv9v0ECxIZICcuNTxDSlFYX2ZtdHuCiZCXnqWss7rByM/W3eTr8vkABw4VHCMqMTg/Rk1UW2JpcHd+hYyTmqGor7a9xMvS2eDn7vX8AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5wMfO1dzj6vH4/wYNFBsiKTA3PkVMU1phaG92fYSLkpmgp661vMPK0djf5u30+wIJEBceJSwzOkFIT1ZdZGtyeYCHjpWco6qxuL/GzdTb4unw9/4FDBMaISgvNj1ES1JZYGdudXyDipGYn6attLvCydDX3uXs",
+              "filename": "utterance.wav",
+              "name": "file"
+            },
+            {
+              "name": "model_id",
+              "value": "scribe_v3"
+            },
+            {
+              "name": "language_code",
+              "value": "ja"
+            },
+            {
+              "name": "tag_audio_events",
+              "value": "false"
+            },
+            {
+              "name": "diarize",
+              "value": "true"
+            },
+            {
+              "name": "timestamps_granularity",
+              "value": "word"
+            },
+            {
+              "name": "numbers_format",
+              "value": "digits"
+            },
+            {
+              "name": "secondary_language_codes",
+              "value": "en"
+            },
+            {
+              "name": "keyterms",
+              "value": "Anima"
+            }
+          ],
+          "path": "/v1/speech-to-text"
+        },
+        "result": {
+          "language_code": "jpn",
+          "speakers": [
+            "speaker_1",
+            "speaker_2"
+          ],
+          "text": "こんにちは 世界",
+          "words": [
+            {
+              "end": 0.5,
+              "speaker_id": "speaker_1",
+              "start": 0.0,
+              "text": "こんにちは",
+              "type": "word"
+            },
+            {
+              "end": 1.0,
+              "speaker_id": "speaker_2",
+              "start": 0.5,
+              "text": "世界",
+              "type": "word"
+            }
+          ]
+        }
+      },
+      {
+        "error": null,
+        "name": "custom_model",
+        "request": {
+          "boundary": {
+            "is_hex": true,
+            "length": 32
+          },
+          "headers": {
+            "content-length": "1007",
+            "content-type": "multipart/form-data; boundary=<boundary>",
+            "xi-api-key": "<redacted>"
+          },
+          "method": "POST",
+          "multipart": [
+            {
+              "content_type": "audio/wav",
+              "data_b64": "UklGRrQBAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YZABAAADChEYHyYtNDtCSVBXXmVsc3qBiI+WnaSrsrnAx87V3OPq8fj/Bg0UGyIpMDc+RUxTWmFob3Z9hIuSmaCnrrW8w8rR2N/m7fT7AgkQFx4lLDM6QUhPVl1ka3J5gIeOlZyjqrG4v8bN1Nvi6fD3/gUMExohKC82PURLUllgZ251fIOKkZifpq20u8LJ0Nfe5ezz+gEIDxYdJCsyOUBHTlVcY2pxeH+GjZSboqmwt77FzNPa4ejv9v0ECxIZICcuNTxDSlFYX2ZtdHuCiZCXnqWss7rByM/W3eTr8vkABw4VHCMqMTg/Rk1UW2JpcHd+hYyTmqGor7a9xMvS2eDn7vX8AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5wMfO1dzj6vH4/wYNFBsiKTA3PkVMU1phaG92fYSLkpmgp661vMPK0djf5u30+wIJEBceJSwzOkFIT1ZdZGtyeYCHjpWco6qxuL/GzdTb4unw9/4FDBMaISgvNj1ES1JZYGdudXyDipGYn6attLvCydDX3uXs",
+              "filename": "utterance.wav",
+              "name": "file"
+            },
+            {
+              "name": "model_id",
+              "value": "scribe_v2"
+            },
+            {
+              "name": "language_code",
+              "value": "en"
+            },
+            {
+              "name": "tag_audio_events",
+              "value": "false"
+            },
+            {
+              "name": "diarize",
+              "value": "false"
+            }
+          ],
+          "path": "/v1/speech-to-text"
+        },
+        "result": {
+          "language": "en",
+          "raw_text": "hello"
+        }
+      },
+      {
+        "error": "ElevenLabs STT HTTP 422: 422: あああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ",
+        "name": "http_422",
+        "request": {
+          "boundary": {
+            "is_hex": true,
+            "length": 32
+          },
+          "headers": {
+            "content-length": "1215",
+            "content-type": "multipart/form-data; boundary=<boundary>",
+            "xi-api-key": "<redacted>"
+          },
+          "method": "POST",
+          "multipart": [
+            {
+              "content_type": "audio/wav",
+              "data_b64": "UklGRrQBAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YZABAAADChEYHyYtNDtCSVBXXmVsc3qBiI+WnaSrsrnAx87V3OPq8fj/Bg0UGyIpMDc+RUxTWmFob3Z9hIuSmaCnrrW8w8rR2N/m7fT7AgkQFx4lLDM6QUhPVl1ka3J5gIeOlZyjqrG4v8bN1Nvi6fD3/gUMExohKC82PURLUllgZ251fIOKkZifpq20u8LJ0Nfe5ezz+gEIDxYdJCsyOUBHTlVcY2pxeH+GjZSboqmwt77FzNPa4ejv9v0ECxIZICcuNTxDSlFYX2ZtdHuCiZCXnqWss7rByM/W3eTr8vkABw4VHCMqMTg/Rk1UW2JpcHd+hYyTmqGor7a9xMvS2eDn7vX8AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5wMfO1dzj6vH4/wYNFBsiKTA3PkVMU1phaG92fYSLkpmgp661vMPK0djf5u30+wIJEBceJSwzOkFIT1ZdZGtyeYCHjpWco6qxuL/GzdTb4unw9/4FDBMaISgvNj1ES1JZYGdudXyDipGYn6attLvCydDX3uXs",
+              "filename": "utterance.wav",
+              "name": "file"
+            },
+            {
+              "name": "model_id",
+              "value": "scribe_v3"
+            },
+            {
+              "name": "language_code",
+              "value": "ja"
+            },
+            {
+              "name": "tag_audio_events",
+              "value": "false"
+            },
+            {
+              "name": "diarize",
+              "value": "false"
+            },
+            {
+              "name": "numbers_format",
+              "value": "digits"
+            },
+            {
+              "name": "secondary_language_codes",
+              "value": "en"
+            }
+          ],
+          "path": "/v1/speech-to-text"
+        },
+        "result": null
+      },
+      {
+        "error": "ElevenLabs STT HTTP 500: internal server error",
+        "name": "http_500",
+        "request": {
+          "boundary": {
+            "is_hex": true,
+            "length": 32
+          },
+          "headers": {
+            "content-length": "1215",
+            "content-type": "multipart/form-data; boundary=<boundary>",
+            "xi-api-key": "<redacted>"
+          },
+          "method": "POST",
+          "multipart": [
+            {
+              "content_type": "audio/wav",
+              "data_b64": "UklGRrQBAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YZABAAADChEYHyYtNDtCSVBXXmVsc3qBiI+WnaSrsrnAx87V3OPq8fj/Bg0UGyIpMDc+RUxTWmFob3Z9hIuSmaCnrrW8w8rR2N/m7fT7AgkQFx4lLDM6QUhPVl1ka3J5gIeOlZyjqrG4v8bN1Nvi6fD3/gUMExohKC82PURLUllgZ251fIOKkZifpq20u8LJ0Nfe5ezz+gEIDxYdJCsyOUBHTlVcY2pxeH+GjZSboqmwt77FzNPa4ejv9v0ECxIZICcuNTxDSlFYX2ZtdHuCiZCXnqWss7rByM/W3eTr8vkABw4VHCMqMTg/Rk1UW2JpcHd+hYyTmqGor7a9xMvS2eDn7vX8AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5wMfO1dzj6vH4/wYNFBsiKTA3PkVMU1phaG92fYSLkpmgp661vMPK0djf5u30+wIJEBceJSwzOkFIT1ZdZGtyeYCHjpWco6qxuL/GzdTb4unw9/4FDBMaISgvNj1ES1JZYGdudXyDipGYn6attLvCydDX3uXs",
+              "filename": "utterance.wav",
+              "name": "file"
+            },
+            {
+              "name": "model_id",
+              "value": "scribe_v3"
+            },
+            {
+              "name": "language_code",
+              "value": "ja"
+            },
+            {
+              "name": "tag_audio_events",
+              "value": "false"
+            },
+            {
+              "name": "diarize",
+              "value": "false"
+            },
+            {
+              "name": "numbers_format",
+              "value": "digits"
+            },
+            {
+              "name": "secondary_language_codes",
+              "value": "en"
+            }
+          ],
+          "path": "/v1/speech-to-text"
+        },
+        "result": null
+      }
+    ]
+  }
+}

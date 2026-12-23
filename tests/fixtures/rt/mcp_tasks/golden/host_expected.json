@@ -1,0 +1,133 @@
+{
+  "internal_tasks_ok": {
+    "status": 200,
+    "body": {
+      "tasks": [
+        {
+          "task_id": "t-other",
+          "ts": "<NOW>",
+          "source": "anima",
+          "original_instruction": "Another owned task",
+          "assignee": "alice",
+          "status": "pending",
+          "summary": "Second pending task",
+          "relay_chain": [],
+          "updated_at": "<NOW>",
+          "meta": {
+            "executor": "taskexec",
+            "batch_id": "seedbatch",
+            "model": "",
+            "depends_on": [
+              "t-own"
+            ]
+          }
+        },
+        {
+          "task_id": "t-own",
+          "ts": "<NOW>",
+          "source": "anima",
+          "original_instruction": "Do the owned task",
+          "assignee": "alice",
+          "status": "pending",
+          "summary": "Own pending task",
+          "relay_chain": [],
+          "updated_at": "<NOW>",
+          "meta": {
+            "executor": "taskexec",
+            "batch_id": "seedbatch",
+            "model": ""
+          }
+        }
+      ],
+      "input_ids": [
+        "t-other",
+        "t-own"
+      ]
+    }
+  },
+  "internal_tasks_error": {
+    "status": 400,
+    "body": {
+      "detail": "Invalid anima name"
+    }
+  },
+  "internal_submit_ok": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "tasks": [
+        {
+          "task_id": "host-s-1",
+          "ts": "<NOW>",
+          "source": "anima",
+          "original_instruction": "Host submit body",
+          "assignee": "alice",
+          "status": "pending",
+          "summary": "Host submitted",
+          "relay_chain": [],
+          "updated_at": "<NOW>",
+          "meta": {
+            "executor": "taskexec",
+            "batch_id": "hostbatch"
+          }
+        }
+      ]
+    }
+  },
+  "internal_submit_error": {
+    "status": 422,
+    "body": {
+      "detail": "Task 'host-bad-1' depends on unknown task_id"
+    }
+  },
+  "internal_delegate_ok": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "sub_task_id": "host-d-1",
+      "tracking_task_id": "host-d-1",
+      "task_id": "host-d-1",
+      "status": "pending",
+      "deduplicated": false,
+      "via_host": false
+    }
+  },
+  "internal_delegate_error": {
+    "status": 404,
+    "body": {
+      "detail": "Anima directory not found: ghost"
+    }
+  },
+  "internal_update_ok": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "task": {
+        "task_id": "t-own",
+        "ts": "<NOW>",
+        "source": "anima",
+        "original_instruction": "Do the owned task",
+        "assignee": "alice",
+        "status": "done",
+        "summary": "Host finished",
+        "relay_chain": [],
+        "updated_at": "<NOW>",
+        "meta": {
+          "executor": "taskexec",
+          "batch_id": "seedbatch",
+          "model": "",
+          "completed_by": "agent_declaration",
+          "declared_at": "2026-01-02T03:04:05.123456+09:00",
+          "result_note": "Host finished"
+        }
+      }
+    }
+  },
+  "internal_update_error": {
+    "status": 400,
+    "body": {
+      "error_type": "InvalidArguments",
+      "detail": "status is required unless scope_note is provided"
+    }
+  }
+}

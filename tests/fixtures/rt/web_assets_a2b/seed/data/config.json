@@ -1,0 +1,47 @@
+{
+  "locale": "ja",
+  "setup_complete": true,
+  "system": {
+    "mode": "server",
+    "timezone": "Asia/Tokyo"
+  },
+  "server": {
+    "session_ttl_days": 90,
+    "media_proxy": {
+      "mode": "allowlist",
+      "allowed_domains": ["127.0.0.1"],
+      "max_bytes": 512,
+      "max_redirects": 3,
+      "timeout_connect_s": 2.0,
+      "timeout_read_s": 0.1,
+      "rate_limit_requests": 2,
+      "rate_limit_window_s": 60
+    }
+  },
+  "animas": {
+    "alice": {},
+    "bob": {}
+  },
+  "image_gen": {
+    "backend": "api",
+    "image_style": "realistic",
+    "prefer_codex": false,
+    "style_prefix": "STYLE_PREFIX ",
+    "style_suffix": " STYLE_SUFFIX",
+    "negative_prompt_extra": "extra_negative",
+    "vibe_strength": 0.7,
+    "vibe_info_extracted": 0.9,
+    "enable_3d": true,
+    "pixel_concurrency": 2,
+    "diffusers_text2img_model": "custom-model",
+    "diffusers_device": "cpu",
+    "diffusers_torch_dtype": "float32",
+    "diffusers_local_files_only": false,
+    "diffusers_num_inference_steps": 32,
+    "diffusers_img2img_strength": 0.45,
+    "ip_adapter_scale": 0.4
+  },
+  "hub": {
+    "enabled": false
+  }
+}

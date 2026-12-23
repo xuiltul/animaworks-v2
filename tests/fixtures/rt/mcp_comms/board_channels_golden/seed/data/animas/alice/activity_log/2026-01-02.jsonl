@@ -1,0 +1,4 @@
+{"ts": "2026-01-02T02:20:00+09:00", "type": "message_sent", "content": "hello bob dm", "summary": "→ bob: hello bob dm", "channel": "chat", "meta": {"message_id": "seed-1", "intent": "report"}, "ctx": "chat", "from": "alice", "to": "bob"}
+{"ts": "2026-01-02T02:21:00+09:00", "type": "message_received", "content": "reply from bob", "summary": "reply from bob", "channel": "chat", "meta": {"from_type": "anima", "message_id": "seed-2"}, "ctx": "chat", "from": "bob", "to": "alice"}
+{"ts": "2026-01-02T02:22:00+09:00", "type": "message_received", "content": "human relay from bob", "summary": "human relay", "channel": "chat", "meta": {"from_type": "human"}, "ctx": "chat", "from": "bob", "to": "alice"}
+{"ts": "2026-01-02T02:23:00+09:00", "type": "message_sent", "content": "another bob update", "summary": "→ bob: another bob update", "channel": "chat", "meta": {"message_id": "seed-4", "intent": "report"}, "ctx": "chat", "from": "alice", "to": "bob"}

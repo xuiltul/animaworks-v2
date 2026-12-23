@@ -1,0 +1,11 @@
+{
+  "session_id": "sdk-ceiling-prior",
+  "timestamp": "2026-12-20T09:00:00+09:00",
+  "trigger": "chat",
+  "original_prompt": "old",
+  "accumulated_response": "old",
+  "tool_uses": [],
+  "context_usage_ratio": 0.1,
+  "turn_count": 1,
+  "notes": ""
+}

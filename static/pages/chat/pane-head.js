@@ -1,9 +1,7 @@
-// ── Pane header: face / name / status + thread tab labels ──
+// ── Pane header: face / name / status ──
 import { presence, displayStatus } from "../../modules/anima-presence.js";
 import { openWaitingList } from "./waiting-list.js";
 import { faceUrl } from "../../shared/chat/emotion-face.js";
-
-const THREAD_LABEL_MAX = 20;
 
 /** Letter-in-a-circle placeholder used when no image can be loaded. */
 export function initialFaceUri(name) {
@@ -25,15 +23,25 @@ export function attachFaceFallback(rootEl, resolveFallback) {
   }, true);
 }
 
-export function statusText(t, entry) {
+export function statusText(t, entry, bgTasks = []) {
   const kind = displayStatus(entry);
-  if (kind === "waiting") return t("chat.presence.status_waiting");
-  if (kind === "calling") return t("chat.presence.status_calling");
-  if (kind === "working") {
-    const base = t("chat.presence.status_working");
-    return entry.label ? `${base} · ${entry.label}` : base;
-  }
-  return t("chat.presence.status_idle");
+  let base;
+  if (kind === "waiting") base = t("chat.presence.status_waiting");
+  else if (kind === "calling") base = t("chat.presence.status_calling");
+  else if (kind === "working") {
+    const working = t("chat.presence.status_working");
+    base = entry.label ? `${working} · ${entry.label}` : working;
+  } else base = t("chat.presence.status_idle");
+  const count = Array.isArray(bgTasks) ? bgTasks.length : 0;
+  return count > 0 ? t("chat.presence.status_bg_tasks", { status: base, count }) : base;
+}
+
+/** Tooltip listing the titles of tasks still running in the background. */
+export function backgroundTaskTitles(tasks) {
+  return (Array.isArray(tasks) ? tasks : [])
+    .map((task) => String(task?.title || task?.task_id || "").trim())
+    .filter(Boolean)
+    .join(" · ");
 }
 
 export function createPaneHead(ctx) {
@@ -73,6 +81,7 @@ export function createPaneHead(ctx) {
       face.hidden = true;
       nameEl.textContent = "";
       statusEl.textContent = "";
+      statusEl.removeAttribute("title");
       return;
     }
     const entry = presence.get(name);
@@ -85,35 +94,15 @@ export function createPaneHead(ctx) {
       face.src = src;
     }
     nameEl.textContent = name;
-    statusEl.textContent = statusText(t, entry);
+    const bgTasks = ctx.controllers?.workIndicator?.getTasks?.() || [];
+    statusEl.textContent = statusText(t, entry, bgTasks);
+    const titles = backgroundTaskTitles(bgTasks);
+    if (titles) statusEl.title = titles;
+    else statusEl.removeAttribute("title");
     const kind = displayStatus(entry);
     statusEl.classList.toggle("on", kind === "working" || kind === "calling");
     statusEl.classList.toggle("wait", kind === "waiting");
   }
 
-  /**
-   * Thread tabs: show the first words of the first user message instead of the
-   * generic label; the original label (a timestamp) moves to the tooltip.
-   */
-  function decorateThreadTabs() {
-    const container = $("chatThreadTabs");
-    const name = state.selectedAnima;
-    if (!container || !name) return;
-    container.querySelectorAll(".thread-tab[data-thread]").forEach((btn) => {
-      const tid = btn.dataset.thread;
-      if (!tid || tid === "default") return;
-      let msgs = [];
-      try { msgs = state.manager.getMessages(name, tid) || []; } catch { /* no session yet */ }
-      const first = msgs.find((m) => m.role === "user" && typeof m.text === "string" && m.text.trim());
-      if (!first) return;
-      const flat = first.text.trim().replace(/\s+/g, " ");
-      const label = flat.length > THREAD_LABEL_MAX ? `${flat.slice(0, THREAD_LABEL_MAX)}…` : flat;
-      const textNode = [...btn.childNodes].find((n) => n.nodeType === 3);
-      if (!textNode) return;
-      btn.title = textNode.textContent.trim() || btn.title;
-      textNode.textContent = label;
-    });
-  }
-
-  return { refresh, decorateThreadTabs };
+  return { refresh };
 }

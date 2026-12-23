@@ -1,0 +1,6 @@
+{"id": "t1", "ts": "2026-12-20T07:30:00+09:00", "from": "alice", "text": "hello @bob and @carol", "source": "anima"}
+{"id": "t2", "ts": "2026-12-20T07:35:00+09:00", "from": "bob", "text": "hi @alice and @all", "source": "anima"}
+{"id": "t3", "ts": "2026-12-20T07:40:00+09:00", "from": "human", "text": "human note @alice", "source": "human"}
+{"id": "t4", "ts": "2026-11-01T07:00:00+09:00", "from": "alice", "text": "old @bob", "source": "anima"}
+{"id": "t5", "ts": "2026-12-20T07:45:00+09:00", "from": "guest", "text": "slack @carol", "source": "slack"}
+{"id": "t6", "ts": "2026-12-20T07:50:00+09:00", "from": "ops", "text": "operator note", "source": "op"}

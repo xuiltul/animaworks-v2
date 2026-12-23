@@ -1,0 +1,9 @@
+[
+  {
+    "anima": "alice",
+    "subject": "Queue notice",
+    "body": "slack only body",
+    "priority": "normal",
+    "timestamp": "2026-01-02T03:12:05.123456+09:00"
+  }
+]

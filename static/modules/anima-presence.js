@@ -225,7 +225,10 @@ export function createPresenceStore({ now = () => Date.now() } = {}) {
     },
 
     setVisibleAnimas(names) {
-      visible = new Set((names || []).filter(Boolean));
+      const next = new Set((names || []).filter(Boolean));
+      if (next.size === visible.size && [...next].every((name) => visible.has(name))) return;
+      visible = next;
+      _notify();
     },
 
     isVisible(name) { return visible.has(name); },

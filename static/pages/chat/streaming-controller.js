@@ -9,12 +9,17 @@ import {
   ensureThink, restoreThink, thinkOnText, thinkToolStart, thinkToolDetail, thinkToolEnd,
   thinkDone, thinkError, thinkStop, emitThinkActivity, syncThinkAvatar, bindThinkingHandlers,
 } from "../../shared/chat/thinking-bubble.js";
+import { provisionalTitle } from "../../shared/chat/thread-logic.js";
 import { applyRowEmotion } from "../../shared/chat/emotion-face.js";
 
 const SEND_BTN_ICONS = {
   send: `<svg class="chat-send-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" /></svg>`,
   stop: `<svg class="chat-send-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="5" width="14" height="14" rx="2.5" /></svg>`,
   interrupt: `<span class="chat-send-icon-group" aria-hidden="true"><svg class="chat-send-icon chat-send-icon-square" viewBox="0 0 24 24" focusable="false"><rect x="5" y="5" width="14" height="14" rx="2.5" /></svg><svg class="chat-send-icon" viewBox="0 0 24 24" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" /></svg></span>`,
+  stopping: `<svg class="chat-send-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="5" width="14" height="14" rx="2.5" /></svg>`,
+  steer: `<svg class="chat-send-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" /></svg>`,
+  queue_now: `<svg class="chat-send-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" /></svg>`,
+  queue_send: `<svg class="chat-send-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" /></svg>`,
 };
 
 export function createStreamingController(ctx) {
@@ -23,10 +28,21 @@ export function createStreamingController(ctx) {
   const { t, api, escapeHtml, logger, fetchActiveStream, fetchStreamProgress } = deps;
   const mgr = state.manager;
 
-  mgr.addEventListener("stream-state-changed", () => {
+  // The manager outlives this pane, so the pane has to take its listener with it.
+  const onStreamStateChanged = () => {
     updateSendButton();
     ctx.controllers.anima?.renderAnimaTabs();
-  });
+  };
+  mgr.addEventListener("stream-state-changed", onStreamStateChanged);
+  state.boundListeners.push({ el: mgr, event: "stream-state-changed", handler: onStreamStateChanged });
+  // A message that arrives by itself (a notification, a reply from elsewhere) shows at once.
+  const onMessagesChanged = ({ detail }) => {
+    if (detail.streamingMsg || detail.anima !== state.selectedAnima || detail.thread !== state.selectedThreadId) return;
+    const { renderer } = ctx.controllers;
+    renderer?.renderChat(!renderer.isUserDetached());
+  };
+  mgr.addEventListener("messages-changed", onMessagesChanged);
+  state.boundListeners.push({ el: mgr, event: "messages-changed", handler: onMessagesChanged });
 
   function isAnimaStreaming(name) { return mgr.isStreamingForAnima(name); }
 
@@ -49,11 +65,256 @@ export function createStreamingController(ctx) {
     if (row) applyRowEmotion(row, animaName, emotion);
   }
 
+  const stoppedQueueKeys = new Set();
+  const submitPending = new Map();
+  const queueAutoTimers = new Map();
+  const keyOf = (name, tid) => `${name}:${tid || "default"}`;
+  const _isSelected = (name, tid) => state.selectedAnima === name && (state.selectedThreadId || "default") === (tid || "default");
+
+  function cancelQueueAutoSend(name, tid) {
+    const key = keyOf(name, tid);
+    const timer = queueAutoTimers.get(key);
+    if (timer !== undefined) {
+      clearTimeout(timer);
+      queueAutoTimers.delete(key);
+    }
+  }
+
+  function clearStoppedQueue(name = state.selectedAnima, tid = state.selectedThreadId || "default") {
+    if (!name) return;
+    stoppedQueueKeys.delete(keyOf(name, tid));
+  }
+
+  function _resizeInput(input) {
+    if (!input?.style) return;
+    input.style.height = "auto";
+    const max = typeof chatInputMaxHeight === "function" ? chatInputMaxHeight() : 260;
+    input.style.height = Math.min(input.scrollHeight || 0, max) + "px";
+  }
+
+  function _draftSnapshot() {
+    const input = $("chatPageInput");
+    const manager = state.imageInputManager;
+    return {
+      text: input?.value?.trim() || "",
+      images: [...(manager?.getPendingImages?.() || [])],
+      displayImages: [...(manager?.getDisplayImages?.() || [])],
+      files: [...(manager?.getPendingFiles?.() || [])],
+      displayFiles: [...(manager?.getDisplayFiles?.() || [])],
+    };
+  }
+
+  function _hasAttachments(snapshot) {
+    return Boolean((snapshot.images?.length || 0) + (snapshot.files?.length || 0));
+  }
+
+  function _queueItemFromSnapshot(snapshot) {
+    return {
+      text: snapshot.text || "",
+      images: snapshot.images || [],
+      displayImages: snapshot.displayImages || [],
+      files: snapshot.files || [],
+      displayFiles: snapshot.displayFiles || [],
+    };
+  }
+
+  function _payloadFromQueueItem(item) {
+    return {
+      text: item.text || "",
+      restoreText: item.text || "",
+      images: item.images || [],
+      displayImages: item.displayImages || [],
+      files: item.files || [],
+      displayFiles: item.displayFiles || [],
+      fromQueue: true,
+    };
+  }
+
+  function _payloadFromSnapshot(snapshot, name, tid, text) {
+    return {
+      text: text ?? snapshot.text,
+      restoreText: snapshot.text,
+      images: snapshot.images || [],
+      displayImages: snapshot.displayImages || [],
+      files: snapshot.files || [],
+      displayFiles: snapshot.displayFiles || [],
+      targetAnima: name,
+      targetThread: tid,
+      fromQueue: false,
+    };
+  }
+
+  function _applyInputPayload(snapshot, name, tid) {
+    const input = $("chatPageInput");
+    if (input) {
+      input.value = snapshot.text || "";
+      _resizeInput(input);
+    }
+    saveDraft(name, snapshot.text || "", tid);
+    const manager = state.imageInputManager;
+    manager?.clearImages?.();
+    if (snapshot.images?.length || snapshot.displayImages?.length) {
+      manager?.restoreImages?.(snapshot.images || [], snapshot.displayImages || []);
+    }
+    if (snapshot.files?.length || snapshot.displayFiles?.length) {
+      manager?.restoreFiles?.(snapshot.files || [], snapshot.displayFiles || []);
+    }
+  }
+
+  function _restorePayloadAfterFailure(name, tid, payload) {
+    const input = $("chatPageInput");
+    const current = _draftSnapshot();
+    const fromQueue = payload.fromQueue === true;
+    if (!fromQueue && input && !current.text && !_hasAttachments(current)) {
+      _applyInputPayload({
+        text: payload.restoreText ?? payload.text ?? "",
+        images: payload.images || [],
+        displayImages: payload.displayImages || [],
+        files: payload.files || [],
+        displayFiles: payload.displayFiles || [],
+      }, name, tid);
+      input.focus?.();
+    } else {
+      mgr.unshiftQueue(name, tid, {
+        text: payload.text || "",
+        images: payload.images || [],
+        displayImages: payload.displayImages || [],
+        files: payload.files || [],
+        displayFiles: payload.displayFiles || [],
+      });
+    }
+    showPendingIndicator();
+    updateSendButton();
+  }
+
+  function _deliverNormal(name, tid, payload) {
+    clearStoppedQueue(name, tid);
+    cancelQueueAutoSend(name, tid);
+    showPendingIndicator();
+    updateSendButton();
+    // sendChat starts the manager stream synchronously before its first await.
+    return sendChat(payload.text || "", {
+      images: payload.images || [],
+      displayImages: payload.displayImages || [],
+      files: payload.files || [],
+      displayFiles: payload.displayFiles || [],
+      targetAnima: name,
+      targetThread: tid,
+    });
+  }
+
+  async function _stopForUnsupportedSend(name, tid) {
+    cancelQueueAutoSend(name, tid);
+    const stopped = await mgr.stop(name, tid);
+    if (!stopped) return false;
+    await mgr.waitForStreamEnd(name, tid);
+    return true;
+  }
+
+  async function _routePayload(name, tid, payload) {
+    if (mgr.isStoppingFor?.(name, tid)) {
+      const stopping = mgr.getStoppingPromise?.(name, tid);
+      if (stopping) await stopping;
+      else await mgr.waitForStreamEnd(name, tid);
+    }
+    clearStoppedQueue(name, tid);
+    cancelQueueAutoSend(name, tid);
+    let streaming = mgr.isStreamingFor?.(name, tid) || false;
+    if (!streaming) {
+      _deliverNormal(name, tid, payload);
+      return { status: "sent" };
+    }
+
+    // Steer only accepts images; files go through stop-and-resend.
+    if (payload.files?.length) {
+      const stopped = await _stopForUnsupportedSend(name, tid);
+      if (!stopped) {
+        mgr.unshiftQueue(name, tid, _queueItemFromSnapshot(payload));
+        showPendingIndicator();
+        updateSendButton();
+        return { status: "waiting" };
+      }
+      _deliverNormal(name, tid, payload);
+      return { status: "sent" };
+    }
+
+    try {
+      const res = await mgr.steer(name, tid, payload.text || "", payload.images || [], {
+        displayImages: payload.displayImages || [],
+        displayFiles: payload.displayFiles || [],
+      });
+      if (res?.status === "steered") {
+        showPendingIndicator();
+        updateSendButton();
+        return { status: "steered", res };
+      }
+      if (res?.status === "idle") {
+        await mgr.waitForStreamEnd(name, tid);
+        if (!mgr.isStreamingFor?.(name, tid) && !mgr.isStoppingFor?.(name, tid)) {
+          _deliverNormal(name, tid, payload);
+          return { status: "sent" };
+        }
+        mgr.unshiftQueue(name, tid, _queueItemFromSnapshot(payload));
+        showPendingIndicator();
+        updateSendButton();
+        return { status: "queued" };
+      }
+      // "unsupported" (and any unknown answer) requires a verified stop first.
+      const stopped = await _stopForUnsupportedSend(name, tid);
+      if (!stopped) {
+        mgr.unshiftQueue(name, tid, _queueItemFromSnapshot(payload));
+        showPendingIndicator();
+        updateSendButton();
+        return { status: "waiting" };
+      }
+      _deliverNormal(name, tid, payload);
+      return { status: "sent" };
+    } catch (error) {
+      logger.warn("Steer failed; restoring message", { anima: name, error: error?.message });
+      _restorePayloadAfterFailure(name, tid, payload);
+      return { status: "failed", error };
+    }
+  }
+
+  function handleSteerItem(payloadOrItem, name = state.selectedAnima, tid = state.selectedThreadId || "default") {
+    if (!name) return Promise.resolve({ status: "failed" });
+    const payload = payloadOrItem?.text !== undefined && payloadOrItem?.status === undefined
+      ? _payloadFromQueueItem(payloadOrItem)
+      : payloadOrItem;
+    return _routePayload(name, tid, payload);
+  }
+
+  function _withSubmitAction(name, tid, task) {
+    const key = keyOf(name, tid);
+    submitPending.set(key, (submitPending.get(key) || 0) + 1);
+    const run = async () => {
+      try {
+        return await task();
+      } finally {
+        const remaining = (submitPending.get(key) || 0) - 1;
+        if (remaining > 0) submitPending.set(key, remaining);
+        else submitPending.delete(key);
+      }
+    };
+    if (typeof mgr.serializeAction === "function") return mgr.serializeAction(name, tid, run);
+    return Promise.resolve().then(run);
+  }
+
   function setSendButtonIcon(sendBtn, mode) {
     sendBtn.innerHTML = SEND_BTN_ICONS[mode] || SEND_BTN_ICONS.send;
     const labelKey = mode === "stop" ? "chat.stop_stream"
-      : mode === "interrupt" ? "chat.interrupt_send" : "chat.send";
-    sendBtn.setAttribute("aria-label", t(labelKey));
+      : mode === "stopping" ? "chat.stopping_stream"
+      : mode === "steer" ? "chat.steer_send"
+      : mode === "queue_now" ? "chat.queue_send_now"
+      : mode === "queue_send" ? "chat.queue_send"
+      : "chat.send";
+    const label = t(labelKey);
+    sendBtn.setAttribute("aria-label", label);
+    if (mode === "send") {
+      sendBtn.title = `${label} (Ctrl / ⌘ + Enter)`;
+    } else {
+      sendBtn.title = label;
+    }
   }
 
   // ── Context Ring Indicator ──────────────────────────────
@@ -115,30 +376,66 @@ export function createStreamingController(ctx) {
 
   function updateSendButton() {
     const sendBtn = $("chatPageSendBtn");
-    const inputVal = $("chatPageInput")?.value?.trim() || "";
+    const inputEl = $("chatPageInput");
+    const inputVal = inputEl?.value?.trim() || "";
     const hasInput = inputVal.length > 0;
     const attachmentManager = state.imageInputManager;
-    const hasAttachments = Boolean((attachmentManager?.getImageCount() || 0) + (attachmentManager?.getFileCount() || 0));
-    const filesProcessing = attachmentManager?.isProcessingFiles() || false;
+    const hasAttachments = Boolean(
+      (attachmentManager?.getImageCount?.() || 0) + (attachmentManager?.getFileCount?.() || 0)
+      || _draftSnapshotHasAttachments(attachmentManager),
+    );
+    const filesProcessing = attachmentManager?.isProcessingFiles?.() || false;
     const name = state.selectedAnima;
-    const tid = state.selectedThreadId;
-    const streamCtx = name ? mgr.getStreamingContext(name) : null;
-    const isChatStreaming = streamCtx && streamCtx.thread === tid;
-    const pendingQueue = name ? mgr.getPendingQueue(name, tid) : [];
+    const tid = state.selectedThreadId || "default";
+    const isStreaming = Boolean(name) && (mgr.isStreamingFor?.(name, tid) || false);
+    const isStopping = Boolean(name) && (mgr.isStoppingFor?.(name, tid) || false);
+    const isActive = isStreaming || isStopping;
+    const pendingQueue = name ? (mgr.getPendingQueue(name, tid) || []) : [];
+
+    const hint = $("chatStreamHint");
+    if (hint) {
+      hint.textContent = t("chat.stream_hint");
+      hint.hidden = !isActive;
+    }
+    const laterBtn = $("chatQueueLaterBtn");
+    if (laterBtn) {
+      const showLater = isStreaming && !isStopping;
+      laterBtn.hidden = !showLater;
+      laterBtn.textContent = t("chat.queue_later");
+      laterBtn.setAttribute("aria-label", t("chat.queue_later"));
+      laterBtn.setAttribute("title", t("chat.queue_later"));
+      laterBtn.disabled = filesProcessing || !name || (!hasInput && !hasAttachments);
+    }
 
     if (!sendBtn) return;
+    sendBtn.classList.remove("stop", "interrupt", "stopping", "steer", "queue-now", "queue-send");
 
-    sendBtn.classList.remove("stop", "interrupt");
-    if (!isChatStreaming) {
-      setSendButtonIcon(sendBtn, "send");
-      sendBtn.disabled = filesProcessing || !name || (!hasInput && !hasAttachments && pendingQueue.length === 0);
-    } else if (hasInput || hasAttachments) {
-      setSendButtonIcon(sendBtn, "send");
-      sendBtn.disabled = filesProcessing;
-    } else if (pendingQueue.length > 0) {
-      setSendButtonIcon(sendBtn, "interrupt");
-      sendBtn.classList.add("interrupt");
+    if (isStopping) {
+      setSendButtonIcon(sendBtn, "stopping");
+      sendBtn.classList.add("stop", "stopping");
       sendBtn.disabled = false;
+      return;
+    }
+
+    if (!isActive) {
+      if (hasInput || hasAttachments) {
+        setSendButtonIcon(sendBtn, "send");
+        sendBtn.disabled = filesProcessing || !name;
+      } else if (pendingQueue.length > 0) {
+        setSendButtonIcon(sendBtn, "queue_send");
+        sendBtn.classList.add("queue-send");
+        sendBtn.disabled = filesProcessing || !name;
+      } else {
+        setSendButtonIcon(sendBtn, "send");
+        sendBtn.disabled = true;
+      }
+      return;
+    }
+
+    if (hasInput || hasAttachments) {
+      setSendButtonIcon(sendBtn, "steer");
+      sendBtn.classList.add("steer");
+      sendBtn.disabled = filesProcessing;
     } else {
       setSendButtonIcon(sendBtn, "stop");
       sendBtn.classList.add("stop");
@@ -146,173 +443,470 @@ export function createStreamingController(ctx) {
     }
   }
 
+  function _draftSnapshotHasAttachments(manager) {
+    return Boolean(
+      (manager?.getImageCount?.() || 0)
+      || (manager?.getFileCount?.() || 0)
+      || (manager?.getPendingImages?.()?.length || 0)
+      || (manager?.getPendingFiles?.()?.length || 0),
+    );
+  }
+
   function showPendingIndicator() {
     const bar = $("chatPagePending");
     const list = $("chatPagePendingList");
     const label = $("chatPagePendingLabel");
+    const notice = $("chatPageStoppedNotice");
+    const noticeText = $("chatPageStoppedText");
     const name = state.selectedAnima;
-    const tid = state.selectedThreadId;
-    const pendingQueue = name ? mgr.getPendingQueue(name, tid) : [];
+    const tid = state.selectedThreadId || "default";
+    const pendingQueue = name ? (mgr.getPendingQueue(name, tid) || []) : [];
+    const key = keyOf(name, tid);
+    if (pendingQueue.length === 0) {
+      stoppedQueueKeys.delete(key);
+      if (bar) bar.style.display = "none";
+      if (notice) {
+        notice.hidden = true;
+        notice.style.display = "none";
+      }
+      return;
+    }
     if (!bar || !list) return;
-    if (pendingQueue.length === 0) { bar.style.display = "none"; return; }
-    if (label) label.textContent = `${t("chat.queue_label")} (${pendingQueue.length})`;
+
+    const isActive = Boolean(name) && (mgr.isStreamingFor?.(name, tid) || mgr.isStoppingFor?.(name, tid));
+    const waitingStopped = stoppedQueueKeys.has(key) && !isActive;
+    if (notice) {
+      notice.hidden = !waitingStopped;
+      notice.style.display = waitingStopped ? "" : "none";
+      if (noticeText && waitingStopped) noticeText.textContent = t("chat.queue_stopped_message");
+    }
+
+    if (label) label.textContent = t("chat.queue_count", { count: pendingQueue.length });
     list.innerHTML = pendingQueue.map((p, i) => {
-      const txt = escapeHtml(p.text.length > 60 ? p.text.slice(0, 60) + "\u2026" : p.text);
-      const img = p.images?.length ? ` <span style="opacity:0.6">(+${p.images.length} images)</span>` : "";
-      const files = p.files?.length ? ` <span style="opacity:0.6">(${t("chat.attach.file_count", { count: p.files.length })})</span>` : "";
-      const fallback = p.files?.length ? t("chat.attach.files_only") : "(images only)";
-      return `<div class="pending-queue-item" data-idx="${i}"><span class="pending-queue-item-num">${i + 1}.</span><span class="pending-queue-item-text">${txt || fallback}${img}${files}</span><button class="pending-queue-item-del" data-idx="${i}" type="button" aria-label="${escapeHtml(t("chat.queue_item_remove"))}">\u2715</button></div>`;
+      const rawText = p.text || "";
+      const txt = escapeHtml(rawText.length > 60 ? rawText.slice(0, 60) + "\u2026" : rawText);
+      const imgCount = p.images?.length || 0;
+      const fileCount = p.files?.length || 0;
+      const fallbackBits = [];
+      if (imgCount) fallbackBits.push(t("chat.attach.images_only"));
+      if (fileCount) fallbackBits.push(t("chat.attach.files_only"));
+      const fallback = escapeHtml(fallbackBits.join(" / "));
+      const metaBits = [];
+      if (imgCount) metaBits.push(t("chat.attach.image_count", { count: imgCount }));
+      if (fileCount) metaBits.push(t("chat.attach.file_count", { count: fileCount }));
+      const meta = metaBits.length
+        ? ` <span class="pending-queue-item-meta">(${escapeHtml(metaBits.join(" / "))})</span>`
+        : "";
+      return `<div class="pending-queue-item" data-idx="${i}">`
+        + `<span class="pending-queue-item-num">${i + 1}.</span>`
+        + `<span class="pending-queue-item-text">${txt || fallback}${meta}</span>`
+        + `<span class="pending-queue-item-actions">`
+        + `<button class="pending-queue-item-send" data-action="send-now" data-idx="${i}" type="button" title="${escapeHtml(t("chat.queue_send_now"))}" aria-label="${escapeHtml(t("chat.queue_item_send"))}">${escapeHtml(t("chat.queue_send_now"))}</button>`
+        + `<button class="pending-queue-item-edit" data-action="edit" data-idx="${i}" type="button" title="${escapeHtml(t("chat.queue_edit"))}" aria-label="${escapeHtml(t("chat.queue_item_edit"))}">${escapeHtml(t("chat.queue_edit"))}</button>`
+        + `<button class="pending-queue-item-del" data-action="remove" data-idx="${i}" type="button" title="${escapeHtml(t("chat.queue_remove"))}" aria-label="${escapeHtml(t("chat.queue_item_remove"))}">${escapeHtml(t("chat.queue_remove"))}</button>`
+        + `</span></div>`;
     }).join("");
     bar.style.display = "";
 
     list.onclick = e => {
-      const delBtn = e.target.closest(".pending-queue-item-del");
-      if (delBtn) {
+      const actionBtn = e.target.closest("button[data-action]");
+      if (actionBtn) {
         e.stopPropagation();
-        mgr.removeFromQueue(name, tid, parseInt(delBtn.dataset.idx, 10));
-        showPendingIndicator();
-        updateSendButton();
+        const idx = parseInt(actionBtn.dataset.idx, 10);
+        const action = actionBtn.dataset.action;
+        if (action === "remove") {
+          mgr.removeFromQueue(name, tid, idx);
+          showPendingIndicator();
+          updateSendButton();
+        } else if (action === "send-now") {
+          void sendQueueItemNow(idx);
+        } else if (action === "edit") {
+          editQueueItem(idx);
+        }
         return;
       }
       const item = e.target.closest(".pending-queue-item");
-      if (item) {
-        const removed = mgr.removeFromQueue(name, tid, parseInt(item.dataset.idx, 10));
-        if (removed) {
-          if (removed.files?.length) {
-            state.imageInputManager?.restoreFiles(removed.files, removed.displayFiles || []);
-          }
-          const input = $("chatPageInput");
-          if (input) {
-            input.value = removed.text;
-            input.style.height = "auto";
-            input.style.height = Math.min(input.scrollHeight, chatInputMaxHeight()) + "px";
-            input.focus();
-          }
-        }
-        showPendingIndicator();
-        updateSendButton();
-      }
+      if (item) editQueueItem(parseInt(item.dataset.idx, 10));
     };
   }
 
   function hidePendingIndicator() {
     const bar = $("chatPagePending");
     if (bar) bar.style.display = "none";
+    const notice = $("chatPageStoppedNotice");
+    if (notice) {
+      notice.hidden = true;
+      notice.style.display = "none";
+    }
   }
 
   function addToQueue() {
     const input = $("chatPageInput");
-    if (!input) return;
-    const msg = input.value.trim();
-    const hasImages = state.imageInputManager && state.imageInputManager.getImageCount() > 0;
-    const hasFiles = state.imageInputManager && state.imageInputManager.getFileCount() > 0;
-    if (!msg && !hasImages && !hasFiles) return;
-    if (state.imageInputManager?.isProcessingFiles()) return;
+    if (!input) return null;
+    if (state.imageInputManager?.isProcessingFiles?.()) return null;
     const name = state.selectedAnima;
-    const tid = state.selectedThreadId;
-    mgr.enqueue(name, tid, {
-      text: msg,
-      images: state.imageInputManager?.getPendingImages() || [],
-      displayImages: state.imageInputManager?.getDisplayImages() || [],
-      files: state.imageInputManager?.getPendingFiles() || [],
-      displayFiles: state.imageInputManager?.getDisplayFiles() || [],
-    });
-    input.value = "";
-    input.style.height = "auto";
-    saveDraft(name, "", tid);
-    state.imageInputManager?.clearImages();
-    showPendingIndicator();
-    updateSendButton();
-  }
+    const tid = state.selectedThreadId || "default";
+    if (!name) return null;
+    const snapshot = _draftSnapshot();
+    const message = snapshot.text;
+    const hasImages = snapshot.images.length > 0 || (state.imageInputManager?.getImageCount?.() || 0) > 0;
+    const hasFiles = snapshot.files.length > 0 || (state.imageInputManager?.getFileCount?.() || 0) > 0;
+    if (!message && !hasImages && !hasFiles) return null;
 
-  function stopStreaming() {
-    if (!state.selectedAnima) return;
-    mgr.stopStreaming(state.selectedAnima);
-  }
-
-  function interruptAndSendPending() {
-    stopStreaming();
-  }
-
-  function submitChat() {
-    const input = $("chatPageInput");
-    if (!input) return;
     const replyTarget = getReplyTarget(state);
-    const targetIsCurrent = (!replyTarget?.animaName || replyTarget.animaName === state.selectedAnima)
-      && (!replyTarget?.threadId || replyTarget.threadId === state.selectedThreadId);
+    const targetIsCurrent = (!replyTarget?.animaName || replyTarget.animaName === name)
+      && (!replyTarget?.threadId || replyTarget.threadId === tid);
     if (replyTarget && !targetIsCurrent) {
       clearReplyTarget(state);
       ctx.controllers.events?.clearReplyTarget();
     }
     const activeReplyTarget = targetIsCurrent ? replyTarget : null;
-    const rawMsg = input.value.trim();
+    const quoted = activeReplyTarget && message ? quoteReplyMessage(message, activeReplyTarget) : message;
+    if (activeReplyTarget && (quoted || hasImages || hasFiles)) {
+      clearReplyTarget(state);
+      ctx.controllers.events?.clearReplyTarget();
+    }
+    const item = mgr.enqueue(name, tid, {
+      text: quoted,
+      images: snapshot.images,
+      displayImages: snapshot.displayImages,
+      files: snapshot.files,
+      displayFiles: snapshot.displayFiles,
+    });
+    input.value = "";
+    input.style.height = "auto";
+    saveDraft(name, "", tid);
+    state.imageInputManager?.clearImages?.();
+    showPendingIndicator();
+    updateSendButton();
+    return item || true;
+  }
+
+  function editQueueItem(idx) {
+    const name = state.selectedAnima;
+    const tid = state.selectedThreadId || "default";
+    if (!name) return null;
+    const removed = mgr.removeFromQueue(name, tid, idx);
+    if (!removed) return null;
+    const input = $("chatPageInput");
+    const current = _draftSnapshot();
+    const currentHasContent = Boolean(current.text || _hasAttachments(current));
+    if (input) {
+      input.value = removed.text || "";
+      _resizeInput(input);
+    }
+    saveDraft(name, removed.text || "", tid);
+    const manager = state.imageInputManager;
+    manager?.clearImages?.();
+    if (removed.images?.length || removed.displayImages?.length) {
+      manager?.restoreImages?.(removed.images || [], removed.displayImages || []);
+    }
+    if (removed.files?.length || removed.displayFiles?.length) {
+      manager?.restoreFiles?.(removed.files || [], removed.displayFiles || []);
+    }
+    if (currentHasContent) {
+      const queue = mgr.getPendingQueue(name, tid) || [];
+      const at = Math.max(0, Math.min(idx, queue.length));
+      mgr.insertQueue(name, tid, at, _queueItemFromSnapshot(current));
+    }
+    input?.focus?.();
+    showPendingIndicator();
+    updateSendButton();
+    return removed;
+  }
+
+  function sendQueueItemNow(idx = 0) {
+    const name = state.selectedAnima;
+    const tid = state.selectedThreadId || "default";
+    if (!name) return Promise.resolve({ status: "failed" });
+    const queue = mgr.getPendingQueue(name, tid) || [];
+    if (idx < 0 || idx >= queue.length) return Promise.resolve({ status: "empty" });
+    const item = queue[idx];
+    mgr.removeFromQueue(name, tid, idx);
+    showPendingIndicator();
+    updateSendButton();
+    const payload = _payloadFromQueueItem(item);
+    return _withSubmitAction(name, tid, async () => {
+      const result = await _routePayload(name, tid, payload);
+      if (state.selectedAnima === name && (state.selectedThreadId || "default") === tid) {
+        showPendingIndicator();
+        updateSendButton();
+      }
+      return result;
+    });
+  }
+
+  function sendStoppedQueue() {
+    const name = state.selectedAnima;
+    const tid = state.selectedThreadId || "default";
+    if (!name) return Promise.resolve(false);
+    clearStoppedQueue(name, tid);
+    cancelQueueAutoSend(name, tid);
+    const queue = mgr.getPendingQueue(name, tid) || [];
+    if (queue.length === 0) {
+      showPendingIndicator();
+      updateSendButton();
+      return Promise.resolve(false);
+    }
+    const next = mgr.dequeue(name, tid);
+    showPendingIndicator();
+    updateSendButton();
+    const payload = _payloadFromQueueItem(next);
+    payload.fromQueue = false;
+    return _routePayload(name, tid, payload);
+  }
+
+  function scheduleQueueAutoSend(name, tid) {
+    if (!name) return;
+    const key = keyOf(name, tid);
+    cancelQueueAutoSend(name, tid);
+    const queue = mgr.getPendingQueue(name, tid) || [];
+    if (queue.length === 0) return;
+    const timer = setTimeout(() => {
+      queueAutoTimers.delete(key);
+      if (mgr.isStoppingFor?.(name, tid) || stoppedQueueKeys.has(key)) return;
+      if (mgr.isStreamingFor?.(name, tid)) return;
+      const q = mgr.getPendingQueue(name, tid) || [];
+      if (q.length === 0) {
+        if (state.selectedAnima === name && (state.selectedThreadId || "default") === tid) showPendingIndicator();
+        return;
+      }
+      const next = mgr.dequeue(name, tid);
+      if (state.selectedAnima === name && (state.selectedThreadId || "default") === tid) {
+        showPendingIndicator();
+        updateSendButton();
+      }
+      const payload = _payloadFromQueueItem(next);
+      payload.fromQueue = false;
+      void _routePayload(name, tid, payload);
+    }, 150);
+    queueAutoTimers.set(key, timer);
+  }
+
+  function stopStreaming(options = {}) {
+    const name = state.selectedAnima;
+    const tid = state.selectedThreadId || "default";
+    if (!name) return Promise.resolve(false);
+    const streamingNow = mgr.isStreamingFor?.(name, tid) || false;
+    const stoppingNow = mgr.isStoppingFor?.(name, tid) || false;
+    if (!streamingNow && !stoppingNow) return Promise.resolve(true);
+
+    const key = keyOf(name, tid);
+    const input = $("chatPageInput");
+    const session = mgr.getSession?.(name, tid);
+    const messages = mgr.getMessages?.(name, tid) || [];
+    const streamingMsg = session?._streamingMsg
+      || [...messages].reverse().find((m) => m?.role === "assistant" && m.streaming);
+    const hadBody = Boolean((streamingMsg?.text || "").trim()) || Boolean((streamingMsg?._displayText || "").trim());
+    let sentText = "";
+    if (streamingMsg) {
+      const idx = messages.indexOf(streamingMsg);
+      for (let i = idx >= 0 ? idx - 1 : messages.length - 1; i >= 0; i--) {
+        if (messages[i]?.role === "user") { sentText = messages[i].text || ""; break; }
+      }
+    } else {
+      for (let i = messages.length - 1; i >= 0; i--) {
+        if (messages[i]?.role === "user") { sentText = messages[i].text || ""; break; }
+      }
+    }
+
+    stoppedQueueKeys.add(key);
+    cancelQueueAutoSend(name, tid);
+    updateSendButton();
+    const stopPromise = mgr.stop(name, tid);
+    return Promise.resolve(stopPromise).then(stopped => {
+      if (state.selectedAnima === name && (state.selectedThreadId || "default") === tid) {
+        showPendingIndicator();
+        updateSendButton();
+        const inputEl = $("chatPageInput");
+        const bodyAfter = Boolean((streamingMsg?.text || "").trim());
+        if (options.restoreIfEmpty && !hadBody && !bodyAfter && inputEl && inputEl.value === "" && sentText) {
+          inputEl.value = sentText;
+          _resizeInput(inputEl);
+          saveDraft(name, sentText, tid);
+        }
+        if (options.focusInput !== false) inputEl?.focus?.();
+      }
+      return stopped;
+    });
+  }
+
+  function interruptAndSendPending() {
+    return sendQueueItemNow(0);
+  }
+
+  function submitChat(options = {}) {
+    const fromButton = options?.fromButton === true;
+    const input = $("chatPageInput");
+    if (!input) return Promise.resolve();
+    const replyTarget = getReplyTarget(state);
+    const name = state.selectedAnima;
+    const tid = state.selectedThreadId || "default";
+    const targetIsCurrent = (!replyTarget?.animaName || replyTarget.animaName === name)
+      && (!replyTarget?.threadId || replyTarget.threadId === tid);
+    if (replyTarget && !targetIsCurrent) {
+      clearReplyTarget(state);
+      ctx.controllers.events?.clearReplyTarget();
+    }
+    const activeReplyTarget = targetIsCurrent ? replyTarget : null;
+    const snapshot = _draftSnapshot();
+    const rawMsg = snapshot.text;
     // Ordinary notifications are answered in the chat itself, so the Anima replies in the conversation.
     if (needsNotificationApi(activeReplyTarget) && rawMsg) {
       sendNotificationReply(rawMsg, activeReplyTarget);
-      return;
+      return Promise.resolve();
     }
+    if (state.imageInputManager?.isProcessingFiles?.()) return Promise.resolve();
     const msg = activeReplyTarget && rawMsg ? quoteReplyMessage(rawMsg, activeReplyTarget) : rawMsg;
-    const hasImages = state.imageInputManager && state.imageInputManager.getImageCount() > 0;
-    const hasFiles = state.imageInputManager && state.imageInputManager.getFileCount() > 0;
-    if (state.imageInputManager?.isProcessingFiles()) return;
-    const name = state.selectedAnima;
-    const tid = state.selectedThreadId;
-    const streamCtx = name ? mgr.getStreamingContext(name) : null;
-    const isChatStreaming = streamCtx && streamCtx.thread === tid;
-    const pendingQueue = name ? mgr.getPendingQueue(name, tid) : [];
+    const hasImages = snapshot.images.length > 0 || (state.imageInputManager?.getImageCount?.() || 0) > 0;
+    const hasFiles = snapshot.files.length > 0 || (state.imageInputManager?.getFileCount?.() || 0) > 0;
+    const hasContent = Boolean(msg || hasImages || hasFiles);
+    if (!name) return Promise.resolve();
 
-    if (activeReplyTarget && (msg || hasImages || hasFiles)) {
+    if (activeReplyTarget && hasContent) {
       clearReplyTarget(state);
       ctx.controllers.events?.clearReplyTarget();
     }
 
-    if (!isChatStreaming) {
-      if (msg || hasImages || hasFiles) {
-        mgr.enqueue(name, tid, {
-          text: msg,
-          images: state.imageInputManager?.getPendingImages() || [],
-          displayImages: state.imageInputManager?.getDisplayImages() || [],
-          files: state.imageInputManager?.getPendingFiles() || [],
-          displayFiles: state.imageInputManager?.getDisplayFiles() || [],
-        });
-        input.value = "";
-        input.style.height = "auto";
-        saveDraft(name, "", tid);
-        state.imageInputManager?.clearImages();
+    const key = keyOf(name, tid);
+    const streamingNow = mgr.isStreamingFor?.(name, tid) || mgr.isStoppingFor?.(name, tid) || false;
+    const pendingCount = submitPending.get(key) || 0;
+
+    if (!hasContent) {
+      if (streamingNow) {
+        // Keyboard Enter in an empty box while streaming must not stop.
+        if (!fromButton) return Promise.resolve();
+        if (pendingCount > 0 || mgr.isStoppingFor?.(name, tid)) return Promise.resolve();
+        return stopStreaming({ restoreIfEmpty: true, focusInput: true });
       }
-      if (mgr.getPendingQueue(name, tid).length === 0) return;
-      const next = mgr.dequeue(name, tid);
-      showPendingIndicator();
-      if (mgr.getPendingQueue(name, tid).length === 0) hidePendingIndicator();
-      sendChat(next.text, { images: next.images, displayImages: next.displayImages, files: next.files, displayFiles: next.displayFiles });
-      return;
+      if (pendingCount > 0) return Promise.resolve();
+      const queue = mgr.getPendingQueue(name, tid) || [];
+      if (queue.length === 0) return Promise.resolve();
+      return sendQueueItemNow(0);
     }
 
-    if (msg || hasImages || hasFiles) {
-      mgr.enqueue(name, tid, {
-        text: msg,
-        images: state.imageInputManager?.getPendingImages() || [],
-        displayImages: state.imageInputManager?.getDisplayImages() || [],
-        files: state.imageInputManager?.getPendingFiles() || [],
-        displayFiles: state.imageInputManager?.getDisplayFiles() || [],
-      });
-      input.value = "";
-      input.style.height = "auto";
-      saveDraft(name, "", tid);
-      state.imageInputManager?.clearImages();
-      showPendingIndicator();
-      updateSendButton();
-      return;
+    input.value = "";
+    input.style.height = "auto";
+    saveDraft(name, "", tid);
+    state.imageInputManager?.clearImages?.();
+    const payload = _payloadFromSnapshot(
+      { ...snapshot, text: rawMsg },
+      name, tid, msg,
+    );
+    payload.restoreText = rawMsg;
+    updateSendButton();
+    return _withSubmitAction(name, tid, async () => {
+      const result = await _routePayload(name, tid, payload);
+      if (state.selectedAnima === name && (state.selectedThreadId || "default") === tid) {
+        showPendingIndicator();
+        updateSendButton();
+      }
+      return result;
+    });
+  }
+
+  function _settleDoneReply(options) {
+    const {
+      streamingMsg, name, tid, isVisible, render, emitThink,
+      summary, emotion, images, files: doneFiles, thinkingSummary,
+      contextUsageRatio, inputTokens, contextWindow, contextThreshold,
+      interrupted = false, recordActivity = false, flashPane = false,
+    } = options;
+    if (!streamingMsg) return;
+    streamingMsg.activeTool = null;
+    const text = summary || streamingMsg.text || "";
+    const { thinking: strippedThinking, response: cleanResponse } = stripThinkTags(text);
+    const reply = thinkDone(streamingMsg, cleanResponse, { aligned: !!summary, emotion });
+    streamingMsg.text = interrupted ? reply : (reply || t("chat.empty_response"));
+    streamingMsg.interrupted = Boolean(interrupted);
+    streamingMsg.emotion = emotion || null;
+    if (strippedThinking && !streamingMsg.thinkingText) {
+      streamingMsg.thinkingText = strippedThinking;
+    }
+    delete streamingMsg._displayText;
+    delete streamingMsg._displayThinkingText;
+    streamingMsg.images = images || [];
+    streamingMsg.files = doneFiles || [];
+    if (!streamingMsg.thinkingText && thinkingSummary) {
+      streamingMsg.thinkingText = thinkingSummary;
+    }
+    streamingMsg.streaming = false;
+    streamingMsg.heartbeatRelay = false;
+    streamingMsg.heartbeatText = "";
+    streamingMsg.afterHeartbeatRelay = false;
+    if (contextUsageRatio || contextWindow) {
+      updateContextRing({ contextUsageRatio, inputTokens, contextWindow, threshold: contextThreshold }, name);
+    }
+    if (isVisible) render();
+    _applyDoneEmotion(streamingMsg, name, emotion);
+    emitThink({ emotion });
+    if (recordActivity) {
+      ctx.controllers.activity?.addLocalActivity?.("chat", name, `${t("chat.response_prefix")} ${streamingMsg.text.slice(0, 100)}`);
+    }
+    ctx.controllers.renderer?.markResponseComplete?.(name, tid);
+    if (flashPane) {
+      const paneEl = ctx.state.container?.closest?.(".chat-pane");
+      if (paneEl && !paneEl.classList.contains("focused")) {
+        paneEl.classList.remove("stream-done-flash");
+        void paneEl.offsetWidth;
+        paneEl.classList.add("stream-done-flash");
+        paneEl.addEventListener?.("animationend", () => paneEl.classList.remove("stream-done-flash"), { once: true });
+      }
+    }
+  }
+
+  function _finalizeStreamEnd(options) {
+    const {
+      streamingMsg, name, tid, isVisible, render, emitThink,
+      isResume = false, nameThread = false,
+    } = options;
+    if (streamingMsg?.streaming) {
+      streamingMsg.streaming = false;
+      streamingMsg.activeTool = null;
+      if (thinkStop(streamingMsg)) emitThink();
+      delete streamingMsg._displayText;
+      delete streamingMsg._displayThinkingText;
+      if (!streamingMsg.text) {
+        if (streamingMsg.interrupted) {
+          streamingMsg.text = "";
+        } else if (!isResume && streamingMsg.afterHeartbeatRelay) {
+          streamingMsg.text = t("chat.receive_failed");
+        } else {
+          streamingMsg.text = t("chat.empty_response");
+        }
+      }
+      streamingMsg.afterHeartbeatRelay = false;
+      if (isVisible) render();
     }
 
-    if (pendingQueue.length > 0) { interruptAndSendPending(); return; }
-    stopStreaming();
+    const selectedSame = state.selectedAnima === name && (state.selectedThreadId || "default") === tid;
+    const inputEl = $("chatPageInput");
+    if (inputEl && selectedSame) {
+      inputEl.placeholder = t("chat.message_to", { name });
+      saveDraft(name, inputEl.value || "", tid);
+      const paneEl = ctx.state.container?.closest?.(".chat-pane");
+      // Someone typing elsewhere (editing a message, renaming a thread) keeps the cursor.
+      const active = typeof document !== "undefined" ? document.activeElement : null;
+      const typingElsewhere = active && active !== inputEl && /^(TEXTAREA|INPUT|SELECT)$/.test(active.tagName || "");
+      if (!typingElsewhere && (!paneEl || paneEl.classList.contains("focused"))) {
+        inputEl.focus?.();
+      }
+    }
+    updateSendButton();
+    ctx.controllers.anima?.renderAnimaTabs?.();
+    ctx.controllers.thread?.renderThreadTabs?.();
+    if (nameThread) void ctx.controllers.thread?.nameThread?.(name, tid);
+    if (selectedSame) showPendingIndicator();
+    const key = keyOf(name, tid);
+    if (!mgr.isStoppingFor?.(name, tid) && !stoppedQueueKeys.has(key)) {
+      scheduleQueueAutoSend(name, tid);
+    }
   }
 
   async function sendNotificationReply(text, target) {
     const name = target.animaName || state.selectedAnima;
     const notificationId = target.notificationId || "";
-    const tid = state.selectedThreadId;
+    const tid = state.selectedThreadId || "default";
     if (!name || !notificationId) return;
     const input = $("chatPageInput");
     try {
@@ -330,8 +924,8 @@ export function createStreamingController(ctx) {
       saveDraft(name, "", tid);
       state.imageInputManager?.clearImages();
       await mgr.loadHistory(name, tid, CONSTANTS.HISTORY_PAGE_SIZE, state.fetchChatFeedHistory);
-      if (state.selectedAnima === name && state.selectedThreadId === tid) {
-        ctx.controllers.renderer.renderChat(!ctx.controllers.renderer.isUserDetached());
+      if (_isSelected(name, tid)) {
+        ctx.controllers.renderer?.renderChat?.(!ctx.controllers.renderer.isUserDetached?.());
       }
       updateSendButton();
     } catch (error) {
@@ -346,14 +940,16 @@ export function createStreamingController(ctx) {
     const displayImages = overrideImages?.displayImages || state.imageInputManager?.getDisplayImages() || [];
     const files = overrideImages?.files || state.imageInputManager?.getPendingFiles() || [];
     const displayFiles = overrideImages?.displayFiles || state.imageInputManager?.getDisplayFiles() || [];
-    const tid = overrideImages?.targetThread || state.selectedThreadId;
+    const tid = overrideImages?.targetThread || state.selectedThreadId || "default";
     if (!name || (!message.trim() && images.length === 0 && files.length === 0)) return;
     if (mgr.isStreamingFor(name, tid)) {
       logger.warn("Blocked: this thread is already streaming", { anima: name, thread: tid });
       return;
     }
+    clearStoppedQueue(name, tid);
+    cancelQueueAutoSend(name, tid);
 
-    const currentAnima = state.animas.find(p => p.name === name);
+    const currentAnima = (state.animas || []).find(p => p.name === name);
     const restoreUnsentInput = () => {
       const input = $("chatPageInput");
       if (input && !input.value && message) input.value = message;
@@ -379,8 +975,9 @@ export function createStreamingController(ctx) {
     }
     const threadList = state.threads[name] || [];
     const threadEntry = threadList.find(th => th.id === tid);
-    if (threadEntry && threadEntry.label === t("thread.new") && message.trim()) {
-      threadEntry.label = message.trim().slice(0, 20) + (message.trim().length > 20 ? "..." : "");
+    const firstTitle = threadEntry?.label === t("thread.new") ? provisionalTitle(message) : "";
+    if (firstTitle) {
+      threadEntry.label = firstTitle;
       ctx.controllers.thread.renderThreadTabs();
       scheduleSaveChatUiState(ctx);
     }
@@ -397,7 +994,7 @@ export function createStreamingController(ctx) {
 
     ctx.controllers.activity.addLocalActivity("chat", name, `${t("chat.user_prefix")} ${message}`);
 
-    const isVisible = () => state.selectedAnima === name && state.selectedThreadId === tid;
+    const isVisible = () => _isSelected(name, tid);
 
     const finalizeStreamError = (streamingMsg, errorMsg, recoveredText = "") => {
       if (_textAnimator) _textAnimator.flush();
@@ -441,12 +1038,14 @@ export function createStreamingController(ctx) {
       else if (_rafZone !== zone) _rafZone = "all";
       if (_rafPending) return;
       _rafPending = true;
-      requestAnimationFrame(() => {
+      const run = () => {
         _rafPending = false;
         const z = _rafZone;
         _rafZone = "all";
         renderBubble(msg, z);
-      });
+      };
+      if (typeof requestAnimationFrame === "function") requestAnimationFrame(run);
+      else queueMicrotask(run);
     };
 
     // Use let + onStreamCreated to avoid TDZ: the const destructuring from
@@ -505,7 +1104,6 @@ export function createStreamingController(ctx) {
           renderBubble(streamingMsg, moved ? "all" : "tools");
           syncAvatar();
           emitThink();
-          ctx.controllers.workIndicator?.onToolStart(toolName, detail);
         },
         onToolDetail: (_toolName, detailText, info) => {
           if (!streamingMsg?.streaming) return;
@@ -520,7 +1118,6 @@ export function createStreamingController(ctx) {
             }
           }
           _throttledToolDetail(info?.tool_id || "_");
-          ctx.controllers.workIndicator?.onToolDetail(_toolName, detailText, info);
         },
         onToolEnd: (detail) => {
           if (!streamingMsg?.streaming) return;
@@ -541,7 +1138,6 @@ export function createStreamingController(ctx) {
           }
           renderBubble(streamingMsg, "tools");
           emitThink();
-          ctx.controllers.workIndicator?.onToolEnd(detail);
         },
         onChainStart: () => {},
         onCompressionStart: () => { if (!streamingMsg?.streaming) return; streamingMsg.compressing = true; renderBubble(streamingMsg, "all"); emitThink(); },
@@ -574,7 +1170,6 @@ export function createStreamingController(ctx) {
           });
           _thinkingAnimator.start();
           renderBubble(streamingMsg, "thinking");
-          ctx.controllers.workIndicator?.onThinkingStart();
         },
         onThinkingDelta: text => {
           if (!streamingMsg?.streaming) return;
@@ -587,7 +1182,6 @@ export function createStreamingController(ctx) {
           delete streamingMsg._displayThinkingText;
           streamingMsg.thinking = false;
           renderBubble(streamingMsg, "thinking");
-          ctx.controllers.workIndicator?.onThinkingEnd();
         },
         onContextUpdate: (ctxData) => { updateContextRing(ctxData, name); },
         onError: ({ message: errorMsg }) => {
@@ -612,46 +1206,16 @@ export function createStreamingController(ctx) {
           }
           finalizeStreamError(streamingMsg, errorMsg);
         },
-        onDone: ({ summary, emotion, images: doneImages, files: doneFiles, thinkingSummary, contextUsageRatio, inputTokens, contextWindow, contextThreshold }) => {
+        onDone: (payload) => {
+          const { summary, emotion, images: doneImages, files: doneFiles, thinkingSummary, contextUsageRatio, inputTokens, contextWindow, contextThreshold, interrupted } = payload || {};
           if (_textAnimator) _textAnimator.flush();
           if (_thinkingAnimator) { _thinkingAnimator.flush(); _thinkingAnimator = null; }
-          if (!streamingMsg) return;
-          streamingMsg.activeTool = null;
-          let text = summary || streamingMsg.text || "";
-          const { thinking: strippedThinking, response: cleanResponse } = stripThinkTags(text);
-          // Work-in-progress talk before the last tool stays in the steps, not the reply.
-          const reply = thinkDone(streamingMsg, cleanResponse, { aligned: !!summary, emotion });
-          streamingMsg.text = reply || t("chat.empty_response");
-          streamingMsg.emotion = emotion || null;
-          if (strippedThinking && !streamingMsg.thinkingText) {
-            streamingMsg.thinkingText = strippedThinking;
-          }
-          delete streamingMsg._displayText;
-          delete streamingMsg._displayThinkingText;
-          streamingMsg.images = doneImages || [];
-          streamingMsg.files = doneFiles || [];
-          if (!streamingMsg.thinkingText && thinkingSummary) {
-            streamingMsg.thinkingText = thinkingSummary;
-          }
-          streamingMsg.streaming = false;
-          streamingMsg.heartbeatRelay = false; streamingMsg.heartbeatText = ""; streamingMsg.afterHeartbeatRelay = false;
-          if (contextUsageRatio || contextWindow) {
-            updateContextRing({ contextUsageRatio, inputTokens, contextWindow, threshold: contextThreshold }, name);
-          }
-          renderFull();
-          _applyDoneEmotion(streamingMsg, name, emotion);
-          emitThink({ emotion });
-          ctx.controllers.activity.addLocalActivity("chat", name, `${t("chat.response_prefix")} ${streamingMsg.text.slice(0, 100)}`);
-          ctx.controllers.renderer.markResponseComplete(name, tid);
-          ctx.controllers.workIndicator?.onStreamSettled();
-
-          const paneEl = ctx.state.container?.closest(".chat-pane");
-          if (paneEl && !paneEl.classList.contains("focused")) {
-            paneEl.classList.remove("stream-done-flash");
-            void paneEl.offsetWidth;
-            paneEl.classList.add("stream-done-flash");
-            paneEl.addEventListener("animationend", () => paneEl.classList.remove("stream-done-flash"), { once: true });
-          }
+          _settleDoneReply({
+            streamingMsg, name, tid, isVisible: isVisible(), render: renderFull, emitThink,
+            summary, emotion, images: doneImages, files: doneFiles, thinkingSummary,
+            contextUsageRatio, inputTokens, contextWindow, contextThreshold,
+            interrupted: Boolean(interrupted), recordActivity: true, flashPane: true,
+          });
         },
         onAbort: () => {
           if (_textAnimator) _textAnimator.flush();
@@ -659,51 +1223,24 @@ export function createStreamingController(ctx) {
           if (!streamingMsg) return;
           delete streamingMsg._displayText;
           delete streamingMsg._displayThinkingText;
-          streamingMsg.streaming = false; streamingMsg.activeTool = null;
+          streamingMsg.streaming = false;
+          streamingMsg.activeTool = null;
+          streamingMsg.interrupted = true;
+          streamingMsg.afterHeartbeatRelay = false;
           if (thinkStop(streamingMsg)) emitThink();
-          if (!streamingMsg.text) streamingMsg.text = t("chat.interrupted");
-          if (isVisible()) ctx.controllers.renderer.renderChat();
-          ctx.controllers.workIndicator?.onStreamSettled();
+          if (isVisible()) ctx.controllers.renderer?.renderChat?.();
+          ctx.controllers.renderer?.markResponseComplete?.(name, tid);
         },
       },
       onFinally: () => {
         if (_textAnimator) { _textAnimator.stop(); _textAnimator = null; }
         if (_thinkingAnimator) { _thinkingAnimator.stop(); _thinkingAnimator = null; }
-        ctx.controllers.workIndicator?.onStreamSettled();
-        for (const t of _toolDetailTimers.values()) clearTimeout(t);
+        for (const timer of _toolDetailTimers.values()) clearTimeout(timer);
         _toolDetailTimers.clear();
-        try {
-          if (streamingMsg && streamingMsg.streaming) {
-            streamingMsg.streaming = false;
-            if (thinkStop(streamingMsg)) emitThink();
-            delete streamingMsg._displayText;
-            if (!streamingMsg.text) {
-              streamingMsg.text = streamingMsg.afterHeartbeatRelay ? t("chat.receive_failed") : t("chat.empty_response");
-            }
-            streamingMsg.afterHeartbeatRelay = false;
-            renderFull();
-          }
-
-          const inputEl = $("chatPageInput");
-          if (inputEl && state.selectedAnima === name) {
-            inputEl.placeholder = t("chat.message_to", { name });
-            saveDraft(name, inputEl.value || "", tid);
-            const paneEl = ctx.state.container?.closest(".chat-pane");
-            if (!paneEl || paneEl.classList.contains("focused")) {
-              inputEl.focus();
-            }
-          }
-          updateSendButton();
-          ctx.controllers.anima.renderAnimaTabs();
-          ctx.controllers.thread.renderThreadTabs();
-        } finally {
-          if (mgr.getPendingQueue(name, tid).length > 0) {
-            const next = mgr.dequeue(name, tid);
-            showPendingIndicator();
-            if (mgr.getPendingQueue(name, tid).length === 0) hidePendingIndicator();
-            setTimeout(() => sendChat(next.text, { images: next.images, displayImages: next.displayImages, files: next.files, displayFiles: next.displayFiles, targetAnima: name, targetThread: tid }), 150);
-          }
-        }
+        _finalizeStreamEnd({
+          streamingMsg, name, tid, isVisible: isVisible(), render: renderFull,
+          emitThink, isResume: false, nameThread: true,
+        });
       },
     });
 
@@ -717,12 +1254,13 @@ export function createStreamingController(ctx) {
   async function resumeActiveStream(animaName) {
     const tid = state.selectedThreadId || "default";
     if (mgr.isStreamingFor(animaName, tid)) return;
+    cancelQueueAutoSend(animaName, tid);
 
     ctx.controllers.renderer.renderChat();
 
     const smartScroll = () => !ctx.controllers.renderer.isUserDetached();
     const renderBubbleR = (msg, zone = "all") => {
-      if (state.selectedAnima === animaName && state.selectedThreadId === tid) ctx.controllers.renderer.renderStreamingBubble(msg, zone);
+      if (_isSelected(animaName, tid)) ctx.controllers.renderer.renderStreamingBubble(msg, zone);
     };
 
     let _rafPendingR = false;
@@ -732,19 +1270,21 @@ export function createStreamingController(ctx) {
       else if (_rafZoneR !== zone) _rafZoneR = "all";
       if (_rafPendingR) return;
       _rafPendingR = true;
-      requestAnimationFrame(() => {
+      const run = () => {
         _rafPendingR = false;
         const z = _rafZoneR;
         _rafZoneR = "all";
         renderBubbleR(msg, z);
-      });
+      };
+      if (typeof requestAnimationFrame === "function") requestAnimationFrame(run);
+      else queueMicrotask(run);
     };
 
     let streamingMsg = null;
     let _resumeAnimator = null;
     let _resumeThinkingAnimator = null;
     let resumeBase = "";
-    const isVisibleR = () => state.selectedAnima === animaName && state.selectedThreadId === tid;
+    const isVisibleR = () => _isSelected(animaName, tid);
     const emitThink = (extra = {}) => emitThinkActivity({ anima: animaName, threadId: tid, msg: streamingMsg, ...extra });
     const syncAvatar = () => { if (isVisibleR()) syncThinkAvatar(_streamBubble(streamingMsg), streamingMsg); };
 
@@ -787,13 +1327,11 @@ export function createStreamingController(ctx) {
           renderBubbleR(streamingMsg, moved ? "all" : "tools");
           syncAvatar();
           emitThink();
-          ctx.controllers.workIndicator?.onToolStart(toolName, detail);
         },
         onToolDetail: (toolName, detailText, info) => {
           if (!streamingMsg?.streaming) return;
           thinkToolDetail(streamingMsg, info?.tool_id, detailText);
           renderBubbleR(streamingMsg, "tools");
-          ctx.controllers.workIndicator?.onToolDetail(toolName, detailText, info);
         },
         onToolEnd: (detail) => {
           if (!streamingMsg?.streaming) return;
@@ -801,7 +1339,6 @@ export function createStreamingController(ctx) {
           thinkToolEnd(streamingMsg, detail);
           renderBubbleR(streamingMsg, "tools");
           emitThink();
-          ctx.controllers.workIndicator?.onToolEnd(detail);
         },
         onThinkingStart: () => {
           if (!streamingMsg?.streaming) return;
@@ -815,7 +1352,6 @@ export function createStreamingController(ctx) {
           });
           _resumeThinkingAnimator.start();
           renderBubbleR(streamingMsg, "thinking");
-          ctx.controllers.workIndicator?.onThinkingStart();
         },
         onThinkingDelta: text => {
           if (!streamingMsg?.streaming) return;
@@ -828,67 +1364,36 @@ export function createStreamingController(ctx) {
           delete streamingMsg._displayThinkingText;
           streamingMsg.thinking = false;
           renderBubbleR(streamingMsg, "thinking");
-          ctx.controllers.workIndicator?.onThinkingEnd();
         },
         onError: ({ message: errorMsg }) => {
           if (_resumeAnimator) _resumeAnimator.flush();
           if (_resumeThinkingAnimator) { _resumeThinkingAnimator.flush(); _resumeThinkingAnimator = null; }
           thinkError(streamingMsg);
           emitThink();
-          if (streamingMsg) { streamingMsg.text += `\n${t("chat.error_prefix")} ${errorMsg}`; delete streamingMsg._displayText; delete streamingMsg._displayThinkingText; streamingMsg.streaming = false; if (state.selectedAnima === animaName && state.selectedThreadId === tid) ctx.controllers.renderer.renderChat(smartScroll()); }
-          ctx.controllers.workIndicator?.onStreamSettled();
+          if (streamingMsg) { streamingMsg.text += `\n${t("chat.error_prefix")} ${errorMsg}`; delete streamingMsg._displayText; delete streamingMsg._displayThinkingText; streamingMsg.streaming = false; if (_isSelected(animaName, tid)) ctx.controllers.renderer.renderChat(smartScroll()); }
         },
         onContextUpdate: (ctxData) => { updateContextRing(ctxData, animaName); },
-        onDone: ({ summary, emotion, images, files: doneFiles, thinkingSummary, contextUsageRatio, inputTokens, contextWindow, contextThreshold }) => {
+        onDone: (payload) => {
+          const { summary, emotion, images: doneImages, files: doneFiles, thinkingSummary, contextUsageRatio, inputTokens, contextWindow, contextThreshold, interrupted } = payload || {};
           if (_resumeAnimator) _resumeAnimator.flush();
           if (_resumeThinkingAnimator) { _resumeThinkingAnimator.flush(); _resumeThinkingAnimator = null; }
-          if (streamingMsg) {
-            const reply = thinkDone(streamingMsg, summary || streamingMsg.text || "", { aligned: !!summary, emotion });
-            streamingMsg.text = reply || t("chat.empty_response");
-            streamingMsg.emotion = emotion || null;
-            delete streamingMsg._displayText;
-            delete streamingMsg._displayThinkingText;
-            streamingMsg.images = images || [];
-            streamingMsg.files = doneFiles || [];
-            if (!streamingMsg.thinkingText && thinkingSummary) {
-              streamingMsg.thinkingText = thinkingSummary;
-            }
-            streamingMsg.streaming = false; streamingMsg.activeTool = null;
-            if (contextUsageRatio || contextWindow) {
-              updateContextRing({ contextUsageRatio, inputTokens, contextWindow, threshold: contextThreshold }, animaName);
-            }
-            if (isVisibleR()) ctx.controllers.renderer.renderChat(smartScroll());
-            _applyDoneEmotion(streamingMsg, animaName, emotion);
-            emitThink({ emotion });
-            ctx.controllers.renderer.markResponseComplete(animaName, tid);
-          }
-          ctx.controllers.workIndicator?.onStreamSettled();
+          _settleDoneReply({
+            streamingMsg, name: animaName, tid, isVisible: isVisibleR(),
+            render: () => ctx.controllers.renderer.renderChat(smartScroll()), emitThink,
+            summary, emotion, images: doneImages, files: doneFiles, thinkingSummary,
+            contextUsageRatio, inputTokens, contextWindow, contextThreshold,
+            interrupted: Boolean(interrupted), recordActivity: false, flashPane: false,
+          });
         },
       },
       onFinally: () => {
         if (_resumeAnimator) { _resumeAnimator.stop(); _resumeAnimator = null; }
         if (_resumeThinkingAnimator) { _resumeThinkingAnimator.stop(); _resumeThinkingAnimator = null; }
-        ctx.controllers.workIndicator?.onStreamSettled();
-        try {
-          if (streamingMsg?.streaming) {
-            streamingMsg.streaming = false;
-            if (thinkStop(streamingMsg)) emitThink();
-            delete streamingMsg._displayText;
-            delete streamingMsg._displayThinkingText;
-            if (!streamingMsg.text) streamingMsg.text = t("chat.empty_response");
-            if (state.selectedAnima === animaName && state.selectedThreadId === tid) ctx.controllers.renderer.renderChat(smartScroll());
-          }
-          updateSendButton();
-          ctx.controllers.anima.renderAnimaTabs();
-          ctx.controllers.thread.renderThreadTabs();
-        } finally {
-          if (mgr.getPendingQueue(animaName, tid).length > 0) {
-            const next = mgr.dequeue(animaName, tid);
-            showPendingIndicator();
-            if (mgr.getPendingQueue(animaName, tid).length === 0) hidePendingIndicator();
-            setTimeout(() => sendChat(next.text, { images: next.images, displayImages: next.displayImages, files: next.files, displayFiles: next.displayFiles, targetAnima: animaName, targetThread: tid }), 150);
-          }
-        }
+        _finalizeStreamEnd({
+          streamingMsg, name: animaName, tid, isVisible: isVisibleR(),
+          render: () => ctx.controllers.renderer.renderChat(smartScroll()),
+          emitThink, isResume: true, nameThread: false,
+        });
       },
     });
 
@@ -905,5 +1410,7 @@ export function createStreamingController(ctx) {
     stopStreaming, addToQueue,
     showPendingIndicator, hidePendingIndicator,
     updateSendButton, updateContextRing, restoreContextRing,
+    clearStoppedQueue, sendStoppedQueue, sendQueueItemNow, editQueueItem,
+    scheduleQueueAutoSend, handleSteerItem,
   };
 }

@@ -1,0 +1,9 @@
+{
+  "name": "riku",
+  "enabled": true,
+  "role": "manager",
+  "company": "acme",
+  "speciality": "Project Manager (coordination)",
+  "model": "claude-sonnet-4-6",
+  "execution_mode": "c"
+}

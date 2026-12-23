@@ -1,0 +1,15 @@
+{
+  "locale": "ja",
+  "setup_complete": true,
+  "system": {
+    "mode": "server",
+    "timezone": "Asia/Tokyo"
+  },
+  "server": {
+    "session_ttl_days": 90
+  },
+  "animas": {},
+  "hub": {
+    "enabled": false
+  }
+}

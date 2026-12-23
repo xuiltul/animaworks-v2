@@ -1,0 +1,56 @@
+model = "gpt-5"
+model_reasoning_effort = "medium"
+model_auto_compact_token_limit = 1234
+project_doc_max_bytes = 0
+model_provider = "openai"
+model_instructions_file = "{{ROOT}}/data/animas/sora/.codex_home/instructions.md"
+developer_instructions = "IMPORTANT: You MUST always provide a text response to the user. After performing any tool calls, write a concise text message summarising what you did or responding to the user's message. Never end a turn with only tool operations and no text output. For conversational messages (greetings, questions, casual chat), respond naturally in text before or after any tool use."
+personality = "friendly"
+model_verbosity = "high"
+default_permissions = "animaworks"
+approval_policy = "never"
+
+[permissions.animaworks.filesystem]
+":root" = "read"
+":tmpdir" = "write"
+":slash_tmp" = "write"
+"{{ROOT}}/data/animas/sora" = "write"
+"{{ROOT}}/data/companies/co" = "read"
+"{{ROOT}}/data/companies/co/shared" = "write"
+"/" = "write"
+"{{ROOT}}/denied-root" = "deny"
+"{{ROOT}}/data/companies/other" = "deny"
+"{{ROOT}}/data/cache" = "write"
+"{{ROOT}}/data/animas/sora/.codex_home" = "deny"
+"/etc/ssh/ssh_config.d" = "deny"
+"{{ROOT}}/data/animas/sora/permissions.json" = "read"
+
+[permissions.animaworks.network]
+enabled = true
+
+[permissions.animaworks_mcp.filesystem]
+":root" = "write"
+"{{ROOT}}/data/companies/co" = "read"
+"{{ROOT}}/data/companies/co/shared" = "write"
+"/" = "write"
+"{{ROOT}}/denied-root" = "deny"
+"{{ROOT}}/data/companies/other" = "deny"
+"{{ROOT}}/data/cache" = "write"
+"{{ROOT}}/data/animas/sora/permissions.json" = "read"
+
+[permissions.animaworks_mcp.network]
+enabled = true
+
+[mcp_servers.aw]
+command = "{{RUST_MCP_COMMAND}}"
+args = [{{RUST_MCP_ARGS}}]
+default_tools_approval_mode = "approve"
+
+[mcp_servers.aw.env]
+ANIMAWORKS_ANIMA_DIR = "{{ROOT}}/data/animas/sora"
+ANIMAWORKS_PROJECT_DIR = "{{V1_ROOT}}"
+PYTHONPATH = "{{V1_ROOT}}"
+PATH = "{{ROOT}}/bin:/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/bin:{{V1_ROOT}}/.venv/bin:/usr/bin:/bin"
+ANIMAWORKS_SERVER_URL = "http://test.local"
+CODEX_HOME = "{{ROOT}}/data/animas/sora/.codex_home"
+ANIMAWORKS_FILE_DENY_ACTIVE = "1"

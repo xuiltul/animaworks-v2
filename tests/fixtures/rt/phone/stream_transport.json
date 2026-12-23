@@ -1,0 +1,20 @@
+[
+  {
+    "event": "media",
+    "streamSid": "MZ-STREAM",
+    "media": {
+      "payload": "zs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozg=="
+    }
+  },
+  {
+    "event": "mark",
+    "streamSid": "MZ-STREAM",
+    "mark": {
+      "name": "voice-1"
+    }
+  },
+  {
+    "event": "clear",
+    "streamSid": "MZ-STREAM"
+  }
+]

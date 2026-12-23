@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "locale": "ja",
+  "model_context_windows": {
+    "custom-model": 90000,
+    "override/*": 64000,
+    "models-json-model": 123000
+  },
+  "animas": {
+    "riku": {
+      "supervisor": null,
+      "company": "acme",
+      "speciality": "Project Manager (coordination)",
+      "model": "claude-sonnet-4-6",
+      "aliases": ["Riku"]
+    },
+    "sora": {
+      "supervisor": "riku",
+      "company": "acme",
+      "speciality": "Engineer (backend operations)",
+      "model": "gpt-4o",
+      "aliases": ["Sora"]
+    },
+    "kaito": {
+      "supervisor": "riku",
+      "company": "acme",
+      "speciality": "Designer",
+      "model": "gemini-2.5-pro",
+      "aliases": []
+    }
+  },
+  "human_notification": {
+    "enabled": true
+  },
+  "external_messaging": {
+    "slack": {
+      "enabled": true
+    },
+    "chatwork": {
+      "enabled": false
+    }
+  },
+  "skills": {
+    "external_roots": []
+  }
+}

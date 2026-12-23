@@ -1,0 +1,12 @@
+{
+  "entries": [
+    {
+      "skill": "legacy-skill",
+      "skills": [
+        "deleted-skill",
+        "keep-me"
+      ],
+      "note": "keep"
+    }
+  ]
+}

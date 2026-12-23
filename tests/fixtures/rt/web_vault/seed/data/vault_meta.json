@@ -1,0 +1,43 @@
+{
+  "entries": {
+    "shared/ALPHA_API_KEY": {
+      "updated_at": "2026-12-01T00:00:00+00:00",
+      "updated_by": "owner",
+      "last_synced_at": "2026-12-02T00:00:00+00:00"
+    },
+    "shared/BETA_TOKEN": {
+      "updated_at": "2026-12-03T00:00:00+00:00",
+      "updated_by": "owner"
+    },
+    "shared/SAME_TOKEN": {
+      "updated_at": "2026-12-06T00:00:00+00:00",
+      "updated_by": "owner"
+    },
+    "shared/EMPTY_KEY": {
+      "updated_at": "2026-12-07T00:00:00+00:00",
+      "updated_by": "owner"
+    },
+    "shared/LOCAL_DELETE": {
+      "updated_at": "2026-12-08T00:00:00+00:00",
+      "updated_by": "owner"
+    },
+    "shared/LOCAL_HISTORY": {
+      "updated_at": "2026-12-09T00:00:00+00:00",
+      "updated_by": "owner"
+    },
+    "alice/ALICE_KEY": {
+      "updated_at": "2026-12-04T00:00:00+00:00",
+      "updated_by": "alice"
+    }
+  },
+  "last_check": {
+    "at": "2026-12-05T00:00:00+00:00",
+    "results": {
+      "ALPHA_API_KEY": "same",
+      "BETA_TOKEN": "differs",
+      "EMPTY_KEY": "missing_remote",
+      "LOCAL_DELETE": "same",
+      "LOCAL_HISTORY": "same"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "stream": "board/general",
+  "readers": {},
+  "picked": {
+    "anima:hana": [
+      "post-board-mention-1"
+    ]
+  }
+}

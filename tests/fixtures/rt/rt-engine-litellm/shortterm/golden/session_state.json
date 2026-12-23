@@ -1,0 +1,21 @@
+{
+  "session_id": "litellm-a",
+  "timestamp": "2026-01-02T03:04:05+09:00",
+  "trigger": "a_tool_loop",
+  "original_prompt": "元の依頼\nline2",
+  "accumulated_response": "これまでの回答\n現在の回答",
+  "tool_uses": [
+    {
+      "name": "Read",
+      "input": "{\"path\":\"a.txt\"}",
+      "result": "hello"
+    },
+    {
+      "name": "Write",
+      "input": "{\"path\":\"b.txt\"}"
+    }
+  ],
+  "context_usage_ratio": 0.55,
+  "turn_count": 2,
+  "notes": ""
+}

@@ -1,0 +1,51 @@
+{
+  "name": "quiesce_quiet",
+  "quiet_seconds": 10.0,
+  "max_wait_seconds": 25.0,
+  "steps": [
+    {
+      "at": 0,
+      "op": "message",
+      "file": "m1.json",
+      "message": {
+        "id": "m1",
+        "thread_id": "",
+        "reply_to": "",
+        "from_person": "system",
+        "to_person": "alice",
+        "type": "message",
+        "content": "routine inbox update",
+        "attachments": [],
+        "intent": "report",
+        "timestamp": "2026-01-02T03:04:05+09:00",
+        "source": "system",
+        "source_message_id": "",
+        "external_user_id": "",
+        "external_channel_id": "",
+        "external_thread_ts": "",
+        "origin_chain": [],
+        "meta": {}
+      }
+    },
+    {
+      "at": 0,
+      "op": "next_due"
+    },
+    {
+      "at": 0,
+      "op": "begin"
+    },
+    {
+      "at": 5,
+      "op": "quiesce"
+    },
+    {
+      "at": 5,
+      "op": "next_due"
+    },
+    {
+      "at": 5,
+      "op": "begin"
+    }
+  ]
+}

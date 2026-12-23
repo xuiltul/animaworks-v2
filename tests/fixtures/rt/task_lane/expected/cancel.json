@@ -1,0 +1,99 @@
+{
+  "case_id": "cancel",
+  "task_id": "cancel-task",
+  "claimed_task_ids": [
+    "cancel-task"
+  ],
+  "cycles": [
+    {
+      "prompt": "あなたはタスク実行エージェントです。以下のタスクを実行してください。\n\n## タスク情報\n- **タスクID**: cancel-task\n- **タイトル**: Cancel task\n- **提出者**: human\n- **作業ディレクトリ**: <DATA>/animas/hina/work\n\n\n## 作業内容\nCancel while running.\n\n## コンテキスト\nContext body.\n\n## 完了条件\n- Acceptance criterion.\n\n## 制約\n- Constraint.\n\n## 関連ファイル\n- notes.txt\n\n## 並列 worker 状況\n同じ Anima の別 worker が並列実行中のタスク（着手時点のスナップショット）:\n(なし)\n\n## 指示\n完了したら `update_task(task_id=\"cancel-task\", status=\"done\", result=\"成果と検証の要約\")` を呼ぶ。待機や中断が必要なら `update_task(task_id=\"cancel-task\", status=\"pending\", summary=\"理由と次に必要な条件\")` で記録して終了する。不要になった仕事は `status=\"cancelled\"` で閉じる。他 worker と共有する資源を変更するときは競合を確認し、既存の成果を上書きしない。\n合否や実施できない理由などの判定・結論を出したら `done` にして `result` に判定を書く。待つときは `pending` のまま持ち、`waiting_for` に、何がそろえば進むかを書く（タスク・時刻・返事・GitHub で確かめられる条件）。task・time・job は自動再開。返事は ref に thread:送信ID、PR は pr に owner/repo#番号、ref に条件を記録し、通知時に内容を確かめる。範囲を狭める・広げる・分けるときは `scope_note` に書いて依頼元に伝える。\n",
+      "trigger": "task:cancel-task",
+      "thread_id": "cancel-task",
+      "model_override": null
+    }
+  ],
+  "tables": {
+    "tasks": [
+      {
+        "anima": "hina",
+        "task_id": "cancel-task",
+        "entry_json": {
+          "task_id": "cancel-task",
+          "ts": "2026-12-20T10:00:00+09:00",
+          "source": "human",
+          "original_instruction": "Cancel while running.",
+          "assignee": "hina",
+          "status": "cancelled",
+          "summary": "ignored by cancellation",
+          "relay_chain": [],
+          "updated_at": "2026-12-20T10:00:00+09:00",
+          "meta": {
+            "executor": "taskexec",
+            "reported_to": [],
+            "last_run_ended_at": "2026-12-20T10:00:00+09:00",
+            "last_run_stop_kind": "interrupted",
+            "last_attempt_token": "<TOKEN>"
+          }
+        },
+        "input_json": {
+          "task_id": "cancel-task",
+          "title": "Cancel task",
+          "description": "Cancel while running.",
+          "task_type": "llm",
+          "submitted_by": "human",
+          "context": "Context body.",
+          "acceptance_criteria": [
+            "Acceptance criterion."
+          ],
+          "constraints": [
+            "Constraint."
+          ],
+          "file_paths": [
+            "notes.txt"
+          ],
+          "working_directory": "<DATA>/animas/hina/work",
+          "reply_to": {
+            "name": "hina"
+          }
+        },
+        "ready": 0,
+        "current_attempt": null,
+        "archived": 0
+      }
+    ],
+    "task_attempts": [
+      {
+        "token": "<TOKEN>",
+        "anima": "hina",
+        "task_id": "cancel-task",
+        "number": 1,
+        "identity_json": {
+          "pid": "<PID>",
+          "process_start_time": "<START>"
+        },
+        "started_at": "2026-12-20T10:00:00+09:00",
+        "ended_at": "2026-12-20T10:00:00+09:00",
+        "stop_kind": "interrupted",
+        "result_ref": "state/task_results/cancel-task/<TOKEN>.md"
+      }
+    ],
+    "task_aliases": [],
+    "task_imports": [],
+    "task_wakeups": [],
+    "task_waits": [],
+    "task_claim_control": [],
+    "task_leases": [],
+    "task_delegation_keys": []
+  },
+  "result_files": {
+    "animas/hina/state/task_results/cancel-task/<TOKEN>.md": "(cancelled)"
+  },
+  "notifications": {},
+  "activity": {
+    "animas/hina/activity_log/2026-12-20.jsonl": "{\"ts\": \"2026-12-20T10:00:00+09:00\", \"type\": \"task_exec_start\", \"summary\": \"タスク実行開始: Cancel task\", \"meta\": {\"task_id\": \"cancel-task\", \"title\": \"Cancel task\", \"submitted_by\": \"human\", \"attempt_token\": \"<TOKEN>\", \"attempt\": 1}, \"ctx\": \"task:cancel-task\"}\n{\"ts\": \"2026-12-20T10:00:00+09:00\", \"type\": \"task_exec_end\", \"content\": \"(cancelled)\", \"summary\": \"タスク完了: Cancel task — (cancelled)\", \"meta\": {\"task_id\": \"cancel-task\", \"title\": \"Cancel task\", \"submitted_by\": \"human\", \"attempt_token\": \"<TOKEN>\", \"attempt\": 1, \"status\": \"cancelled\", \"result\": \"(cancelled)\"}, \"ctx\": \"task:cancel-task\"}\n"
+  },
+  "seed_scratch": {
+    "scratch/task-cancel-task/item.txt": "scratch cancel-task\n"
+  },
+  "scratch_files": {}
+}

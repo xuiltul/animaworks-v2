@@ -1,0 +1,4 @@
+{"ts": "2026-12-19T10:00:00+09:00", "type": "human_notify", "content": "older than a day", "channel": "chat", "meta": {"subject": "Old notice"}}
+{"ts": "2026-12-19T11:00:00+09:00", "type": "human_notify", "content": "answered in the chat", "channel": "chat", "meta": {"subject": "Chat answer"}}
+{"ts": "2026-12-19T11:30:00+09:00", "type": "message_received", "content": "seen, thanks", "channel": "chat", "from": "human", "meta": {"from_type": "human"}}
+{"ts": "2026-12-19T13:00:00+09:00", "type": "human_notify", "content": "  yesterday\n  still   open  ", "channel": "chat", "meta": {"subject": "Yesterday open"}}

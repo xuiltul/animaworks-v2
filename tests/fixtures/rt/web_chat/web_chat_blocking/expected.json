@@ -1,0 +1,267 @@
+{
+  "cases": [
+    {
+      "id": "chat-ok",
+      "method": "POST",
+      "path": "/api/animas/alice/chat",
+      "body": {
+        "message": "  hello there  ",
+        "intent": "test-intent",
+        "thread_id": "t1"
+      },
+      "script": [
+        {
+          "kind": "done",
+          "result": {
+            "response": "Hello<!-- emotion: {\"emotion\": \"smile\"} -->",
+            "notifications": [
+              {
+                "title": "notice",
+                "body": "done"
+              }
+            ],
+            "images": [
+              {
+                "url": "/img/a.png"
+              }
+            ],
+            "cycle_result": {
+              "files": [
+                {
+                  "name": "report.txt",
+                  "path": "attachments/report.txt"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "status": 200,
+      "content_type": "application/json",
+      "body_text": "{\"response\":\"Hello\",\"anima\":\"alice\",\"images\":[{\"url\":\"/img/a.png\"}],\"files\":[{\"name\":\"report.txt\",\"path\":\"attachments/report.txt\"}]}",
+      "supervisor_calls": [
+        {
+          "anima_name": "alice",
+          "method": "process_message",
+          "params": {
+            "message": "  hello there  ",
+            "from_person": "owner",
+            "intent": "test-intent",
+            "images": [],
+            "attachment_paths": [],
+            "thread_id": "t1",
+            "model": null
+          }
+        }
+      ],
+      "frames": [
+        "{\"type\": \"anima.status\", \"data\": {\"name\": \"alice\", \"status\": \"thinking\"}}",
+        "{\"type\": \"anima.proactive_message\", \"data\": {\"title\": \"notice\", \"body\": \"done\"}}",
+        "{\"type\": \"anima.notification\", \"data\": {\"title\": \"notice\", \"body\": \"done\"}}",
+        "{\"type\": \"anima.status\", \"data\": {\"name\": \"alice\", \"status\": \"idle\"}}"
+      ]
+    },
+    {
+      "id": "chat-not-running",
+      "method": "POST",
+      "path": "/api/animas/alice/chat",
+      "body": {
+        "message": "hi"
+      },
+      "script": [
+        {
+          "kind": "raise_anima",
+          "message": "Anima not found: alice"
+        }
+      ],
+      "processes": [
+        "bob"
+      ],
+      "status": 404,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":\"Anima not found: alice\"}",
+      "supervisor_calls": [
+        {
+          "anima_name": "alice",
+          "method": "process_message",
+          "params": {
+            "message": "hi",
+            "from_person": "owner",
+            "intent": "",
+            "images": [],
+            "attachment_paths": [],
+            "thread_id": "default",
+            "model": null
+          }
+        }
+      ],
+      "frames": [
+        "{\"type\": \"anima.status\", \"data\": {\"name\": \"alice\", \"status\": \"thinking\"}}"
+      ]
+    },
+    {
+      "id": "chat-backend-error",
+      "method": "POST",
+      "path": "/api/animas/alice/chat",
+      "body": {
+        "message": "boom"
+      },
+      "script": [
+        {
+          "kind": "raise_ipc",
+          "message": "ipc boom"
+        }
+      ],
+      "status": 500,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":\"ipc boom\"}",
+      "supervisor_calls": [
+        {
+          "anima_name": "alice",
+          "method": "process_message",
+          "params": {
+            "message": "boom",
+            "from_person": "owner",
+            "intent": "",
+            "images": [],
+            "attachment_paths": [],
+            "thread_id": "default",
+            "model": null
+          }
+        }
+      ],
+      "frames": [
+        "{\"type\": \"anima.status\", \"data\": {\"name\": \"alice\", \"status\": \"thinking\"}}"
+      ]
+    },
+    {
+      "id": "greet-ok",
+      "method": "POST",
+      "path": "/api/animas/alice/greet",
+      "body": {
+        "mode": "first_meeting"
+      },
+      "script": [
+        {
+          "kind": "done",
+          "result": {
+            "response": "Welcome",
+            "emotion": "happy"
+          }
+        }
+      ],
+      "status": 200,
+      "content_type": "application/json",
+      "body_text": "{\"response\":\"Welcome\",\"emotion\":\"happy\",\"cached\":false,\"anima\":\"alice\"}",
+      "supervisor_calls": [
+        {
+          "anima_name": "alice",
+          "method": "greet",
+          "params": {
+            "mode": "first_meeting",
+            "user_name": "Owner User",
+            "user_id": "owner"
+          }
+        }
+      ],
+      "frames": []
+    },
+    {
+      "id": "greet-error",
+      "method": "POST",
+      "path": "/api/animas/alice/greet",
+      "body": null,
+      "script": [
+        {
+          "kind": "raise_runtime",
+          "message": "greet boom"
+        }
+      ],
+      "status": 500,
+      "content_type": "application/json",
+      "body_text": "{\"error\":\"Internal server error: greet boom\"}",
+      "supervisor_calls": [
+        {
+          "anima_name": "alice",
+          "method": "greet",
+          "params": {
+            "mode": "visit",
+            "user_name": "Owner User",
+            "user_id": "owner"
+          }
+        }
+      ],
+      "frames": []
+    },
+    {
+      "id": "compact-ok",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/compact",
+      "body": {
+        "thread_id": "t2"
+      },
+      "script": [
+        {
+          "kind": "done",
+          "result": {
+            "compacted": true,
+            "before": 10,
+            "after": 2
+          }
+        }
+      ],
+      "status": 200,
+      "content_type": "application/json",
+      "body_text": "{\"compacted\":true,\"before\":10,\"after\":2}",
+      "supervisor_calls": [
+        {
+          "anima_name": "alice",
+          "method": "compact_session",
+          "params": {
+            "thread_id": "t2"
+          }
+        }
+      ],
+      "frames": []
+    },
+    {
+      "id": "compact-error",
+      "method": "POST",
+      "path": "/api/animas/alice/chat/compact",
+      "body": {
+        "thread_id": "error"
+      },
+      "script": [
+        {
+          "kind": "raise_runtime",
+          "message": "compact boom"
+        }
+      ],
+      "status": 500,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":\"compact boom\"}",
+      "supervisor_calls": [
+        {
+          "anima_name": "alice",
+          "method": "compact_session",
+          "params": {
+            "thread_id": "error"
+          }
+        }
+      ],
+      "frames": []
+    },
+    {
+      "id": "chat-bad-body",
+      "method": "POST",
+      "path": "/api/animas/alice/chat",
+      "body": {},
+      "script": [],
+      "status": 422,
+      "content_type": "application/json",
+      "body_text": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"message\"],\"msg\":\"Field required\",\"input\":{}}]}",
+      "supervisor_calls": [],
+      "frames": []
+    }
+  ]
+}

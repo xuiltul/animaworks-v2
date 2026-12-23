@@ -1,0 +1,40 @@
+{
+  "animas": {
+    "sakura": {},
+    "sumire": {}
+  },
+  "credentials": {
+    "slack": {
+      "api_key": "xoxb-shared-token"
+    }
+  },
+  "external_messaging": {
+    "preferred_channel": "slack",
+    "user_aliases": {
+      "alice": {
+        "slack_user_id": "U_ALICE"
+      }
+    },
+    "slack_cloudtrail_observers": {
+      "C_CLOUD": "U_CLOUD"
+    },
+    "slack": {
+      "enabled": true,
+      "mode": "socket",
+      "anima_mapping": {
+        "C_MAPPED": "sakura",
+        "C_BOARD": "sumire",
+        "D_DM01": "sakura",
+        "C_NOTIF": "sakura",
+        "C_EMPTY": ""
+      },
+      "default_anima": "sakura",
+      "board_mapping": {
+        "C_BOARD": "ops-board"
+      },
+      "app_id_mapping": {
+        "A_SUMIRE": "sumire"
+      }
+    }
+  }
+}

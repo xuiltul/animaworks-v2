@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "external_tools": {
+    "allow_all": true,
+    "allow": [],
+    "deny": ["discord"]
+  }
+}

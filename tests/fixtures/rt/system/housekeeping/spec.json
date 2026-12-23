@@ -1,0 +1,1148 @@
+{
+  "entries": [
+    {
+      "path": "animas/alpha/prompt_logs/{D-5}.jsonl",
+      "age_hours": 120,
+      "size": 10
+    },
+    {
+      "path": "animas/alpha/prompt_logs/{D-1}.jsonl",
+      "age_hours": 24,
+      "size": 11
+    },
+    {
+      "path": "animas/alpha/prompt_logs/{D-5}.txt",
+      "age_hours": 120,
+      "size": 12
+    },
+    {
+      "path": "animas/beta/prompt_logs/{D-4}.jsonl",
+      "age_hours": 96,
+      "size": 13
+    },
+    {
+      "path": "animas/beta/prompt_logs/{D-3}.jsonl",
+      "age_hours": 72,
+      "size": 14
+    },
+    {
+      "path": "logs/server-daemon.log",
+      "age_hours": 1,
+      "size": 54525952
+    },
+    {
+      "path": "logs/server-daemon.log.1",
+      "age_hours": 48,
+      "size": 100
+    },
+    {
+      "path": "logs/server-daemon.log.3",
+      "age_hours": 48,
+      "size": 20
+    },
+    {
+      "path": "logs/server-daemon.log.5",
+      "age_hours": 48,
+      "size": 21
+    },
+    {
+      "path": "logs/server-daemon.log.6",
+      "age_hours": 48,
+      "size": 22
+    },
+    {
+      "path": "logs/animas/alpha/current.log",
+      "kind": "symlink",
+      "target": "{D-5}.log"
+    },
+    {
+      "path": "logs/animas/alpha/{D-5}.log",
+      "age_hours": 1,
+      "size": 100
+    },
+    {
+      "path": "logs/animas/alpha/stderr.log",
+      "age_hours": 1000,
+      "size": 90
+    },
+    {
+      "path": "logs/animas/alpha/{D-40}.log",
+      "age_hours": 1,
+      "size": 10
+    },
+    {
+      "path": "logs/animas/alpha/old_mtime.log",
+      "age_hours": 960,
+      "size": 20
+    },
+    {
+      "path": "logs/animas/alpha/new.log",
+      "age_hours": 1,
+      "size": 30
+    },
+    {
+      "path": "logs/animas/beta/current.log",
+      "content": "{D-5}.log\n",
+      "age_hours": 1
+    },
+    {
+      "path": "logs/animas/beta/{D-5}.log",
+      "age_hours": 1,
+      "size": 10
+    },
+    {
+      "path": "logs/animas/beta/oldbig.log",
+      "age_hours": 2,
+      "size": 157286400
+    },
+    {
+      "path": "logs/animas/beta/newbig.log",
+      "age_hours": 1,
+      "size": 62914560
+    },
+    {
+      "path": "logs/frontend/frontend.jsonl",
+      "age_hours": 1,
+      "size": 1000
+    },
+    {
+      "path": "logs/frontend/frontend.jsonl.{C-1}",
+      "age_hours": 1000,
+      "size": 101
+    },
+    {
+      "path": "logs/frontend/{C-2}.jsonl",
+      "age_hours": 1000,
+      "size": 102
+    },
+    {
+      "path": "logs/frontend/frontend.jsonl.{C-3}",
+      "age_hours": 1000,
+      "size": 103
+    },
+    {
+      "path": "logs/frontend/{C-4}.jsonl",
+      "age_hours": 1000,
+      "size": 104
+    },
+    {
+      "path": "logs/frontend/frontend.jsonl.{C-5}",
+      "age_hours": 1000,
+      "size": 105
+    },
+    {
+      "path": "logs/frontend/{C-6}.jsonl",
+      "age_hours": 1000,
+      "size": 106
+    },
+    {
+      "path": "logs/frontend/frontend.jsonl.{C-7}",
+      "age_hours": 1000,
+      "size": 107
+    },
+    {
+      "path": "logs/frontend/{C-8}.jsonl",
+      "age_hours": 1000,
+      "size": 108
+    },
+    {
+      "path": "logs/frontend/frontend.jsonl.{C-9}",
+      "age_hours": 1000,
+      "size": 109
+    },
+    {
+      "path": "logs/frontend/garbage.log",
+      "age_hours": 1000,
+      "size": 50
+    },
+    {
+      "path": "logs/frontend/frontend.jsonl.notes",
+      "age_hours": 1000,
+      "size": 51
+    },
+    {
+      "path": "animas/alpha/state/cron_logs/{D-15}.jsonl",
+      "age_hours": 1,
+      "size": 10
+    },
+    {
+      "path": "animas/alpha/state/cron_logs/{D-14}.jsonl",
+      "age_hours": 1000,
+      "size": 11
+    },
+    {
+      "path": "animas/alpha/state/cron_logs/{D-1}.jsonl",
+      "age_hours": 1000,
+      "size": 12
+    },
+    {
+      "path": "animas/alpha/state/cron_logs/zzz.jsonl",
+      "age_hours": 1000,
+      "size": 13
+    },
+    {
+      "path": "animas/beta/state/cron_logs/{D-20}.jsonl",
+      "age_hours": 1,
+      "size": 14
+    },
+    {
+      "path": "animas/alpha/state/skill_curator/report-{D-31}.json",
+      "age_hours": 1,
+      "size": 20
+    },
+    {
+      "path": "animas/alpha/state/skill_curator/report-{D-30}.json",
+      "age_hours": 1000,
+      "size": 21
+    },
+    {
+      "path": "animas/alpha/state/skill_curator/report-{D-29}.json",
+      "age_hours": 1000,
+      "size": 22
+    },
+    {
+      "path": "animas/beta/state/skill_curator/report-{D-40}.json",
+      "age_hours": 1,
+      "size": 23
+    },
+    {
+      "path": "animas/beta/state/skill_curator/other-{D-40}.json",
+      "age_hours": 1000,
+      "size": 24
+    },
+    {
+      "path": "animas/alpha/state/task_results/old.md",
+      "age_hours": 192,
+      "size": 20
+    },
+    {
+      "path": "animas/alpha/state/task_results/new.md",
+      "age_hours": 144,
+      "size": 21
+    },
+    {
+      "path": "animas/alpha/state/task_results/old.txt",
+      "age_hours": 1000,
+      "size": 22
+    },
+    {
+      "path": "animas/beta/state/task_results/ancient.md",
+      "age_hours": 200,
+      "size": 23
+    },
+    {
+      "path": "animas/beta/state/task_results/recent.md",
+      "age_hours": 24,
+      "size": 24
+    },
+    {
+      "path": "animas/alpha/shortterm/chat/thread_old/old.jsonl",
+      "age_hours": 240,
+      "size": 15
+    },
+    {
+      "path": "animas/alpha/shortterm/chat/thread_session/session_state.json",
+      "content": "{\"original_prompt\": \" do this \", \"accumulated_response\": \"did it\", \"notes\": \"note\"}",
+      "age_hours": 240
+    },
+    {
+      "path": "animas/alpha/shortterm/chat/thread_session/keep.txt",
+      "age_hours": 24,
+      "size": 16
+    },
+    {
+      "path": "animas/alpha/shortterm/chat/thread_empty/session_state.json",
+      "content": "{}",
+      "age_hours": 240
+    },
+    {
+      "path": "animas/alpha/shortterm/chat/thread_protected/current_session_1.json",
+      "age_hours": 24,
+      "size": 17
+    },
+    {
+      "path": "animas/alpha/shortterm/chat/thread_protected/old.json",
+      "age_hours": 240,
+      "size": 18
+    },
+    {
+      "path": "animas/alpha/shortterm/chat/archive/old_arch.json",
+      "age_hours": 744,
+      "size": 19
+    },
+    {
+      "path": "animas/alpha/shortterm/chat/archive/new_arch.json",
+      "age_hours": 696,
+      "size": 20
+    },
+    {
+      "path": "animas/alpha/shortterm/chat/thread_arch/archive/old_inner.json",
+      "age_hours": 744,
+      "size": 21
+    },
+    {
+      "path": "animas/alpha/shortterm/chat/thread_arch/archive/new_inner.json",
+      "age_hours": 696,
+      "size": 22
+    },
+    {
+      "path": "animas/alpha/shortterm/heartbeat/old.json",
+      "age_hours": 240,
+      "size": 23
+    },
+    {
+      "path": "animas/alpha/shortterm/heartbeat/new.json",
+      "age_hours": 24,
+      "size": 24
+    },
+    {
+      "path": "animas/alpha/shortterm/heartbeat/streaming_journal.jsonl",
+      "age_hours": 240,
+      "size": 25
+    },
+    {
+      "path": "animas/alpha/shortterm/cron/old.json",
+      "age_hours": 240,
+      "size": 26
+    },
+    {
+      "path": "animas/alpha/shortterm/cron/new.json",
+      "age_hours": 24,
+      "size": 27
+    },
+    {
+      "path": "animas/alpha/shortterm/inbox/old.json",
+      "age_hours": 240,
+      "size": 28
+    },
+    {
+      "path": "animas/alpha/shortterm/inbox/new.json",
+      "age_hours": 24,
+      "size": 29
+    },
+    {
+      "path": "animas/alpha/shortterm/task/old.json",
+      "age_hours": 240,
+      "size": 30
+    },
+    {
+      "path": "animas/alpha/shortterm/task/new.json",
+      "age_hours": 24,
+      "size": 31
+    },
+    {
+      "path": "animas/beta/shortterm/chat/t1/session_state.json",
+      "content": "not json",
+      "age_hours": 240
+    },
+    {
+      "path": "animas/beta/shortterm/chat/t2/session_state.json",
+      "content": "{}",
+      "age_hours": 24
+    },
+    {
+      "path": "animas/beta/shortterm/chat/t3/keep.json",
+      "age_hours": 24,
+      "size": 32
+    },
+    {
+      "path": "tmp/old_file.tmp",
+      "age_hours": 360,
+      "size": 10
+    },
+    {
+      "path": "tmp/new_file.tmp",
+      "age_hours": 24,
+      "size": 20
+    },
+    {
+      "path": "tmp/.hidden_old",
+      "age_hours": 480,
+      "size": 30
+    },
+    {
+      "path": "tmp/link",
+      "kind": "symlink",
+      "target": "new_file.tmp"
+    },
+    {
+      "path": "tmp/old_dir",
+      "kind": "dir",
+      "age_hours": 360
+    },
+    {
+      "path": "tmp/old_dir/sub",
+      "kind": "dir",
+      "age_hours": 360
+    },
+    {
+      "path": "tmp/old_dir/sub/file",
+      "age_hours": 360,
+      "size": 40
+    },
+    {
+      "path": "tmp/empty_old_dir",
+      "kind": "dir",
+      "age_hours": 480
+    },
+    {
+      "path": "tmp/dir_with_new",
+      "kind": "dir",
+      "age_hours": 240
+    },
+    {
+      "path": "tmp/dir_with_new/file",
+      "age_hours": 480,
+      "size": 50
+    },
+    {
+      "path": "tmp/dir_old_child_new",
+      "kind": "dir",
+      "age_hours": 360
+    },
+    {
+      "path": "tmp/dir_old_child_new/file",
+      "age_hours": 240,
+      "size": 60
+    },
+    {
+      "path": "tmp/attachments",
+      "kind": "dir",
+      "age_hours": 480
+    },
+    {
+      "path": "tmp/attachments/old_in_attachments",
+      "age_hours": 480,
+      "size": 70
+    },
+    {
+      "path": "tmp/attachments/new_in_attachments",
+      "age_hours": 24,
+      "size": 80
+    },
+    {
+      "path": "tmp/skill_hub",
+      "kind": "dir",
+      "age_hours": 480
+    },
+    {
+      "path": "tmp/skill_hub/old_hub",
+      "age_hours": 480,
+      "size": 90
+    },
+    {
+      "path": "tmp/skill_hub/new_hub",
+      "age_hours": 24,
+      "size": 91
+    },
+    {
+      "path": "animas/alpha/assets_backup_old",
+      "kind": "dir",
+      "age_hours": 2400
+    },
+    {
+      "path": "animas/alpha/assets_backup_old/file.bin",
+      "age_hours": 1,
+      "size": 50
+    },
+    {
+      "path": "animas/alpha/assets_backup_new",
+      "kind": "dir",
+      "age_hours": 240
+    },
+    {
+      "path": "animas/alpha/assets_backup_new/file.bin",
+      "age_hours": 1,
+      "size": 55
+    },
+    {
+      "path": "animas/alpha/notbackup_old",
+      "kind": "dir",
+      "age_hours": 2400
+    },
+    {
+      "path": "animas/alpha/notbackup_old/file.bin",
+      "age_hours": 1,
+      "size": 60
+    },
+    {
+      "path": "animas/alpha/file_backup_link",
+      "kind": "symlink",
+      "target": "assets_backup_new"
+    },
+    {
+      "path": "animas/beta/data_backup_1",
+      "kind": "dir",
+      "age_hours": 2280
+    },
+    {
+      "path": "animas/beta/data_backup_1/sub/file.bin",
+      "age_hours": 1,
+      "size": 70
+    },
+    {
+      "path": "animas/alpha/.codex_home/logs_2.sqlite",
+      "age_hours": 1,
+      "size": 210763776
+    },
+    {
+      "path": "animas/alpha/.codex_home/logs_2.sqlite-wal",
+      "age_hours": 1,
+      "size": 11
+    },
+    {
+      "path": "animas/alpha/.codex_home/logs_2.sqlite-shm",
+      "age_hours": 1,
+      "size": 22
+    },
+    {
+      "path": "animas/alpha/.codex_home/other.txt",
+      "age_hours": 1,
+      "size": 5
+    },
+    {
+      "path": "animas/beta/.codex_home/logs_2.sqlite",
+      "age_hours": 1,
+      "size": 209715200
+    },
+    {
+      "path": "animas/beta/.codex_home/logs_2.sqlite-wal",
+      "age_hours": 1,
+      "size": 33
+    },
+    {
+      "path": "animas/gamma/.codex_home/logs_2.sqlite",
+      "age_hours": 1,
+      "size": 314572800
+    }
+  ],
+  "rules": [
+    "prompt_logs",
+    "daemon_log",
+    "anima_logs",
+    "frontend_logs",
+    "cron_logs",
+    "shortterm",
+    "curator_reports",
+    "task_results",
+    "runtime_tmp",
+    "backup_dirs",
+    "codex_execution_logs",
+    "codex_sessions",
+    "codex_tmp",
+    "anima_scratch",
+    "shared_worktrees",
+    "anima_runtime_artifacts",
+    "taskboard_stale",
+    "suppressed_messages",
+    "sdk_bash_injection",
+    "archive_superseded",
+    "archive_versions",
+    "shared_inbox"
+  ],
+  "rule_entries": {
+    "codex_sessions": [
+      {
+        "path": "animas/alpha/.codex_home/sessions/old_root.jsonl",
+        "age_hours": 200,
+        "size": 10
+      },
+      {
+        "path": "animas/alpha/.codex_home/sessions/sub/old_nested.jsonl",
+        "age_hours": 200,
+        "size": 12
+      },
+      {
+        "path": "animas/alpha/.codex_home/sessions/new.jsonl",
+        "age_hours": 24,
+        "size": 14
+      },
+      {
+        "path": "animas/beta/.codex_home/sessions/real_old.jsonl",
+        "age_hours": 200,
+        "size": 16
+      },
+      {
+        "path": "animas/beta/.codex_home/sessions/link.jsonl",
+        "kind": "symlink",
+        "target": "real_old.jsonl"
+      },
+      {
+        "path": "animas/gamma/.codex_home/sessions/old_only.jsonl",
+        "age_hours": 200,
+        "size": 18
+      }
+    ],
+    "codex_tmp": [
+      {
+        "path": "animas/alpha/.codex_home/.tmp/old_file.txt",
+        "age_hours": 13,
+        "size": 20
+      },
+      {
+        "path": "animas/alpha/.codex_home/.tmp/new_file.txt",
+        "age_hours": 1,
+        "size": 22
+      },
+      {
+        "path": "animas/alpha/.codex_home/.tmp/old_dir/old_child.txt",
+        "age_hours": 13,
+        "size": 24
+      },
+      {
+        "path": "animas/alpha/.codex_home/.tmp/old_dir",
+        "kind": "dir",
+        "age_hours": 13
+      },
+      {
+        "path": "animas/alpha/.codex_home/.tmp/.hidden_old",
+        "age_hours": 13,
+        "size": 5
+      },
+      {
+        "path": "animas/alpha/.codex_home/.tmp/link.txt",
+        "kind": "symlink",
+        "target": "new_file.txt"
+      },
+      {
+        "path": "animas/alpha/.codex_home/tmp/old_tmp_file.txt",
+        "age_hours": 13,
+        "size": 26
+      },
+      {
+        "path": "animas/beta/.codex_home/tmp/new_only.txt",
+        "age_hours": 1,
+        "size": 28
+      }
+    ],
+    "anima_scratch": [
+      {
+        "path": "animas/alpha/scratch/old_file.txt",
+        "age_hours": 48,
+        "size": 10
+      },
+      {
+        "path": "animas/alpha/scratch/old_dir/old_child.txt",
+        "age_hours": 48,
+        "size": 20
+      },
+      {
+        "path": "animas/alpha/scratch/old_dir",
+        "kind": "dir",
+        "age_hours": 48
+      },
+      {
+        "path": "animas/alpha/scratch/new_file.txt",
+        "age_hours": 1,
+        "size": 5
+      },
+      {
+        "path": "animas/alpha/scratch/new_dir/old_child.txt",
+        "age_hours": 48,
+        "size": 6
+      },
+      {
+        "path": "animas/alpha/scratch/link.txt",
+        "kind": "symlink",
+        "target": "new_file.txt"
+      },
+      {
+        "path": "animas/alpha/scratch/in_use_scratch/old.txt",
+        "age_hours": 48,
+        "size": 7
+      },
+      {
+        "path": "animas/alpha/scratch/in_use_scratch",
+        "kind": "dir",
+        "age_hours": 48
+      },
+      {
+        "path": "animas/alpha/scratch/deep/a/b/c/new_deep.txt",
+        "age_hours": 1,
+        "size": 7
+      },
+      {
+        "path": "animas/alpha/scratch/deep",
+        "kind": "dir",
+        "age_hours": 48
+      },
+      {
+        "path": "animas/alpha/scratch/deep/a",
+        "kind": "dir",
+        "age_hours": 48
+      },
+      {
+        "path": "animas/alpha/scratch/deep/a/b",
+        "kind": "dir",
+        "age_hours": 48
+      },
+      {
+        "path": "animas/alpha/scratch/deep/a/b/c",
+        "kind": "dir",
+        "age_hours": 48
+      },
+      {
+        "path": "animas/beta/scratch/old.txt",
+        "age_hours": 48,
+        "size": 3
+      }
+    ],
+    "shared_worktrees": [
+      {
+        "path": "companies/acme/shared/worktrees/old_company/old.txt",
+        "age_hours": 48,
+        "size": 11
+      },
+      {
+        "path": "companies/acme/shared/worktrees/old_company",
+        "kind": "dir",
+        "age_hours": 48
+      },
+      {
+        "path": "shared/worktrees/old_shared/old.txt",
+        "age_hours": 48,
+        "size": 12
+      },
+      {
+        "path": "shared/worktrees/old_shared",
+        "kind": "dir",
+        "age_hours": 48
+      },
+      {
+        "path": "companies/acme/shared/worktrees/outside_link",
+        "kind": "symlink",
+        "target": "../../../../shared/worktrees/old_shared"
+      },
+      {
+        "path": "shared/worktrees/new_tree/new.txt",
+        "age_hours": 1,
+        "size": 4
+      },
+      {
+        "path": "shared/worktrees/with_new_child/old.txt",
+        "age_hours": 48,
+        "size": 13
+      },
+      {
+        "path": "shared/worktrees/with_new_child/new.txt",
+        "age_hours": 1,
+        "size": 2
+      },
+      {
+        "path": "shared/worktrees/with_new_child",
+        "kind": "dir",
+        "age_hours": 48
+      },
+      {
+        "path": "shared/worktrees/Example-Repo-debug7/old.txt",
+        "age_hours": 48,
+        "size": 14
+      },
+      {
+        "path": "shared/worktrees/Example-Repo-debug7",
+        "kind": "dir",
+        "age_hours": 48
+      },
+      {
+        "path": "shared/worktrees/permanent/.rig-permanent-do-not-delete",
+        "age_hours": 48,
+        "size": 1
+      },
+      {
+        "path": "shared/worktrees/permanent/old.txt",
+        "age_hours": 48,
+        "size": 15
+      },
+      {
+        "path": "shared/worktrees/permanent",
+        "kind": "dir",
+        "age_hours": 48
+      },
+      {
+        "path": "shared/worktrees/in_use_wt/old.txt",
+        "age_hours": 48,
+        "size": 16
+      },
+      {
+        "path": "shared/worktrees/in_use_wt",
+        "kind": "dir",
+        "age_hours": 48
+      },
+      {
+        "path": "shared/worktrees/alias_target/old.txt",
+        "age_hours": 48,
+        "size": 17
+      },
+      {
+        "path": "shared/worktrees/alias_target",
+        "kind": "dir",
+        "age_hours": 48
+      },
+      {
+        "path": "shared/worktrees/alias_link",
+        "kind": "symlink",
+        "target": "alias_target"
+      },
+      {
+        "path": "shared/worktrees/not_a_dir.txt",
+        "age_hours": 48,
+        "size": 3
+      }
+    ],
+    "anima_runtime_artifacts": [
+      {
+        "path": "animas/alpha/tmp_gitdirs/old_artifact/old.txt",
+        "age_hours": 360,
+        "size": 10
+      },
+      {
+        "path": "animas/alpha/tmp_gitdirs/old_artifact",
+        "kind": "dir",
+        "age_hours": 360
+      },
+      {
+        "path": "animas/alpha/tmp_gitdirs/old_dir_empty",
+        "kind": "dir",
+        "age_hours": 360
+      },
+      {
+        "path": "animas/alpha/tmp_gitdirs/new_artifact/new.txt",
+        "age_hours": 1,
+        "size": 5
+      },
+      {
+        "path": "animas/alpha/tmp_gitdirs/.hidden_old",
+        "age_hours": 360,
+        "size": 4
+      },
+      {
+        "path": "animas/alpha/logs/old_local.log",
+        "age_hours": 744,
+        "size": 21
+      },
+      {
+        "path": "animas/alpha/logs/sub/old_nested.log",
+        "age_hours": 744,
+        "size": 22
+      },
+      {
+        "path": "animas/alpha/logs/new_local.log",
+        "age_hours": 24,
+        "size": 23
+      },
+      {
+        "path": "animas/alpha/logs/link.log",
+        "kind": "symlink",
+        "target": "new_local.log"
+      },
+      {
+        "path": "animas/beta/logs/old_beta.log",
+        "age_hours": 744,
+        "size": 24
+      },
+      {
+        "path": "animas/beta/tmp_gitdirs/old_beta/old.txt",
+        "age_hours": 360,
+        "size": 25
+      },
+      {
+        "path": "animas/beta/tmp_gitdirs/old_beta",
+        "kind": "dir",
+        "age_hours": 360
+      }
+    ],
+    "taskboard_stale": [
+      {
+        "path": "animas/alpha/state/current_state.md",
+        "age_hours": 49,
+        "content": "working notes\n"
+      },
+      {
+        "path": "animas/beta/state/current_state.md",
+        "age_hours": 49,
+        "content": "old notes\n"
+      },
+      {
+        "path": "animas/gamma/state/current_state.md",
+        "age_hours": 49,
+        "content": "status: idle\n"
+      },
+      {
+        "path": "animas/delta/state/current_state.md",
+        "age_hours": 1,
+        "content": "fresh notes\n"
+      },
+      {
+        "path": "animas/alpha/state/background_tasks/stale.json",
+        "age_hours": 1,
+        "content": "{\"status\":\"running\",\"created_at\":1}"
+      },
+      {
+        "path": "animas/alpha/state/background_tasks/fresh.json",
+        "age_hours": 1,
+        "content": "{\"status\":\"running\",\"created_at\":4102444800.0}"
+      },
+      {
+        "path": "animas/alpha/state/background_tasks/done.json",
+        "age_hours": 1,
+        "content": "{\"status\":\"done\",\"created_at\":1}"
+      },
+      {
+        "path": "animas/alpha/state/background_tasks/bad.json",
+        "age_hours": 1,
+        "content": "{\"status\":\"running\",\"created_at\":\"bad\"}"
+      },
+      {
+        "path": "animas/alpha/state/background_tasks/invalid.json",
+        "age_hours": 1,
+        "content": "not json"
+      },
+      {
+        "path": "animas/alpha/state/background_tasks/array.json",
+        "age_hours": 1,
+        "content": "[]"
+      },
+      {
+        "path": "animas/beta/state/background_tasks/stale2.json",
+        "age_hours": 1,
+        "content": "{\"status\":\"running\",\"created_at\":1}"
+      }
+    ],
+    "suppressed_messages": [
+      {
+        "path": "animas/alpha/state/suppressed_messages.jsonl",
+        "age_hours": 1,
+        "size": 10485770
+      },
+      {
+        "path": "animas/alpha/state/suppressed_messages.jsonl.1",
+        "age_hours": 1,
+        "size": 100
+      },
+      {
+        "path": "animas/alpha/state/suppressed_messages.jsonl.5",
+        "age_hours": 1,
+        "size": 105
+      },
+      {
+        "path": "animas/alpha/state/suppressed_messages.jsonl.6",
+        "age_hours": 1,
+        "size": 106
+      },
+      {
+        "path": "animas/beta/suppressed_messages.jsonl",
+        "age_hours": 1,
+        "content": "small"
+      },
+      {
+        "path": "shared/nested/suppressed_messages.jsonl",
+        "age_hours": 1,
+        "size": 10485780
+      }
+    ],
+    "sdk_bash_injection": [
+      {
+        "path": "logs/sdk_bash_injection.jsonl",
+        "age_hours": 1,
+        "size": 10485790
+      },
+      {
+        "path": "logs/sdk_bash_injection.jsonl.1",
+        "age_hours": 1,
+        "size": 101
+      },
+      {
+        "path": "logs/sdk_bash_injection.jsonl.5",
+        "age_hours": 1,
+        "size": 102
+      },
+      {
+        "path": "logs/sdk_bash_injection.jsonl.6",
+        "age_hours": 1,
+        "size": 103
+      },
+      {
+        "path": "logs/nested/sdk_bash_injection.jsonl",
+        "age_hours": 1,
+        "size": 10485800
+      }
+    ],
+    "archive_superseded": [
+      {
+        "path": "animas/alpha/archive/superseded/old.md",
+        "age_hours": 240,
+        "size": 10
+      },
+      {
+        "path": "animas/alpha/archive/superseded/new.md",
+        "age_hours": 1,
+        "size": 11
+      },
+      {
+        "path": "animas/alpha/archive/superseded/subdir",
+        "kind": "dir",
+        "age_hours": 240
+      },
+      {
+        "path": "animas/alpha/archive/superseded/subdir/old.txt",
+        "age_hours": 240,
+        "size": 12
+      },
+      {
+        "path": "animas/beta/archive/superseded/other.txt",
+        "age_hours": 240,
+        "size": 13
+      }
+    ],
+    "archive_versions": [
+      {
+        "path": "animas/alpha/archive/versions/doc_v1_{C-30}_000000.md",
+        "age_hours": 1,
+        "size": 21
+      },
+      {
+        "path": "animas/alpha/archive/versions/doc_v2_{C-30}_000000.md",
+        "age_hours": 1,
+        "size": 22
+      },
+      {
+        "path": "animas/alpha/archive/versions/doc_v3_{C-30}_000000.md",
+        "age_hours": 1,
+        "size": 23
+      },
+      {
+        "path": "animas/alpha/archive/versions/doc_v4_{C-30}_000000.md",
+        "age_hours": 1,
+        "size": 24
+      },
+      {
+        "path": "animas/alpha/archive/versions/doc_v5_{C-30}_000000.md",
+        "age_hours": 1,
+        "size": 25
+      },
+      {
+        "path": "animas/alpha/archive/versions/doc_v6_{C-30}_000000.md",
+        "age_hours": 1,
+        "size": 26
+      },
+      {
+        "path": "animas/alpha/archive/versions/doc_v7_{C-30}_000000.md",
+        "age_hours": 1,
+        "size": 27
+      },
+      {
+        "path": "animas/alpha/archive/versions/note_v1_{C-30}_000000.txt",
+        "age_hours": 1,
+        "size": 31
+      },
+      {
+        "path": "animas/alpha/archive/versions/note_v2_{C-30}_000000.txt",
+        "age_hours": 1,
+        "size": 32
+      },
+      {
+        "path": "animas/alpha/archive/versions/note_v3_{C-30}_000000.txt",
+        "age_hours": 1,
+        "size": 33
+      },
+      {
+        "path": "animas/beta/archive/versions/other_v1_{C-30}_000000.md",
+        "age_hours": 1,
+        "size": 40
+      }
+    ],
+    "shared_inbox": [
+      {
+        "path": "shared/inbox/alpha/pending_old.json",
+        "age_hours": 30,
+        "content": "{\"id\":\"pending-old\",\"from_person\":\"beta\",\"to_person\":\"alpha\",\"content\":\"old\",\"source\":\"anima\"}"
+      },
+      {
+        "path": "shared/inbox/alpha/human_old.json",
+        "age_hours": 30,
+        "content": "{\"id\":\"human-old\",\"from_person\":\"human\",\"to_person\":\"alpha\",\"content\":\"old\",\"source\":\"human\"}"
+      },
+      {
+        "path": "shared/inbox/alpha/delegation_old.json",
+        "age_hours": 30,
+        "content": "{\"id\":\"delegation-old\",\"from_person\":\"beta\",\"to_person\":\"alpha\",\"content\":\"old\",\"source\":\"anima\",\"intent\":\"delegation\"}"
+      },
+      {
+        "path": "shared/inbox/alpha/fresh.json",
+        "age_hours": 1,
+        "content": "{\"id\":\"fresh\",\"from_person\":\"beta\",\"to_person\":\"alpha\",\"content\":\"fresh\",\"source\":\"anima\"}"
+      },
+      {
+        "path": "shared/inbox/alpha/malformed.json",
+        "age_hours": 1,
+        "content": "not json"
+      },
+      {
+        "path": "shared/inbox/beta/expired/old_expired.json",
+        "age_hours": 200,
+        "content": "{\"id\":\"old-expired\",\"from_person\":\"beta\",\"to_person\":\"beta\",\"content\":\"old\",\"source\":\"anima\"}"
+      },
+      {
+        "path": "shared/inbox/beta/expired/new_expired.json",
+        "age_hours": 24,
+        "content": "{\"id\":\"new-expired\",\"from_person\":\"beta\",\"to_person\":\"beta\",\"content\":\"new\",\"source\":\"anima\"}"
+      },
+      {
+        "path": "shared/inbox/beta/processed/old_processed.json",
+        "age_hours": 744,
+        "content": "{\"id\":\"old-processed\",\"from_person\":\"beta\",\"to_person\":\"beta\",\"content\":\"old\",\"source\":\"anima\"}"
+      },
+      {
+        "path": "shared/inbox/beta/processed/new_processed.json",
+        "age_hours": 24,
+        "content": "{\"id\":\"new-processed\",\"from_person\":\"beta\",\"to_person\":\"beta\",\"content\":\"new\",\"source\":\"anima\"}"
+      },
+      {
+        "path": "shared/inbox/beta/quarantine/old_quar.json",
+        "age_hours": 744,
+        "content": "{\"id\":\"old-quar\",\"from_person\":\"beta\",\"to_person\":\"beta\",\"content\":\"old\",\"source\":\"anima\"}"
+      },
+      {
+        "path": "shared/inbox/beta/quarantine/new_quar.json",
+        "age_hours": 24,
+        "content": "{\"id\":\"new-quar\",\"from_person\":\"beta\",\"to_person\":\"beta\",\"content\":\"new\",\"source\":\"anima\"}"
+      },
+      {
+        "path": "shared/inbox/gamma",
+        "kind": "dir"
+      },
+      {
+        "path": "shared/inbox/.hidden/old.json",
+        "age_hours": 30,
+        "content": "{\"id\":\"hidden\",\"from_person\":\"beta\",\"to_person\":\"hidden\",\"content\":\"old\",\"source\":\"anima\"}"
+      },
+      {
+        "path": "shared/inbox/not_a_dir.txt",
+        "age_hours": 30,
+        "content": "x"
+      }
+    ]
+  },
+  "rule_setup": {
+    "taskboard_stale": {
+      "tasks": [
+        {
+          "anima": "alpha",
+          "task_id": "live-task",
+          "summary": "live task",
+          "status": "pending"
+        },
+        {
+          "anima": "beta",
+          "task_id": "stale-task",
+          "summary": "stale task",
+          "status": "done"
+        }
+      ]
+    }
+  },
+  "workspace_in_use": [
+    "shared/worktrees/in_use_wt",
+    "animas/alpha/scratch/in_use_scratch"
+  ]
+}

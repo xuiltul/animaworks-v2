@@ -1,0 +1,1693 @@
+{
+  "fixed_now": 1772334000.0,
+  "fixed_iso": "2026-03-01T12:00:00+09:00",
+  "cases": {
+    "select_alice_none": {
+      "operation": "select",
+      "anima": "alice",
+      "availability": {
+        "a": true,
+        "s": true,
+        "c": true,
+        "x": false,
+        "y": false
+      },
+      "busy": {
+        "http://busy.test/metrics": [
+          0.0,
+          0.0
+        ]
+      },
+      "lane": "chat",
+      "requested_model": null,
+      "apply_fallback": true,
+      "channel": "",
+      "steps": null,
+      "unavailable_modes": null,
+      "guard_setup": "none",
+      "guard_actions": null,
+      "initial_guard_state": {},
+      "result": {
+        "effective": {
+          "model": "codex/gpt-6.1-sol",
+          "execution_mode": "C",
+          "resolved_mode": "C",
+          "credential": "openai",
+          "credential_type": "api_key",
+          "api_key": null,
+          "api_key_env": "OPENAI_API_KEY",
+          "api_base_url": "https://openai.test/v1",
+          "extra_keys": {
+            "k": "v"
+          },
+          "mode_s_auth": null,
+          "background_credential": "deepseek",
+          "background_model": "a:openai/deepseek-v4.1-flash-1017",
+          "thinking_effort": "medium",
+          "fallback_models": [
+            "c:codex/gpt-6.1-sol",
+            "x:grok/grok-4.7",
+            "a:openai/deepseek-v4.1-flash-1017",
+            "s:claude-sonnet-5-5"
+          ],
+          "fallback_model": null
+        },
+        "primary_model": "codex/gpt-6.1-sol",
+        "effective_model": "codex/gpt-6.1-sol",
+        "mode": "C",
+        "credential": "openai",
+        "reason": "anima_default",
+        "meta": null
+      },
+      "activity_entries": [],
+      "guard_state_after": {}
+    },
+    "select_alice_primary_blocked_idle": {
+      "operation": "select",
+      "anima": "alice",
+      "availability": {
+        "a": true,
+        "s": true,
+        "c": true,
+        "x": false,
+        "y": false
+      },
+      "busy": {
+        "http://busy.test/metrics": [
+          0.0,
+          0.0
+        ]
+      },
+      "lane": "chat",
+      "requested_model": null,
+      "apply_fallback": true,
+      "channel": "",
+      "steps": null,
+      "unavailable_modes": null,
+      "guard_setup": "primary_blocked",
+      "guard_actions": null,
+      "initial_guard_state": {
+        "openai:codex": {
+          "blocked_until": 1772334120.0,
+          "reason": "rate_limit",
+          "seconds": 120.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      },
+      "result": {
+        "effective": {
+          "model": "openai/deepseek-v4.1-flash-1017",
+          "execution_mode": "A",
+          "resolved_mode": "A",
+          "credential": "deepseek",
+          "credential_type": "api_key",
+          "api_key": "ds-key",
+          "api_key_env": "DEEPSEEK_API_KEY",
+          "api_base_url": "http://gateway.test/v1",
+          "extra_keys": {},
+          "mode_s_auth": null,
+          "background_credential": "deepseek",
+          "background_model": "a:openai/deepseek-v4.1-flash-1017",
+          "thinking_effort": "medium",
+          "fallback_models": [
+            "c:codex/gpt-6.1-sol",
+            "x:grok/grok-4.7",
+            "a:openai/deepseek-v4.1-flash-1017",
+            "s:claude-sonnet-5-5"
+          ],
+          "fallback_model": null
+        },
+        "primary_model": "codex/gpt-6.1-sol",
+        "effective_model": "openai/deepseek-v4.1-flash-1017",
+        "mode": "A",
+        "credential": "deepseek",
+        "reason": "rate_guard_fallback",
+        "meta": {
+          "primary": "codex/gpt-6.1-sol",
+          "fallback": "a:openai/deepseek-v4.1-flash-1017",
+          "reason": "rate_guard_blocked:rate_limit",
+          "remaining": 120.0
+        }
+      },
+      "activity_entries": [],
+      "guard_state_after": {
+        "openai:codex": {
+          "blocked_until": 1772334120.0,
+          "reason": "rate_limit",
+          "seconds": 120.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      }
+    },
+    "select_alice_two_blocked": {
+      "operation": "select",
+      "anima": "alice",
+      "availability": {
+        "a": true,
+        "s": true,
+        "c": true,
+        "x": false,
+        "y": false
+      },
+      "busy": {
+        "http://busy.test/metrics": [
+          0.0,
+          0.0
+        ]
+      },
+      "lane": "chat",
+      "requested_model": null,
+      "apply_fallback": true,
+      "channel": "",
+      "steps": null,
+      "unavailable_modes": null,
+      "guard_setup": "two_blocked",
+      "guard_actions": null,
+      "initial_guard_state": {
+        "openai:codex": {
+          "blocked_until": 1772334120.0,
+          "reason": "rate_limit",
+          "seconds": 120.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        },
+        "openai:api": {
+          "blocked_until": 1772334060.0,
+          "reason": "rate_limit",
+          "seconds": 60.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      },
+      "result": {
+        "effective": {
+          "model": "claude-sonnet-5-5",
+          "execution_mode": "S",
+          "resolved_mode": "S",
+          "credential": "anthropic",
+          "credential_type": "api_key",
+          "api_key": "anth-key",
+          "api_key_env": "ANTHROPIC_API_KEY",
+          "api_base_url": null,
+          "extra_keys": {},
+          "mode_s_auth": "api",
+          "background_credential": "deepseek",
+          "background_model": "a:openai/deepseek-v4.1-flash-1017",
+          "thinking_effort": "medium",
+          "fallback_models": [
+            "c:codex/gpt-6.1-sol",
+            "x:grok/grok-4.7",
+            "a:openai/deepseek-v4.1-flash-1017",
+            "s:claude-sonnet-5-5"
+          ],
+          "fallback_model": null
+        },
+        "primary_model": "codex/gpt-6.1-sol",
+        "effective_model": "claude-sonnet-5-5",
+        "mode": "S",
+        "credential": "anthropic",
+        "reason": "rate_guard_fallback",
+        "meta": {
+          "primary": "codex/gpt-6.1-sol",
+          "fallback": "s:claude-sonnet-5-5",
+          "reason": "rate_guard_blocked:rate_limit",
+          "remaining": 120.0
+        }
+      },
+      "activity_entries": [],
+      "guard_state_after": {
+        "openai:codex": {
+          "blocked_until": 1772334120.0,
+          "reason": "rate_limit",
+          "seconds": 120.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        },
+        "openai:api": {
+          "blocked_until": 1772334060.0,
+          "reason": "rate_limit",
+          "seconds": 60.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      }
+    },
+    "select_alice_expired": {
+      "operation": "select",
+      "anima": "alice",
+      "availability": {
+        "a": true,
+        "s": true,
+        "c": true,
+        "x": false,
+        "y": false
+      },
+      "busy": {
+        "http://busy.test/metrics": [
+          0.0,
+          0.0
+        ]
+      },
+      "lane": "chat",
+      "requested_model": null,
+      "apply_fallback": true,
+      "channel": "",
+      "steps": null,
+      "unavailable_modes": null,
+      "guard_setup": "expired",
+      "guard_actions": null,
+      "initial_guard_state": {
+        "openai:codex": {
+          "blocked_until": 1772333900.0,
+          "reason": "rate_limit",
+          "seconds": 100.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      },
+      "result": {
+        "effective": {
+          "model": "codex/gpt-6.1-sol",
+          "execution_mode": "C",
+          "resolved_mode": "C",
+          "credential": "openai",
+          "credential_type": "api_key",
+          "api_key": null,
+          "api_key_env": "OPENAI_API_KEY",
+          "api_base_url": "https://openai.test/v1",
+          "extra_keys": {
+            "k": "v"
+          },
+          "mode_s_auth": null,
+          "background_credential": "deepseek",
+          "background_model": "a:openai/deepseek-v4.1-flash-1017",
+          "thinking_effort": "medium",
+          "fallback_models": [
+            "c:codex/gpt-6.1-sol",
+            "x:grok/grok-4.7",
+            "a:openai/deepseek-v4.1-flash-1017",
+            "s:claude-sonnet-5-5"
+          ],
+          "fallback_model": null
+        },
+        "primary_model": "codex/gpt-6.1-sol",
+        "effective_model": "codex/gpt-6.1-sol",
+        "mode": "C",
+        "credential": "openai",
+        "reason": "anima_default",
+        "meta": null
+      },
+      "activity_entries": [],
+      "guard_state_after": {
+        "openai:codex": {
+          "blocked_until": 1772333900.0,
+          "reason": "rate_limit",
+          "seconds": 100.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      }
+    },
+    "select_alice_busy_skips_to_free": {
+      "operation": "select",
+      "anima": "alice",
+      "availability": {
+        "a": true,
+        "s": true,
+        "c": true,
+        "x": false,
+        "y": false
+      },
+      "busy": {
+        "http://busy.test/metrics": [
+          2.0,
+          0.0
+        ]
+      },
+      "lane": "chat",
+      "requested_model": null,
+      "apply_fallback": true,
+      "channel": "",
+      "steps": null,
+      "unavailable_modes": null,
+      "guard_setup": "primary_blocked",
+      "guard_actions": null,
+      "initial_guard_state": {
+        "openai:codex": {
+          "blocked_until": 1772334120.0,
+          "reason": "rate_limit",
+          "seconds": 120.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      },
+      "result": {
+        "effective": {
+          "model": "claude-sonnet-5-5",
+          "execution_mode": "S",
+          "resolved_mode": "S",
+          "credential": "anthropic",
+          "credential_type": "api_key",
+          "api_key": "anth-key",
+          "api_key_env": "ANTHROPIC_API_KEY",
+          "api_base_url": null,
+          "extra_keys": {},
+          "mode_s_auth": "api",
+          "background_credential": "deepseek",
+          "background_model": "a:openai/deepseek-v4.1-flash-1017",
+          "thinking_effort": "medium",
+          "fallback_models": [
+            "c:codex/gpt-6.1-sol",
+            "x:grok/grok-4.7",
+            "a:openai/deepseek-v4.1-flash-1017",
+            "s:claude-sonnet-5-5"
+          ],
+          "fallback_model": null
+        },
+        "primary_model": "codex/gpt-6.1-sol",
+        "effective_model": "claude-sonnet-5-5",
+        "mode": "S",
+        "credential": "anthropic",
+        "reason": "rate_guard_fallback",
+        "meta": {
+          "primary": "codex/gpt-6.1-sol",
+          "fallback": "s:claude-sonnet-5-5",
+          "reason": "rate_guard_blocked:rate_limit",
+          "remaining": 120.0
+        }
+      },
+      "activity_entries": [],
+      "guard_state_after": {
+        "openai:codex": {
+          "blocked_until": 1772334120.0,
+          "reason": "rate_limit",
+          "seconds": 120.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      }
+    },
+    "select_alice_background": {
+      "operation": "select",
+      "anima": "alice",
+      "availability": {
+        "a": true,
+        "s": true,
+        "c": true,
+        "x": false,
+        "y": false
+      },
+      "busy": {
+        "http://busy.test/metrics": [
+          0.0,
+          0.0
+        ]
+      },
+      "lane": "background",
+      "requested_model": null,
+      "apply_fallback": true,
+      "channel": "",
+      "steps": null,
+      "unavailable_modes": null,
+      "guard_setup": "none",
+      "guard_actions": null,
+      "initial_guard_state": {},
+      "result": {
+        "effective": {
+          "model": "openai/deepseek-v4.1-flash-1017",
+          "execution_mode": "A",
+          "resolved_mode": "A",
+          "credential": "deepseek",
+          "credential_type": "api_key",
+          "api_key": "ds-key",
+          "api_key_env": "DEEPSEEK_API_KEY",
+          "api_base_url": "http://gateway.test/v1",
+          "extra_keys": {},
+          "mode_s_auth": null,
+          "background_credential": "deepseek",
+          "background_model": "a:openai/deepseek-v4.1-flash-1017",
+          "thinking_effort": "high",
+          "fallback_models": [
+            "c:codex/gpt-6.1-sol",
+            "x:grok/grok-4.7",
+            "a:openai/deepseek-v4.1-flash-1017",
+            "s:claude-sonnet-5-5"
+          ],
+          "fallback_model": null
+        },
+        "primary_model": "openai/deepseek-v4.1-flash-1017",
+        "effective_model": "openai/deepseek-v4.1-flash-1017",
+        "mode": "A",
+        "credential": "deepseek",
+        "reason": "background_model",
+        "meta": null
+      },
+      "activity_entries": [],
+      "guard_state_after": {}
+    },
+    "select_alice_explicit_s": {
+      "operation": "select",
+      "anima": "alice",
+      "availability": {
+        "a": true,
+        "s": true,
+        "c": true,
+        "x": false,
+        "y": false
+      },
+      "busy": {
+        "http://busy.test/metrics": [
+          0.0,
+          0.0
+        ]
+      },
+      "lane": "chat",
+      "requested_model": "s:claude-sonnet-5-5",
+      "apply_fallback": true,
+      "channel": "",
+      "steps": null,
+      "unavailable_modes": null,
+      "guard_setup": "none",
+      "guard_actions": null,
+      "initial_guard_state": {},
+      "result": {
+        "effective": {
+          "model": "claude-sonnet-5-5",
+          "execution_mode": "S",
+          "resolved_mode": "S",
+          "credential": "anthropic",
+          "credential_type": "api_key",
+          "api_key": "anth-key",
+          "api_key_env": "ANTHROPIC_API_KEY",
+          "api_base_url": null,
+          "extra_keys": {},
+          "mode_s_auth": "api",
+          "background_credential": "deepseek",
+          "background_model": "a:openai/deepseek-v4.1-flash-1017",
+          "thinking_effort": "medium",
+          "fallback_models": [
+            "c:codex/gpt-6.1-sol",
+            "x:grok/grok-4.7",
+            "a:openai/deepseek-v4.1-flash-1017",
+            "s:claude-sonnet-5-5"
+          ],
+          "fallback_model": null
+        },
+        "primary_model": "claude-sonnet-5-5",
+        "effective_model": "claude-sonnet-5-5",
+        "mode": "S",
+        "credential": "anthropic",
+        "reason": "explicit_override",
+        "meta": null
+      },
+      "activity_entries": [],
+      "guard_state_after": {}
+    },
+    "select_alice_no_apply_fallback": {
+      "operation": "select",
+      "anima": "alice",
+      "availability": {
+        "a": true,
+        "s": true,
+        "c": true,
+        "x": false,
+        "y": false
+      },
+      "busy": {
+        "http://busy.test/metrics": [
+          0.0,
+          0.0
+        ]
+      },
+      "lane": "chat",
+      "requested_model": null,
+      "apply_fallback": false,
+      "channel": "",
+      "steps": null,
+      "unavailable_modes": null,
+      "guard_setup": "primary_blocked",
+      "guard_actions": null,
+      "initial_guard_state": {
+        "openai:codex": {
+          "blocked_until": 1772334120.0,
+          "reason": "rate_limit",
+          "seconds": 120.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      },
+      "result": {
+        "effective": {
+          "model": "codex/gpt-6.1-sol",
+          "execution_mode": "C",
+          "resolved_mode": "C",
+          "credential": "openai",
+          "credential_type": "api_key",
+          "api_key": null,
+          "api_key_env": "OPENAI_API_KEY",
+          "api_base_url": "https://openai.test/v1",
+          "extra_keys": {
+            "k": "v"
+          },
+          "mode_s_auth": null,
+          "background_credential": "deepseek",
+          "background_model": "a:openai/deepseek-v4.1-flash-1017",
+          "thinking_effort": "medium",
+          "fallback_models": [
+            "c:codex/gpt-6.1-sol",
+            "x:grok/grok-4.7",
+            "a:openai/deepseek-v4.1-flash-1017",
+            "s:claude-sonnet-5-5"
+          ],
+          "fallback_model": null
+        },
+        "primary_model": "codex/gpt-6.1-sol",
+        "effective_model": "codex/gpt-6.1-sol",
+        "mode": "C",
+        "credential": "openai",
+        "reason": "anima_default",
+        "meta": null
+      },
+      "activity_entries": [],
+      "guard_state_after": {
+        "openai:codex": {
+          "blocked_until": 1772334120.0,
+          "reason": "rate_limit",
+          "seconds": 120.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      }
+    },
+    "select_bob_y_first": {
+      "operation": "select",
+      "anima": "bob",
+      "availability": {
+        "a": true,
+        "s": true,
+        "c": true,
+        "x": false,
+        "y": false
+      },
+      "busy": {
+        "http://busy.test/metrics": [
+          0.0,
+          0.0
+        ]
+      },
+      "lane": "chat",
+      "requested_model": null,
+      "apply_fallback": true,
+      "channel": "",
+      "steps": null,
+      "unavailable_modes": null,
+      "guard_setup": "primary_blocked",
+      "guard_actions": null,
+      "initial_guard_state": {
+        "openai:codex": {
+          "blocked_until": 1772334120.0,
+          "reason": "rate_limit",
+          "seconds": 120.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      },
+      "result": {
+        "effective": {
+          "model": "openai/deepseek-v4.1-flash-1017",
+          "execution_mode": "A",
+          "resolved_mode": "A",
+          "credential": "deepseek",
+          "credential_type": "api_key",
+          "api_key": "ds-key",
+          "api_key_env": "DEEPSEEK_API_KEY",
+          "api_base_url": "http://gateway.test/v1",
+          "extra_keys": {},
+          "mode_s_auth": null,
+          "background_credential": "deepseek",
+          "background_model": null,
+          "thinking_effort": null,
+          "fallback_models": [
+            "y:agy/gemini-4-neon",
+            "x:grok/grok-4.7",
+            "a:openai/deepseek-v4.1-flash-1017",
+            "s:claude-sonnet-5-5"
+          ],
+          "fallback_model": null
+        },
+        "primary_model": "codex/gpt-6.1-sol",
+        "effective_model": "openai/deepseek-v4.1-flash-1017",
+        "mode": "A",
+        "credential": "deepseek",
+        "reason": "rate_guard_fallback",
+        "meta": {
+          "primary": "codex/gpt-6.1-sol",
+          "fallback": "a:openai/deepseek-v4.1-flash-1017",
+          "reason": "rate_guard_blocked:rate_limit",
+          "remaining": 120.0
+        }
+      },
+      "activity_entries": [],
+      "guard_state_after": {
+        "openai:codex": {
+          "blocked_until": 1772334120.0,
+          "reason": "rate_limit",
+          "seconds": 120.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      }
+    },
+    "select_carol_s_blocked": {
+      "operation": "select",
+      "anima": "carol",
+      "availability": {
+        "a": true,
+        "s": true,
+        "c": true,
+        "x": false,
+        "y": false
+      },
+      "busy": {
+        "http://busy.test/metrics": [
+          0.0,
+          0.0
+        ]
+      },
+      "lane": "chat",
+      "requested_model": null,
+      "apply_fallback": true,
+      "channel": "",
+      "steps": null,
+      "unavailable_modes": null,
+      "guard_setup": "s_blocked",
+      "guard_actions": null,
+      "initial_guard_state": {
+        "anthropic:api": {
+          "blocked_until": 1772334120.0,
+          "reason": "rate_limit",
+          "seconds": 120.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      },
+      "result": {
+        "effective": {
+          "model": "openai/deepseek-v4.1-flash-1017",
+          "execution_mode": "A",
+          "resolved_mode": "A",
+          "credential": "deepseek",
+          "credential_type": "api_key",
+          "api_key": "ds-key",
+          "api_key_env": "DEEPSEEK_API_KEY",
+          "api_base_url": "http://gateway.test/v1",
+          "extra_keys": {},
+          "mode_s_auth": null,
+          "background_credential": "deepseek",
+          "background_model": null,
+          "thinking_effort": null,
+          "fallback_models": [
+            "y:agy/gemini-4-neon",
+            "a:openai/deepseek-v4.1-flash-1017",
+            "c:codex/gpt-6.1-sol"
+          ],
+          "fallback_model": null
+        },
+        "primary_model": "claude-sonnet-5-5",
+        "effective_model": "openai/deepseek-v4.1-flash-1017",
+        "mode": "A",
+        "credential": "deepseek",
+        "reason": "rate_guard_fallback",
+        "meta": {
+          "primary": "claude-sonnet-5-5",
+          "fallback": "a:openai/deepseek-v4.1-flash-1017",
+          "reason": "rate_guard_blocked:rate_limit",
+          "remaining": 120.0
+        }
+      },
+      "activity_entries": [],
+      "guard_state_after": {
+        "anthropic:api": {
+          "blocked_until": 1772334120.0,
+          "reason": "rate_limit",
+          "seconds": 120.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      }
+    },
+    "select_carol_busy_last_resort": {
+      "operation": "select",
+      "anima": "carol",
+      "availability": {
+        "a": true,
+        "s": true,
+        "c": false,
+        "x": false,
+        "y": false
+      },
+      "busy": {
+        "http://busy.test/metrics": [
+          2.0,
+          0.0
+        ]
+      },
+      "lane": "chat",
+      "requested_model": null,
+      "apply_fallback": true,
+      "channel": "",
+      "steps": null,
+      "unavailable_modes": null,
+      "guard_setup": "s_blocked",
+      "guard_actions": null,
+      "initial_guard_state": {
+        "anthropic:api": {
+          "blocked_until": 1772334120.0,
+          "reason": "rate_limit",
+          "seconds": 120.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      },
+      "result": {
+        "effective": {
+          "model": "openai/deepseek-v4.1-flash-1017",
+          "execution_mode": "A",
+          "resolved_mode": "A",
+          "credential": "deepseek",
+          "credential_type": "api_key",
+          "api_key": "ds-key",
+          "api_key_env": "DEEPSEEK_API_KEY",
+          "api_base_url": "http://gateway.test/v1",
+          "extra_keys": {},
+          "mode_s_auth": null,
+          "background_credential": "deepseek",
+          "background_model": null,
+          "thinking_effort": null,
+          "fallback_models": [
+            "y:agy/gemini-4-neon",
+            "a:openai/deepseek-v4.1-flash-1017",
+            "c:codex/gpt-6.1-sol"
+          ],
+          "fallback_model": null
+        },
+        "primary_model": "claude-sonnet-5-5",
+        "effective_model": "openai/deepseek-v4.1-flash-1017",
+        "mode": "A",
+        "credential": "deepseek",
+        "reason": "rate_guard_fallback",
+        "meta": {
+          "primary": "claude-sonnet-5-5",
+          "fallback": "a:openai/deepseek-v4.1-flash-1017",
+          "reason": "rate_guard_blocked:rate_limit",
+          "remaining": 120.0
+        }
+      },
+      "activity_entries": [],
+      "guard_state_after": {
+        "anthropic:api": {
+          "blocked_until": 1772334120.0,
+          "reason": "rate_limit",
+          "seconds": 120.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      }
+    },
+    "select_dave_a_blocked": {
+      "operation": "select",
+      "anima": "dave",
+      "availability": {
+        "a": true,
+        "s": true,
+        "c": true,
+        "x": false,
+        "y": false
+      },
+      "busy": {
+        "http://busy.test/metrics": [
+          0.0,
+          0.0
+        ]
+      },
+      "lane": "chat",
+      "requested_model": null,
+      "apply_fallback": true,
+      "channel": "",
+      "steps": null,
+      "unavailable_modes": null,
+      "guard_setup": "api_blocked",
+      "guard_actions": null,
+      "initial_guard_state": {
+        "openai:api": {
+          "blocked_until": 1772334120.0,
+          "reason": "rate_limit",
+          "seconds": 120.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      },
+      "result": {
+        "effective": {
+          "model": "claude-sonnet-5-5",
+          "execution_mode": "S",
+          "resolved_mode": "S",
+          "credential": "anthropic",
+          "credential_type": "api_key",
+          "api_key": "anth-key",
+          "api_key_env": "ANTHROPIC_API_KEY",
+          "api_base_url": null,
+          "extra_keys": {},
+          "mode_s_auth": "api",
+          "background_credential": "deepseek",
+          "background_model": null,
+          "thinking_effort": null,
+          "fallback_models": [
+            "s:claude-sonnet-5-5",
+            "c:codex/gpt-6.1-sol"
+          ],
+          "fallback_model": null
+        },
+        "primary_model": "openai/deepseek-v4.1-flash-1017",
+        "effective_model": "claude-sonnet-5-5",
+        "mode": "S",
+        "credential": "anthropic",
+        "reason": "rate_guard_fallback",
+        "meta": {
+          "primary": "openai/deepseek-v4.1-flash-1017",
+          "fallback": "s:claude-sonnet-5-5",
+          "reason": "rate_guard_blocked:rate_limit",
+          "remaining": 120.0
+        }
+      },
+      "activity_entries": [],
+      "guard_state_after": {
+        "openai:api": {
+          "blocked_until": 1772334120.0,
+          "reason": "rate_limit",
+          "seconds": 120.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      }
+    },
+    "select_missing_clis_frank": {
+      "operation": "select",
+      "anima": "frank",
+      "availability": {
+        "a": true,
+        "s": true,
+        "c": false,
+        "x": false,
+        "y": false
+      },
+      "busy": {
+        "http://busy.test/metrics": [
+          0.0,
+          0.0
+        ]
+      },
+      "lane": "chat",
+      "requested_model": null,
+      "apply_fallback": true,
+      "channel": "",
+      "steps": null,
+      "unavailable_modes": null,
+      "guard_setup": "primary_blocked",
+      "guard_actions": null,
+      "initial_guard_state": {
+        "openai:codex": {
+          "blocked_until": 1772334120.0,
+          "reason": "rate_limit",
+          "seconds": 120.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      },
+      "result": {
+        "effective": {
+          "model": "codex/gpt-6.1-sol",
+          "execution_mode": "C",
+          "resolved_mode": "C",
+          "credential": "openai",
+          "credential_type": "api_key",
+          "api_key": null,
+          "api_key_env": "OPENAI_API_KEY",
+          "api_base_url": "https://openai.test/v1",
+          "extra_keys": {
+            "k": "v"
+          },
+          "mode_s_auth": null,
+          "background_credential": "deepseek",
+          "background_model": null,
+          "thinking_effort": null,
+          "fallback_models": [
+            "c:codex/gpt-6.1-sol",
+            "x:grok/grok-4.7",
+            "y:agy/gemini-4-neon"
+          ],
+          "fallback_model": null
+        },
+        "primary_model": "codex/gpt-6.1-sol",
+        "effective_model": "codex/gpt-6.1-sol",
+        "mode": "C",
+        "credential": "openai",
+        "reason": "anima_default",
+        "meta": null
+      },
+      "activity_entries": [],
+      "guard_state_after": {
+        "openai:codex": {
+          "blocked_until": 1772334120.0,
+          "reason": "rate_limit",
+          "seconds": 120.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      }
+    },
+    "preflight_alice_blocked": {
+      "operation": "preflight",
+      "anima": "alice",
+      "availability": {
+        "a": true,
+        "s": true,
+        "c": true,
+        "x": false,
+        "y": false
+      },
+      "busy": {
+        "http://busy.test/metrics": [
+          0.0,
+          0.0
+        ]
+      },
+      "lane": "chat",
+      "requested_model": null,
+      "apply_fallback": true,
+      "channel": "chat",
+      "steps": null,
+      "unavailable_modes": null,
+      "guard_setup": "primary_blocked",
+      "guard_actions": null,
+      "initial_guard_state": {
+        "openai:codex": {
+          "blocked_until": 1772334120.0,
+          "reason": "rate_limit",
+          "seconds": 120.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      },
+      "result": {
+        "effective": {
+          "model": "openai/deepseek-v4.1-flash-1017",
+          "execution_mode": "A",
+          "resolved_mode": "A",
+          "credential": "deepseek",
+          "credential_type": "api_key",
+          "api_key": "ds-key",
+          "api_key_env": "DEEPSEEK_API_KEY",
+          "api_base_url": "http://gateway.test/v1",
+          "extra_keys": {},
+          "mode_s_auth": null,
+          "background_credential": "deepseek",
+          "background_model": "a:openai/deepseek-v4.1-flash-1017",
+          "thinking_effort": "medium",
+          "fallback_models": [
+            "c:codex/gpt-6.1-sol",
+            "x:grok/grok-4.7",
+            "a:openai/deepseek-v4.1-flash-1017",
+            "s:claude-sonnet-5-5"
+          ],
+          "fallback_model": null
+        },
+        "meta": {
+          "primary": "codex/gpt-6.1-sol",
+          "fallback": "a:openai/deepseek-v4.1-flash-1017",
+          "reason": "rate_guard_blocked:rate_limit",
+          "remaining": 120.0
+        }
+      },
+      "activity_entries": [
+        {
+          "ts": "2026-03-01T12:00:00+09:00",
+          "type": "model_fallback",
+          "summary": "Model fallback: codex/gpt-6.1-sol -> a:openai/deepseek-v4.1-flash-1017",
+          "channel": "chat",
+          "meta": {
+            "primary": "codex/gpt-6.1-sol",
+            "fallback": "a:openai/deepseek-v4.1-flash-1017",
+            "reason": "rate_guard_blocked:rate_limit",
+            "remaining": 120.0,
+            "phase": "preflight"
+          }
+        }
+      ],
+      "guard_state_after": {
+        "openai:codex": {
+          "blocked_until": 1772334120.0,
+          "reason": "rate_limit",
+          "seconds": 120.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      }
+    },
+    "preflight_alice_not_blocked": {
+      "operation": "preflight",
+      "anima": "alice",
+      "availability": {
+        "a": true,
+        "s": true,
+        "c": true,
+        "x": false,
+        "y": false
+      },
+      "busy": {
+        "http://busy.test/metrics": [
+          0.0,
+          0.0
+        ]
+      },
+      "lane": "chat",
+      "requested_model": null,
+      "apply_fallback": true,
+      "channel": "heartbeat",
+      "steps": null,
+      "unavailable_modes": null,
+      "guard_setup": "none",
+      "guard_actions": null,
+      "initial_guard_state": {},
+      "result": {
+        "effective": {
+          "model": "codex/gpt-6.1-sol",
+          "execution_mode": "C",
+          "resolved_mode": "C",
+          "credential": "openai",
+          "credential_type": "api_key",
+          "api_key": null,
+          "api_key_env": "OPENAI_API_KEY",
+          "api_base_url": "https://openai.test/v1",
+          "extra_keys": {
+            "k": "v"
+          },
+          "mode_s_auth": null,
+          "background_credential": "deepseek",
+          "background_model": "a:openai/deepseek-v4.1-flash-1017",
+          "thinking_effort": "medium",
+          "fallback_models": [
+            "c:codex/gpt-6.1-sol",
+            "x:grok/grok-4.7",
+            "a:openai/deepseek-v4.1-flash-1017",
+            "s:claude-sonnet-5-5"
+          ],
+          "fallback_model": null
+        },
+        "meta": null
+      },
+      "activity_entries": [],
+      "guard_state_after": {}
+    },
+    "preflight_carol_busy_last_resort": {
+      "operation": "preflight",
+      "anima": "carol",
+      "availability": {
+        "a": true,
+        "s": true,
+        "c": false,
+        "x": false,
+        "y": false
+      },
+      "busy": {
+        "http://busy.test/metrics": [
+          2.0,
+          0.0
+        ]
+      },
+      "lane": "chat",
+      "requested_model": null,
+      "apply_fallback": true,
+      "channel": "chat",
+      "steps": null,
+      "unavailable_modes": null,
+      "guard_setup": "s_blocked",
+      "guard_actions": null,
+      "initial_guard_state": {
+        "anthropic:api": {
+          "blocked_until": 1772334120.0,
+          "reason": "rate_limit",
+          "seconds": 120.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      },
+      "result": {
+        "effective": {
+          "model": "openai/deepseek-v4.1-flash-1017",
+          "execution_mode": "A",
+          "resolved_mode": "A",
+          "credential": "deepseek",
+          "credential_type": "api_key",
+          "api_key": "ds-key",
+          "api_key_env": "DEEPSEEK_API_KEY",
+          "api_base_url": "http://gateway.test/v1",
+          "extra_keys": {},
+          "mode_s_auth": null,
+          "background_credential": "deepseek",
+          "background_model": null,
+          "thinking_effort": null,
+          "fallback_models": [
+            "y:agy/gemini-4-neon",
+            "a:openai/deepseek-v4.1-flash-1017",
+            "c:codex/gpt-6.1-sol"
+          ],
+          "fallback_model": null
+        },
+        "meta": {
+          "primary": "claude-sonnet-5-5",
+          "fallback": "a:openai/deepseek-v4.1-flash-1017",
+          "reason": "rate_guard_blocked:rate_limit",
+          "remaining": 120.0
+        }
+      },
+      "activity_entries": [
+        {
+          "ts": "2026-03-01T12:00:00+09:00",
+          "type": "model_fallback",
+          "summary": "Model fallback: claude-sonnet-5-5 -> a:openai/deepseek-v4.1-flash-1017",
+          "channel": "chat",
+          "meta": {
+            "primary": "claude-sonnet-5-5",
+            "fallback": "a:openai/deepseek-v4.1-flash-1017",
+            "reason": "rate_guard_blocked:rate_limit",
+            "remaining": 120.0,
+            "phase": "preflight"
+          }
+        }
+      ],
+      "guard_state_after": {
+        "anthropic:api": {
+          "blocked_until": 1772334120.0,
+          "reason": "rate_limit",
+          "seconds": 120.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      }
+    },
+    "runtime_alice_sequence": {
+      "operation": "runtime_sequence",
+      "anima": "alice",
+      "availability": {
+        "a": true,
+        "s": true,
+        "c": true,
+        "x": false,
+        "y": false
+      },
+      "busy": {
+        "http://busy.test/metrics": [
+          0.0,
+          0.0
+        ]
+      },
+      "lane": "chat",
+      "requested_model": null,
+      "apply_fallback": true,
+      "channel": "",
+      "steps": [
+        {
+          "error_text": "API Error: 429 rate limit exceeded",
+          "channel": "chat"
+        },
+        {
+          "error_text": "API Error: 503 service is overloaded, try again in 2m",
+          "channel": "chat"
+        }
+      ],
+      "unavailable_modes": null,
+      "guard_setup": "none",
+      "guard_actions": null,
+      "initial_guard_state": {},
+      "result": {
+        "steps": [
+          {
+            "retry": {
+              "model": "openai/deepseek-v4.1-flash-1017",
+              "execution_mode": "A",
+              "resolved_mode": "A",
+              "credential": "deepseek",
+              "credential_type": "api_key",
+              "api_key": "ds-key",
+              "api_key_env": "DEEPSEEK_API_KEY",
+              "api_base_url": "http://gateway.test/v1",
+              "extra_keys": {},
+              "mode_s_auth": null,
+              "background_credential": "deepseek",
+              "background_model": "a:openai/deepseek-v4.1-flash-1017",
+              "thinking_effort": "medium",
+              "fallback_models": [
+                "c:codex/gpt-6.1-sol",
+                "x:grok/grok-4.7",
+                "a:openai/deepseek-v4.1-flash-1017",
+                "s:claude-sonnet-5-5"
+              ],
+              "fallback_model": null
+            },
+            "meta": {
+              "primary": "codex/gpt-6.1-sol",
+              "fallback": "a:openai/deepseek-v4.1-flash-1017",
+              "reason": "rate_guard_blocked:rate_limit",
+              "remaining": 60.0
+            }
+          },
+          {
+            "retry": {
+              "model": "claude-sonnet-5-5",
+              "execution_mode": "S",
+              "resolved_mode": "S",
+              "credential": "anthropic",
+              "credential_type": "api_key",
+              "api_key": "anth-key",
+              "api_key_env": "ANTHROPIC_API_KEY",
+              "api_base_url": null,
+              "extra_keys": {},
+              "mode_s_auth": "api",
+              "background_credential": "deepseek",
+              "background_model": "a:openai/deepseek-v4.1-flash-1017",
+              "thinking_effort": "medium",
+              "fallback_models": [
+                "c:codex/gpt-6.1-sol",
+                "x:grok/grok-4.7",
+                "a:openai/deepseek-v4.1-flash-1017",
+                "s:claude-sonnet-5-5"
+              ],
+              "fallback_model": null
+            },
+            "meta": {
+              "primary": "codex/gpt-6.1-sol",
+              "fallback": "s:claude-sonnet-5-5",
+              "reason": "rate_guard_blocked:rate_limit",
+              "remaining": 60.0
+            }
+          }
+        ]
+      },
+      "activity_entries": [
+        {
+          "ts": "2026-03-01T12:00:00+09:00",
+          "type": "model_fallback",
+          "summary": "Model fallback: codex/gpt-6.1-sol -> a:openai/deepseek-v4.1-flash-1017",
+          "channel": "chat",
+          "meta": {
+            "primary": "codex/gpt-6.1-sol",
+            "fallback": "a:openai/deepseek-v4.1-flash-1017",
+            "reason": "rate_guard_blocked:rate_limit",
+            "remaining": 60.0,
+            "phase": "runtime_retry"
+          }
+        },
+        {
+          "ts": "2026-03-01T12:00:00+09:00",
+          "type": "model_fallback",
+          "summary": "Model fallback: codex/gpt-6.1-sol -> s:claude-sonnet-5-5",
+          "channel": "chat",
+          "meta": {
+            "primary": "codex/gpt-6.1-sol",
+            "fallback": "s:claude-sonnet-5-5",
+            "reason": "rate_guard_blocked:rate_limit",
+            "remaining": 60.0,
+            "phase": "runtime_retry"
+          }
+        }
+      ],
+      "guard_state_after": {
+        "openai:codex": {
+          "blocked_until": 1772334060.0,
+          "reason": "rate_limit",
+          "seconds": 60.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        },
+        "openai:api": {
+          "blocked_until": 1772334120.0,
+          "reason": "overloaded",
+          "seconds": 120.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      }
+    },
+    "runtime_alice_partial": {
+      "operation": "runtime_sequence",
+      "anima": "alice",
+      "availability": {
+        "a": true,
+        "s": true,
+        "c": true,
+        "x": false,
+        "y": false
+      },
+      "busy": {
+        "http://busy.test/metrics": [
+          0.0,
+          0.0
+        ]
+      },
+      "lane": "chat",
+      "requested_model": null,
+      "apply_fallback": true,
+      "channel": "",
+      "steps": [
+        {
+          "error_text": "API Error: 429 rate limit exceeded",
+          "channel": "chat",
+          "partial_execution": true
+        }
+      ],
+      "unavailable_modes": null,
+      "guard_setup": "none",
+      "guard_actions": null,
+      "initial_guard_state": {},
+      "result": {
+        "steps": [
+          {
+            "retry": null,
+            "meta": null
+          }
+        ]
+      },
+      "activity_entries": [],
+      "guard_state_after": {}
+    },
+    "runtime_alice_carol_busy_retry": {
+      "operation": "runtime_sequence",
+      "anima": "carol",
+      "availability": {
+        "a": true,
+        "s": true,
+        "c": false,
+        "x": false,
+        "y": false
+      },
+      "busy": {
+        "http://busy.test/metrics": [
+          2.0,
+          0.0
+        ]
+      },
+      "lane": "chat",
+      "requested_model": null,
+      "apply_fallback": true,
+      "channel": "",
+      "steps": [
+        {
+          "error_text": "API Error: 429 rate limit exceeded",
+          "channel": "chat"
+        }
+      ],
+      "unavailable_modes": null,
+      "guard_setup": "s_blocked",
+      "guard_actions": null,
+      "initial_guard_state": {
+        "anthropic:api": {
+          "blocked_until": 1772334120.0,
+          "reason": "rate_limit",
+          "seconds": 120.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      },
+      "result": {
+        "steps": [
+          {
+            "retry": {
+              "model": "openai/deepseek-v4.1-flash-1017",
+              "execution_mode": "A",
+              "resolved_mode": "A",
+              "credential": "deepseek",
+              "credential_type": "api_key",
+              "api_key": "ds-key",
+              "api_key_env": "DEEPSEEK_API_KEY",
+              "api_base_url": "http://gateway.test/v1",
+              "extra_keys": {},
+              "mode_s_auth": null,
+              "background_credential": "deepseek",
+              "background_model": null,
+              "thinking_effort": null,
+              "fallback_models": [
+                "y:agy/gemini-4-neon",
+                "a:openai/deepseek-v4.1-flash-1017",
+                "c:codex/gpt-6.1-sol"
+              ],
+              "fallback_model": null
+            },
+            "meta": {
+              "primary": "claude-sonnet-5-5",
+              "fallback": "a:openai/deepseek-v4.1-flash-1017",
+              "reason": "rate_guard_blocked:rate_limit",
+              "remaining": 120.0
+            }
+          }
+        ]
+      },
+      "activity_entries": [
+        {
+          "ts": "2026-03-01T12:00:00+09:00",
+          "type": "model_fallback",
+          "summary": "Model fallback: claude-sonnet-5-5 -> a:openai/deepseek-v4.1-flash-1017",
+          "channel": "chat",
+          "meta": {
+            "primary": "claude-sonnet-5-5",
+            "fallback": "a:openai/deepseek-v4.1-flash-1017",
+            "reason": "rate_guard_blocked:rate_limit",
+            "remaining": 120.0,
+            "phase": "runtime_retry"
+          }
+        }
+      ],
+      "guard_state_after": {
+        "anthropic:api": {
+          "blocked_until": 1772334120.0,
+          "reason": "rate_limit",
+          "seconds": 120.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      }
+    },
+    "unavailable_alice_engine_c": {
+      "operation": "unavailable",
+      "anima": "alice",
+      "availability": {
+        "a": true,
+        "s": true,
+        "c": true,
+        "x": false,
+        "y": false
+      },
+      "busy": {
+        "http://busy.test/metrics": [
+          0.0,
+          0.0
+        ]
+      },
+      "lane": "chat",
+      "requested_model": null,
+      "apply_fallback": true,
+      "channel": "",
+      "steps": null,
+      "unavailable_modes": [
+        "C"
+      ],
+      "guard_setup": "none",
+      "guard_actions": null,
+      "initial_guard_state": {},
+      "result": {
+        "effective": {
+          "model": "openai/deepseek-v4.1-flash-1017",
+          "execution_mode": "A",
+          "resolved_mode": "A",
+          "credential": "deepseek",
+          "credential_type": "api_key",
+          "api_key": "ds-key",
+          "api_key_env": "DEEPSEEK_API_KEY",
+          "api_base_url": "http://gateway.test/v1",
+          "extra_keys": {},
+          "mode_s_auth": null,
+          "background_credential": "deepseek",
+          "background_model": "a:openai/deepseek-v4.1-flash-1017",
+          "thinking_effort": "medium",
+          "fallback_models": [
+            "c:codex/gpt-6.1-sol",
+            "x:grok/grok-4.7",
+            "a:openai/deepseek-v4.1-flash-1017",
+            "s:claude-sonnet-5-5"
+          ],
+          "fallback_model": null
+        },
+        "meta": {
+          "primary": "codex/gpt-6.1-sol",
+          "fallback": "a:openai/deepseek-v4.1-flash-1017",
+          "reason": "rate_guard_blocked:executor_unavailable",
+          "remaining": 60.0
+        }
+      },
+      "activity_entries": [],
+      "guard_state_after": {
+        "openai:codex": {
+          "blocked_until": 1772334060.0,
+          "reason": "executor_unavailable",
+          "seconds": 60.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      }
+    },
+    "unavailable_carol_engine_s": {
+      "operation": "unavailable",
+      "anima": "carol",
+      "availability": {
+        "a": true,
+        "s": true,
+        "c": true,
+        "x": false,
+        "y": false
+      },
+      "busy": {
+        "http://busy.test/metrics": [
+          0.0,
+          0.0
+        ]
+      },
+      "lane": "chat",
+      "requested_model": null,
+      "apply_fallback": true,
+      "channel": "",
+      "steps": null,
+      "unavailable_modes": [
+        "S"
+      ],
+      "guard_setup": "none",
+      "guard_actions": null,
+      "initial_guard_state": {},
+      "result": {
+        "effective": {
+          "model": "openai/deepseek-v4.1-flash-1017",
+          "execution_mode": "A",
+          "resolved_mode": "A",
+          "credential": "deepseek",
+          "credential_type": "api_key",
+          "api_key": "ds-key",
+          "api_key_env": "DEEPSEEK_API_KEY",
+          "api_base_url": "http://gateway.test/v1",
+          "extra_keys": {},
+          "mode_s_auth": null,
+          "background_credential": "deepseek",
+          "background_model": null,
+          "thinking_effort": null,
+          "fallback_models": [
+            "y:agy/gemini-4-neon",
+            "a:openai/deepseek-v4.1-flash-1017",
+            "c:codex/gpt-6.1-sol"
+          ],
+          "fallback_model": null
+        },
+        "meta": {
+          "primary": "claude-sonnet-5-5",
+          "fallback": "a:openai/deepseek-v4.1-flash-1017",
+          "reason": "rate_guard_blocked:executor_unavailable",
+          "remaining": 60.0
+        }
+      },
+      "activity_entries": [],
+      "guard_state_after": {
+        "anthropic:api": {
+          "blocked_until": 1772334060.0,
+          "reason": "executor_unavailable",
+          "seconds": 60.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      }
+    },
+    "guard_quota_sequence": {
+      "operation": "guard_sequence",
+      "anima": null,
+      "availability": {
+        "a": true,
+        "s": true,
+        "c": true,
+        "x": false,
+        "y": false
+      },
+      "busy": {},
+      "lane": "chat",
+      "requested_model": null,
+      "apply_fallback": true,
+      "channel": "",
+      "steps": null,
+      "unavailable_modes": null,
+      "guard_setup": "none",
+      "guard_actions": [
+        {
+          "provider": "openai:codex",
+          "seconds": 1800.0,
+          "reason": "quota_exhausted"
+        },
+        {
+          "provider": "openai:codex",
+          "seconds": 1800.0,
+          "reason": "quota_exhausted",
+          "advance": 2000.0
+        },
+        {
+          "provider": "openai:codex",
+          "seconds": 1800.0,
+          "reason": "quota_exhausted",
+          "reset_in_s": 10000.0,
+          "advance": 300.0
+        },
+        {
+          "provider": "openai:api",
+          "seconds": 0.0,
+          "reason": "auth"
+        },
+        {
+          "provider": "deepseek:api",
+          "seconds": 0.0,
+          "reason": "model_unavailable"
+        }
+      ],
+      "initial_guard_state": {},
+      "result": {},
+      "activity_entries": [],
+      "guard_state_after": {
+        "openai:codex": {
+          "blocked_until": 1772346330.0,
+          "reason": "quota_exhausted",
+          "seconds": 10030.0,
+          "updated_by": "golden",
+          "consecutive": 2
+        },
+        "openai:api": {
+          "blocked_until": 1772336360.0,
+          "reason": "auth",
+          "seconds": 60.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        },
+        "deepseek:api": {
+          "blocked_until": 1772336360.0,
+          "reason": "model_unavailable",
+          "seconds": 60.0,
+          "updated_by": "golden",
+          "consecutive": 1
+        }
+      }
+    }
+  }
+}

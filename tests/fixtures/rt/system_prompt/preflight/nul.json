@@ -1,0 +1,6 @@
+{
+  "system_input": "system\u0000prompt\u0000here",
+  "prompt_input": "user\u0000prompt",
+  "system_output": "systemprompthere",
+  "prompt_output": "userprompt"
+}

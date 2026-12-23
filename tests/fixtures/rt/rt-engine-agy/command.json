@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "{{ROOT}}/bin/agy",
+    "--agent",
+    "aw-{{UUID}}",
+    "--model",
+    "gemini-4-argon",
+    "--output-format",
+    "stream-json",
+    "--input-format",
+    "stream-json",
+    "--dangerously-skip-permissions",
+    "--disable-slash-commands",
+    "--settings",
+    "{\"artifactReviewPolicy\":\"always-proceed\",\"allowNonWorkspaceAccess\":true,\"showTips\":false,\"notifications\":false,\"showFeedbackSurvey\":false}",
+    "-p="
+  ],
+  "cwd": "{{ROOT}}/data/animas/test-agy/.agy-workspace",
+  "agent_path": "{{ROOT}}/data/animas/test-agy/.agy-workspace/.agents/agents/aw-{{UUID}}.md",
+  "env": {
+    "ANIMAWORKS_SCRATCH_DIR": "{{ROOT}}/data/animas/test-agy/scratch/misc",
+    "ANIMAWORKS_BOARD_REPLY_CHANNELS": "",
+    "ANIMAWORKS_RUN_TRIGGERS": "[]",
+    "UV_CACHE_DIR": "{{ROOT}}/data/cache/uv",
+    "PIP_CACHE_DIR": "{{ROOT}}/data/cache/pip",
+    "npm_config_cache": "{{ROOT}}/data/cache/npm",
+    "npm_config_store_dir": "{{ROOT}}/data/cache/pnpm-store",
+    "GRADLE_USER_HOME": "{{ROOT}}/data/cache/gradle",
+    "NUGET_PACKAGES": "{{ROOT}}/data/cache/nuget-packages",
+    "COMPOSER_CACHE_DIR": "{{ROOT}}/data/cache/composer"
+  }
+}

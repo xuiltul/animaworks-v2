@@ -1,0 +1,8 @@
+{
+  "trigger": "inbox:kaito",
+  "thread_id": "inbox",
+  "model": "claude-sonnet-4-6",
+  "action": "responded",
+  "stop_kind": "normal",
+  "summary": "Inbox synthetic cycle"
+}

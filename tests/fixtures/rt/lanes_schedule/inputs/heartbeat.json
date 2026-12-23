@@ -1,0 +1,194 @@
+{
+  "states": [
+    {
+      "id": "high_activity_interval_due",
+      "anima_name": "alice",
+      "now": "2026-12-20T16:40:00+09:00",
+      "config_interval": 30,
+      "activity_level": 200,
+      "status": {
+        "heartbeat_interval_minutes": 30
+      },
+      "heartbeat_enabled": true,
+      "accepting_work": true,
+      "active_start": null,
+      "active_end": null,
+      "first_check_offset": 3,
+      "first_check_done": false,
+      "min_next_wake_minutes": 20,
+      "activity_entries": [
+        {
+          "ts": "2026-12-20T16:15:00+09:00",
+          "type": "heartbeat_start",
+          "content": "hb"
+        }
+      ],
+      "files": {
+        "state/heartbeat_done.json": "{\"ts\": \"2026-12-20T16:15:00+09:00\", \"next_wake_minutes\": 5, \"wake_reason\": \"interval\"}"
+      }
+    },
+    {
+      "id": "low_activity_interval_not_elapsed",
+      "anima_name": "alice",
+      "now": "2026-12-20T16:40:00+09:00",
+      "config_interval": 30,
+      "activity_level": 50,
+      "status": {
+        "heartbeat_interval_minutes": 2000
+      },
+      "heartbeat_enabled": true,
+      "accepting_work": true,
+      "active_start": null,
+      "active_end": null,
+      "first_check_offset": 0,
+      "first_check_done": false,
+      "min_next_wake_minutes": 20,
+      "activity_entries": [
+        {
+          "ts": "2026-12-20T16:00:00+09:00",
+          "type": "heartbeat_start",
+          "content": "hb"
+        }
+      ],
+      "files": {}
+    },
+    {
+      "id": "self_scheduled_due",
+      "anima_name": "alice",
+      "now": "2026-12-20T16:30:00+09:00",
+      "config_interval": 60,
+      "activity_level": 100,
+      "status": {
+        "heartbeat_interval_minutes": 60
+      },
+      "heartbeat_enabled": true,
+      "accepting_work": true,
+      "active_start": null,
+      "active_end": null,
+      "first_check_offset": 0,
+      "first_check_done": false,
+      "min_next_wake_minutes": 20,
+      "activity_entries": [
+        {
+          "ts": "2026-12-20T16:00:00+09:00",
+          "type": "heartbeat_start",
+          "content": "hb"
+        }
+      ],
+      "files": {
+        "state/heartbeat_next.json": "{\"set_at\": \"2026-12-20T16:05:00+09:00\", \"due_at\": \"2026-12-20T16:25:00+09:00\", \"minutes\": 20, \"requested_minutes\": 20, \"interval_minutes\": 60, \"reason\": \"waiting_for_reply\"}"
+      }
+    },
+    {
+      "id": "outside_active_hours",
+      "anima_name": "alice",
+      "now": "2026-12-20T16:40:00+09:00",
+      "config_interval": 30,
+      "activity_level": 100,
+      "status": {},
+      "heartbeat_enabled": true,
+      "accepting_work": true,
+      "active_start": 22,
+      "active_end": 6,
+      "first_check_offset": 5,
+      "first_check_done": false,
+      "min_next_wake_minutes": 20,
+      "activity_entries": [
+        {
+          "ts": "2026-12-20T16:10:00+09:00",
+          "type": "heartbeat_start",
+          "content": "hb"
+        }
+      ],
+      "files": {}
+    },
+    {
+      "id": "cross_midnight_first_heartbeat",
+      "anima_name": "alice",
+      "now": "2026-12-21T02:00:00+09:00",
+      "config_interval": 30,
+      "activity_level": 100,
+      "status": {},
+      "heartbeat_enabled": true,
+      "accepting_work": true,
+      "active_start": 22,
+      "active_end": 6,
+      "first_check_offset": 0,
+      "first_check_done": false,
+      "min_next_wake_minutes": 20,
+      "activity_entries": [],
+      "files": {}
+    },
+    {
+      "id": "awaiting_initial_setup",
+      "anima_name": "alice",
+      "now": "2026-12-20T16:40:00+09:00",
+      "config_interval": 30,
+      "activity_level": 100,
+      "status": {},
+      "heartbeat_enabled": true,
+      "accepting_work": true,
+      "active_start": null,
+      "active_end": null,
+      "first_check_offset": 0,
+      "first_check_done": false,
+      "min_next_wake_minutes": 20,
+      "activity_entries": [
+        {
+          "ts": "2026-12-20T16:10:00+09:00",
+          "type": "heartbeat_start",
+          "content": "hb"
+        }
+      ],
+      "files": {
+        "BOOTSTRAP.md": "setup in progress\n"
+      }
+    },
+    {
+      "id": "heartbeat_disabled",
+      "anima_name": "alice",
+      "now": "2026-12-20T16:40:00+09:00",
+      "config_interval": 30,
+      "activity_level": 100,
+      "status": {},
+      "heartbeat_enabled": false,
+      "accepting_work": true,
+      "active_start": null,
+      "active_end": null,
+      "first_check_offset": 0,
+      "first_check_done": true,
+      "min_next_wake_minutes": 20,
+      "activity_entries": [
+        {
+          "ts": "2026-12-20T16:10:00+09:00",
+          "type": "heartbeat_start",
+          "content": "hb"
+        }
+      ],
+      "files": {}
+    },
+    {
+      "id": "not_accepting_work",
+      "anima_name": "alice",
+      "now": "2026-12-20T16:40:00+09:00",
+      "config_interval": 30,
+      "activity_level": 100,
+      "status": {},
+      "heartbeat_enabled": true,
+      "accepting_work": false,
+      "active_start": null,
+      "active_end": null,
+      "first_check_offset": 0,
+      "first_check_done": false,
+      "min_next_wake_minutes": 20,
+      "activity_entries": [
+        {
+          "ts": "2026-12-20T16:10:00+09:00",
+          "type": "heartbeat_start",
+          "content": "hb"
+        }
+      ],
+      "files": {}
+    }
+  ]
+}

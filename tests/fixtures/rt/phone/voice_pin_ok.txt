@@ -1,0 +1,1 @@
+<Response><Connect><Stream url="wss://phone.example.test/api/webhooks/twilio/stream"><Parameter name="token" value="golden-stream-token"></Parameter></Stream></Connect></Response>

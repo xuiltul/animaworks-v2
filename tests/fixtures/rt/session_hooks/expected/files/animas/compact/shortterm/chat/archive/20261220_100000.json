@@ -1,0 +1,11 @@
+{
+  "session_id": "sdk-prior",
+  "timestamp": "2026-12-20T08:30:00+09:00",
+  "trigger": "chat",
+  "original_prompt": "prior prompt",
+  "accumulated_response": "prior response",
+  "tool_uses": [],
+  "context_usage_ratio": 0.1,
+  "turn_count": 1,
+  "notes": "prior notes"
+}

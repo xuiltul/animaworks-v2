@@ -1,0 +1,19 @@
+{
+  "id": "20260102_010000_000013",
+  "thread_id": "",
+  "reply_to": "",
+  "from_person": "kaito",
+  "to_person": "hana",
+  "type": "message",
+  "content": "観察メモ",
+  "attachments": [],
+  "intent": "observe",
+  "timestamp": "2026-01-02T03:13:05.123456+09:00",
+  "source": "slack",
+  "source_message_id": "slack-msg-2",
+  "external_user_id": "U1001",
+  "external_channel_id": "C2003",
+  "external_thread_ts": "",
+  "origin_chain": [],
+  "meta": {}
+}
