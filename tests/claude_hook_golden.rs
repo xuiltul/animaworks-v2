@@ -124,6 +124,19 @@ fn run_case(
     (parsed, stdout)
 }
 
+#[cfg(target_os = "macos")]
+fn unwrap_sandbox(output: &mut Value, name: &str) {
+    let Some(command) = output.pointer_mut("/hookSpecificOutput/updatedInput/command") else {
+        return;
+    };
+    let args = shlex::split(command.as_str().expect("command")).expect("shell words");
+    assert_eq!(args[0], "/usr/bin/sandbox-exec", "case {name}");
+    assert_eq!(args.len(), 6, "case {name}");
+    let (env_line, script) = args[5].split_once('\n').expect("env line");
+    assert!(env_line.contains("/bin/sandbox-env.sh"), "case {name}");
+    *command = json!(script);
+}
+
 #[test]
 fn claude_hooks_decision_text_activity_and_frontmatter_match_v1_golden() {
     let fixture_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/rt/claude_hooks");
@@ -155,6 +168,21 @@ fn claude_hooks_decision_text_activity_and_frontmatter_match_v1_golden() {
             &mut state_files,
         );
         let mut expected = case["expected_output"].clone();
+        // The fixture configures a deny root. On macOS Rust intentionally runs
+        // Bash under Seatbelt there; what runs inside must still match v1.
+        #[cfg(target_os = "macos")]
+        unwrap_sandbox(&mut actual, name);
+        // v1 skips every check on the call that carries the time-limit reminder.
+        // With a deny root configured Rust keeps checking, so the usual Read
+        // limit is added next to the same reminder.
+        #[cfg(target_os = "macos")]
+        if name == "heartbeat_soft_timeout_warn" {
+            let input = actual["hookSpecificOutput"]
+                .as_object_mut()
+                .and_then(|inner| inner.remove("updatedInput"))
+                .expect("reminded call is still checked");
+            assert_eq!(input["limit"], 2000);
+        }
         normalize(&mut actual, &root_str);
         normalize(&mut expected, &root_str);
         if case["divergence"].as_str() == Some("submit_tasks_intercepted") {
@@ -184,6 +212,17 @@ fn claude_hooks_decision_text_activity_and_frontmatter_match_v1_golden() {
         .filter(|line| !line.trim().is_empty())
         .map(|line| serde_json::from_str(line).expect("parse activity line"))
         .collect();
+    // The reminded call is checked now, so it also leaves one activity row.
+    #[cfg(target_os = "macos")]
+    {
+        let id = &cases
+            .iter()
+            .find(|case| case["name"] == "heartbeat_soft_timeout_warn")
+            .expect("reminder case")["payload"]["tool_use_id"];
+        let before = actual_activity.len();
+        actual_activity.retain(|row| !(row["tool"] == "Read" && &row["meta"]["tool_use_id"] == id));
+        assert_eq!(before - actual_activity.len(), 1, "reminded call row");
+    }
     for entry in &mut actual_activity {
         normalize(entry, &root_str);
     }
