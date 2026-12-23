@@ -206,6 +206,67 @@ fn guard_bash(tool_input: &Map<String, Value>, anima_dir: &Path) -> Map<String, 
     out
 }
 
+/// Deny roots the operator configured in `permissions.json`, merged with the
+/// company-derived ones. Empty when nothing is configured, so animas without
+/// the setting keep their behaviour.
+fn sandbox_denied_roots(anima_dir: &Path) -> Result<Vec<PathBuf>> {
+    if !cfg!(target_os = "macos") || claude_policy::is_debug_superuser(anima_dir) {
+        return Ok(Vec::new());
+    }
+    let permissions = claude_policy::resolve_mode_s_permissions(anima_dir)?;
+    if permissions.file_roots_denied.is_empty() {
+        return Ok(Vec::new());
+    }
+    Ok(claude_policy::resolve_denied_roots(
+        anima_dir,
+        &permissions.file_roots_denied,
+    ))
+}
+
+fn seatbelt_profile(denied_roots: &[PathBuf]) -> Result<String> {
+    let mut rules = String::new();
+    for root in denied_roots {
+        let path = root
+            .to_str()
+            .filter(|path| !path.chars().any(char::is_control))
+            .ok_or_else(|| anyhow::anyhow!("denied root is not representable"))?;
+        let path = path.replace('\\', "\\\\").replace('"', "\\\"");
+        rules.push_str(&format!(" (subpath \"{path}\")"));
+    }
+    Ok(format!(
+        "(version 1)(allow default)(deny file-read* file-write*{rules})"
+    ))
+}
+
+/// Run the whole Bash script under Seatbelt so that the deny roots hold for
+/// every child process. The script is passed as one quoted argument: a command
+/// cannot close a brace and continue outside the sandbox.
+/// `bin/sandbox-env.sh` is an optional place to point tools (gh, docker, git)
+/// at settings outside the deny roots; it runs inside the sandbox.
+fn sandbox_bash(
+    tool_input: Map<String, Value>,
+    anima_dir: &Path,
+    denied_roots: &[PathBuf],
+) -> Result<Map<String, Value>> {
+    if denied_roots.is_empty() {
+        return Ok(tool_input);
+    }
+    let Some(script) = tool_input.get("command").and_then(Value::as_str) else {
+        return Ok(tool_input);
+    };
+    let env_file = anima_dir.join("bin").join("sandbox-env.sh");
+    let env_file = shlex::try_quote(&env_file.to_string_lossy())?.into_owned();
+    let script = format!("if [ -f {env_file} ]; then . {env_file}; fi\n{script}");
+    let command = format!(
+        "/usr/bin/sandbox-exec -p {} \"${{BASH:-/bin/zsh}}\" -c {}",
+        shlex::try_quote(&seatbelt_profile(denied_roots)?)?,
+        shlex::try_quote(&script)?,
+    );
+    let mut out = tool_input;
+    out.insert("command".to_string(), Value::String(command));
+    Ok(out)
+}
+
 fn guard_limit_field(
     tool_input: &Map<String, Value>,
     field: &str,
@@ -225,14 +286,19 @@ fn build_output_guard(
     tool_name: &str,
     tool_input: &Map<String, Value>,
     anima_dir: &Path,
-) -> Option<Value> {
-    match tool_name {
-        "Bash" => Some(Value::Object(guard_bash(tool_input, anima_dir))),
+    denied_roots: &[PathBuf],
+) -> Result<Option<Value>> {
+    Ok(match tool_name {
+        "Bash" => Some(Value::Object(sandbox_bash(
+            guard_bash(tool_input, anima_dir),
+            anima_dir,
+            denied_roots,
+        )?)),
         "Read" => guard_limit_field(tool_input, "limit", READ_DEFAULT_LIMIT),
         "Grep" => guard_limit_field(tool_input, "head_limit", GREP_DEFAULT_HEAD_LIMIT),
         "Glob" => guard_limit_field(tool_input, "head_limit", GLOB_DEFAULT_HEAD_LIMIT),
         _ => None,
-    }
+    })
 }
 
 fn write_hook_state(path: &Path, value: &Value) {
@@ -333,7 +399,13 @@ fn evaluate_pre(input: &str, args: &command_policy::HookArgs) -> Result<Option<V
         _ => String::new(),
     };
 
-    if let Some(context) = heartbeat_reminder() {
+    let denied_roots = sandbox_denied_roots(&args.anima_dir)?;
+    let mut reminder = heartbeat_reminder();
+    if denied_roots.is_empty()
+        && let Some(context) = reminder.take()
+    {
+        // v1 lets the reminded call through without further checks. With deny
+        // roots configured the reminder must not open that gap.
         return Ok(Some(allow_output(None, Some(context))));
     }
 
@@ -457,7 +529,9 @@ fn evaluate_pre(input: &str, args: &command_policy::HookArgs) -> Result<Option<V
         _ => {}
     }
 
-    if let Some(updated) = build_output_guard(tool_name, &tool_input, &args.anima_dir) {
+    if let Some(updated) =
+        build_output_guard(tool_name, &tool_input, &args.anima_dir, &denied_roots)?
+    {
         log_tool_use(
             &args.anima_dir,
             tool_name,
@@ -466,7 +540,7 @@ fn evaluate_pre(input: &str, args: &command_policy::HookArgs) -> Result<Option<V
             None,
             "",
         );
-        return Ok(Some(allow_output(Some(updated), None)));
+        return Ok(Some(allow_output(Some(updated), reminder)));
     }
     log_tool_use(
         &args.anima_dir,
@@ -476,7 +550,7 @@ fn evaluate_pre(input: &str, args: &command_policy::HookArgs) -> Result<Option<V
         None,
         "",
     );
-    Ok(None)
+    Ok(reminder.map(|context| allow_output(None, Some(context))))
 }
 
 fn evaluate_post(input: &str, args: &command_policy::HookArgs) -> Result<Option<Value>> {
