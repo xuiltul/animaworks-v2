@@ -400,6 +400,11 @@ async fn chat_queues_with_keepalive_on_the_animas_slot() {
         )
         .await
     });
+    let waiting = tokio::time::timeout(Duration::from_secs(5), rx_b.recv())
+        .await
+        .expect("slot wait notice")
+        .expect("chat channel open");
+    assert_eq!(waiting, json!({"type": "slot_wait", "waiting": true}));
     let queued = tokio::time::timeout(Duration::from_secs(5), rx_b.recv())
         .await
         .expect("queued keepalive within interval")
@@ -429,6 +434,8 @@ async fn chat_queues_with_keepalive_on_the_animas_slot() {
             .any(|chunk| chunk["type"] == "keepalive" && chunk["queued"] == true),
         "first slot holder must not see queued keepalives: {chunks_a:?}"
     );
+    assert!(chunks_b.contains(&json!({"type": "slot_wait", "waiting": false})));
+    assert!(!chunks_a.iter().any(|chunk| chunk["type"] == "slot_wait"));
 }
 
 #[tokio::test]

@@ -557,6 +557,9 @@ pub async fn get_active_stream(
     );
     m.insert("event_count".into(), Value::from(stream.event_count()));
     m.insert("emotion".into(), stream.emotion().unwrap_or(Value::Null));
+    if stream.waiting() {
+        m.insert("waiting".into(), Value::Bool(true));
+    }
     (StatusCode::OK, Json(Value::Object(m))).into_response()
 }
 
@@ -606,6 +609,9 @@ pub async fn get_stream_progress(
     );
     m.insert("event_count".into(), Value::from(stream.event_count()));
     m.insert("emotion".into(), stream.emotion().unwrap_or(Value::Null));
+    if stream.waiting() {
+        m.insert("waiting".into(), Value::Bool(true));
+    }
     (StatusCode::OK, Json(Value::Object(m))).into_response()
 }
 

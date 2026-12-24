@@ -392,11 +392,6 @@ export function createStreamingController(ctx) {
     const isActive = isStreaming || isStopping;
     const pendingQueue = name ? (mgr.getPendingQueue(name, tid) || []) : [];
 
-    const hint = $("chatStreamHint");
-    if (hint) {
-      hint.textContent = t("chat.stream_hint");
-      hint.hidden = !isActive;
-    }
     const laterBtn = $("chatQueueLaterBtn");
     if (laterBtn) {
       const showLater = isStreaming && !isStopping;
@@ -1141,6 +1136,12 @@ export function createStreamingController(ctx) {
           emitThink();
         },
         onChainStart: () => {},
+        onSlotWait: ({ waiting }) => {
+          if (!streamingMsg?.streaming) return;
+          streamingMsg.waiting = waiting;
+          renderBubble(streamingMsg, "tools");
+          emitThink();
+        },
         onCompressionStart: () => { if (!streamingMsg?.streaming) return; streamingMsg.compressing = true; renderBubble(streamingMsg, "all"); emitThink(); },
         onCompressionEnd: () => { if (!streamingMsg?.streaming) return; streamingMsg.compressing = false; renderBubble(streamingMsg, "all"); emitThink(); },
         onHeartbeatRelayStart: ({ message: msg }) => {
@@ -1305,6 +1306,12 @@ export function createStreamingController(ctx) {
           _resumeAnimator.start();
           ctx.controllers.renderer.renderChat(smartScroll());
           updateSendButton();
+          emitThink();
+        },
+        onSlotWait: ({ waiting }) => {
+          if (!streamingMsg?.streaming) return;
+          streamingMsg.waiting = waiting;
+          renderBubbleR(streamingMsg, "tools");
           emitThink();
         },
         onTextDelta: text => {

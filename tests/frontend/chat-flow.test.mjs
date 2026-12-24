@@ -1050,8 +1050,6 @@ function makeStreamingRig(options = {}) {
   };
   add("chatPageInput", "textarea");
   add("chatPageSendBtn", "button");
-  const hint = add("chatStreamHint", "div");
-  hint.hidden = true;
   const later = add("chatQueueLaterBtn", "button");
   later.hidden = true;
   add("chatPagePending");
@@ -1165,13 +1163,12 @@ function startStream(rig, text = "最初") {
 describe("streaming controller flow", () => {
   afterEach(() => ChatSessionManager.resetInstance());
 
-  it("updates send button, hint and later button for idle, streaming and stopping", async () => {
+  it("updates send button and later button for idle, streaming and stopping", async () => {
     const rig = makeStreamingRig();
     const { controller, els, env } = rig;
     controller.updateSendButton();
     assert.equal(els.chatPageSendBtn.disabled, true);
     assert.equal(els.chatPageSendBtn.getAttribute("aria-label"), globalThis.__t("chat.send"));
-    assert.equal(els.chatStreamHint.hidden, true);
 
     els.chatPageInput.value = "こんにちは";
     controller.updateSendButton();
@@ -1188,8 +1185,6 @@ describe("streaming controller flow", () => {
     assert.equal(els.chatPageSendBtn.disabled, false);
     assert.equal(els.chatPageSendBtn.getAttribute("aria-label"), globalThis.__t("chat.steer_send"));
     assert.equal(els.chatPageSendBtn.title, globalThis.__t("chat.steer_send"));
-    assert.equal(els.chatStreamHint.hidden, false);
-    assert.equal(els.chatStreamHint.textContent, globalThis.__t("chat.stream_hint"));
     assert.equal(els.chatQueueLaterBtn.hidden, false);
     assert.equal(els.chatQueueLaterBtn.disabled, false);
     assert.equal(els.chatQueueLaterBtn.textContent, globalThis.__t("chat.queue_later"));
@@ -1208,7 +1203,6 @@ describe("streaming controller flow", () => {
     assert.equal(els.chatPageSendBtn.getAttribute("aria-label"), globalThis.__t("chat.stopping_stream"));
     assert.equal(els.chatPageSendBtn.title, globalThis.__t("chat.stopping_stream"));
     assert.equal(els.chatQueueLaterBtn.hidden, true);
-    assert.equal(els.chatStreamHint.hidden, false);
 
     const entry = findEntry(env, "sora");
     finishEntry(entry, "途中", true);
@@ -1216,8 +1210,6 @@ describe("streaming controller flow", () => {
     assert.equal(await stopping, true);
     controller.updateSendButton();
     assert.equal(els.chatPageSendBtn.classList.contains("stopping"), false);
-    assert.equal(els.chatStreamHint.hidden, true);
-    assert.equal(els.chatStreamHint.textContent, globalThis.__t("chat.stream_hint"));
   });
 
   it("keeps the queue waiting after stop and lets the user send it manually", async () => {
@@ -1782,7 +1774,6 @@ describe("i18n keys and copy", () => {
       for (const locale of [en, ko]) assert.equal(typeof locale[key], "string", `${key} exists in every locale`);
     }
     assert.equal(ja["chat.queue_stopped_message"], "止めました。キューは待機中");
-    assert.equal(ja["chat.stream_hint"], "送信: 割り込み ・ Tab: 終わってから送る ・ Esc: 止める");
     assert.equal(ja["chat.edit.rewind"], "ここからやり直す");
     assert.equal(ja["chat.edit.rewind_notice"],
       "これより後のやり取りは会話から消えます。実行済みの作業は取り消されません");

@@ -60,6 +60,11 @@ body[data-theme="dark"] {
   30% { transform: translateY(-5px); opacity: 1; }
 }
 
+.think-wait {
+  font-size: 13px;
+  color: var(--aw-color-text-faint, #8a95a3);
+}
+
 .think-time {
   flex: none;
   font-family: var(--aw-font-mono, "JetBrains Mono", ui-monospace, Menlo, monospace);

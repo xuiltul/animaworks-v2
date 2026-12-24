@@ -30,6 +30,7 @@ struct StreamState {
     active_tool: Option<String>,
     tool_history: Vec<Value>,
     emotion: Option<Value>,
+    waiting: bool,
     notify_seq: u64,
 }
 
@@ -100,6 +101,10 @@ impl ResponseStream {
     pub fn emotion(&self) -> Option<Value> {
         self.state.lock().unwrap().emotion.clone()
     }
+    /// Whether the chat is waiting because the anima's other threads hold every chat slot.
+    pub fn waiting(&self) -> bool {
+        self.state.lock().unwrap().waiting
+    }
     pub fn last_event_id(&self) -> Option<String> {
         self.state
             .lock()
@@ -154,6 +159,7 @@ impl ResponseStream {
             s.events.pop_front();
         }
         match event {
+            "slot_wait" => s.waiting = payload.get("waiting").map(py_truthy).unwrap_or(false),
             "text_delta" => {
                 if let Some(t) = payload.get("text").and_then(Value::as_str) {
                     s.full_text.push_str(t);

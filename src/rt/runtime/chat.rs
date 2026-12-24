@@ -166,6 +166,18 @@ impl ChatSlotLimiter {
         }
     }
 
+    fn try_acquire(self: &Arc<Self>, limit: usize) -> Option<ChatSlotPermit> {
+        let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        state.limit = limit;
+        if state.active >= state.limit {
+            return None;
+        }
+        state.active += 1;
+        Some(ChatSlotPermit {
+            limiter: Arc::clone(self),
+        })
+    }
+
     async fn acquire(self: &Arc<Self>, limit: usize) -> ChatSlotPermit {
         loop {
             let notified = {
@@ -1518,13 +1530,24 @@ pub(crate) async fn process_message_stream_with(
     let _thread_guard =
         wait_with_queued_keepalive(&tx, keepalive_interval, wait_started, lock.lock()).await;
     let _active_thread = chat.start_active(&thread_id);
-    let _slot_guard = wait_with_queued_keepalive(
-        &tx,
-        keepalive_interval,
-        wait_started,
-        chat.chat_slot.acquire(chat_limit),
-    )
-    .await;
+    let _slot_guard = match chat.chat_slot.try_acquire(chat_limit) {
+        Some(permit) => permit,
+        None => {
+            // Tell the screen at once that other threads hold every slot.
+            let _ = tx.send(json!({"type": "slot_wait", "waiting": true})).await;
+            let permit = wait_with_queued_keepalive(
+                &tx,
+                keepalive_interval,
+                wait_started,
+                chat.chat_slot.acquire(chat_limit),
+            )
+            .await;
+            let _ = tx
+                .send(json!({"type": "slot_wait", "waiting": false}))
+                .await;
+            permit
+        }
+    };
 
     // v1 `_keepalive_producer`: once the chat slot is held, emit quiet keepalives whenever no
     // chunk has been forwarded for one interval.

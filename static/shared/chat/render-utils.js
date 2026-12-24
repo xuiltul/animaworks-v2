@@ -1580,7 +1580,8 @@ export function updateStreamingZone(bubble, msg, opts, zone = "all") {
   if (quiet) {
     const steps = msg.think?.steps || [];
     const said = [...steps].reverse().find((step) => step.kind === "say")?.text || "";
-    if ((quiet.querySelector(".think-said")?.textContent || "") === said) return;
+    const sameWait = Boolean(quiet.querySelector(".think-wait")) === Boolean(msg.waiting);
+    if (sameWait && (quiet.querySelector(".think-said")?.textContent || "") === said) return;
   }
   if (zone === "all") {
     bubble.innerHTML = renderStreamingBubbleInner(msg, opts);

@@ -875,6 +875,7 @@ export class ChatSessionManager extends EventTarget {
         role: "assistant", text: progress.full_text || "", streaming: true,
         activeTool: progress.active_tool || null,
         toolHistory: progress.tool_history || [],
+        waiting: !!progress.waiting,
         timestamp: new Date().toISOString(),
         thinkingText: "", thinking: false, streamId,
         to_person: this.#config.getUser(),

@@ -4089,16 +4089,6 @@ audio.chat-file-viewer-media { width: 100%; }
   border-color: var(--aw-color-accent, #5b8def);
 }
 
-.chat-stream-hint {
-  padding: 3px 2px 0;
-  color: var(--aw-color-text-muted, #777);
-  font-size: .7rem;
-  line-height: 1.35;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .chat-queue-later-btn {
   display: inline-flex;
   align-items: center;
@@ -4207,10 +4197,6 @@ html[data-theme="dark"] .chat-queue-later-btn {
   border-color: #3c3f45;
   color: #e5e7eb;
 }
-body[data-theme="dark"] .chat-stream-hint,
-html[data-theme="dark"] .chat-stream-hint {
-  color: var(--aw-color-text-muted, #a0a8b5);
-}
 body[data-theme="dark"] .pending-queue-bar {
   background: #2d2618;
   border-color: #6b5524;
@@ -4227,11 +4213,6 @@ html[data-theme="dark"] .pending-queue-item-del {
   border-color: #4b5563;
 }
 
-@media (max-width: 600px) {
-  .chat-stream-hint {
-    display: none;
-  }
-}
 @media (max-width: 400px) {
   .chat-input-form {
     padding: 6px 8px 4px;

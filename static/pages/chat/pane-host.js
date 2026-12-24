@@ -166,7 +166,6 @@ function paneHtml(embedded) {
             </select>
           </label>
         </div>
-        <div class="chat-stream-hint" data-chat-id="chatStreamHint" hidden>${escapeHtml(t("chat.stream_hint"))}</div>
         <input type="file" data-chat-id="chatPageFileInput" multiple style="display:none" />
       </form>
     </div>

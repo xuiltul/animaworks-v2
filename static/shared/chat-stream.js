@@ -111,6 +111,7 @@ export async function fetchStreamProgress(animaName, responseId) {
  * @param {function({message: string, ts: string}): void} [callbacks.onSteerLost] - The reply ended before a steered message was read
  * @param {function({message: string}): void} [callbacks.onError] - SSE error event received
  * @param {function(object): void} [callbacks.onBootstrap] - Bootstrap event (data object)
+ * @param {function({waiting: boolean}): void} [callbacks.onSlotWait] - Waiting for the anima's other threads (true) or started (false)
  * @param {function(): void} [callbacks.onChainStart] - Chain continuation event
  * @param {function({message: string}): void} [callbacks.onHeartbeatRelayStart] - Heartbeat relay started
  * @param {function({text: string}): void} [callbacks.onHeartbeatRelay] - Heartbeat relay text chunk
@@ -307,6 +308,10 @@ async function _processStream(res, callbacks, setResponseId, setLastEventId, sig
           case "chain_start":
             logger.debug(`[SSE-FE] EVENT chain_start id=${id}`);
             callbacks.onChainStart?.();
+            break;
+
+          case "slot_wait":
+            callbacks.onSlotWait?.({ waiting: !!data.waiting });
             break;
 
           case "compression_start":

@@ -773,6 +773,10 @@ fn chunk_to_event(chunk: &Value) -> Result<Option<(String, Value)>, ChunkError> 
             m.insert("message".into(), msg);
             Ok(Some(("bootstrap".into(), Value::Object(m))))
         }
+        "slot_wait" => Ok(Some((
+            "slot_wait".into(),
+            json!({"waiting": obj.get("waiting").and_then(Value::as_bool).unwrap_or(false)}),
+        ))),
         "compression_start" | "compression_end" => {
             Ok(Some((typ.into(), Value::Object(Map::new()))))
         }

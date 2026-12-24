@@ -329,6 +329,7 @@ export function stepCount(think) {
 export function currentLabel(msg) {
   const think = msg?.think;
   if (!think) return "";
+  if (msg.waiting) return t("chat.think.waiting");
   if (msg.compressing) return t("chat.compressing");
   if (think.phase === "writing" || (msg.streaming && _hasBody(msg))) return t("chat.think.writing");
   const step = _currentStep(think);
@@ -412,11 +413,14 @@ export function renderThinkZone(msg) {
     : "";
   const timeHtml = `<span class="think-time" data-since="${think.startedAt}"${showElapsed ? "" : " hidden"}>` +
     `${showElapsed ? formatElapsed(seconds) : ""}</span>`;
+  const waitHtml = msg.waiting
+    ? `<span class="think-wait">${escapeHtml(t("chat.think.waiting"))}</span>`
+    : "";
   _ensureTicker();
   return `<div class="think" data-think-id="${escapeHtml(think.id)}" role="status" aria-live="off"` +
-    ` aria-label="${escapeHtml(t("chat.think.writing"))}">` +
+    ` aria-label="${escapeHtml(t(msg.waiting ? "chat.think.waiting" : "chat.think.writing"))}">` +
     `${saidHtml}<div class="think-top" aria-hidden="true">` +
-    `<span class="dots"><i></i><i></i><i></i></span>${timeHtml}</div></div>`;
+    `<span class="dots"><i></i><i></i><i></i></span>${waitHtml}${timeHtml}</div></div>`;
 }
 
 function _foldHtml(steps, lazyDetails = null, workKey = "") {
