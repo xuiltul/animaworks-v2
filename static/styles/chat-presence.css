@@ -620,24 +620,36 @@ body[data-theme="dark"] {
 }
 .context-ring-wrap.ctx-yellow .context-ring-label { color: #b7791f; }
 .context-ring-wrap.ctx-red .context-ring-label { color: #c53030; font-weight: 600; }
-.chat-input-form .chat-model-select {
-  order: 4;
-  grid-column: auto;
-  align-self: center;
-  min-width: 4.5rem;
-  max-width: 7.5rem;
-  height: 24px;
-  font-size: 0.72rem;
-  border-color: transparent;
-  background: transparent;
-  color: var(--aw-color-text-muted);
-}
-.chat-input-form .chat-model-select:hover:not(:disabled),
-.chat-input-form .chat-model-select:active:not(:disabled) { border-color: var(--aw-color-border-medium); }
 .chat-input-form .voice-controls-slot { order: 5; }
 .chat-input-form .chat-queue-later-btn { order: 6; flex: none; min-height: 32px; border-radius: 16px; padding: 0 12px; }
 .chat-input-form .chat-queue-later-btn:disabled { display: none; }
 .chat-input-form .chat-send-btn { order: 6; }
+
+/* Model and thinking effort for this thread, on one line under the text box. */
+.chat-model-bar {
+  display: flex;
+  gap: 16px;
+  padding: 4px 12px 0;
+  font-size: 12px;
+  color: var(--aw-color-text-muted);
+}
+.chat-model-bar label { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.chat-model-bar span { white-space: nowrap; }
+.chat-model-bar select {
+  min-width: 0;
+  max-width: 13rem;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--aw-color-text-primary);
+  font: inherit;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.chat-model-bar select:hover:not(:disabled),
+.chat-model-bar select:active:not(:disabled) { background: var(--aw-color-bg-hover); }
+.chat-model-bar select:disabled { color: var(--aw-color-text-muted); cursor: default; }
 
 /* The note takes its own line; the text box still shares one line with the buttons. */
 @container (min-width: 340.02px) {
@@ -646,7 +658,6 @@ body[data-theme="dark"] {
 /* Narrow panes (split view, phones): give the text box the room. */
 .chat-input-form { container-type: inline-size; }
 @container (max-width: 460px) {
-  .chat-input-form .chat-model-select { max-width: 5.5rem; }
   .chat-input-form .context-ring-label { font-size: 10px; }
   /* Three buttons at once leave no room for the text, so it takes its own line. */
   .chat-input-form .chat-input-wrap:has(.chat-queue-later-btn:not([hidden]):not(:disabled)) { flex-wrap: wrap; justify-content: flex-end; }
@@ -656,7 +667,6 @@ body[data-theme="dark"] {
 @container (max-width: 340px) {
   .chat-input-form .chat-input-wrap { flex-wrap: wrap; }
   .chat-input-form .chat-input { order: 0; flex: 1 0 100%; }
-  .chat-input-form .chat-model-select { flex: 1 1 auto; max-width: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -709,10 +719,9 @@ body[data-theme="dark"] {
 }
 .chat-slash-note { padding: 6px 10px; font-size: 13px; color: var(--aw-color-text-secondary); }
 
-/* Phones: give the text box the room; memory usage and model stay in the info panel. */
+/* Phones: give the text box the room; memory usage stays in the info panel. */
 @media (max-width: 480px) {
-  .chat-input-form .context-ring-wrap,
-  .chat-input-form .chat-model-select { display: none; }
+  .chat-input-form .context-ring-wrap { display: none; }
 }
 
 /* Narrow panes (split view): swap the thread tabs for the thread dropdown instead of squeezing them. */

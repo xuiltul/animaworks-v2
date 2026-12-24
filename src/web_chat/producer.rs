@@ -174,6 +174,9 @@ async fn run_producer_inner(
             "model".into(),
             body.model.clone().map(Value::String).unwrap_or(Value::Null),
         );
+        if let Some(effort) = &body.effort {
+            m.insert("effort".into(), Value::String(effort.clone()));
+        }
         if !saved_files.is_empty() {
             m.insert(
                 "display_message".into(),

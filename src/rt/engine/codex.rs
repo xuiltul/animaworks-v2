@@ -347,6 +347,7 @@ mod tests {
         .unwrap();
         let path = std::env::var("PATH").unwrap_or_else(|_| "/usr/bin:/bin".into());
         RunRequest {
+            effort_override: false,
             anima: "sora".into(),
             anima_dir,
             data_dir: data,

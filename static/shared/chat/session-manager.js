@@ -751,7 +751,7 @@ export class ChatSessionManager extends EventTarget {
    * @returns {Promise<{ streamingMsg, success, queued, error }>}
    */
   async sendChat(anima, thread, text, options = {}) {
-    const { images = [], displayImages = [], files = [], displayFiles = [], callbacks = {}, onFinally, model } = options;
+    const { images = [], displayImages = [], files = [], displayFiles = [], callbacks = {}, onFinally, model, effort } = options;
 
     const session = this.getSession(anima, thread);
     if (session.isStreaming) {
@@ -791,6 +791,7 @@ export class ChatSessionManager extends EventTarget {
       if (images.length > 0) bodyObj.images = images;
       if (files.length > 0) bodyObj.files = files;
       if (model) bodyObj.model = model;
+      if (effort) bodyObj.effort = effort;
 
       const streamCallbacks = {
         ...callbacks,

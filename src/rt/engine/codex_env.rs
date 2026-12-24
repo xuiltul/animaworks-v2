@@ -393,6 +393,7 @@ mod tests {
         )
         .unwrap();
         RunRequest {
+            effort_override: false,
             anima: "sora".into(),
             anima_dir: anima_dir.clone(),
             data_dir: data,

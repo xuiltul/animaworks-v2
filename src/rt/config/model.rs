@@ -52,6 +52,9 @@ pub struct ModelConfig {
     pub thinking: Option<bool>,
     #[serde(default)]
     pub thinking_effort: Option<String>,
+    /// `thinking_effort` was picked in the chat for this message; never stored.
+    #[serde(skip)]
+    pub effort_override: bool,
     #[serde(default)]
     pub background_model: Option<String>,
     #[serde(default)]
@@ -119,6 +122,7 @@ impl Default for ModelConfig {
             resolved_mode: None,
             thinking: None,
             thinking_effort: None,
+            effort_override: false,
             background_model: None,
             background_credential: None,
             background_thinking_effort: None,
@@ -694,6 +698,7 @@ fn load_model_config_from(path: &Path, anima_dir: &Path) -> Result<ModelConfig> 
         resolved_mode: Some(mode),
         thinking: resolved.thinking,
         thinking_effort: resolved.thinking_effort,
+        effort_override: false,
         background_thinking_effort: resolved.background_thinking_effort,
         voice_thinking_effort: resolved.voice_thinking_effort,
         heartbeat_enabled: resolved.heartbeat_enabled,

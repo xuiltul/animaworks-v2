@@ -1272,6 +1272,8 @@ pub struct ChatMessage {
     pub source: String,
     pub voice_mode: bool,
     pub model: Option<String>,
+    /// Thinking effort picked in the chat; `None` keeps the anima's own setting.
+    pub effort: Option<String>,
 }
 
 /// Carries the fields a chat cycle needs, reusing the [`CycleSpec`] shape (anima/data dirs,
@@ -1571,6 +1573,9 @@ pub(crate) async fn process_message_stream_with(
             .filter(|value| !value.is_empty())
             .unwrap_or_else(|| "low".to_string());
         primary_model_config.thinking_effort = Some(effort);
+    } else if let Some(effort) = msg.effort.clone() {
+        primary_model_config.thinking_effort = Some(effort);
+        primary_model_config.effort_override = true;
     }
     let fallback_ctx = cycle_fallback_context(&ctx.spec)?;
     let base_model_config = fallback::resolve_effective_model_config(

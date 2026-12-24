@@ -883,6 +883,7 @@ pub(crate) fn build_run_request(
         .unwrap_or_default();
     let ctx = &prepared.prompt_log;
     Ok(RunRequest {
+        effort_override: model.effort_override,
         anima,
         anima_dir: spec.anima_dir.clone(),
         data_dir: spec.data_dir.clone(),

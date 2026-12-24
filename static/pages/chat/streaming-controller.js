@@ -1,7 +1,7 @@
 // ── Streaming / Send / Queue Controller ────────
 import {
   saveDraft, clearDraft, chatInputMaxHeight,
-  scheduleSaveChatUiState, CONSTANTS,
+  scheduleSaveChatUiState, threadEffort, CONSTANTS,
 } from "./ctx.js";
 import { TextAnimator, stripThinkTags } from "../../shared/chat/render-utils.js";
 import { clearReplyTarget, getReplyTarget, needsNotificationApi, quoteReplyMessage } from "../../shared/chat/reply-target.js";
@@ -1058,6 +1058,7 @@ export function createStreamingController(ctx) {
 
     const { success, error } = await mgr.sendChat(name, tid, message, {
       model: state.modelByThread[`${name}|${tid}`] || undefined,
+      effort: threadEffort(state, name, tid) || undefined,
       images,
       displayImages,
       files,

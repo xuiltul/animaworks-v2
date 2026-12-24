@@ -627,14 +627,23 @@ pub(crate) fn build(
             path.to_string_lossy().into_owned(),
         ]);
     }
-    if is_adaptive_model(&config.model) {
+    if req.effort_override && !is_adaptive_model(&config.model) {
+        // Aliases such as `opus` are not recognised as adaptive, but the CLI accepts an effort.
+        if let Some(effort) = req.thinking_effort.as_deref()
+            && !config.model.contains("haiku")
+        {
+            args.extend(["--effort".to_string(), effort.to_string()]);
+        }
+    } else if is_adaptive_model(&config.model) {
         if config.thinking == Some(true) {
             args.extend(["--thinking".to_string(), "adaptive".to_string()]);
             args.extend([
                 "--effort".to_string(),
                 resolve_thinking_effort(&config.model, config.thinking_effort.as_deref()),
             ]);
-        } else if config.thinking.is_none() && config.thinking_effort.is_some() {
+        } else if req.effort_override
+            || (config.thinking.is_none() && config.thinking_effort.is_some())
+        {
             args.extend([
                 "--effort".to_string(),
                 resolve_thinking_effort(&config.model, config.thinking_effort.as_deref()),
@@ -671,6 +680,7 @@ mod tests {
         inherited.insert("PATH".to_string(), "/usr/bin:/bin".to_string());
         inherited.insert("HOME".to_string(), root.to_string_lossy().into_owned());
         let req = RunRequest {
+            effort_override: false,
             anima: "alice".to_string(),
             anima_dir: anima_dir.clone(),
             data_dir,
@@ -729,6 +739,28 @@ mod tests {
             env.get("ANIMAWORKS_PROCESS_ROLE").map(String::as_str),
             Some("anima")
         );
+
+        // An effort picked in the chat reaches the CLI for aliases too, even with thinking off.
+        let effort = |model: &str, picked: bool, thinking: Option<bool>| -> Result<bool> {
+            let mut req = req.clone();
+            req.env
+                .push(("ANIMAWORKS_CLAUDE_CLI".into(), "/bin/true".into()));
+            req.effort_override = picked;
+            req.thinking_effort = picked.then(|| "xhigh".to_string());
+            let mut config = config.clone();
+            config.model = model.to_string();
+            config.thinking = thinking;
+            config.thinking_effort = req.thinking_effort.clone();
+            let launch = build(&req, &config, None)?;
+            Ok(launch
+                .args
+                .windows(2)
+                .any(|pair| pair == ["--effort", "xhigh"]))
+        };
+        assert!(effort("opus", true, None)?);
+        assert!(effort("claude-opus-5-5", true, Some(false))?);
+        assert!(!effort("opus", false, None)?);
+        assert!(!effort("claude-haiku-4-5", true, None)?);
         Ok(())
     }
 }

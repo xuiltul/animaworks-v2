@@ -1905,6 +1905,7 @@ mod tests {
                 ("GROK_PATH".to_string(), self.script.display().to_string()),
             ];
             RunRequest {
+                effort_override: false,
                 anima: "test-grok".to_string(),
                 anima_dir: self.anima_dir.clone(),
                 data_dir: self.data_dir.clone(),

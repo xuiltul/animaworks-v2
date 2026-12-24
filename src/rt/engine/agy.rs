@@ -1384,6 +1384,7 @@ mod tests {
                 ),
             ];
             RunRequest {
+                effort_override: false,
                 anima: "test-agy".to_string(),
                 anima_dir: self.anima_dir.clone(),
                 data_dir: self.data_dir.clone(),

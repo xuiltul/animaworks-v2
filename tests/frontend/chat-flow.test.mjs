@@ -311,9 +311,9 @@ const { ChatSessionManager } = await load("chat/session-manager.js", `
 const editModule = await load("../pages/chat/edit-controller.js");
 
 const streamingModule = await load("../pages/chat/streaming-controller.js", `
-  const { saveDraft, clearDraft, chatInputMaxHeight, scheduleSaveChatUiState, CONSTANTS } = {
+  const { saveDraft, clearDraft, chatInputMaxHeight, scheduleSaveChatUiState, threadEffort, CONSTANTS } = {
     saveDraft: () => {}, clearDraft: () => {}, chatInputMaxHeight: () => 260,
-    scheduleSaveChatUiState: () => {}, CONSTANTS: { HISTORY_PAGE_SIZE: 50, TOOL_RESULT_TRUNCATE: 500 },
+    scheduleSaveChatUiState: () => {}, threadEffort: () => "", CONSTANTS: { HISTORY_PAGE_SIZE: 50, TOOL_RESULT_TRUNCATE: 500 },
   };
   class TextAnimator {
     constructor(opts) { this.opts = opts; this.text = ""; }

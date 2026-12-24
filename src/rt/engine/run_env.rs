@@ -621,6 +621,7 @@ mod tests {
 
     fn request(trigger: &str) -> RunRequest {
         RunRequest {
+            effort_override: false,
             anima: "alice".into(),
             anima_dir: PathBuf::from("/tmp/data/animas/alice"),
             data_dir: PathBuf::from("/tmp/data"),

@@ -108,6 +108,7 @@ export function createChatContext() {
     firstMeetingFailed: new Set(),
     paneIdx: 0,
     modelByThread: {},
+    effortByThread: {},
     /** @type {ChatSessionManager} */
     manager: mgr,
   };
@@ -224,6 +225,8 @@ function serializeChatUiState(ctx) {
         if (th.archived) o.archived = true;
         const m = ctx.state.modelByThread[`${name}|${th.id}`];
         if (m) o.model = m;
+        const effort = ctx.state.effortByThread[`${name}|${th.id}`];
+        if (effort) o.effort = effort;
         return o;
       }),
     };
@@ -286,6 +289,35 @@ export function syncModelSelect(ctx) {
     : "";
   select.value = value;
   updateModelSelectTitle(select);
+  syncEffortSelect(ctx);
+}
+
+export const EFFORTS = ["low", "medium", "high", "xhigh", "max"];
+
+/** Only the Claude and Codex engines take an effort. An unknown model counts as able. */
+export function supportsEffort(model) {
+  if (!model) return true;
+  if (/haiku/i.test(model)) return false;
+  return /^(s:|c:|claude-|codex\/)/.test(model);
+}
+
+/** The effort to send with the next message, or "" for the anima's own setting. */
+export function threadEffort(state, anima, threadId) {
+  const key = modelKey(anima, threadId);
+  const model = state.modelByThread[key] || state.animas?.find((a) => a.name === anima)?.model;
+  return supportsEffort(model) ? state.effortByThread[key] || "" : "";
+}
+
+/** Show the stored effort; gray the select out where the model has no such setting. */
+export function syncEffortSelect(ctx) {
+  const select = ctx.$("chatPageEffort");
+  if (!select) return;
+  const { selectedAnima, selectedThreadId, modelByThread, animas } = ctx.state;
+  const model = modelByThread[modelKey(selectedAnima, selectedThreadId)]
+    || animas?.find((a) => a.name === selectedAnima)?.model;
+  select.value = selectedAnima ? threadEffort(ctx.state, selectedAnima, selectedThreadId) : "";
+  select.disabled = !supportsEffort(model);
+  select.title = t(select.disabled ? "chat.effort_unsupported" : "chat.effort_selector");
 }
 
 // The select is narrow in the composer, so expose the full model name on hover.

@@ -195,6 +195,7 @@ fn request_for(mode: Mode, trigger: &str, data: &Path, anima_dir: &Path) -> RunR
         ));
     }
     RunRequest {
+        effort_override: false,
         anima: "alice".to_string(),
         anima_dir: anima_dir.to_path_buf(),
         data_dir: data.to_path_buf(),

@@ -116,6 +116,7 @@ fi
         perms.set_mode(0o755);
         fs::set_permissions(&cli, perms).expect("chmod fake cli");
         let req = RunRequest {
+            effort_override: false,
             anima: "alice".to_string(),
             anima_dir: anima.clone(),
             data_dir: data.clone(),

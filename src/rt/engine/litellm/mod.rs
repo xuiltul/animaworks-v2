@@ -848,6 +848,7 @@ mod tests {
 
     fn request_with(anima_dir: PathBuf, data_dir: PathBuf, cwd: PathBuf) -> RunRequest {
         RunRequest {
+            effort_override: false,
             anima: "golden".into(),
             anima_dir,
             data_dir,

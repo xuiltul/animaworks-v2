@@ -86,6 +86,7 @@ fn golden_sdk_argv_env_and_settings_parity() {
     let expected_env = fixture["env"].as_object().expect("env object");
 
     let req = RunRequest {
+        effort_override: false,
         anima: "alice".to_string(),
         anima_dir: anima.clone(),
         data_dir: data.clone(),
@@ -247,6 +248,7 @@ fn golden_sdk_argv_env_and_settings_parity() {
 fn hook_command_quotes_paths_with_spaces() {
     let root = PathBuf::from("/tmp/aw golden data");
     let req = RunRequest {
+        effort_override: false,
         anima: "a".to_string(),
         anima_dir: root.join("animas/alice space"),
         data_dir: root.clone(),
@@ -363,6 +365,7 @@ fn big_system_prompt_uses_early_empty_flag_and_late_temp_file() {
     fs::create_dir_all(&workspace).expect("workspace");
     let system_prompt = "x".repeat(claude_options::PROMPT_FILE_THRESHOLD + 10);
     let req = RunRequest {
+        effort_override: false,
         anima: "alice".to_string(),
         anima_dir: anima,
         data_dir: data,

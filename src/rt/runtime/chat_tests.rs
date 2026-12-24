@@ -39,6 +39,7 @@ fn message(content: &str, thread_id: &str) -> ChatMessage {
         source: String::new(),
         voice_mode: false,
         model: None,
+        effort: None,
     }
 }
 

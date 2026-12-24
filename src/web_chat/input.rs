@@ -1,6 +1,9 @@
 //! Chat request parsing and attachment helpers.
 use super::*;
 
+/// The efforts the chat offers; both the Claude and the Codex CLI accept them.
+const CHAT_EFFORTS: [&str; 5] = ["low", "medium", "high", "xhigh", "max"];
+
 #[derive(Clone, Debug)]
 pub struct ImageAttachment {
     pub data: String,
@@ -25,6 +28,7 @@ pub struct ChatRequest {
     pub last_event_id: Option<String>,
     pub thread_id: String,
     pub model: Option<String>,
+    pub effort: Option<String>,
 }
 
 #[derive(Clone, Debug)]
@@ -223,6 +227,18 @@ pub fn parse_chat_request_bytes(bytes: &[u8]) -> Result<ChatRequest, Response> {
     let last_event_id = validate_optional_string_field(body, "last_event_id", &mut errors);
     let thread_id = validate_string_field(body, "thread_id", false, Some("default"), &mut errors);
     let model = validate_optional_string_field(body, "model", &mut errors);
+    let effort =
+        validate_optional_string_field(body, "effort", &mut errors).filter(|e| !e.is_empty());
+    if let Some(value) = &effort
+        && !CHAT_EFFORTS.contains(&value.as_str())
+    {
+        errors.push(err_obj(
+            "literal_error",
+            loc(&["body", "effort"]),
+            "Input should be 'low', 'medium', 'high', 'xhigh' or 'max'",
+            Value::String(value.clone()),
+        ));
+    }
     if !errors.is_empty() {
         return Err((
             StatusCode::UNPROCESSABLE_ENTITY,
@@ -257,6 +273,7 @@ pub fn parse_chat_request_bytes(bytes: &[u8]) -> Result<ChatRequest, Response> {
         last_event_id,
         thread_id: thread_id.unwrap_or_else(|| "default".into()),
         model,
+        effort,
     })
 }
 

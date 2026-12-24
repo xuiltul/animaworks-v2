@@ -287,6 +287,14 @@ pub(crate) fn v1_thread_id(raw: Option<&Value>) -> Result<String, String> {
     }
 }
 
+fn effort_from_params(params: &Value) -> Option<String> {
+    params
+        .get("effort")
+        .and_then(Value::as_str)
+        .filter(|effort| !effort.is_empty())
+        .map(String::from)
+}
+
 /// v1 `handle_stream` param defaults (`streaming_handler.py` 136-152).
 fn message_from_params(params: &Value) -> ChatMessage {
     let text = |key: &str, default: &str| {
@@ -333,6 +341,7 @@ fn message_from_params(params: &Value) -> ChatMessage {
             .and_then(Value::as_str)
             .filter(|model| !model.is_empty())
             .map(String::from),
+        effort: effort_from_params(params),
     }
 }
 
@@ -385,6 +394,7 @@ fn sync_message_from_params(params: &Value) -> ChatMessage {
             .get("model")
             .filter(|value| crate::web_channels::py_truthy(Some(value)))
             .map(crate::rt::prompt_inputs::fsutil::py_str),
+        effort: effort_from_params(params),
     }
 }
 

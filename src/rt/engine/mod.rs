@@ -63,6 +63,9 @@ pub struct RunRequest {
     pub credential: Option<String>,
     /// `low` | `medium` | `high` | `xhigh` (v1 `thinking_effort`).
     pub thinking_effort: Option<String>,
+    /// The person picked `thinking_effort` for this message, so it beats credential and
+    /// models.json values.
+    pub effort_override: bool,
     pub system_prompt: String,
     pub user_prompt: String,
     /// Working directory of the run (task workspace or the anima directory).

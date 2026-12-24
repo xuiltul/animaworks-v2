@@ -3,7 +3,7 @@ import {
   isTabOpen, refreshAnimaUnread,
   clearUnreadForActiveThread, loadDraft, saveDraft, chatInputMaxHeight,
   fetchChatUiState, scheduleSaveChatUiState, mergeThreadsFromSessions,
-  setThreadUnread, threadTimeValue, syncModelSelect, CONSTANTS,
+  setThreadUnread, threadTimeValue, syncModelSelect, syncEffortSelect, EFFORTS, CONSTANTS,
 } from "./ctx.js";
 import { hasHistoryContent } from "../../shared/chat/history-loader.js";
 import { resolveActiveThreadId } from "../../shared/chat/thread-logic.js";
@@ -397,6 +397,7 @@ export function createAnimaController(ctx) {
       if (anima) {
         anima.role = summary.role;
         anima.model = summary.model;
+        syncEffortSelect(ctx);
         anima.enabled = summary.enabled;
         anima.busy = summary.busy;
         anima.status = summary.status?.status || anima.status;
@@ -454,6 +455,7 @@ export function createAnimaController(ctx) {
     state.activeThreadByAnima = {};
     state.animaLastAccess = {};
     state.modelByThread = {};
+    state.effortByThread = {};
 
     const tabs = Array.isArray(uiState.anima_tabs) ? uiState.anima_tabs : [];
     const threadState = uiState.thread_state && typeof uiState.thread_state === "object" ? uiState.thread_state : {};
@@ -481,6 +483,7 @@ export function createAnimaController(ctx) {
           if (typeof th.model === "string" && th.model) {
             state.modelByThread[`${name}|${th.id}`] = th.model;
           }
+          if (EFFORTS.includes(th.effort)) state.effortByThread[`${name}|${th.id}`] = th.effort;
           return o;
         });
       if (!normalized.some(th => th.id === "default")) {

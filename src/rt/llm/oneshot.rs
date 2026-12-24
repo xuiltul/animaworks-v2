@@ -895,6 +895,7 @@ pub async fn codex_stage(deps: &OneShotDeps, req: &OneShotRequest, model: &str) 
     let timeout = req.timeout.unwrap_or(Duration::from_secs(1200));
     let codex_home = deps.data_dir.join(".codex_home");
     let synthetic = RunRequest {
+        effort_override: false,
         anima: String::new(),
         anima_dir: deps.data_dir.clone(),
         data_dir: deps.data_dir.clone(),

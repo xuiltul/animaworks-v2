@@ -2,7 +2,7 @@
 import { t } from "/shared/i18n.js";
 import { api } from "../../modules/api.js";
 import { escapeHtml } from "../../modules/state.js";
-import { createChatContext, CONSTANTS, modelKey, syncModelSelect, updateModelSelectTitle, scheduleSaveChatUiState } from "./ctx.js";
+import { createChatContext, CONSTANTS, modelKey, syncModelSelect, syncEffortSelect, updateModelSelectTitle, EFFORTS, scheduleSaveChatUiState } from "./ctx.js";
 import { fetchModelCatalog, populateModelSelect } from "../../shared/chat/model-picker.js";
 import { createAnimaController } from "./anima-controller.js";
 import { createThreadController } from "./thread-controller.js";
@@ -133,9 +133,6 @@ function paneHtml(embedded) {
           ></textarea>
           <div class="chat-input-actions">
             <button type="button" class="chat-attach-btn" data-chat-id="chatPageAttachBtn" title="${t("chat.attach.add_file")}" aria-label="${escapeHtml(t("chat.attach.add_file"))}">+</button>
-            <select class="chat-model-select" data-chat-id="chatPageModel" data-i18n-title="chat.model_selector" title="${t("chat.model_selector")}" aria-label="${escapeHtml(t("chat.model_selector"))}">
-              <option value=""></option>
-            </select>
             <div class="context-ring-wrap" data-chat-id="chatContextRing" title="${t("chat.context_ring_title")}">
               <span class="context-ring-label" data-chat-id="chatContextLabel">${t("chat.presence.memory_label")} 0%</span>
               <svg class="context-ring" viewBox="0 0 36 36" aria-hidden="true">
@@ -153,6 +150,19 @@ function paneHtml(embedded) {
               </svg>
             </button>
           </div>
+        </div>
+        <div class="chat-model-bar">
+          <label><span>${escapeHtml(t("chat.model_label"))}</span>
+            <select data-chat-id="chatPageModel" title="${t("chat.model_selector")}" aria-label="${escapeHtml(t("chat.model_selector"))}">
+              <option value=""></option>
+            </select>
+          </label>
+          <label><span>${escapeHtml(t("chat.effort_selector"))}</span>
+            <select data-chat-id="chatPageEffort" title="${t("chat.effort_selector")}" aria-label="${escapeHtml(t("chat.effort_selector"))}">
+              <option value="">${escapeHtml(t("chat.effort_default"))}</option>
+              ${EFFORTS.map((e) => `<option value="${e}">${escapeHtml(t(`chat.effort_${e}`))}</option>`).join("")}
+            </select>
+          </label>
         </div>
         <div class="chat-stream-hint" data-chat-id="chatStreamHint" hidden>${escapeHtml(t("chat.stream_hint"))}</div>
         <input type="file" data-chat-id="chatPageFileInput" multiple style="display:none" />
@@ -496,6 +506,15 @@ export function createPaneHost(rootContainer, options = {}) {
       if (!selectedAnima) return;
       ctx.state.modelByThread[modelKey(selectedAnima, selectedThreadId)] = select.value;
       updateModelSelectTitle(select);
+      syncEffortSelect(ctx);
+      scheduleSaveChatUiState(ctx);
+    });
+
+    const effort = paneEl.querySelector('[data-chat-id="chatPageEffort"]');
+    effort.addEventListener("change", () => {
+      const { selectedAnima, selectedThreadId } = ctx.state;
+      if (!selectedAnima) return;
+      ctx.state.effortByThread[modelKey(selectedAnima, selectedThreadId)] = effort.value;
       scheduleSaveChatUiState(ctx);
     });
   }

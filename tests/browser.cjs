@@ -45,6 +45,7 @@ const { chromium } = require("playwright-core"),
     const said = (event) => JSON.stringify({ type: "stream_event", event, session_id: "s1" });
     fs.writeFileSync(cli, `#!/bin/sh
 case "$*" in *--version*) echo "2.1.0 (Claude Code)"; exit 0;; esac
+echo "$*" >> "${temp}/argv"
 cat <<'JSON'
 ${said({ type: "content_block_start", index: 0, content_block: { type: "text", text: "" } })}
 ${said({ type: "content_block_delta", index: 0, delta: { type: "text_delta", text: "RUSTUI" } })}
@@ -118,6 +119,17 @@ JSON
       .first()
       .waitFor({ timeout: 6000 });
     console.log("persist OK");
+    // The bar under the text box picks the model and effort of the thread, on phones too.
+    const model = pg.locator('[data-chat-id="chatPageModel"]').first(),
+      effort = pg.locator('[data-chat-id="chatPageEffort"]').first();
+    await pg.setViewportSize({ width: 390, height: 844 });
+    assert(await model.isVisible() && await effort.isVisible(), "bar on phones");
+    await pg.setViewportSize({ width: 1280, height: 720 });
+    await effort.selectOption("low");
+    await pg.waitForTimeout(800);
+    await pg.reload();
+    await pg.getByText("RUSTUI", { exact: true }).first().waitFor({ timeout: 6000 });
+    assert.equal(await effort.inputValue(), "low", "the effort is remembered");
     // Click a sent message, change it, and the conversation restarts from there.
     await pg.locator(".chat-line-bubble.user").last().click();
     await pg.locator(".chat-line-editor-input").fill("Changed");
@@ -126,7 +138,8 @@ JSON
     await pg.waitForTimeout(1500);
     assert.equal(await pg.locator(".chat-line-bubble.user").count(), 1, "the old message is gone");
     assert.equal(await pg.locator(".chat-line-bubble.user").first().getAttribute("data-raw-text"), "Changed");
-    console.log("redo OK");
+    assert.match(fs.readFileSync(temp + "/argv", "utf8").trim().split("\n").pop(), /--effort low/);
+    console.log("redo and effort OK");
     for (const route of [
       "",
       "board",

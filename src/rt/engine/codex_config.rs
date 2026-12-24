@@ -125,6 +125,11 @@ pub(crate) fn resolve_model_settings(req: &RunRequest) -> Result<ModelSettings> 
                 .and_then(|e| nonempty_str(e, "reasoning_effort"))
         })
         .or(thinking_effort);
+    let reasoning_effort = if req.effort_override {
+        req.thinking_effort.clone()
+    } else {
+        reasoning_effort
+    };
 
     let mut settings = ModelSettings {
         model: config_model,
@@ -895,6 +900,7 @@ mod tests {
                 .map(|(k, v)| (k.clone(), v.replace("{{ROOT}}", &root.to_string_lossy())))
                 .collect();
             let req = RunRequest {
+                effort_override: false,
                 anima: "sora".into(),
                 anima_dir: anima_dir.clone(),
                 data_dir: data.clone(),
@@ -1028,6 +1034,7 @@ mod tests {
         fs::create_dir_all(&home).unwrap();
         fs::write(data.join("config.json"), "{}\n").unwrap();
         RunRequest {
+            effort_override: false,
             anima: "sora".into(),
             anima_dir: anima_dir.clone(),
             data_dir: data,
@@ -1103,6 +1110,12 @@ mod tests {
         )?;
         let settings = resolve_model_settings(&req)?;
         assert_eq!(settings.reasoning_effort.as_deref(), Some("medium"));
+
+        // An effort picked in the chat beats both.
+        req.thinking_effort = Some("xhigh".into());
+        req.effort_override = true;
+        let settings = resolve_model_settings(&req)?;
+        assert_eq!(settings.reasoning_effort.as_deref(), Some("xhigh"));
 
         fs::write(req.anima_dir.join("status.json"), "[]")?;
         let settings = resolve_model_settings(&req)?;

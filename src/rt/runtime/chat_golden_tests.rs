@@ -399,6 +399,7 @@ fn message(case: &str) -> ChatMessage {
         source: "human".to_string(),
         voice_mode: false,
         model: None,
+        effort: None,
     }
 }
 

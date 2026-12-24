@@ -899,6 +899,9 @@ pub async fn blocking_chat(
         "model".into(),
         body.model.clone().map(Value::String).unwrap_or(Value::Null),
     );
+    if let Some(effort) = &body.effort {
+        ipc_params.insert("effort".into(), Value::String(effort.clone()));
+    }
     if !saved_files.is_empty() {
         ipc_params.insert(
             "display_message".into(),
