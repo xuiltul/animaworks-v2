@@ -3,7 +3,7 @@ import {
   isTabOpen, refreshAnimaUnread,
   clearUnreadForActiveThread, loadDraft, saveDraft, chatInputMaxHeight,
   fetchChatUiState, scheduleSaveChatUiState, mergeThreadsFromSessions,
-  setThreadUnread, threadTimeValue, syncModelSelect, syncEffortSelect, EFFORTS, CONSTANTS,
+  setThreadUnread, threadTimeValue, syncModelSelect, EFFORTS, CONSTANTS,
 } from "./ctx.js";
 import { hasHistoryContent } from "../../shared/chat/history-loader.js";
 import { resolveActiveThreadId } from "../../shared/chat/thread-logic.js";
@@ -397,7 +397,7 @@ export function createAnimaController(ctx) {
       if (anima) {
         anima.role = summary.role;
         anima.model = summary.model;
-        syncEffortSelect(ctx);
+        syncModelSelect(ctx);
         anima.enabled = summary.enabled;
         anima.busy = summary.busy;
         anima.status = summary.status?.status || anima.status;

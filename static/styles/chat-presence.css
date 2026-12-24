@@ -625,31 +625,59 @@ body[data-theme="dark"] {
 .chat-input-form .chat-queue-later-btn:disabled { display: none; }
 .chat-input-form .chat-send-btn { order: 6; }
 
-/* Model and thinking effort for this thread, on one line under the text box. */
-.chat-model-bar {
-  display: flex;
-  gap: 16px;
-  padding: 4px 12px 0;
-  font-size: 12px;
-  color: var(--aw-color-text-muted);
-}
-.chat-model-bar label { display: flex; align-items: center; gap: 4px; min-width: 0; }
-.chat-model-bar span { white-space: nowrap; }
-.chat-model-bar select {
-  min-width: 0;
-  max-width: 13rem;
-  height: 28px;
+/* Model button and its popover (model and thinking effort for this thread). */
+.chat-model-btn {
+  order: 4;
+  flex: none;
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: 50%;
   background: transparent;
-  color: var(--aw-color-text-primary);
-  font: inherit;
-  text-overflow: ellipsis;
+  color: var(--aw-color-text-muted);
   cursor: pointer;
 }
-.chat-model-bar select:hover:not(:disabled),
-.chat-model-bar select:active:not(:disabled) { background: var(--aw-color-bg-hover); }
-.chat-model-bar select:disabled { color: var(--aw-color-text-muted); cursor: default; }
+.chat-model-btn:hover,
+.chat-model-btn:active,
+.chat-model-btn[aria-expanded="true"] { background: var(--aw-color-bg-hover); }
+.chat-model-btn.is-set { color: var(--aw-color-accent); }
+.chat-model-popover {
+  position: absolute;
+  right: 12px;
+  bottom: calc(100% - 4px);
+  z-index: 20;
+  box-sizing: border-box;
+  width: min(300px, calc(100% - 24px));
+  padding: 12px;
+  display: grid;
+  gap: 12px;
+  background: var(--aw-color-bg-primary);
+  border: 1px solid var(--aw-color-border);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .16);
+}
+.chat-model-popover[hidden] { display: none; }
+.chat-model-popover label { display: grid; gap: 4px; min-width: 0; font-size: 12px; color: var(--aw-color-text-secondary); }
+.chat-model-popover select {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--aw-color-border-medium);
+  border-radius: 8px;
+  background: var(--aw-color-bg-primary);
+  color: var(--aw-color-text-primary);
+  font: inherit;
+  font-size: 14px;
+  text-overflow: ellipsis;
+}
+.chat-model-popover select:disabled { color: var(--aw-color-text-muted); }
+.chat-model-note { margin-top: -6px; font-size: 12px; color: var(--aw-color-text-muted); }
 
 /* The note takes its own line; the text box still shares one line with the buttons. */
 @container (min-width: 340.02px) {

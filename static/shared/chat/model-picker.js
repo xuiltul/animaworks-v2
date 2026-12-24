@@ -54,12 +54,9 @@ export async function fetchModelCatalog({ force = false } = {}) {
     return { models, groups, ok: true };
   })();
   _catalogPromise = p;
-  try {
-    await p;
-  } catch {
-    /* p never rejects (errors swallowed above) */
-  }
-  return _catalogPromise;
+  // Keep only a good list, so the next call can try again.
+  void p.then((r) => { if (!r.ok && _catalogPromise === p) _catalogPromise = null; });
+  return p;
 }
 
 /**

@@ -2,8 +2,7 @@
 import { t } from "/shared/i18n.js";
 import { api } from "../../modules/api.js";
 import { escapeHtml } from "../../modules/state.js";
-import { createChatContext, CONSTANTS, modelKey, syncModelSelect, syncEffortSelect, updateModelSelectTitle, EFFORTS, scheduleSaveChatUiState } from "./ctx.js";
-import { fetchModelCatalog, populateModelSelect } from "../../shared/chat/model-picker.js";
+import { createChatContext, CONSTANTS, EFFORTS } from "./ctx.js";
 import { createAnimaController } from "./anima-controller.js";
 import { createThreadController } from "./thread-controller.js";
 import { createChatRenderer } from "./chat-renderer.js";
@@ -23,6 +22,7 @@ import { wireReplyToasts } from "../../modules/presence-ui.js";
 import { createPaneHead } from "./pane-head.js";
 import { createAnimaRail } from "./anima-rail.js";
 import { createPresencePanel } from "./presence-panel.js";
+import { createModelPopover } from "./model-popover.js";
 import { createSlashPalette } from "./slash-palette.js";
 import { startSessionsRefreshFallback } from "./session-refresh.js";
 import { renderReplyChipMarkup } from "../../shared/chat/reply-target.js";
@@ -142,6 +142,9 @@ function paneHtml(embedded) {
                   transform="rotate(-90 18 18)"/>
               </svg>
             </div>
+            <button type="button" class="chat-model-btn" data-chat-id="chatModelBtn" aria-haspopup="dialog" aria-expanded="false" title="${escapeHtml(t("chat.model_button"))}" aria-label="${escapeHtml(t("chat.model_button"))}">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 6V3M15 6V3M9 21v-3M15 21v-3M6 9H3M6 15H3M21 9h-3M21 15h-3"/></svg>
+            </button>
             <div class="voice-controls-slot"></div>
             <button type="button" class="chat-queue-later-btn" data-chat-id="chatQueueLaterBtn" hidden title="${escapeHtml(t("chat.queue_later"))}" aria-label="${escapeHtml(t("chat.queue_later"))}">${escapeHtml(t("chat.queue_later"))}</button>
             <button type="submit" class="chat-send-btn" data-chat-id="chatPageSendBtn" disabled title="${escapeHtml(t("chat.send"))} (Ctrl / ⌘ + Enter)" aria-label="${escapeHtml(t("chat.send"))}">
@@ -151,14 +154,13 @@ function paneHtml(embedded) {
             </button>
           </div>
         </div>
-        <div class="chat-model-bar">
+        <div class="chat-model-popover" data-chat-id="chatModelPopover" role="dialog" aria-label="${escapeHtml(t("chat.model_button"))}" hidden>
           <label><span>${escapeHtml(t("chat.model_label"))}</span>
-            <select data-chat-id="chatPageModel" title="${t("chat.model_selector")}" aria-label="${escapeHtml(t("chat.model_selector"))}">
-              <option value=""></option>
-            </select>
+            <select data-chat-id="chatPageModel"><option value="">${escapeHtml(t("chat.model_default"))}</option></select>
           </label>
+          <div class="chat-model-note" data-chat-id="chatModelNote" role="status" hidden></div>
           <label><span>${escapeHtml(t("chat.effort_selector"))}</span>
-            <select data-chat-id="chatPageEffort" title="${t("chat.effort_selector")}" aria-label="${escapeHtml(t("chat.effort_selector"))}">
+            <select data-chat-id="chatPageEffort">
               <option value="">${escapeHtml(t("chat.effort_default"))}</option>
               ${EFFORTS.map((e) => `<option value="${e}">${escapeHtml(t(`chat.effort_${e}`))}</option>`).join("")}
             </select>
@@ -338,14 +340,13 @@ export function createPaneHost(rootContainer, options = {}) {
     ctx.controllers.head = createPaneHead(ctx);
     ctx.controllers.presencePanel = createPresencePanel(ctx);
     ctx.controllers.slash = createSlashPalette(ctx);
+    ctx.controllers.modelPopover = createModelPopover(ctx);
 
     const pane = { id, el: paneEl, ctx, intervals: [], loadAnimasPromise: null };
     panes.push(pane);
 
     paneEl.addEventListener("pointerdown", () => _handlePaneFocus(id), true);
     paneEl.addEventListener("focusin", () => _handlePaneFocus(id));
-
-    _initModelSelect(ctx, paneEl);
 
     const closeBtn = paneEl.querySelector('[data-chat-id="chatDockClose"]');
     if (embedded && closeBtn) closeBtn.addEventListener("click", () => onClose?.());
@@ -478,47 +479,6 @@ export function createPaneHost(rootContainer, options = {}) {
     return pane;
   }
 
-  function _initModelSelect(ctx, paneEl) {
-    const select = paneEl.querySelector('[data-chat-id="chatPageModel"]');
-    if (!select) return;
-
-    // Initial text of the anima-default option comes from JS (i18n).
-    const defaultOpt = select.options[0];
-    if (defaultOpt) defaultOpt.textContent = t("chat.model_default");
-
-    // Populate the picker once; the catalog is shared/memoized across panes.
-    // Initial selection is the anima default; anima/thread switches will
-    // sync the stored per-thread value via syncModelSelect().
-    fetchModelCatalog()
-      .then(catalog => {
-        if (!select.isConnected) return;
-        populateModelSelect(select, catalog, "", {
-          defaultLabel: t("chat.model_default"),
-          otherLabel: t("chat.model_group_other"),
-          errorTitle: t("chat.model_load_error"),
-        });
-        syncModelSelect(ctx);
-      })
-      .catch(() => {});
-
-    select.addEventListener("change", () => {
-      const { selectedAnima, selectedThreadId } = ctx.state;
-      if (!selectedAnima) return;
-      ctx.state.modelByThread[modelKey(selectedAnima, selectedThreadId)] = select.value;
-      updateModelSelectTitle(select);
-      syncEffortSelect(ctx);
-      scheduleSaveChatUiState(ctx);
-    });
-
-    const effort = paneEl.querySelector('[data-chat-id="chatPageEffort"]');
-    effort.addEventListener("change", () => {
-      const { selectedAnima, selectedThreadId } = ctx.state;
-      if (!selectedAnima) return;
-      ctx.state.effortByThread[modelKey(selectedAnima, selectedThreadId)] = effort.value;
-      scheduleSaveChatUiState(ctx);
-    });
-  }
-
   function removePane(id) {
     const idx = panes.findIndex(p => p.id === id);
     if (idx < 0 || panes.length <= 1) return;
@@ -598,6 +558,7 @@ export function createPaneHost(rootContainer, options = {}) {
     pane.intervals = [];
     ctx.controllers.renderer.clearBootstrapInterval();
     ctx.controllers.memoryPopover?.destroy();
+    ctx.controllers.modelPopover?.destroy();
     ctx.controllers.edit?.destroy();
     ctx.controllers.workIndicator?.destroy();
     ctx.controllers.presencePanel?.destroy();

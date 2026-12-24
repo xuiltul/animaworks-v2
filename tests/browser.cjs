@@ -119,13 +119,19 @@ JSON
       .first()
       .waitFor({ timeout: 6000 });
     console.log("persist OK");
-    // The bar under the text box picks the model and effort of the thread, on phones too.
+    // The model button opens a popover with the model and effort of the thread, on phones too.
     const model = pg.locator('[data-chat-id="chatPageModel"]').first(),
-      effort = pg.locator('[data-chat-id="chatPageEffort"]').first();
+      effort = pg.locator('[data-chat-id="chatPageEffort"]').first(),
+      button = pg.locator(".chat-model-btn").first();
     await pg.setViewportSize({ width: 390, height: 844 });
-    assert(await model.isVisible() && await effort.isVisible(), "bar on phones");
+    assert(!(await model.isVisible()), "closed at first");
+    await button.click();
+    assert(await model.isVisible() && await effort.isVisible(), "popover on phones");
+    assert(await model.locator("option").count() > 1, "models are listed");
     await pg.setViewportSize({ width: 1280, height: 720 });
     await effort.selectOption("low");
+    await pg.locator("textarea.chat-input").first().click();
+    assert(!(await model.isVisible()), "a click outside closes it");
     await pg.waitForTimeout(800);
     await pg.reload();
     await pg.getByText("RUSTUI", { exact: true }).first().waitFor({ timeout: 6000 });

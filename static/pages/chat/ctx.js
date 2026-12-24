@@ -276,20 +276,24 @@ export function modelKey(anima, threadId) {
 }
 
 /**
- * Align the pane's model select with the model stored for the current
- * anima/thread (or the anima default). Call after anima/thread switching;
- * never reset the selection (thread memory is not discarded).
+ * Align the model popover and its button with what is stored for the current
+ * anima/thread. Call after anima/thread switching; never resets the selection.
  */
 export function syncModelSelect(ctx) {
   const select = ctx.$("chatPageModel");
   if (!select) return;
-  const { selectedAnima, selectedThreadId, modelByThread } = ctx.state;
-  const value = selectedAnima
-    ? (modelByThread[modelKey(selectedAnima, selectedThreadId)] || "")
-    : "";
-  select.value = value;
-  updateModelSelectTitle(select);
+  const { selectedAnima, selectedThreadId, modelByThread, animas } = ctx.state;
+  const own = animas?.find((a) => a.name === selectedAnima)?.model;
+  select.options[0].textContent = own ? `${t("chat.model_default")} (${own})` : t("chat.model_default");
+  const picked = selectedAnima ? modelByThread[modelKey(selectedAnima, selectedThreadId)] || "" : "";
+  select.value = picked;
   syncEffortSelect(ctx);
+
+  const effort = ctx.$("chatPageEffort");
+  const btn = ctx.$("chatModelBtn");
+  btn.classList.toggle("is-set", Boolean(picked || effort.value));
+  btn.title = `${t("chat.model_label")}: ${picked || select.options[0].textContent}\n`
+    + `${t("chat.effort_selector")}: ${effort.selectedOptions[0]?.textContent || ""}`;
 }
 
 export const EFFORTS = ["low", "medium", "high", "xhigh", "max"];
@@ -309,7 +313,7 @@ export function threadEffort(state, anima, threadId) {
 }
 
 /** Show the stored effort; gray the select out where the model has no such setting. */
-export function syncEffortSelect(ctx) {
+function syncEffortSelect(ctx) {
   const select = ctx.$("chatPageEffort");
   if (!select) return;
   const { selectedAnima, selectedThreadId, modelByThread, animas } = ctx.state;
@@ -318,10 +322,4 @@ export function syncEffortSelect(ctx) {
   select.value = selectedAnima ? threadEffort(ctx.state, selectedAnima, selectedThreadId) : "";
   select.disabled = !supportsEffort(model);
   select.title = t(select.disabled ? "chat.effort_unsupported" : "chat.effort_selector");
-}
-
-// The select is narrow in the composer, so expose the full model name on hover.
-export function updateModelSelectTitle(select) {
-  const label = select.selectedOptions?.[0]?.textContent || "";
-  select.title = label ? `${t("chat.model_selector")}: ${label}` : t("chat.model_selector");
 }
