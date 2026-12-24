@@ -44,7 +44,7 @@ fn message(content: &str, thread_id: &str) -> ChatMessage {
 }
 
 fn chat() -> Arc<AnimaChat> {
-    Arc::new(AnimaChat::new(Arc::new(tokio::sync::Mutex::new(()))))
+    Arc::new(AnimaChat::new())
 }
 
 fn state_path(fx: &Fixture, thread_id: &str) -> PathBuf {
@@ -90,14 +90,11 @@ async fn run_stream(
     (chunks, ctx, chat)
 }
 
-fn set_server_config(fx: &Fixture, keepalive_interval: i64, chat_max_concurrency: i64) {
+fn set_keepalive_interval(fx: &Fixture, keepalive_interval: i64) {
     let config_path = fx.data.join("config.json");
     let mut config: Value =
         serde_json::from_str(&std::fs::read_to_string(&config_path).unwrap()).unwrap();
-    config["server"] = json!({
-        "keepalive_interval": keepalive_interval,
-        "chat_max_concurrency": chat_max_concurrency,
-    });
+    config["server"] = json!({"keepalive_interval": keepalive_interval});
     std::fs::write(&config_path, serde_json::to_string_pretty(&config).unwrap()).unwrap();
 }
 
@@ -307,21 +304,11 @@ async fn chat_compresses_history_with_helper_llm_before_prompting() {
     );
 }
 
-#[test]
-fn chat_max_concurrency_clamps_to_v1_valid_integer_range() {
-    for value in [1, 2, 10] {
-        assert_eq!(normalize_chat_max_concurrency(value), value as usize);
-    }
-    for value in [i64::MIN, -1, 0, 11, i64::MAX] {
-        assert_eq!(normalize_chat_max_concurrency(value), 1);
-    }
-}
-
 #[tokio::test]
 async fn chat_emits_quiet_keepalive_while_slot_is_quiet() {
     let (base, entered, release) = gated_llm().await;
     let fx = fixture(&base, "openai/primary-model", &[]);
-    set_server_config(&fx, 1, 1);
+    set_keepalive_interval(&fx, 1);
     let ctx = context(&fx, "quiet-thread");
     let chat = chat();
     let (tx, mut rx) = mpsc::channel::<Value>(32);
@@ -360,87 +347,11 @@ async fn chat_emits_quiet_keepalive_while_slot_is_quiet() {
     );
 }
 
+/// Every request waits until all twelve have arrived, so this only passes when no thread of the
+/// anima waits for another.
 #[tokio::test]
-async fn chat_queues_with_keepalive_on_the_animas_slot() {
-    let (base, entered, release) = gated_llm().await;
-    let fx = fixture(&base, "openai/primary-model", &[]);
-    set_server_config(&fx, 1, 1);
-
-    let chat_a = chat();
-    let chat_b = Arc::clone(&chat_a);
-    let ctx_a = context(&fx, "slot-a");
-    let (tx_a, rx_a) = mpsc::channel::<Value>(32);
-    let handle_a = tokio::spawn(async move {
-        process_message_stream_with(
-            &chat_a,
-            &ctx_a,
-            message("first request", "slot-a"),
-            tx_a,
-            test_deps(),
-            false,
-        )
-        .await
-    });
-    tokio::time::timeout(Duration::from_secs(30), entered.notified())
-        .await
-        .expect("first chat reached fake llm");
-
-    // Another thread of the same anima waits for the anima's one slot and emits the
-    // supervisor's queued keepalive.
-    let ctx_b = context(&fx, "slot-b");
-    let (tx_b, mut rx_b) = mpsc::channel::<Value>(32);
-    let handle_b = tokio::spawn(async move {
-        process_message_stream_with(
-            &chat_b,
-            &ctx_b,
-            message("second request", "slot-b"),
-            tx_b,
-            test_deps(),
-            false,
-        )
-        .await
-    });
-    let waiting = tokio::time::timeout(Duration::from_secs(5), rx_b.recv())
-        .await
-        .expect("slot wait notice")
-        .expect("chat channel open");
-    assert_eq!(waiting, json!({"type": "slot_wait", "waiting": true}));
-    let queued = tokio::time::timeout(Duration::from_secs(5), rx_b.recv())
-        .await
-        .expect("queued keepalive within interval")
-        .expect("chat channel open");
-    assert_eq!(queued["type"], "keepalive", "{queued}");
-    assert_eq!(queued["queued"], true, "{queued}");
-    assert!(queued["elapsed_s"].as_f64().unwrap() >= 0.9, "{queued}");
-
-    release.notify_one();
-    let (chunks_a, chunks_b) = tokio::join!(
-        collect_stream(rx_a, handle_a, Vec::new()),
-        collect_stream(rx_b, handle_b, vec![queued.clone()])
-    );
-    assert_eq!(
-        chunks_a.last().unwrap()["type"],
-        "cycle_done",
-        "{chunks_a:?}"
-    );
-    assert_eq!(
-        chunks_b.last().unwrap()["type"],
-        "cycle_done",
-        "{chunks_b:?}"
-    );
-    assert!(
-        !chunks_a
-            .iter()
-            .any(|chunk| chunk["type"] == "keepalive" && chunk["queued"] == true),
-        "first slot holder must not see queued keepalives: {chunks_a:?}"
-    );
-    assert!(chunks_b.contains(&json!({"type": "slot_wait", "waiting": false})));
-    assert!(!chunks_a.iter().any(|chunk| chunk["type"] == "slot_wait"));
-}
-
-#[tokio::test]
-async fn chat_max_concurrency_two_runs_two_threads_concurrently() {
-    let barrier = Arc::new(Barrier::new(2));
+async fn threads_of_one_anima_run_at_the_same_time() {
+    let barrier = Arc::new(Barrier::new(12));
     let app = Router::new().route(
         "/v1/chat/completions",
         post(move |Json(body): Json<Value>| {
@@ -462,18 +373,19 @@ async fn chat_max_concurrency_two_runs_two_threads_concurrently() {
     );
     let base = spawn_router(app).await;
     let fx = fixture(&base, "openai/primary-model", &[]);
-    set_server_config(&fx, 1, 2);
 
+    let anima_chat = chat();
     let mut joins = Vec::new();
-    for thread in ["parallel-a", "parallel-b"] {
-        let chat = chat();
-        let ctx = context(&fx, thread);
+    for i in 0..12 {
+        let thread = format!("parallel-{i}");
+        let chat = Arc::clone(&anima_chat);
+        let ctx = context(&fx, &thread);
         let (tx, mut rx) = mpsc::channel::<Value>(32);
         let handle = tokio::spawn(async move {
             process_message_stream_with(
                 &chat,
                 &ctx,
-                message("parallel request", thread),
+                message("parallel request", &thread),
                 tx,
                 test_deps(),
                 false,
@@ -1030,7 +942,7 @@ async fn compact_session_mode_s_extracts_context_and_clears_claude_session() {
 async fn chat_slot_is_per_anima() {
     let (base, entered, release) = gated_llm().await;
     let fx = fixture(&base, "openai/primary-model", &[]);
-    set_server_config(&fx, 1, 1);
+    set_keepalive_interval(&fx, 1);
 
     let chat_a = chat();
     let ctx_a = context(&fx, "slot-a");
@@ -1090,39 +1002,6 @@ async fn chat_slot_is_per_anima() {
         "cycle_done",
         "{chunks_a:?}"
     );
-}
-
-/// v1 `resolve_chat_max_concurrency` (`core/config/schemas.py` 593-637).
-#[test]
-fn chat_limit_resolves_status_override_like_v1() {
-    let dir = tempfile::tempdir().unwrap();
-    let data = dir.path().join("data");
-    let anima = data.join("animas").join("a");
-    std::fs::create_dir_all(&anima).unwrap();
-    let resolve = || crate::rt::runtime::chat::resolve_chat_max_concurrency(&anima, &data);
-    // No config.json, no status.json: 1.
-    assert_eq!(resolve(), 1);
-    std::fs::write(
-        data.join("config.json"),
-        r#"{"server": {"chat_max_concurrency": 3}}"#,
-    )
-    .unwrap();
-    assert_eq!(resolve(), 3);
-    for (status, want) in [
-        (r#"{"chat_max_concurrency": 2}"#, 2),
-        (r#"{"chat_max_concurrency": 10}"#, 10),
-        (r#"{"chat_max_concurrency": 11}"#, 3),
-        (r#"{"chat_max_concurrency": 0}"#, 3),
-        (r#"{"chat_max_concurrency": 2.0}"#, 3),
-        (r#"{"chat_max_concurrency": true}"#, 3),
-        (r#"{"chat_max_concurrency": "2"}"#, 3),
-        (r#"{"enabled": true}"#, 3),
-        (r#"[1, 2]"#, 3),
-        ("not json", 3),
-    ] {
-        std::fs::write(anima.join("status.json"), status).unwrap();
-        assert_eq!(resolve(), want, "{status}");
-    }
 }
 
 #[test]

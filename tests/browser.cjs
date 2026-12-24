@@ -147,27 +147,24 @@ JSON
     assert.equal(await pg.locator(".chat-line-bubble.user").first().getAttribute("data-raw-text"), "Changed");
     assert.match(fs.readFileSync(temp + "/argv", "utf8").trim().split("\n").pop(), /--effort low/);
     console.log("redo and effort OK");
-    // While one thread works, a message in another says that it is waiting, also after a reload.
+    // While one thread works, a message in another is worked on at once.
     const send = async (text) => {
       await pg.locator("textarea.chat-input").first().fill(text);
       await pg.locator("button:has(.chat-send-icon)").first().click();
     };
-    const waiting = pg.locator(".think-wait").first();
+    const runs = () => fs.readFileSync(temp + "/argv", "utf8").split("--output-format").length;
+    const before = runs();
     fs.writeFileSync(temp + "/hold", "");
     await send("Long work");
     await pg.locator(".think").first().waitFor({ timeout: 6000 });
-    assert.equal(await waiting.count(), 0, "the first thread works at once");
     await pg.locator('[data-chat-id="chatNewThreadBtn"]').first().click();
     await send("Second thread");
-    await waiting.waitFor({ timeout: 6000 });
+    for (let i = 0; i < 60 && runs() < before + 2; i++) await pg.waitForTimeout(100);
+    assert.equal(runs(), before + 2, "both threads run while neither has finished");
     if (process.env.SHOT) await pg.screenshot({ path: process.env.SHOT });
-    await pg.waitForTimeout(800);
-    await pg.reload();
-    await waiting.waitFor({ timeout: 6000 });
     fs.unlinkSync(temp + "/hold");
-    await waiting.waitFor({ state: "detached", timeout: 6000 });
     await pg.getByText("RUSTUI", { exact: true }).first().waitFor({ timeout: 6000 });
-    console.log("waiting for another thread OK");
+    console.log("two threads at once OK");
     for (const route of [
       "",
       "board",

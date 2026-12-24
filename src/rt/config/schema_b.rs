@@ -12,6 +12,7 @@ pub struct ServerConfig {
     pub keepalive_interval: i64,
     #[serde(default = "server_liveness_default")]
     pub runner_liveness_timeout: i64,
+    /// Not used: chats in different threads always run side by side. Kept for v1's config.json.
     #[serde(default = "server_chat_concurrency_default")]
     pub chat_max_concurrency: i64,
     #[serde(default = "server_startup_default")]

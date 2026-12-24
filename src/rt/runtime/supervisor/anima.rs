@@ -105,8 +105,6 @@ pub struct AnimaLocks {
     /// takes a lock of its own, as every v1 cron runs in its own task-runner process with its
     /// own `_background_lock` (`task_runner_supervisor.py` `_run_isolated_job`).
     pub background: Arc<Mutex<()>>,
-    /// `_agent_session_locks["chat"]`: chat turns, across threads.
-    pub chat_session: Arc<Mutex<()>>,
     /// `_taskexec_session_lock`.
     pub taskexec_session: Arc<Mutex<()>>,
 }
@@ -126,7 +124,7 @@ pub struct AnimaRuntime {
     /// Inbox/task work currently owned by this anima's loops.
     pub activity: Arc<AnimaActivity>,
     /// Chat state v1 keeps on the DigitalAnima (thread locks, interrupt flags, active
-    /// conversations), sharing `locks.chat_session` (CY5a-2c).
+    /// conversations).
     pub chat: Arc<crate::rt::runtime::chat::AnimaChat>,
     /// v1 `SchedulerManager.heartbeat_running`: set by a heartbeat (`scheduler_manager.py`
     /// 744-747) and by an inbox run (`inbox_rate_limiter.py` 193-199), so neither starts while
@@ -144,13 +142,7 @@ impl AnimaRuntime {
     pub fn new(ctx: LaneCtx, shutdown: watch::Receiver<bool>, lock: AnimaProcessLock) -> Self {
         let (heartbeat_trigger_tx, heartbeat_trigger_rx) = tokio::sync::mpsc::unbounded_channel();
         let locks = AnimaLocks::default();
-        let chat = Arc::new(
-            crate::rt::runtime::chat::AnimaChat::new(Arc::clone(&locks.chat_session))
-                .with_chat_limit(crate::rt::runtime::chat::resolve_chat_max_concurrency(
-                    &ctx.anima_dir,
-                    &ctx.data_dir,
-                )),
-        );
+        let chat = Arc::new(crate::rt::runtime::chat::AnimaChat::new());
         Self {
             ctx,
             locks,

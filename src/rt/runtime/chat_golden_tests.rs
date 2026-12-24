@@ -475,7 +475,7 @@ async fn chat_run_chunks_and_files_match_v1_golden_inner() {
     for case in STREAM_CASES {
         let fx = Fixture::new(case);
         let ctx = fx.ctx();
-        let chat = Arc::new(AnimaChat::new(Arc::new(tokio::sync::Mutex::new(()))));
+        let chat = Arc::new(AnimaChat::new());
         let before = snapshot_files(&fx.data);
         let (tx, mut rx) = mpsc::channel::<Value>(64);
         let task = tokio::spawn({
@@ -526,7 +526,7 @@ async fn chat_run_chunks_and_files_match_v1_golden_inner() {
     for case in GREET_CASES {
         let fx = Fixture::new(case);
         let ctx = fx.ctx();
-        let chat = Arc::new(AnimaChat::new(Arc::new(tokio::sync::Mutex::new(()))));
+        let chat = Arc::new(AnimaChat::new());
         let before = snapshot_files(&fx.data);
         let mode = if case == "greet_first" {
             "first_meeting"

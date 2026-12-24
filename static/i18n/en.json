@@ -479,7 +479,6 @@
   "chat.steer_send": "Send (interrupt)",
   "chat.stopping_stream": "Stopping…",
   "chat.think.thinking": "Thinking",
-  "chat.think.waiting": "Waiting for work in other threads to finish",
   "chat.think.writing": "Writing a reply",
   "chat.think.loading": "Loading…",
   "chat.think.load_failed": "Could not load",

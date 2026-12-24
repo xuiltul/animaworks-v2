@@ -4,7 +4,7 @@
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, OnceLock};
+use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::{Context, Result, bail};
@@ -71,12 +71,6 @@ pub struct AnimaChat {
     /// insertion order so conversation slots take priority as in v1.
     status_slots: std::sync::Mutex<IndexMap<String, String>>,
     task_slots: std::sync::Mutex<IndexMap<String, String>>,
-    /// `_agent_session_locks["chat"]`, shared with the other lanes.
-    agent_session_lock: Arc<Mutex<()>>,
-    /// This anima's chat slot and its limit (resolved when the anima starts; resolved at the
-    /// first chat for an `AnimaChat` built without one).
-    chat_slot: Arc<ChatSlotLimiter>,
-    chat_limit: OnceLock<usize>,
 }
 
 /// Restores one conversation slot pair when a chat/greet run ends (v1 `finally`).
@@ -135,103 +129,6 @@ impl Drop for ActiveModeGuard<'_> {
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .remove(&self.thread_id);
-    }
-}
-
-/// The chat slot (v1 `TaskRunnerSupervisor._chat_semaphore`, `core/runtime/task_runner_supervisor.py`
-/// 174-181). v1 has one supervisor per anima runner process, so the slot is per anima: each
-/// `AnimaChat` owns one.
-struct ChatSlotLimiter {
-    state: std::sync::Mutex<ChatSlotState>,
-    notify: tokio::sync::Notify,
-}
-
-struct ChatSlotState {
-    active: usize,
-    limit: usize,
-}
-
-struct ChatSlotPermit {
-    limiter: Arc<ChatSlotLimiter>,
-}
-
-impl ChatSlotLimiter {
-    fn new() -> Self {
-        Self {
-            state: std::sync::Mutex::new(ChatSlotState {
-                active: 0,
-                limit: 1,
-            }),
-            notify: tokio::sync::Notify::new(),
-        }
-    }
-
-    fn try_acquire(self: &Arc<Self>, limit: usize) -> Option<ChatSlotPermit> {
-        let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
-        state.limit = limit;
-        if state.active >= state.limit {
-            return None;
-        }
-        state.active += 1;
-        Some(ChatSlotPermit {
-            limiter: Arc::clone(self),
-        })
-    }
-
-    async fn acquire(self: &Arc<Self>, limit: usize) -> ChatSlotPermit {
-        loop {
-            let notified = {
-                let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
-                state.limit = limit;
-                if state.active < state.limit {
-                    state.active += 1;
-                    return ChatSlotPermit {
-                        limiter: Arc::clone(self),
-                    };
-                }
-                self.notify.notified()
-            };
-            notified.await;
-        }
-    }
-}
-
-impl Drop for ChatSlotPermit {
-    fn drop(&mut self) {
-        let mut state = self.limiter.state.lock().unwrap_or_else(|e| e.into_inner());
-        state.active = state.active.saturating_sub(1);
-        drop(state);
-        self.limiter.notify.notify_one();
-    }
-}
-
-/// v1 supervisor `chat_pool`: a valid integer in `1..=10`, otherwise 1.
-pub(crate) fn normalize_chat_max_concurrency(value: i64) -> usize {
-    if (1..=10).contains(&value) {
-        value as usize
-    } else {
-        1
-    }
-}
-
-/// v1 `resolve_chat_max_concurrency(anima_dir)` (`core/config/schemas.py` 593-637), which
-/// `DigitalAnima.__init__` resolves once when the anima starts: the config default (1 when
-/// unreadable or outside `1..=10`), overridden by an integer `chat_max_concurrency` in `1..=10`
-/// in the anima's `status.json`. An unreadable or non-object `status.json`, or an invalid
-/// override, leaves the default.
-pub(crate) fn resolve_chat_max_concurrency(anima_dir: &Path, data_dir: &Path) -> usize {
-    let default = crate::rt::config::load_config(Some(data_dir))
-        .map(|config| normalize_chat_max_concurrency(config.server.chat_max_concurrency))
-        .unwrap_or(1);
-    let Ok(text) = std::fs::read_to_string(anima_dir.join("status.json")) else {
-        return default;
-    };
-    let Ok(Value::Object(status)) = serde_json::from_str::<Value>(&text) else {
-        return default;
-    };
-    match status.get("chat_max_concurrency").and_then(Value::as_i64) {
-        Some(value) if (1..=10).contains(&value) => value as usize,
-        _ => default,
     }
 }
 
@@ -518,7 +415,6 @@ impl ActiveChatSteer {
             let _ = std::fs::remove_file(self.anima_dir.join(path));
         }
     }
-
 }
 
 /// v1 supervisor `_try_inject_active_chat`: if a steerable active streaming chat exists on
@@ -560,7 +456,7 @@ struct ThreadLockMap {
 }
 
 impl AnimaChat {
-    pub fn new(agent_session_lock: Arc<Mutex<()>>) -> Self {
+    pub fn new() -> Self {
         Self {
             thread_locks: Mutex::new(ThreadLockMap::default()),
             interrupt_events: std::sync::Mutex::new(HashMap::new()),
@@ -577,32 +473,6 @@ impl AnimaChat {
                 ("inbox".to_string(), String::new()),
                 ("background".to_string(), String::new()),
             ])),
-            agent_session_lock,
-            chat_slot: Arc::new(ChatSlotLimiter::new()),
-            chat_limit: OnceLock::new(),
-        }
-    }
-
-    /// The anima's `resolve_chat_max_concurrency`, fixed for this `AnimaChat`'s lifetime.
-    pub fn with_chat_limit(self, limit: usize) -> Self {
-        let _ = self.chat_limit.set(limit);
-        self
-    }
-
-    fn chat_limit(&self, anima_dir: &Path, data_dir: &Path) -> usize {
-        *self
-            .chat_limit
-            .get_or_init(|| resolve_chat_max_concurrency(anima_dir, data_dir))
-    }
-
-    pub fn from_lane_ctx(_ctx: &LaneCtx) -> Self {
-        Self::new(Arc::new(Mutex::new(()))).with_chat_session_lock(ctx_chat_session())
-    }
-
-    pub fn with_chat_session_lock(self, lock: Arc<Mutex<()>>) -> Self {
-        Self {
-            agent_session_lock: lock,
-            ..self
         }
     }
 
@@ -648,6 +518,7 @@ impl AnimaChat {
 
     fn existing_interrupt_flag(&self, thread_id: &str) -> Option<Arc<AtomicBool>> {
         self.interrupt_events
+
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .get(thread_id)
@@ -1263,11 +1134,6 @@ async fn compact_conversation(
     }))
 }
 
-/// Placeholder lock for `from_lane_ctx`; runtime wiring replaces it with `AnimaLocks.chat_session`.
-fn ctx_chat_session() -> Arc<Mutex<()>> {
-    Arc::new(Mutex::new(()))
-}
-
 #[derive(Debug, Clone)]
 pub struct ChatMessage {
     pub content: String,
@@ -1403,7 +1269,6 @@ pub(crate) async fn run_bootstrap_with_runner(
     let prompt = prompt::build_chat_prompt(&state, &t("anima.bootstrap_prompt", &[]), "system")?;
 
     let result: Result<CycleResult> = async {
-        let _agent_session_guard = chat.agent_session_lock.lock().await;
         chat.interrupt_flag("default")
             .store(false, Ordering::SeqCst);
         let mut spec = ctx.spec.clone();
@@ -1523,33 +1388,14 @@ pub(crate) async fn process_message_stream_with(
     }
 
     let keepalive_interval = chat_tuning(&data_dir);
-    let chat_limit = chat.chat_limit(&anima_dir, &data_dir);
     let wait_started = Instant::now();
-    // v1 `_chat_slot`: per-thread lock first, then the anima's chat slot, emitting queued
-    // keepalives until both are held.
+    // One run at a time per thread, emitting queued keepalives while waiting. Threads never
+    // wait for each other: their session, short-term and journal files are kept per thread.
     let _thread_guard =
         wait_with_queued_keepalive(&tx, keepalive_interval, wait_started, lock.lock()).await;
     let _active_thread = chat.start_active(&thread_id);
-    let _slot_guard = match chat.chat_slot.try_acquire(chat_limit) {
-        Some(permit) => permit,
-        None => {
-            // Tell the screen at once that other threads hold every slot.
-            let _ = tx.send(json!({"type": "slot_wait", "waiting": true})).await;
-            let permit = wait_with_queued_keepalive(
-                &tx,
-                keepalive_interval,
-                wait_started,
-                chat.chat_slot.acquire(chat_limit),
-            )
-            .await;
-            let _ = tx
-                .send(json!({"type": "slot_wait", "waiting": false}))
-                .await;
-            permit
-        }
-    };
 
-    // v1 `_keepalive_producer`: once the chat slot is held, emit quiet keepalives whenever no
+    // v1 `_keepalive_producer`: once the thread lock is held, emit quiet keepalives whenever no
     // chunk has been forwarded for one interval.
     let steer_subscribers: SteerSubscribers = Arc::new(std::sync::Mutex::new(Vec::new()));
     let quiet_started = Instant::now();
@@ -1848,7 +1694,6 @@ pub(crate) async fn process_message_stream_with(
         let trigger = format!("message:{from_person}");
         let person = from_person.clone();
         journal_io(&journal, move |j| j.open(&trigger, &person, "")).await?;
-        let _agent_session_guard = chat.agent_session_lock.lock().await;
 
         let run_task = tokio::spawn(run_chat_cycle_stream_with_fallback(
             spec,
@@ -2812,8 +2657,6 @@ pub(crate) async fn process_greet_with(
 
     let lock = chat.thread_lock(thread_id).await;
     let _thread_guard = lock.lock().await;
-    let chat_limit = chat.chat_limit(&anima_dir, &data_dir);
-    let _slot_guard = chat.chat_slot.acquire(chat_limit).await;
     let _active_thread = chat.start_active(thread_id);
 
     let prev_status = chat.slot_status("conversation:default", "idle");
@@ -2891,7 +2734,6 @@ pub(crate) async fn process_greet_with(
     conv_memory.asave().await?;
 
     let result: Result<Value> = async {
-        let _agent_session = chat.agent_session_lock.lock().await;
         chat.interrupt_flag(thread_id)
             .store(false, Ordering::SeqCst);
         let mut spec = ctx.spec.clone();
