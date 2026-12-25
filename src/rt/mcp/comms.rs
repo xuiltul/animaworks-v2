@@ -581,7 +581,12 @@ fn notify_message_sent(ctx: &ToolCtx, from_person: &str, to_person: &str, conten
     }
     request.push_str("Connection: close\r\n\r\n");
     request.push_str(&body);
-    let _ = stream.write_all(request.as_bytes());
+    // v1 `notify_server_message_sent` waits up to 5 s for the answer. Closing right after the
+    // write lets the server drop the request before it wakes the recipient's inbox.
+    if stream.write_all(request.as_bytes()).is_ok() {
+        let mut answer = Vec::new();
+        let _ = stream.read_to_end(&mut answer);
+    }
 }
 
 fn read_recipient_inbox_busy(
@@ -1401,7 +1406,7 @@ fn post_channel(ctx: &mut ToolCtx, args: &Value) -> Result<String> {
         trigger: trigger_meta,
         post_id: candidate_post_id,
     };
-    let result = channels::post_to_board_in_shared_dir(
+    let mut result = channels::post_to_board_in_shared_dir(
         &shared_dir,
         channel,
         text,
@@ -1409,6 +1414,12 @@ fn post_channel(ctx: &mut ToolCtx, args: &Value) -> Result<String> {
         &runtime,
         &options,
     );
+    if result.error.as_deref() == Some("write_failed") {
+        // A sandboxed tool process cannot write shared/channels. v1 routes
+        // every Board post through the server-side writer
+        // (`board_client.post_via_server`).
+        result = post_channel_via_server(ctx, channel, text, !notify);
+    }
     if used_candidate && result.error.as_deref() != Some("not_found") {
         ctx.state
             .extra
@@ -1483,6 +1494,100 @@ fn post_channel(ctx: &mut ToolCtx, args: &Value) -> Result<String> {
         ));
     }
     Ok(posted_text)
+}
+
+/// `POST /api/internal/post-channel` (v1 `board_client.post_via_server`),
+/// with HTTP errors mapped back to the local post's error codes.
+fn post_channel_via_server(
+    ctx: &ToolCtx,
+    channel: &str,
+    text: &str,
+    suppress_mentions: bool,
+) -> channels::PostResult {
+    let triggers = ctx
+        .env
+        .get("ANIMAWORKS_RUN_TRIGGERS")
+        .and_then(|raw| serde_json::from_str::<Value>(raw).ok())
+        .filter(Value::is_array)
+        .unwrap_or_else(|| json!([]));
+    let payload = json!({
+        "from_anima": ctx.anima,
+        "channel": channel,
+        "text": text,
+        "source": "anima",
+        "from_name": null,
+        "request_id": null,
+        "suppress_mentions": suppress_mentions,
+        "triggers": triggers,
+    });
+    let failed = |error: String| channels::PostResult {
+        error: Some(error),
+        ..Default::default()
+    };
+    let (status, body) = match crate::rt::mcp::tasks_host::post_internal_json(
+        &ctx.data_dir,
+        "post-channel",
+        &payload,
+    ) {
+        Ok(response) => response,
+        Err(err) => return failed(format!("{err:#}")),
+    };
+    let body: Value = serde_json::from_str(&body).unwrap_or(Value::String(body));
+    if !(200..300).contains(&status) {
+        let detail = body
+            .get("detail")
+            .and_then(Value::as_str)
+            .map(str::to_string)
+            .unwrap_or_else(|| format!("HTTP {status}"));
+        return failed(match status {
+            404 => "not_found".to_string(),
+            400 if detail == "Invalid channel name" => "invalid_name".to_string(),
+            _ => detail,
+        });
+    }
+    let Some(post) = body.get("post").and_then(Value::as_object) else {
+        return failed("Invalid Board post response".to_string());
+    };
+    let strings = |key: &str| -> Vec<String> {
+        post.get(key)
+            .and_then(Value::as_array)
+            .map(|items| {
+                items
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .map(str::to_string)
+                    .collect()
+            })
+            .unwrap_or_default()
+    };
+    let pairs = |key: &str| {
+        post.get(key)
+            .and_then(Value::as_object)
+            .map(|map| {
+                map.iter()
+                    .map(|(k, v)| (k.clone(), v.as_str().unwrap_or_default().to_string()))
+                    .collect()
+            })
+            .unwrap_or_default()
+    };
+    channels::PostResult {
+        committed: post
+            .get("committed")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
+        duplicate: post
+            .get("duplicate")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
+        id: post.get("id").and_then(Value::as_str).map(str::to_string),
+        error: post
+            .get("error")
+            .and_then(Value::as_str)
+            .map(str::to_string),
+        notified: strings("notified"),
+        not_notified: pairs("not_notified"),
+        hooks: pairs("hooks"),
+    }
 }
 
 fn read_channel(ctx: &mut ToolCtx, args: &Value) -> Result<String> {
@@ -1934,6 +2039,82 @@ mod tests {
         assert_eq!(
             keys.get("alice\u{1f}existing").and_then(Value::as_str),
             Some("abcd1234")
+        );
+    }
+
+    /// The server can drop a request whose client hung up before the answer, and with it the
+    /// recipient's inbox wake. The notification waits for the answer, as
+    /// v1 `notify_server_message_sent` does.
+    #[test]
+    fn message_sent_notification_waits_for_the_server_answer() {
+        use std::net::TcpListener;
+        let tmp = tempfile::tempdir().unwrap();
+        fs::write(tmp.path().join("server.pid"), "4242").unwrap();
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let server = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut request = Vec::new();
+            let mut buf = [0u8; 4096];
+            let complete = |request: &[u8]| {
+                let text = String::from_utf8_lossy(request);
+                let Some((head, body)) = text.split_once("\r\n\r\n") else {
+                    return false;
+                };
+                let length = head
+                    .lines()
+                    .find_map(|line| line.strip_prefix("Content-Length: "))
+                    .and_then(|v| v.trim().parse::<usize>().ok())
+                    .unwrap_or(0);
+                body.len() >= length
+            };
+            loop {
+                let n = stream.read(&mut buf).unwrap();
+                request.extend_from_slice(&buf[..n]);
+                if n == 0 || complete(&request) {
+                    break;
+                }
+            }
+            // A client that already hung up reads as end of stream here.
+            stream
+                .set_read_timeout(Some(Duration::from_millis(300)))
+                .unwrap();
+            let hung_up = matches!(stream.read(&mut buf), Ok(0));
+            let body = "{\"status\":\"ok\"}";
+            let _ = stream.write_all(
+                format!(
+                    "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                    body.len()
+                )
+                .as_bytes(),
+            );
+            (String::from_utf8_lossy(&request).into_owned(), hung_up)
+        });
+        let env = BTreeMap::from([
+            (
+                "ANIMAWORKS_ANIMA_DIR".to_string(),
+                "/tmp/animas/rin".to_string(),
+            ),
+            (
+                "ANIMAWORKS_DATA_DIR".to_string(),
+                tmp.path().display().to_string(),
+            ),
+            (
+                "ANIMAWORKS_SERVER_URL".to_string(),
+                format!("http://127.0.0.1:{port}"),
+            ),
+            ("ANIMAWORKS_INTERNAL_AUTH".to_string(), "tok".to_string()),
+        ]);
+        let ctx = ToolCtx::from_map(env).unwrap();
+
+        notify_message_sent(&ctx, "rin", "sakura", "hello", "m1");
+
+        let (request, hung_up) = server.join().unwrap();
+        assert!(request.starts_with("POST /api/internal/message-sent HTTP/1.1\r\n"));
+        assert!(request.contains("sakura"), "{request}");
+        assert!(
+            !hung_up,
+            "the notification closed before the server answered"
         );
     }
 }

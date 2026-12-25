@@ -197,9 +197,22 @@ pub fn run(_: &[String], cfg: &Value) -> Result<()> {
     let mode = field(cfg, "mode")?;
     ensure!(matches!(mode, "mentions" | "posts"), "unknown tracker mode");
     let file = path(cfg, "database")?;
+    let offline = cfg["offline"] == true;
+    // After a reboot empties /tmp, rebuild the cache instead of failing.
+    if !offline {
+        let account = remote::cache_account(cfg)?;
+        let cache = block(chat_receive::ensure_cache(
+            &file,
+            &account,
+            "AW_V2_CHATWORK_TOKEN",
+        ))?;
+        if cache == chat_receive::Cache::Busy {
+            println!("{}", chat_receive::CACHE_BUSY);
+            return Ok(());
+        }
+    }
     ensure!(file.is_file() && !file.is_symlink(), "cache missing");
     let state = path(cfg, "state")?;
-    let offline = cfg["offline"] == true;
     let mut db = Connection::open_with_flags(
         file,
         if offline {
@@ -282,6 +295,27 @@ mod tests {
         assert!(run(1700)?[0].starts_with("OPEN_CLAIM"));
         assert_eq!(run(1800)?[0], "NEW_MENTIONS: 0");
         assert!(run(3000)?[0].starts_with("OVERDUE"));
+        Ok(())
+    }
+    #[test]
+    fn rebuilt_cache_does_not_report_known_messages_again() -> Result<()> {
+        // A cache rebuilt after a reboot holds the latest messages again. The registry in
+        // `state` (outside /tmp) still knows the old ones, so only the unseen one is new.
+        let db = Connection::open_in_memory()?;
+        db.execute_batch("CREATE TABLE messages(room_id TEXT,message_id TEXT,account_id TEXT,body TEXT,send_time INTEGER);INSERT INTO messages VALUES('1','10','2','To:1 old',5),('1','11','2','To:1 new',6);")?;
+        let cfg = json!({"accounts":["1"],"exclude":[],"rooms":[]});
+        let rows = select(&db, "mentions", &cfg, 100)?;
+        let d = tempfile::tempdir()?;
+        let registry = d.path().join("known_mention_ids_unified.json");
+        fs::write(&registry, r#"["1-10"]"#)?;
+        let time = DateTime::from_timestamp(100, 0)
+            .unwrap()
+            .with_timezone(&jst());
+        let text = register(d.path(), &rows, time, "mentions")?.join("\n");
+        assert!(text.contains("mid=11"), "{text}");
+        assert!(!text.contains("mid=10"), "{text}");
+        let known: BTreeSet<String> = serde_json::from_slice(&fs::read(&registry)?)?;
+        assert!(known.contains("1-10") && known.contains("1-11"));
         Ok(())
     }
 }

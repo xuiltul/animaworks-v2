@@ -1094,6 +1094,19 @@ fn proxy_post_json(
     }
 }
 
+/// POST an internal API route from a sandboxed tool process (v1
+/// `core.internal_api.host_api.post`). Returns the status and body.
+pub(crate) fn post_internal_json(
+    data_dir: &Path,
+    endpoint: &str,
+    payload: &serde_json::Value,
+) -> Result<(u16, String)> {
+    proxy_post_json(data_dir, endpoint, payload).map_err(|err| match err {
+        ProxyHttpError::Transport(message) => anyhow::anyhow!(message),
+        ProxyHttpError::Http { status, body } => anyhow::anyhow!("HTTP {status}: {body}"),
+    })
+}
+
 fn parse_proxy_body(_status: u16, body: &str) -> serde_json::Value {
     serde_json::from_str::<serde_json::Value>(body)
         .unwrap_or_else(|_| serde_json::Value::String(body.to_string()))

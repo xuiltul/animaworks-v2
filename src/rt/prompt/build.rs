@@ -387,6 +387,12 @@ fn normalize_denied_root(root: &str) -> Result<String> {
     match fs::canonicalize(path) {
         Ok(resolved) => Ok(resolved.to_string_lossy().to_string()),
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(resolve_missing_path(path)),
+        // v1 resolves with `Path.resolve()` (strict=False), which fails only on a symlink loop.
+        // A sandbox that hides the denied root itself still keeps the entry,
+        // resolved as far as it can be read, so the deny list stays whole.
+        Err(err) if err.raw_os_error() != Some(libc::ELOOP) => {
+            Ok(crate::policy::resolve(path).to_string_lossy().to_string())
+        }
         Err(err) => Err(anyhow!(
             "file_roots_denied entry cannot be resolved: {root:?}: {err}"
         )),
@@ -790,6 +796,43 @@ mod tests {
         )
         .expect("write");
         assert!(read_permissions(dir.path()).is_err());
+    }
+
+    #[test]
+    fn denied_root_that_cannot_be_read_is_kept_resolved() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().expect("tempdir");
+        let base = fs::canonicalize(dir.path()).expect("canonical tempdir");
+        let closed = base.join("closed");
+        let denied = closed.join("secret");
+        fs::create_dir_all(&denied).expect("mkdir");
+        // A denied root given as a symlink resolves to its target, as v1 `Path.resolve()` does.
+        let link = base.join("link");
+        std::os::unix::fs::symlink(&denied, &link).expect("symlink");
+        fs::set_permissions(&closed, fs::Permissions::from_mode(0o000)).expect("chmod");
+        let unreadable = fs::canonicalize(&denied)
+            .err()
+            .map(|e| e.kind() == std::io::ErrorKind::PermissionDenied);
+        let anima = base.join("anima");
+        fs::create_dir(&anima).expect("mkdir anima");
+        fs::write(
+            anima.join("permissions.json"),
+            format!(
+                r#"{{"file_roots":["/"],"file_roots_denied":[{:?},{:?}]}}"#,
+                denied.to_string_lossy(),
+                link.to_string_lossy()
+            ),
+        )
+        .expect("write");
+        let loaded = read_permissions(&anima);
+        fs::set_permissions(&closed, fs::Permissions::from_mode(0o755)).expect("chmod back");
+        if unreadable != Some(true) {
+            // Running as root: the closed folder stays readable, so there is nothing to test.
+            return;
+        }
+        let loaded = loaded.expect("permissions load although the denied root is unreadable");
+        let denied = denied.to_string_lossy().to_string();
+        assert_eq!(loaded.file_roots_denied, vec![denied.clone(), denied]);
     }
 
     #[test]

@@ -288,7 +288,40 @@ async fn inspect(
         "{status} failed={failed} composed={composed}"
     )))
 }
+/// A CHECK line is left out only when the workplace's check-ack.json, a regular file and no link, holds exactly this line with the since
+/// and sha of the watch.json this run judged. Anything missing, unreadable, broken, linked or
+/// different keeps the line; FAILED and ERROR lines are always kept.
+fn acked(dir: &Path, line: &str, watch: &Value) -> bool {
+    let (Some(since), Some(sha)) = (watch["since"].as_str(), watch["sha"].as_str()) else {
+        return false;
+    };
+    if !line.starts_with("CHECK ") || since.is_empty() || sha.is_empty() {
+        return false;
+    }
+    let file = dir.join("check-ack.json");
+    let read = || -> Result<Value> {
+        ensure!(
+            fs::symlink_metadata(&file)?.file_type().is_file(),
+            "not a file"
+        );
+        let f = fs::OpenOptions::new()
+            .read(true)
+            .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
+            .open(&file)?;
+        Ok(serde_json::from_reader(std::io::Read::take(&f, 64 * 1024))?)
+    };
+    read().is_ok_and(|ack| ack == json!({"line": line, "since": since, "sha": sha}))
+}
 pub fn patrol(_: &[String], cfg: &Value) -> Result<()> {
+    let lines = patrol_lines(cfg)?;
+    if lines.is_empty() {
+        println!("TRANSFER_IDLE")
+    } else {
+        println!("{}", lines.join("\n"))
+    }
+    Ok(())
+}
+fn patrol_lines(cfg: &Value) -> Result<Vec<String>> {
     let dir = path(cfg, "directory")?;
     let samples = fixture(cfg)?;
     let re = regex::Regex::new(r"^team-(\d+)-issue-(\d+)$")?;
@@ -308,22 +341,23 @@ pub fn patrol(_: &[String], cfg: &Value) -> Result<()> {
         let issue = m[2].parse::<u64>()?;
         let result = block(async {
             ensure!(!marker.is_symlink(), "unexpected link");
-            let data = serde_json::from_slice(&fs::read(&marker)?)?;
-            inspect(cfg, &data, team, samples.as_ref().map(|s| &s[&*name])).await
+            let data: Value = serde_json::from_slice(&fs::read(&marker)?)?;
+            let line = inspect(cfg, &data, team, samples.as_ref().map(|s| &s[&*name])).await?;
+            Ok((data, line))
         });
         match result {
-            Ok(Some(t)) => lines.push(t.replacen(' ', &format!(" team={team} issue={issue} "), 1)),
-            Ok(None) => {}
+            Ok((data, Some(t))) => {
+                let line = t.replacen(' ', &format!(" team={team} issue={issue} "), 1);
+                if !acked(&e.path(), &line, &data) {
+                    lines.push(line)
+                }
+            }
+            Ok((_, None)) => {}
             Err(_) => lines.push(format!("ERROR team={team} issue={issue}")),
         }
     }
     lines.sort();
-    if lines.is_empty() {
-        println!("TRANSFER_IDLE")
-    } else {
-        println!("{}", lines.join("\n"))
-    }
-    Ok(())
+    Ok(lines)
 }
 #[test]
 fn canary_order() -> Result<()> {
@@ -345,5 +379,124 @@ fn patrol_mismatch() -> Result<()> {
         ))
         .is_err()
     );
+    Ok(())
+}
+#[test]
+fn patrol_leaves_out_only_acknowledged_checks() -> Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    let sha = format!("{:x}", Sha256::digest(b"a"));
+    let since = "2026-02-28T00:00:00Z";
+    // (team, issue, failed, marker version): live publishes version 3, so version 2 is ERROR.
+    let world = |places: &[(u64, u64, u64, u64)]| -> Result<(tempfile::TempDir, Value)> {
+        let tmp = tempfile::tempdir()?;
+        let root = tmp.path().join("sora");
+        fs::create_dir(&root)?;
+        let mut samples = json!({});
+        for &(team, issue, failed, version) in places {
+            let name = format!("team-{team}-issue-{issue}");
+            fs::create_dir(root.join(&name))?;
+            fs::write(
+                root.join(&name).join("watch.json"),
+                json!({"since":since,"confirmed":true,"sha":sha,"version":version}).to_string(),
+            )?;
+            samples[&name] = json!({"counts":[failed,2],"live":{"source":"a","team_id":team,
+                "flow_name":"test","scope_type":"team","source_sha256":sha,"published_version":3}});
+        }
+        let fixture = tmp.path().join("fixture.json");
+        fs::write(&fixture, samples.to_string())?;
+        let cfg = json!({"as_of":"2026-03-01T09:00:00+09:00","flow":"test",
+            "directory":root,"fixture":fixture});
+        Ok((tmp, cfg))
+    };
+    let place = |cfg: &Value, name: &str| Path::new(cfg["directory"].as_str().unwrap()).join(name);
+    let ack = |cfg: &Value, name: &str, v: &Value| {
+        fs::write(place(cfg, name).join("check-ack.json"), v.to_string())
+    };
+    let good = |line: &str| json!({"line": line, "since": since, "sha": sha});
+    let check = "CHECK team=1 issue=10 failed=0 composed=2";
+    let check4 = "CHECK team=4 issue=40 failed=0 composed=2";
+    let failed = "FAILED team=2 issue=20 failed=1 composed=2";
+    let error = "ERROR team=3 issue=30 failed=0 composed=2";
+
+    // Every line an acknowledged CHECK: nothing left, so patrol says TRANSFER_IDLE.
+    let (_t, cfg) = world(&[(1, 10, 0, 3), (4, 40, 0, 3)])?;
+    assert_eq!(patrol_lines(&cfg)?, [check, check4]);
+    ack(&cfg, "team-1-issue-10", &good(check))?;
+    ack(&cfg, "team-4-issue-40", &good(check4))?;
+    assert!(patrol_lines(&cfg)?.is_empty());
+
+    // One thing off, and the CHECK line stays.
+    type Setup = Box<dyn Fn(&Path) -> std::io::Result<()>>;
+    let write = |v: Value| -> Setup {
+        Box::new(move |d: &Path| fs::write(d.join("check-ack.json"), v.to_string()))
+    };
+    let cases: Vec<(&str, Setup)> = vec![
+        ("no ack", Box::new(|_: &Path| Ok(()))),
+        (
+            "line differs",
+            write(good("CHECK team=1 issue=10 failed=0 composed=3")),
+        ),
+        (
+            "since differs",
+            write(json!({"line":check,"since":"2026-02-28T00:00:01Z","sha":sha})),
+        ),
+        (
+            "sha differs",
+            write(json!({"line":check,"since":since,"sha":"b"})),
+        ),
+        ("field missing", write(json!({"line":check,"since":since}))),
+        (
+            "field extra",
+            write(json!({"line":check,"since":since,"sha":sha,"x":1})),
+        ),
+        (
+            "broken",
+            Box::new(|d: &Path| fs::write(d.join("check-ack.json"), "{")),
+        ),
+        (
+            "unreadable",
+            Box::new({
+                let v = good(check);
+                move |d: &Path| {
+                    let f = d.join("check-ack.json");
+                    fs::write(&f, v.to_string())?;
+                    fs::set_permissions(&f, fs::Permissions::from_mode(0o000))
+                }
+            }),
+        ),
+        (
+            "link",
+            Box::new({
+                let v = good(check);
+                move |d: &Path| {
+                    fs::write(d.join("real.json"), v.to_string())?;
+                    std::os::unix::fs::symlink(d.join("real.json"), d.join("check-ack.json"))
+                }
+            }),
+        ),
+        (
+            "directory",
+            Box::new(|d: &Path| fs::create_dir(d.join("check-ack.json"))),
+        ),
+    ];
+    for (name, setup) in cases {
+        let (_t, cfg) = world(&[(1, 10, 0, 3)])?;
+        setup(&place(&cfg, "team-1-issue-10"))?;
+        assert_eq!(patrol_lines(&cfg)?, [check], "{name}");
+    }
+
+    // Only another workplace holds the matching ack.
+    let (_t, cfg) = world(&[(1, 10, 0, 3), (4, 40, 0, 3)])?;
+    ack(&cfg, "team-4-issue-40", &good(check))?;
+    assert_eq!(patrol_lines(&cfg)?, [check, check4]);
+
+    // FAILED and ERROR stay next to an acknowledged CHECK, even when acked themselves.
+    let (_t, cfg) = world(&[(1, 10, 0, 3), (2, 20, 1, 3), (3, 30, 0, 2)])?;
+    assert_eq!(patrol_lines(&cfg)?, [check, error, failed]);
+    ack(&cfg, "team-1-issue-10", &good(check))?;
+    assert_eq!(patrol_lines(&cfg)?, [error, failed]);
+    ack(&cfg, "team-2-issue-20", &good(failed))?;
+    ack(&cfg, "team-3-issue-30", &good(error))?;
+    assert_eq!(patrol_lines(&cfg)?, [error, failed]);
     Ok(())
 }
