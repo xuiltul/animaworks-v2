@@ -1006,6 +1006,48 @@ mod tests {
         handle.shutdown().await;
     }
 
+    /// v1's watcher rescans the inbox after its 45 s timeout, so a message whose wake was lost
+    /// is still read.
+    #[tokio::test(start_paused = true)]
+    async fn inbox_message_without_a_wake_is_processed_on_the_recheck() {
+        let (_tmp, ctx, _lane_seen) = lane_data("openai/m", None, "http://127.0.0.1:9");
+        let data = ctx.data_dir.clone();
+        configure_data(&data, 1.0, 1);
+        let seen: Arc<StdMutex<Vec<String>>> = Arc::default();
+        let seen_run = Arc::clone(&seen);
+        let run: RunCycleFn = Arc::new(move |spec| {
+            let seen = Arc::clone(&seen_run);
+            Box::pin(async move {
+                seen.lock().unwrap().push(spec.trigger.clone());
+                Ok(CycleResult {
+                    trigger: spec.trigger,
+                    action: "responded".to_string(),
+                    summary: "fake ok".to_string(),
+                    ..Default::default()
+                })
+            })
+        });
+        let inbox_ran = |seen: &StdMutex<Vec<String>>| {
+            seen.lock()
+                .unwrap()
+                .iter()
+                .any(|trigger| trigger.starts_with("inbox:"))
+        };
+        let handle = Runtime::start(&data, options(&ctx, run)).expect("start runtime");
+        // Let the startup check find the empty inbox, then drop a message in without a wake.
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        write_inbox_message(&data);
+        tokio::time::sleep(Duration::from_secs(1)).await;
+        assert!(
+            !inbox_ran(&seen),
+            "inbox ran without a wake or a recheck: {seen:?}"
+        );
+
+        tokio::time::advance(Duration::from_secs(46)).await;
+        wait_until(|| inbox_ran(&seen)).await;
+        handle.shutdown().await;
+    }
+
     #[tokio::test]
     async fn pending_task_runs_after_wake_tasks() {
         let (_tmp, ctx, _lane_seen) = lane_data("openai/m", None, "http://127.0.0.1:9");

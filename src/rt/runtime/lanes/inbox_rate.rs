@@ -228,6 +228,13 @@ impl InboxRateLimiter {
         self.wake_requested = true;
     }
 
+    /// The wait for [`next_due`](Self::next_due) ran out. v1 `inbox_watcher_loop` runs the
+    /// unread checks after its 45 s safety timeout as after a wake ("Filesystem notifications
+    /// can be missed"), so a message whose wake was lost is still picked up.
+    pub fn on_recheck(&mut self, _now: DateTime<FixedOffset>) {
+        self.wake_requested = true;
+    }
+
     /// v1 `on_anima_lock_released`: wake only when unread and no trigger is pending.
     pub fn on_lock_released(&mut self, _now: DateTime<FixedOffset>) {
         self.anima_busy = false;

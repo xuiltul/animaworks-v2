@@ -252,8 +252,22 @@ pub fn newer(_: &[String], cfg: &Value) -> Result<()> {
         &serde_json::from_slice::<Value>(&fs::read(path(cfg, "cursor")?)?)?["last_processed_message_id"],
     )?;
     let file = path(cfg, "database")?;
+    let fixture = fixture(cfg)?;
+    // After a reboot empties /tmp, rebuild the cache instead of failing.
+    if fixture.is_none() {
+        let account = cache_account(cfg)?;
+        let cache = block(super::chat_receive::ensure_cache(
+            &file,
+            &account,
+            "AW_V2_CHATWORK_TOKEN",
+        ))?;
+        if cache == super::chat_receive::Cache::Busy {
+            println!("{}", super::chat_receive::CACHE_BUSY);
+            return Ok(());
+        }
+    }
     ensure!(file.is_file() && !file.is_symlink(), "cache missing");
-    let rows = if let Some(v) = fixture(cfg)? {
+    let rows = if let Some(v) = fixture {
         v
     } else {
         let account = cache_account(cfg)?;

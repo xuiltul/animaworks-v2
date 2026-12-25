@@ -438,25 +438,57 @@ impl Messenger {
             msg.thread_id = msg.id.clone();
         }
         let target_dir = self.shared_dir.join("inbox").join(to);
-        fs::create_dir_all(&target_dir)
-            .with_context(|| format!("create inbox dir {}", target_dir.display()))?;
         let filepath = target_dir.join(format!("{}.json", msg.id));
         let value = serde_json::to_value(&msg).context("serialize message")?;
         let text = serialize_json(&value, Some(2), false);
-        atomic_write_text(&filepath, &text, None, false)
-            .with_context(|| format!("write message {}", filepath.display()))?;
-        if !filepath.exists() {
-            bail!(
-                "Message delivery failed: file not created at {} ({} -> {})",
-                filepath.display(),
-                self.anima_name,
-                to
-            );
+        let local = fs::create_dir_all(&target_dir)
+            .with_context(|| format!("create inbox dir {}", target_dir.display()))
+            .and_then(|()| {
+                atomic_write_text(&filepath, &text, None, false)
+                    .with_context(|| format!("write message {}", filepath.display()))
+            });
+        match local {
+            Ok(()) => {
+                if !filepath.exists() {
+                    bail!(
+                        "Message delivery failed: file not created at {} ({} -> {})",
+                        filepath.display(),
+                        self.anima_name,
+                        to
+                    );
+                }
+            }
+            // Sandboxed processes cannot write shared/inbox (write-access
+            // charter: only company shared + work dirs are writable).
+            // Deliver via the host server instead, like delegate_task.
+            Err(cause) => self.deliver_via_server(&value, &cause, to)?,
         }
         if !opts.skip_logging {
             self.log_message_sent(&msg, content, to);
         }
         Ok(msg)
+    }
+
+    /// Persist the message through the internal server API (v1
+    /// `Messenger._deliver_via_server`, the sandbox EROFS path).
+    fn deliver_via_server(&self, message: &Value, cause: &anyhow::Error, to: &str) -> Result<()> {
+        let data_dir = self.shared_dir.parent().unwrap_or(&self.shared_dir);
+        let payload = serde_json::json!({ "message": message });
+        let fallback =
+            crate::rt::mcp::tasks_host::post_internal_json(data_dir, "send-message", &payload)
+                .and_then(|(status, body)| {
+                    if (200..300).contains(&status) {
+                        Ok(())
+                    } else {
+                        Err(anyhow!("HTTP {status}: {body}"))
+                    }
+                });
+        fallback.map_err(|fb| {
+            anyhow!(
+                "Message delivery failed: local write ({cause:#}); server fallback ({fb:#}) ({} -> {to})",
+                self.anima_name
+            )
+        })
     }
 
     fn log_message_sent(&self, msg: &Message, content: &str, to: &str) {

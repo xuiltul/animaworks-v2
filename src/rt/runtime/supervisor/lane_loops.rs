@@ -11,8 +11,9 @@
 //!    outcome (success/action/reason -> provider-failure backoff or re-arm); the flag is
 //!    released afterwards;
 //! 3. otherwise wait for `rt.inbox_wake`, the next due time, or shutdown. While a heartbeat
-//!    runs the wait is capped at the limiter's 2 s deferral recheck. On shutdown the limiter is
-//!    quiesced and the loop stops taking work.
+//!    runs the wait is capped at the limiter's 2 s deferral recheck. A wait that runs out is a
+//!    recheck: the next pass checks for unread messages as after a wake (v1's 45 s safety
+//!    rescan). On shutdown the limiter is quiesced and the loop stops taking work.
 //!
 //! One pass of [`run_task_loop`], in order:
 //! 1. `TaskLane::claim_pending` (on a blocking thread, like v1's `asyncio.to_thread`) recovers
@@ -135,7 +136,9 @@ pub async fn run_inbox_loop(rt: Arc<AnimaRuntime>) {
             _ = rt.inbox_wake.notified() => {
                 limiter.on_message(rt.ctx.now());
             }
-            _ = tokio::time::sleep(wait) => {}
+            _ = tokio::time::sleep(wait) => {
+                limiter.on_recheck(rt.ctx.now());
+            }
             changed = shutdown.changed() => {
                 if changed.is_err() || rt.is_shutting_down() {
                     break;
