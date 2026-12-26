@@ -268,6 +268,28 @@ pub(crate) fn record_session_measurement(
     write_state(anima_dir, session_type, thread_id, &state)
 }
 
+/// The session after `/compact`: small again, and as good as new for the age limit.
+pub(crate) fn record_compaction(
+    anima_dir: &Path,
+    session_type: &str,
+    thread_id: &str,
+    session_id: &str,
+    post_tokens: i64,
+    context_window: i64,
+) -> std::io::Result<()> {
+    let Some(mut state) = load_state(anima_dir, session_type, thread_id) else {
+        return Ok(());
+    };
+    let now = now_iso();
+    state.session_id = session_id.to_string();
+    state.timestamp = now.clone();
+    state.created_at = now.clone();
+    state.updated_at = now;
+    state.last_tokens = post_tokens.max(0);
+    state.last_ratio = state.last_tokens as f64 / context_window.max(1) as f64;
+    write_state(anima_dir, session_type, thread_id, &state)
+}
+
 /// v1 `StateWriter.save_session_record` writes Mode S state with Python
 /// `json.dumps(record, indent=None, ensure_ascii=False)` plus a trailing newline.
 fn write_state(

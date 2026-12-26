@@ -561,6 +561,80 @@ async fn run_attempt(
     Ok(result)
 }
 
+/// Longest `/compact` run; a large session takes a minute or two.
+const COMPACT_TIMEOUT: Duration = Duration::from_secs(300);
+
+pub(crate) struct CompactReport {
+    pub session_id: String,
+    pub pre_tokens: i64,
+    pub post_tokens: i64,
+}
+
+/// Run the CLI's own `/compact` inside `session_id`. Only a reported compaction is a success;
+/// after any error the session is still the one from before.
+pub(crate) async fn compact(req: &RunRequest, session_id: &str) -> Result<CompactReport> {
+    let config = claude_config::load(req);
+    let launch = claude_options::build(req, &config, Some(session_id))?;
+    let stdin = super::user_stdin_line(&req.user_prompt, &[]);
+    let mut spawned = process::spawn(
+        &launch.cli,
+        &launch.args,
+        &launch.cwd,
+        &launch.env,
+        Some(&stdin),
+        COMPACT_TIMEOUT,
+    )
+    .await?;
+    let deadline = tokio::time::Instant::now() + COMPACT_TIMEOUT;
+    let mut boundary = None;
+    let mut detail = String::new();
+    loop {
+        let remaining = deadline.saturating_duration_since(tokio::time::Instant::now());
+        if remaining.is_zero() {
+            anyhow::bail!("/compact timed out");
+        }
+        let line = match spawned
+            .next_line_wait(remaining, req.interrupt.as_deref())
+            .await
+        {
+            process::LineWait::Line(line) => line,
+            process::LineWait::Eof => break,
+            process::LineWait::Timeout => anyhow::bail!("/compact timed out"),
+            process::LineWait::Interrupted => anyhow::bail!("/compact interrupted"),
+            process::LineWait::Error(err) => return Err(err.into()),
+        };
+        let Ok(value) = serde_json::from_str::<serde_json::Value>(&line) else {
+            continue;
+        };
+        if value["subtype"] == "compact_boundary" {
+            let tokens = |key: &str| value["compact_metadata"][key].as_i64().unwrap_or(0);
+            boundary = Some(CompactReport {
+                session_id: value["session_id"]
+                    .as_str()
+                    .filter(|id| !id.is_empty())
+                    .unwrap_or(session_id)
+                    .to_string(),
+                pre_tokens: tokens("pre_tokens"),
+                post_tokens: tokens("post_tokens"),
+            });
+        }
+        if value["type"] == "result" {
+            detail = value["result"].as_str().unwrap_or_default().to_string();
+            break;
+        }
+    }
+    // Closing stdin already ends the CLI; let it finish writing the session.
+    let (code, stderr) = tokio::time::timeout(Duration::from_secs(10), spawned.finish())
+        .await
+        .unwrap_or(Ok((-1, String::new())))?;
+    boundary.ok_or_else(|| {
+        anyhow::anyhow!(
+            "Claude did not compact the session (exit {code}): {detail} {}",
+            stderr.trim()
+        )
+    })
+}
+
 fn should_fallback_resume(attempt: &AttemptResult) -> bool {
     !attempt.interrupted
         && !attempt.stream_started

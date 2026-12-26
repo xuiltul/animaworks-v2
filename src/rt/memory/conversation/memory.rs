@@ -500,6 +500,42 @@ impl ConversationMemory {
         outcome
     }
 
+    /// Fold all but the last `keep` turns into the summary. Unlike [`Self::compress`], a
+    /// failing helper model is an error and changes nothing.
+    pub async fn summarize_older_turns(&self, keep: usize) -> Result<CompressionResult> {
+        let mut state = self.load();
+        let before = state.turns.len();
+        let split = before.saturating_sub(keep);
+        let summary = compression::call_compression_llm(
+            &state.compressed_summary,
+            &compression::format_turns_for_compression(&state.turns[..split]),
+            &self.anima_dir,
+            &self.helper,
+        )
+        .await?;
+        if summary.trim().is_empty() {
+            anyhow::bail!("helper model returned an empty summary");
+        }
+        state.turns.drain(..split);
+        state.compressed_summary = summary;
+        state.compressed_turn_count += split as i64;
+        state.last_finalized_turn_index =
+            (state.last_finalized_turn_index - split as i64).max(0);
+        self.write_state_only(&state)?;
+        let result = CompressionResult {
+            status: "llm_primary".to_string(),
+            performed: true,
+            fallback_used: String::new(),
+            raw_turns_before: before,
+            raw_turns_after: state.turns.len(),
+            compressed_turns: split,
+            summary_chars: char_len(&state.compressed_summary),
+            error: String::new(),
+        };
+        self.set_state(state);
+        Ok(result)
+    }
+
     pub async fn compress_if_needed(&self) -> Result<bool> {
         Ok(self.compress_if_needed_detailed().await?.performed)
     }

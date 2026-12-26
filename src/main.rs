@@ -2316,17 +2316,11 @@ mod runtime_server_tests {
         )?;
         let response = chat("hina/chat/compact").json(&json!({})).send().await?;
         assert_eq!(response.status(), 200);
+        // No turns to summarize, so nothing is touched.
         assert_eq!(
             response.json::<Value>().await?,
-            json!({"status": "ok", "thread_id": "default", "mode": "a"})
+            json!({"status": "skipped", "thread_id": "default", "mode": "a"})
         );
-        let saved: Value = serde_json::from_str(&fs::read_to_string(
-            fix.data
-                .root
-                .join("animas/hina/shortterm/chat/session_state.json"),
-        )?)?;
-        assert_eq!(saved["accumulated_response"], "seeded compact summary");
-
         stop_and_assert_cleanup(&fix, stop_tx, task).await
     }
 

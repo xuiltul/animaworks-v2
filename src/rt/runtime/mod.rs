@@ -8,6 +8,7 @@ pub mod command_cron;
 pub mod cycle;
 pub mod cycle_stream;
 pub mod fallback;
+pub(crate) mod idle_compaction;
 pub mod journal;
 pub mod lanes;
 pub mod prompt_log;

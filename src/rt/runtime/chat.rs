@@ -20,7 +20,7 @@ use crate::rt::chat_rewinds;
 use crate::rt::comms::attachments::collect_outbound_files;
 use crate::rt::config::ModelConfig;
 use crate::rt::engine::MessageInjector;
-use crate::rt::engine::litellm::shortterm::{SessionState, ShortTermMemory};
+use crate::rt::engine::litellm::shortterm::ShortTermMemory;
 use crate::rt::internal_auth::InternalAuth;
 use crate::rt::memory::conversation::HelperLlm;
 use crate::rt::memory::conversation::memory::ConversationMemory;
@@ -34,6 +34,7 @@ use crate::rt::runtime::cycle::{
     CycleDeps, CycleResult, CycleSpec, cycle_fallback_context, load_cycle_config,
 };
 use crate::rt::runtime::fallback;
+use crate::rt::runtime::idle_compaction;
 use crate::rt::runtime::journal::StreamingJournal;
 use crate::rt::runtime::lanes::{LaneCtx, RunCycleFn};
 use crate::rt::runtime::session_hooks;
@@ -476,7 +477,7 @@ impl AnimaChat {
         }
     }
 
-    async fn thread_lock(&self, thread_id: &str) -> Arc<Mutex<()>> {
+    pub(crate) async fn thread_lock(&self, thread_id: &str) -> Arc<Mutex<()>> {
         let mut map = self.thread_locks.lock().await;
         if let Some(lock) = map.locks.get(thread_id) {
             return Arc::clone(lock);
@@ -777,12 +778,19 @@ impl AnimaChat {
             .cloned()
     }
 
-    /// v1 `run_manual_compaction` (`runner.py` 1025-1060) and `_handle_compact_session`:
-    /// returns the resolved execution mode and whether compaction ran. Errors are swallowed
-    /// into `false`, matching v1's exception handling.
+    /// Manual `/compact`: the mode, and whether something was compacted. An error leaves the
+    /// conversation as it was.
     pub async fn compact_session(&self, ctx: &ChatContext, raw_thread_id: &str) -> (String, bool) {
-        let anima_dir = ctx.spec.anima_dir.clone();
-        let data_dir = ctx.spec.data_dir.clone();
+        self.compact_session_with(ctx, raw_thread_id, &CycleDeps::production())
+            .await
+    }
+
+    pub(crate) async fn compact_session_with(
+        &self,
+        ctx: &ChatContext,
+        raw_thread_id: &str,
+        deps: &CycleDeps,
+    ) -> (String, bool) {
         let thread_id = raw_thread_id.trim();
         let thread_id = if thread_id.is_empty() {
             "default"
@@ -792,92 +800,28 @@ impl AnimaChat {
         if validate_thread_id(thread_id).is_err() {
             return ("a".to_string(), false);
         }
-        let clock = chat_clock(ctx);
-        let model_config = match crate::rt::config::load_model_config_in(&data_dir, &anima_dir) {
-            Ok(config) => config,
-            Err(_) => return ("a".to_string(), false),
-        };
-        let config = match load_cycle_config(&data_dir) {
-            Ok(config) => config,
-            Err(_) => return ("a".to_string(), false),
-        };
-        let mode = crate::rt::config::resolve_execution_mode_in(
-            &config,
-            &model_config.model,
-            model_config.execution_mode.as_deref(),
-            &data_dir,
-        )
-        .to_lowercase();
-
         let lock = self.thread_lock(thread_id).await;
-        let lock_guard = match tokio::time::timeout(Duration::from_secs(30), lock.lock()).await {
-            Ok(guard) => guard,
-            Err(_) => return (mode, false),
+        let guard = tokio::time::timeout(Duration::from_secs(30), lock.lock()).await;
+        let target = match idle_compaction::resolve_target(ctx, thread_id) {
+            Ok(target) => target,
+            Err(_) => return ("a".to_string(), false),
         };
-
-        let mut compaction_meta = Map::new();
-        compaction_meta.insert("mode".into(), Value::String(mode.clone()));
-        compaction_meta.insert("thread_id".into(), Value::String(thread_id.to_string()));
-        compaction_meta.insert("session_type".into(), Value::String("chat".into()));
-
-        let result: Result<()> = async {
-            if mode == "s" {
-                let ok = session_hooks::compact_mode_s_shared(
-                    &anima_dir,
-                    thread_id,
-                    "manual_compaction",
-                    "",
-                    (clock)(),
-                )
-                .await;
-                compaction_meta.insert("mode_s_ok".into(), Value::Bool(ok));
-                if !ok {
-                    let fallback = compact_conversation(
-                        &anima_dir,
-                        &data_dir,
-                        model_config.clone(),
-                        thread_id,
-                        None,
-                        clock.clone(),
-                    )
-                    .await?;
-                    merge_compaction_result(&mut compaction_meta, fallback);
-                }
-            } else {
-                let clear_engine = engine_for_mode(&mode);
-                let result = compact_conversation(
-                    &anima_dir,
-                    &data_dir,
-                    model_config.clone(),
-                    thread_id,
-                    clear_engine,
-                    clock.clone(),
-                )
-                .await?;
-                merge_compaction_result(&mut compaction_meta, result);
-            }
-            Ok(())
+        if guard.is_err() {
+            return (target.mode, false);
         }
+        let result = idle_compaction::compact_thread(
+            ctx,
+            thread_id,
+            &target,
+            idle_compaction::MANUAL,
+            deps,
+            None,
+        )
         .await;
-        let ok = match result {
-            Ok(()) => true,
-            Err(_) => false,
-        };
-        drop(lock_guard);
-        if ok {
-            let activity = ActivityLogger::with_clock_arc(&anima_dir, clock);
-            let _ = activity.log(
-                "manual_compaction",
-                ActivityFields {
-                    summary: format!(
-                        "Session compaction completed (mode={mode}, thread={thread_id})"
-                    ),
-                    meta: compaction_meta,
-                    ..Default::default()
-                },
-            );
+        if let Err(err) = &result {
+            eprintln!("manual compaction failed for thread {thread_id}: {err:#}");
         }
-        (mode, ok)
+        (target.mode, matches!(result, Ok(Some(_))))
     }
 
     /// Rewind one thread to the human turn matching `ts` and `text`, holding the thread lock.
@@ -1048,90 +992,6 @@ fn matching_received_activity_ts(
         }
     }
     exact.or(best.map(|(_, ts)| ts))
-}
-
-/// v1 `executor.session_engine` for execution modes that have a persistent engine session.
-fn engine_for_mode(mode: &str) -> Option<&'static str> {
-    match mode {
-        "s" => Some("agent_sdk"),
-        "c" => Some("codex"),
-        "d" => Some("cursor"),
-        "x" => Some("grok"),
-        "y" => Some("agy"),
-        _ => None,
-    }
-}
-
-fn merge_compaction_result(meta: &mut Map<String, Value>, result: Value) {
-    if let Value::Object(result) = result {
-        for (key, value) in result {
-            meta.insert(key, value);
-        }
-    }
-    // v1 `_record_result`: a non-dict result is coerced to `compaction_result: bool`.
-}
-
-/// v1 `_compact_conversation` (`runner.py` 1025-1060-ish): finalize an ended session, save a
-/// shortterm snapshot from the summary/last three turns, optionally clear the engine session.
-async fn compact_conversation(
-    anima_dir: &Path,
-    data_dir: &Path,
-    model_config: ModelConfig,
-    thread_id: &str,
-    clear_engine: Option<&str>,
-    clock: Clock,
-) -> Result<Value> {
-    let helper: HelperLlm =
-        Arc::new(|_| Box::pin(async { Ok::<String, anyhow::Error>(String::new()) }));
-    let conv = ConversationMemory::new(anima_dir, model_config, thread_id, helper)
-        .with_clock(clock.clone())
-        .with_data_dir(data_dir);
-    let raw_turns_before = conv.load().turns.len();
-    let finalized = conv.finalize_if_session_ended().await?;
-    let state = conv.load();
-
-    let mut summary_parts: Vec<String> = Vec::new();
-    if !state.compressed_summary.is_empty() {
-        summary_parts.push(state.compressed_summary.clone());
-    }
-    let start = state.turns.len().saturating_sub(3);
-    for turn in &state.turns[start..] {
-        let content: String = turn.content.chars().take(200).collect();
-        summary_parts.push(format!("{}: {}", turn.role, content));
-    }
-    let shortterm_saved = !summary_parts.is_empty();
-    if shortterm_saved {
-        let shortterm = ShortTermMemory::new(anima_dir, "chat", thread_id);
-        if let Err(err) = shortterm.ensure_ready().await {
-            eprintln!("chat: failed to prepare shortterm directory for compaction: {err}");
-        }
-        let accumulated = summary_parts.join("\n");
-        let chars: Vec<char> = accumulated.chars().collect();
-        let start = chars.len().saturating_sub(4000);
-        let accumulated: String = chars[start..].iter().collect();
-        let session_state = SessionState {
-            accumulated_response: accumulated,
-            timestamp: format_iso(&(clock)()),
-            trigger: "manual_compaction".into(),
-            notes: "Saved during manual compaction".into(),
-            ..Default::default()
-        };
-        shortterm.save_state(&session_state)?;
-    }
-    if let Some(engine) = clear_engine {
-        session_hooks::clear_engine_session_by_name(engine, anima_dir, "chat", thread_id);
-    }
-
-    Ok(json!({
-        "compression_performed": false,
-        "compression_status": if finalized { "session_finalized" } else { "skipped" },
-        "raw_turns_before": raw_turns_before,
-        "raw_turns_after": state.turns.len(),
-        "shortterm_saved": shortterm_saved,
-        "engine_session_cleared": clear_engine.is_some(),
-        "engine": clear_engine,
-        "finalized": finalized,
-    }))
 }
 
 #[derive(Debug, Clone)]
@@ -1562,6 +1422,43 @@ pub(crate) async fn process_message_stream_with(
         chat,
         thread_id: thread_id.clone(),
     };
+    let _response_mark = idle_compaction::ResponseMark {
+        anima_dir: anima_dir.clone(),
+        thread_id: thread_id.clone(),
+        clock: clock.clone(),
+        mark: idle_compaction::ThreadMark {
+            mode: mode.clone(),
+            model: active_model_config.model.clone(),
+            credential: active_model_config.credential.clone(),
+            trigger: format!("message:{from_person}"),
+            ..Default::default()
+        },
+    };
+    if mode == "s"
+        && idle_compaction::near_context_limit(&anima_dir, &thread_id, &active_model_config)
+    {
+        touch_last_chunk(&last_chunk);
+        let _ = tx.send(json!({"type": "compression_start"})).await;
+        let target = idle_compaction::Target {
+            mode: mode.clone(),
+            model: active_model_config.clone(),
+            trigger: format!("message:{from_person}"),
+        };
+        if let Err(err) = idle_compaction::compact_thread(
+            ctx,
+            &thread_id,
+            &target,
+            idle_compaction::CONTEXT_LIMIT,
+            &deps,
+            Some(Arc::clone(&run_flag)),
+        )
+        .await
+        {
+            eprintln!("compaction before a chat message failed for thread {thread_id}: {err:#}");
+        }
+        touch_last_chunk(&last_chunk);
+        let _ = tx.send(json!({"type": "compression_end"})).await;
+    }
     let state = conv_memory.load();
     let mut prior_messages = Vec::new();
     let mut prompt_text = match mode.as_str() {
@@ -2477,7 +2374,7 @@ where
     result
 }
 
-fn chat_clock(ctx: &ChatContext) -> Clock {
+pub(crate) fn chat_clock(ctx: &ChatContext) -> Clock {
     if let Some(clock) = ctx.spec.clock.clone() {
         return clock;
     }

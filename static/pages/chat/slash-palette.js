@@ -102,11 +102,12 @@ export function createSlashPalette(ctx) {
     el.hidden = false;
   }
 
-  function _say(text) {
+  // `ms` 0 keeps the note until the next one.
+  function _say(text, ms = 3000) {
     clearTimeout(note);
     el.hidden = false;
     el.innerHTML = `<div class="chat-slash-note">${escapeHtml(text)}</div>`;
-    note = setTimeout(() => { if (!shown.length) el.hidden = true; }, 3000);
+    if (ms) note = setTimeout(() => { if (!shown.length) el.hidden = true; }, ms);
   }
 
   function _clearInput() {
@@ -123,12 +124,13 @@ export function createSlashPalette(ctx) {
     _close();
     try {
       if (item.name === "compact") {
-        await api(`/api/animas/${encodeURIComponent(name)}/chat/compact`, {
+        _say(t("chat.presence.slash_running_compact"), 0);
+        const res = await api(`/api/animas/${encodeURIComponent(name)}/chat/compact`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ thread_id: tid }),
         });
-        _say(t("chat.presence.slash_done_compact"));
+        _say(t(res?.status === "ok" ? "chat.presence.slash_done_compact" : "chat.presence.slash_skipped_compact"));
       } else if (item.name === "thread" && item.kind === "command") {
         ctx.controllers.thread.createNewThread();
       } else if (item.name === "threads" && item.kind === "command") {

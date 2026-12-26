@@ -8,6 +8,7 @@ use super::anima::AnimaRuntime;
 use super::lane_loops::{run_inbox_loop, run_task_loop, shutdown_drain_seconds};
 use super::process_lock::AnimaProcessLock;
 use super::scheduler_loop::run_scheduler;
+use crate::rt::runtime::idle_compaction::run_idle_compaction_loop;
 use super::server_pid::{other_running_server, read_server_pid};
 use crate::rt::activity::{ActivityFields, ActivityLogger};
 use crate::rt::internal_auth::InternalAuth;
@@ -207,6 +208,7 @@ fn spawn_anima(
     let mut loops = JoinSet::new();
     loops.spawn(run_scheduler(Arc::clone(&rt)));
     loops.spawn(run_inbox_loop(Arc::clone(&rt)));
+    loops.spawn(run_idle_compaction_loop(Arc::clone(&rt)));
     loops.spawn(run_task_loop(Arc::clone(&rt)));
     (
         rt,

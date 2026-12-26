@@ -347,6 +347,10 @@ fn expected_static_chunks(case: &str) -> Vec<String> {
 }
 
 fn is_ignored_engine_file(rel: &str, bytes: &[u8]) -> bool {
+    // Rust only: when the thread last answered, for idle compaction.
+    if rel.contains("/state/chat_idle/") {
+        return true;
+    }
     if rel.contains("/state/current_session_") {
         return true;
     }

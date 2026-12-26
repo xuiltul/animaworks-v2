@@ -106,3 +106,17 @@ managed でローカル成果物の自動検収を行うには、タスク作成
 - 各実行で AGENTS.md と specialty_prompt.md があれば読み直す。リンク、読取拒否、128 KiB を超えるファイルでは実行を止める。
 - managed の schedule_recheck は自分の未解決の task_id とタイムゾーン付きの未来時刻 until を受け付ける。元案件の入力を再実行せず、独立した確認用の入力とタイマーを一括保存する。同じ時刻と元IDは同じ予約になる。list_tasks の execution で登録を再確認する。対象担当が AW_V2_AUTO に含まれ、AW_V2_LEGACY_WRITES=1 である必要がある。再確認のツール権限は読取に限定。検収は別途行う。
 - managed の send_internal は同一 DATA の有効な担当間のみ。既定拒否。所有者が DATA/run/internal-v2.allow（所有者のみ読書き可能な通常ファイル）に送信者、受信者、report または question を半角空白で区切って1行ずつ許可した場合に限る。受信箱は事前に存在する必要がある。送信側の引数は to、intent、thread_id、request_id、content。同じ送信者と宛先では request_id を再送にも使う。本文変更時は拒否する。queued は受信箱への記録を示す。処理済みへの移動、担当による確認、外部受領とは別に扱う。担当間の経路と情報範囲を検証するまで許可しない。
+
+## チャットの自動コンパクション
+
+最後の応答から55分たったチャットのスレッドを要約する。Claude の1時間のプロンプトキャッシュが切れる直前に当たる。Heartbeat、cron、inbox、タスクは対象外。
+
+| モード | 要約の方法 | 自動で実行する条件 |
+|---|---|---|
+| S（Claude） | スレッドのセッションの中で CLI の `/compact` を実行する | セッションが5万トークン以上 |
+| A・C・X・Y | 会話履歴の古い発言を補助モデル（`episode_summary`）で要約する。これらのエンジンは発言ごとに新しいセッションを始め、履歴をプロンプトで受け取る | 発言が15件を超える |
+
+- 最後の応答時刻は `animas/<名前>/state/chat_idle/<スレッド>.json` に残すので、再起動しても引き継ぐ。24時間を超えて放置したスレッドは対象外。1回の放置につき試行は1回。
+- チャットの `/compact` は同じ処理をその場で行う。長さの条件は無い。
+- Claude のセッションが20万トークン、または `context_absolute_ceiling` に達しているときは、次の発言の前に要約する。要約に失敗し、かつ `context_absolute_ceiling` に達しているときだけセッションを破棄する。
+- 失敗しても会話は変わらない。成功した記録は activity log の `idle_compaction`、`manual_compaction`、`context_limit_compaction`。

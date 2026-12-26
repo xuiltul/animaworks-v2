@@ -1077,7 +1077,8 @@ pub async fn chat_compact(
         name.clone(),
         "compact_session",
         Value::Object(params),
-        90.0,
+        // Longer than the engine's own limit (300 s) plus the wait for the thread (30 s).
+        360.0,
     )
     .await
     {
