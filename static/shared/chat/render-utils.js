@@ -7,6 +7,7 @@ import { api } from "../../modules/api.js";
 import { bustUrl, faceUrl } from "./emotion-face.js";
 import { setWorkOpen, isWorkOpen } from "./thinking-bubble.js";
 import { createLongPressController } from "./long-press.js";
+import { openMessageMenu } from "./message-menu.js";
 
 // ── Think-tag strip (frontend safety net) ─────────────
 const _THINK_CLOSE_RE = /<\/think>\s*/;
@@ -1819,7 +1820,7 @@ export function bindChatLineHandlers(container, { onReply, onFaceClick } = {}) {
   if (!container || container.dataset.chatLineHandlersBound) return;
   container.dataset.chatLineHandlersBound = "1";
   createLongPressController(container, {
-    onTrigger: ({ target }) => onReply?.(target),
+    onTrigger: ({ bubble, target }) => openMessageMenu({ bubble, target, onReply }),
   });
   container.addEventListener("click", (event) => {
     const workButton = event.target.closest('.chat-line-action[data-action="work"]');

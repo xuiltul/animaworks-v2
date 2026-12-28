@@ -350,6 +350,7 @@ const renderUtils = await load("chat/render-utils.js", `
   const setWorkOpen = () => {};
   const isWorkOpen = () => false;
   const createLongPressController = () => ({ destroy() {} });
+  const openMessageMenu = () => {};
   const faceUrl = () => "";
 `);
 

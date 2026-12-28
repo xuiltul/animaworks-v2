@@ -93,13 +93,14 @@ JSON
         errors.push([r.status(), new URL(r.url()).pathname]);
     });
     // Nothing leaves the machine: the Markdown library comes from the vendored copy.
-    await pg.route("**/*", (r) => {
+    const local = (r) => {
       const target = r.request().url();
       if (target.startsWith(origin + "/")) return r.continue();
       if (target.endsWith("/marked/marked.min.js"))
         return r.fulfill({ path: "vendor/marked/marked.min.js", contentType: "text/javascript" });
       return r.abort();
-    });
+    };
+    await pg.route("**/*", local);
     await pg.goto(url);
     await pg.waitForTimeout(1700);
     await pg
@@ -120,6 +121,61 @@ JSON
       .first()
       .waitFor({ timeout: 6000 });
     console.log("persist OK");
+    // On touch screens a long press opens a menu: reply, copy, or select a part of the text.
+    const phone = await browser.newContext({
+      locale: "ja-JP", viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
+      storageState: await c.storageState(), permissions: ["clipboard-read", "clipboard-write"],
+    });
+    const tp = await phone.newPage();
+    tp.on("pageerror", (e) => errors.push(e.message.slice(0, 120)));
+    await tp.route("**/*", local);
+    await tp.goto(pg.url());
+    const said1 = tp.locator(".chat-line-bubble.assistant", { hasText: "RUSTUI" }).first();
+    await said1.waitFor({ timeout: 6000 });
+    await tp.waitForTimeout(800);
+    const touch = await phone.newCDPSession(tp), menu = tp.locator(".chat-msg-menu");
+    const hold = async (target) => {
+      const box = await target.boundingBox();
+      const point = { x: box.x + 25, y: box.y + box.height / 2 };
+      await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
+      await tp.waitForTimeout(750);
+      await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await tp.waitForTimeout(150);
+    };
+    await hold(said1);
+    assert(await menu.isVisible(), "the long press opens the menu and its release keeps it open");
+    if (process.env.SHOT) await tp.screenshot({ path: process.env.SHOT + ".menu.png" });
+    await menu.locator('[data-menu-action="copy"]').tap();
+    assert.equal(await tp.evaluate(() => navigator.clipboard.readText()), "RUSTUI");
+    await menu.waitFor({ state: "detached" });
+    await hold(said1);
+    await menu.locator('[data-menu-action="select"]').tap();
+    if (process.env.SHOT) await tp.screenshot({ path: process.env.SHOT + ".select.png" });
+    // Headless Chrome never selects by long press, so check that nothing blocks it and select by mouse.
+    const part = menu.locator(".chat-msg-menu-text");
+    assert(await part.evaluate((el) => getComputedStyle(el.firstElementChild || el).userSelect === "text"
+      && el.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))), "nothing blocks a long press");
+    await part.getByText("RUSTUI").dblclick();
+    assert.equal(await tp.evaluate(() => String(getSelection()).trim()), "RUSTUI", "text can be selected");
+    await menu.locator('[data-menu-action="close"]').tap();
+    await hold(said1);
+    await tp.touchscreen.tap(195, 60);
+    await menu.waitFor({ state: "detached", timeout: 2000 }); // a tap outside closes it
+    await hold(said1);
+    await menu.locator('[data-menu-action="reply"]').tap();
+    await tp.locator(".chat-line-reply-chip").first().waitFor({ timeout: 2000 });
+    await phone.close();
+    // A mouse selects by dragging, however long the button is held first.
+    const text = await pg.locator(".chat-line-bubble.assistant p", { hasText: "RUSTUI" }).first().boundingBox();
+    await pg.mouse.move(text.x + 1, text.y + text.height / 2);
+    await pg.mouse.down();
+    await pg.waitForTimeout(700);
+    await pg.mouse.move(text.x + text.width + 2, text.y + text.height / 2, { steps: 5 });
+    await pg.mouse.up();
+    assert.equal(await pg.evaluate(() => String(getSelection()).trim()), "RUSTUI", "a mouse can select");
+    assert.equal(await pg.locator(".chat-msg-menu").count(), 0);
+    await pg.evaluate(() => getSelection().removeAllRanges());
+    console.log("message menu OK");
     // The model button opens a popover with the model and effort of the thread, on phones too.
     const model = pg.locator('[data-chat-id="chatPageModel"]').first(),
       effort = pg.locator('[data-chat-id="chatPageEffort"]').first(),

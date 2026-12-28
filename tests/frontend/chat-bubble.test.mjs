@@ -37,6 +37,7 @@ const renderUtils = await load("chat/render-utils.js", `
   const setWorkOpen = globalThis.__thinking.setWorkOpen;
   const isWorkOpen = globalThis.__thinking.isWorkOpen;
   const createLongPressController = globalThis.__longPress.createLongPressController;
+  const openMessageMenu = () => {};
 `);
 
 const escapeHtml = htmlUtils.escapeHtml;
@@ -239,7 +240,7 @@ function makeNode({ dataset = {}, closest = () => null } = {}) {
   };
 }
 
-describe("long press reply", () => {
+describe("long press menu", () => {
   function setup() {
     const timers = new Map();
     let nextTimer = 1;
@@ -325,8 +326,7 @@ describe("long press reply", () => {
     const { timers, triggered, container, doc, bubble, controller } = setup();
     container.dispatch("pointerdown", {
       pointerId: 2,
-      pointerType: "mouse",
-      button: 0,
+      pointerType: "touch",
       clientX: 20,
       clientY: 20,
       target: bubble,
@@ -336,6 +336,16 @@ describe("long press reply", () => {
     assert.equal(timers.size, 0);
     assert.equal(bubble.classList.contains("pressing"), false);
     assert.equal(triggered.length, 0);
+    controller.destroy();
+  });
+
+  it("leaves a held mouse button to text selection", () => {
+    const { timers, container, bubble, controller } = setup();
+    container.dispatch("pointerdown", {
+      pointerId: 3, pointerType: "mouse", button: 0, clientX: 20, clientY: 20, target: bubble,
+    });
+    assert.equal(timers.size, 0);
+    assert.equal(bubble.classList.contains("pressing"), false);
     controller.destroy();
   });
 });

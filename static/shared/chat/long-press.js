@@ -1,6 +1,7 @@
 // ── Long Press Reply ────────────────────────────
-// Pressing a chat bubble for 450ms starts a reply to that bubble. The
-// controller uses pointer events so touch and mouse share one path.
+// Pressing a chat bubble for 450ms opens its menu (reply, copy, select text).
+// Only where bubbles are not selectable: a mouse on a desktop holds the button
+// to select text, and replies with the hover buttons.
 
 export const LONG_PRESS_MS = 450;
 export const MOVE_CANCEL_PX = 10;
@@ -8,6 +9,8 @@ export const MOVE_CANCEL_PX = 10;
 const INTERACTIVE_SELECTOR =
   "a, button, input, textarea, select, label, summary, details, img, audio, video," +
   " [contenteditable]:not([contenteditable=\"false\"]), .chat-file-card, .chat-file-media";
+// Same condition as the user-select rule in chat-line.css.
+const TOUCH_SCREEN_QUERY = "(hover: none), (pointer: coarse)";
 const FALLBACK_HOLD_VIBRATION_MS = 15;
 
 /** True when the press landed on a link, image, button or editable control. */
@@ -119,7 +122,8 @@ export function createLongPressController(container, options = {}) {
 
   function _onPointerDown(event) {
     if (destroyed) return;
-    if (event?.pointerType === "mouse" && event.button != null && event.button !== 0) return;
+    if (event?.pointerType === "mouse"
+      && (event.button || !win?.matchMedia?.(TOUCH_SCREEN_QUERY)?.matches)) return;
     const key = _pointerKey(event);
     pointers.add(key);
     // A stale suppression must not swallow a later, unrelated tap.
@@ -147,6 +151,11 @@ export function createLongPressController(container, options = {}) {
     _setPressing(bubble, true);
     _clearTimer();
     timer = setTimer(_fire, delayMs);
+  }
+
+  /** A press outside the list, such as in the menu, must keep its own context menu. */
+  function _onAnyPointerDown() {
+    suppressContextMenu = false;
   }
 
   function _onPointerMove(event) {
@@ -193,6 +202,7 @@ export function createLongPressController(container, options = {}) {
   _listen(container, "pointerdown", _onPointerDown);
   _listen(container, "scroll", _onScroll, { passive: true });
   _listen(container, "click", _onClickCapture, true);
+  _listen(doc, "pointerdown", _onAnyPointerDown, true);
   _listen(doc, "pointermove", _onPointerMove);
   _listen(doc, "pointerup", _onPointerEnd);
   _listen(doc, "pointercancel", _onPointerEnd);
