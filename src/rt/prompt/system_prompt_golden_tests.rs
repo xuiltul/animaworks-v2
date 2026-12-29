@@ -38,6 +38,35 @@ fn fixtures_root() -> PathBuf {
         .join("rt")
 }
 
+/// Data dirs appear in the prompt, so their length decides what a tight budget drops.
+/// Copy the fixture to a path of one fixed length, wherever the checkout lives.
+const DATA_PATH_LEN: usize = 100;
+
+fn fixed_length_data_dir(tmp: &Path, fixture_name: &str) -> PathBuf {
+    fn copy_dir(src: &Path, dst: &Path) {
+        fs::create_dir_all(dst).expect("create fixture copy");
+        for entry in fs::read_dir(src).expect("read fixture") {
+            let entry = entry.expect("fixture entry");
+            let to = dst.join(entry.file_name());
+            if entry.file_type().expect("file type").is_dir() {
+                copy_dir(&entry.path(), &to);
+            } else {
+                fs::copy(entry.path(), &to).expect("copy fixture file");
+            }
+        }
+    }
+    let base = fs::canonicalize(tmp)
+        .expect("canonical temp")
+        .join(fixture_name);
+    let pad = DATA_PATH_LEN
+        .checked_sub(base.to_string_lossy().len() + 1)
+        .filter(|pad| *pad > 0)
+        .expect("temp path too long for DATA_PATH_LEN");
+    let dir = base.join("d".repeat(pad));
+    copy_dir(&fixtures_root().join(fixture_name).join("data"), &dir);
+    dir
+}
+
 fn golden_root() -> PathBuf {
     fixtures_root().join("system_prompt")
 }
@@ -79,8 +108,10 @@ fn system_prompt_goldens_match_v1() {
     let clock = runtime_clock();
     let event = event_context();
 
+    let tmp = tempfile::tempdir().expect("tempdir");
+
     for (fixture_name, animas) in FIXTURES {
-        let data_dir = fixtures_root().join(fixture_name).join("data");
+        let data_dir = fixed_length_data_dir(tmp.path(), fixture_name);
         let config_path = data_dir.join("config.json");
         let config = crate::rt::config::load_config(&config_path)
             .unwrap_or_else(|err| panic!("load config {}: {err}", config_path.display()));

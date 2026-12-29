@@ -43,16 +43,6 @@ Anima: mika
 
 </group_1>
 
-<group_2 title="2. あなた自身">
-
-<section name="bootstrap">
-## 初回チェック
-- ワークスペースの状況を確認する。
-
-</section>
-
-</group_2>
-
 <group_4 title="3. 記憶と能力">
 
 <section name="memory_guide">
