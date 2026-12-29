@@ -47,7 +47,8 @@ pub async fn run(req: &RunRequest, sink: &mut dyn EventSink) -> Result<RunOutcom
     let context_window = config::resolve_context_window(&config, &models, &model_config.model);
     let mut llm_kwargs = http::build_llm_kwargs(&model_config, &config, &models);
     llm_kwargs.num_retries = 0;
-    let context = tools::context_for_run(&config, &req.anima_dir, context_window);
+    let mut context = tools::context_for_run(&config, &req.anima_dir, context_window);
+    context.goals &= crate::rt::goals::goal_id_from_thread(&req.thread_id).is_some();
 
     let session_type = if req.session_type.is_empty() {
         crate::rt::prompt::session::resolve_runtime_session_type(&req.trigger).to_string()

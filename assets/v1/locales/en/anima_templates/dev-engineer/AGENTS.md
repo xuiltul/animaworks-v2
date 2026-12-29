@@ -18,4 +18,4 @@
 
 ## References
 - Refer to CLAUDE.md and the configuration files at the repository root for repository-specific conventions.
-- Work setup: read_memory_file(path="common_knowledge/operations/workspace-guide.md")
+- Work setup: common_knowledge/operations/workspace-guide.md

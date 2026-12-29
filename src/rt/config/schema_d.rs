@@ -173,6 +173,7 @@ const TOP_LEVEL_CONFIG_ORDER: &[&str] = &[
     "phone",
     "housekeeping",
     "inbox",
+    "continuous_mode",
     "local_llm",
     "workspaces",
     "github_identities",
@@ -275,6 +276,9 @@ pub struct Config {
     pub housekeeping: HousekeepingConfig,
     #[serde(default)]
     pub inbox: InboxConfig,
+    /// Written only when changed, so that existing config files stay as they are.
+    #[serde(default, skip_serializing_if = "ContinuousModeConfig::is_default")]
+    pub continuous_mode: ContinuousModeConfig,
     #[serde(default)]
     pub workspaces: IndexMap<String, String>,
     #[serde(default)]
@@ -338,6 +342,7 @@ impl Default for Config {
             phone: PhoneConfig::default(),
             housekeeping: HousekeepingConfig::default(),
             inbox: InboxConfig::default(),
+            continuous_mode: ContinuousModeConfig::default(),
             workspaces: IndexMap::new(),
             github_identities: IndexMap::new(),
             activity_level: activity_level_default(),

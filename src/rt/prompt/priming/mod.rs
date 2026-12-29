@@ -38,10 +38,14 @@ pub fn event_context(
     now: chrono::DateTime<chrono::FixedOffset>,
 ) -> anyhow::Result<String> {
     let _ = message;
-    let sender = trigger
-        .strip_prefix("message:")
-        .unwrap_or("human")
-        .to_string();
+    let sender = if trigger.starts_with("goal:") {
+        "goal".to_string()
+    } else {
+        trigger
+            .strip_prefix("message:")
+            .unwrap_or("human")
+            .to_string()
+    };
     let channel = engine::resolve_runtime_session_type(trigger);
     let ctx = engine::collect_event_context_with_data_dir(
         data_dir, anima_dir, &sender, channel, None, now,

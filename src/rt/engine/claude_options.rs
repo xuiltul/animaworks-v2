@@ -13,7 +13,7 @@ use super::claude_config::ClaudeConfig;
 use super::github_identity::{identities_from_data_dir, resolve_github_token_env};
 use super::run_env::{self, RuntimeEnvContext};
 
-pub(crate) const BUILTIN_TOOLS: &str = "Bash,Read,Write,Edit,WebSearch,WebFetch,ToolSearch";
+pub(crate) const BUILTIN_TOOLS: &str = "Bash,Read,Write,Edit,WebSearch,WebFetch,ToolSearch,Agent";
 pub(crate) const PROMPT_FILE_THRESHOLD: usize = 100_000;
 /// A prepared CLI invocation. Dropping it removes any temporary prompt file.
 #[derive(Debug)]
@@ -240,6 +240,16 @@ fn create_hook_state_file(req: &RunRequest) -> Option<PathBuf> {
     Some(path)
 }
 
+/// `bash_max_output_chars` in `status.json` replaces Claude Code's own limit on Bash output.
+fn bash_max_output_chars(anima_dir: &Path) -> Option<u64> {
+    let text = fs::read_to_string(anima_dir.join("status.json")).ok()?;
+    serde_json::from_str::<Value>(&text)
+        .ok()?
+        .get("bash_max_output_chars")?
+        .as_u64()
+        .filter(|chars| *chars > 0)
+}
+
 fn hook_soft_timeout(req: &RunRequest) -> i64 {
     crate::rt::config::load_config(Some(req.data_dir.as_path()))
         .map(|config| config.heartbeat.soft_timeout_seconds)
@@ -277,6 +287,9 @@ fn build_engine_env(
     ];
     for (key, value) in base {
         env.insert(key, value);
+    }
+    if let Some(chars) = bash_max_output_chars(&req.anima_dir) {
+        env.insert("BASH_MAX_OUTPUT_LENGTH".to_string(), chars.to_string());
     }
     env.insert(
         "ANIMAWORKS_DATA_DIR".to_string(),
@@ -668,6 +681,22 @@ mod tests {
     use super::*;
     use crate::rt::engine::{McpLaunch, Mode, RunRequest};
     use std::time::Duration;
+
+    #[test]
+    fn bash_output_follows_claude_code_unless_the_anima_sets_a_limit() -> Result<()> {
+        let temp = tempfile::tempdir()?;
+        let status = temp.path().join("status.json");
+        assert_eq!(bash_max_output_chars(temp.path()), None);
+        for (text, expected) in [
+            (r#"{"model":"x"}"#, None),
+            (r#"{"bash_max_output_chars":0}"#, None),
+            (r#"{"bash_max_output_chars":10000}"#, Some(10000)),
+        ] {
+            fs::write(&status, text)?;
+            assert_eq!(bash_max_output_chars(temp.path()), expected, "{text}");
+        }
+        Ok(())
+    }
 
     #[test]
     fn build_engine_env_applies_request_process_role_once() -> Result<()> {

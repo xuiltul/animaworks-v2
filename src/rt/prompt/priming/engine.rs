@@ -22,7 +22,7 @@ const BUDGET_RECENT_OUTBOUND: usize = 250;
 /// v1 `core/memory/priming/engine.py:24` `_is_human_sender`.
 fn is_human_sender(anima_dir: &Path, sender_name: &str) -> bool {
     let name = sender_name.trim();
-    if name.is_empty() {
+    if name.is_empty() || name == "goal" {
         return false;
     }
     let candidate = anima_dir.parent().unwrap_or(Path::new("")).join(name);
@@ -34,7 +34,10 @@ fn is_human_sender(anima_dir: &Path, sender_name: &str) -> bool {
 
 /// v1 `core/execution/session/session_types.py:25` `resolve_runtime_session_type`.
 pub(crate) fn resolve_runtime_session_type(trigger: &str) -> &'static str {
-    if trigger.is_empty() || trigger.starts_with("chat") || trigger.starts_with("message") {
+    if trigger.is_empty()
+        || trigger.starts_with("chat")
+        || trigger.starts_with("message")
+        || trigger.starts_with("goal:") {
         return "chat";
     }
     if trigger == "inbox" || trigger.starts_with("inbox:") {

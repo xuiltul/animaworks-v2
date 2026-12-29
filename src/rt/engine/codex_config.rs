@@ -119,6 +119,7 @@ pub(crate) fn resolve_model_settings(req: &RunRequest) -> Result<ModelSettings> 
         .get("codex_reasoning_effort")
         .filter(|s| !s.is_empty())
         .cloned()
+        .or_else(|| req.thinking_effort.clone().filter(|s| !s.is_empty()))
         .or_else(|| {
             model_entry
                 .as_ref()
@@ -764,24 +765,7 @@ fn map_insert(map: &mut Vec<(String, String)>, key: &str, value: &str) {
 }
 
 fn write_hooks(req: &RunRequest, codex_home: &Path) -> Result<()> {
-    let exe = std::env::current_exe().context("current executable")?;
-    let parts = [
-        path_string(&exe),
-        "codex-hook".to_string(),
-        "--anima-dir".to_string(),
-        path_string(&policy::resolve(&req.anima_dir)),
-        "--global-permissions".to_string(),
-        path_string(&req.data_dir.join("permissions.global.json")),
-    ];
-    let hook_cmd = parts
-        .iter()
-        .map(|part| {
-            shlex::try_quote(part)
-                .map(|q| q.into_owned())
-                .unwrap_or_else(|_| part.clone())
-        })
-        .collect::<Vec<_>>()
-        .join(" ");
+    let hook_cmd = crate::command_policy::hook_command_line(&req.anima_dir, &req.data_dir)?;
     let command_json = ensure_ascii_json(&json_string(&hook_cmd));
     let hooks = format!(
         "{{\n  \"hooks\": {{\n    \"PreToolUse\": [\n      {{\n        \"matcher\": \"Bash\",\n        \"hooks\": [\n          {{\n            \"type\": \"command\",\n            \"command\": {command_json},\n            \"timeout\": 30\n          }}\n        ]\n      }}\n    ]\n  }}\n}}\n"

@@ -6,7 +6,6 @@ use crate::rt::config::Config;
 use crate::rt::state::read_status;
 
 pub(crate) const IDENTITY_FILE: &str = "IDENTITY.md";
-pub(crate) const SOUL_FILE: &str = "SOUL.md";
 pub(crate) const AGENTS_FILE: &str = "AGENTS.md";
 pub(crate) const BOOTSTRAP_FILE: &str = "BOOTSTRAP.md";
 pub(crate) const HEARTBEAT_FILE: &str = "HEARTBEAT.md";
@@ -224,37 +223,6 @@ pub(crate) fn replace_workspace_basename(rel: &str, new_name: &str) -> String {
     }
 }
 
-pub(crate) fn is_flat_personal_skill_path(rel: &str) -> bool {
-    let parts: Vec<&str> = rel.split('/').collect();
-    parts.len() == 2 && parts[0] == "skills" && parts[1].ends_with(".md")
-}
-
-pub(crate) fn is_skill_path(rel: &str) -> bool {
-    if is_flat_personal_skill_path(rel) {
-        return true;
-    }
-    if rel.starts_with("skills/") && rel.contains("SKILL.md") {
-        return true;
-    }
-    if rel.starts_with("common_skills/") && rel.contains("SKILL.md") {
-        return true;
-    }
-    if rel.starts_with("companies/") && rel.contains("/skills/") && rel.ends_with("/SKILL.md") {
-        return true;
-    }
-    if rel.starts_with("external/") && rel.contains("SKILL.md") {
-        return true;
-    }
-    rel.starts_with("procedures/") && rel.ends_with(".md")
-}
-
-#[derive(Debug, Clone)]
-pub(crate) enum ExternalResolution {
-    Traversal,
-    NotFound,
-    Found { origin: PathBuf, path: PathBuf },
-}
-
 fn expand_tilde(path: &str) -> String {
     if let Some(rest) = path.strip_prefix("~/")
         && let Ok(home) = std::env::var("HOME")
@@ -262,60 +230,6 @@ fn expand_tilde(path: &str) -> String {
         return format!("{home}/{rest}");
     }
     path.to_string()
-}
-
-pub(crate) fn resolve_external(rel: &str, config: &Config, _data_dir: &Path) -> ExternalResolution {
-    let parts: Vec<&str> = rel.split('/').collect();
-    if parts.len() < 4 {
-        return ExternalResolution::NotFound;
-    }
-    let engine = parts[1];
-    let name = parts[2];
-    let rest = parts[3..].join("/");
-    if name.is_empty() || name.starts_with('.') || rest.is_empty() {
-        return ExternalResolution::NotFound;
-    }
-    let Some(skills) = config.extra.get("skills").and_then(Value::as_object) else {
-        return ExternalResolution::NotFound;
-    };
-    let Some(roots) = skills.get("external_roots").and_then(Value::as_array) else {
-        return ExternalResolution::NotFound;
-    };
-    let mut dir = None;
-    for root in roots {
-        let Some(obj) = root.as_object() else {
-            continue;
-        };
-        let enabled = obj.get("enabled").and_then(Value::as_bool).unwrap_or(true);
-        if !enabled {
-            continue;
-        }
-        let root_engine = obj.get("engine").and_then(Value::as_str).unwrap_or("");
-        if root_engine != engine {
-            continue;
-        }
-        let Some(root_path) = obj.get("path").and_then(Value::as_str) else {
-            continue;
-        };
-        let expanded = expand_tilde(root_path);
-        let root_resolved = resolve_path(Path::new(&expanded));
-        dir = Some(resolve_path(&root_resolved.join(name)));
-        break;
-    }
-    let Some(dir) = dir else {
-        return ExternalResolution::NotFound;
-    };
-    if !dir.is_dir() {
-        return ExternalResolution::NotFound;
-    }
-    let real = resolve_path(&dir.join(&rest));
-    if !real.starts_with(&dir) {
-        return ExternalResolution::Traversal;
-    }
-    ExternalResolution::Found {
-        origin: dir,
-        path: real,
-    }
 }
 
 pub(crate) fn resolve_external_root(config: &Config, engine: &str) -> Option<PathBuf> {
@@ -354,44 +268,6 @@ pub(crate) fn all_external_roots(config: &Config) -> Vec<PathBuf> {
         }
     }
     out
-}
-
-pub(crate) fn record_skill_view(anima_dir: &Path, rel: &str, ts: &str) -> anyhow::Result<()> {
-    let flat = is_flat_personal_skill_path(rel);
-    let is_skill = flat || (rel.starts_with("skills/") && rel.contains("SKILL.md"));
-    let is_common_skill = rel.starts_with("common_skills/") && rel.contains("SKILL.md");
-    let is_external_skill = rel.starts_with("external/") && rel.contains("SKILL.md");
-    let is_procedure = rel.starts_with("procedures/") && rel.ends_with(".md");
-    if !(is_skill || is_common_skill || is_procedure || is_external_skill) {
-        return Ok(());
-    }
-    crate::rt::memory::usage::record_skill_view(
-        anima_dir,
-        crate::rt::memory::usage::SkillView {
-            ts,
-            rel,
-            is_flat_personal_skill: flat,
-            is_skill,
-            is_common_skill,
-            is_external_skill,
-            is_procedure,
-        },
-    )
-}
-
-pub(crate) fn skill_name_from_path(path: &Path) -> String {
-    if path.file_name().and_then(|n| n.to_str()) == Some("SKILL.md") {
-        path.parent()
-            .and_then(|p| p.file_name())
-            .and_then(|s| s.to_str())
-            .unwrap_or("")
-            .to_string()
-    } else {
-        path.file_stem()
-            .and_then(|s| s.to_str())
-            .unwrap_or("")
-            .to_string()
-    }
 }
 
 #[cfg(test)]
@@ -533,32 +409,13 @@ mod tests {
             replace_workspace_basename("../alice/identity.md", "IDENTITY.md"),
             "../alice/IDENTITY.md"
         );
-
-        assert!(is_flat_personal_skill_path("skills/demo.md"));
-        assert!(!is_flat_personal_skill_path("skills/demo/SKILL.md"));
-        assert!(!is_flat_personal_skill_path("skills/demo.txt"));
-        for rel in [
-            "skills/demo.md",
-            "skills/demo/SKILL.md",
-            "common_skills/demo/SKILL.md",
-            "companies/acme/skills/demo/SKILL.md",
-            "external/claude/demo/SKILL.md",
-            "procedures/step.md",
-        ] {
-            assert!(is_skill_path(rel), "{rel}");
-        }
-        assert!(!is_skill_path("knowledge/x.md"));
-        assert!(!is_skill_path("procedures/step.txt"));
     }
 
     #[test]
-    fn external_roots_resolution_and_skill_views() {
-        let (_dir, data, anima) = layout();
+    fn external_roots_come_from_enabled_entries() {
+        let (_dir, data, _anima) = layout();
         let ext_root = data.join("external_skill_root");
-        fs::create_dir_all(ext_root.join("demo").join("sub")).unwrap();
-        fs::write(ext_root.join("demo/SKILL.md"), "skill").unwrap();
-        fs::write(ext_root.join("demo/sub/file.md"), "file").unwrap();
-        fs::write(data.join("outside.md"), "outside").unwrap();
+        fs::create_dir_all(&ext_root).unwrap();
 
         let mut config = Config::default();
         config.extra.insert(
@@ -576,30 +433,5 @@ mod tests {
         );
         assert_eq!(resolve_external_root(&config, "off"), None);
         assert_eq!(all_external_roots(&config), vec![resolve_path(&ext_root)]);
-        assert!(matches!(
-            resolve_external("external/claude/demo/SKILL.md", &config, &data),
-            ExternalResolution::Found { .. }
-        ));
-        assert!(matches!(
-            resolve_external("external/claude/demo/../../../outside.md", &config, &data),
-            ExternalResolution::Traversal
-        ));
-        assert!(matches!(
-            resolve_external("external/off/demo/SKILL.md", &config, &data),
-            ExternalResolution::NotFound
-        ));
-        assert!(matches!(
-            resolve_external("external/claude/demo", &config, &data),
-            ExternalResolution::NotFound
-        ));
-
-        record_skill_view(&anima, "procedures/step.md", "2026-01-01T00:00:00Z").unwrap();
-        assert_eq!(crate::rt::memory::usage::stats(&anima, "step"), (0, 0));
-        assert!(crate::rt::memory::usage::usage_refs(&anima).contains("procedures/step.md"));
-        assert_eq!(
-            skill_name_from_path(Path::new("skills/guide/SKILL.md")),
-            "guide"
-        );
-        assert_eq!(skill_name_from_path(Path::new("skills/flat.md")), "flat");
     }
 }

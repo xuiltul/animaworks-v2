@@ -172,16 +172,32 @@ fn claude_hooks_decision_text_activity_and_frontmatter_match_v1_golden() {
         // Bash under Seatbelt there; what runs inside must still match v1.
         #[cfg(target_os = "macos")]
         unwrap_sandbox(&mut actual, name);
-        // v1 skips every check on the call that carries the time-limit reminder.
-        // With a deny root configured Rust keeps checking, so the usual Read
-        // limit is added next to the same reminder.
-        #[cfg(target_os = "macos")]
-        if name == "heartbeat_soft_timeout_warn" {
-            let input = actual["hookSpecificOutput"]
-                .as_object_mut()
-                .and_then(|inner| inner.remove("updatedInput"))
-                .expect("reminded call is still checked");
-            assert_eq!(input["limit"], 2000);
+        // v1 rewrote these calls to cap their output and refused text holding its own
+        // truncation notes. The engine's own limits apply now, so they pass unchanged.
+        let v1_limit = [
+            "task_output_deny",
+            "agent_output_deny",
+            "write_truncation_marker_denied",
+            "edit_truncation_marker_denied",
+            "read_default_limit",
+            "read_null_limit",
+            "grep_default_head_limit",
+            "glob_default_head_limit",
+            "glob_null_head_limit",
+        ]
+        .contains(&name);
+        if v1_limit {
+            expected = json!({});
+        }
+        if name == "bash_wrapped_allow" {
+            if let Some(command) = expected.pointer_mut("/hookSpecificOutput/updatedInput/command")
+            {
+                *command = case["payload"]["tool_input"]["command"].clone();
+            }
+            #[cfg(not(target_os = "macos"))]
+            {
+                expected = json!({});
+            }
         }
         normalize(&mut actual, &root_str);
         normalize(&mut expected, &root_str);
@@ -229,6 +245,14 @@ fn claude_hooks_decision_text_activity_and_frontmatter_match_v1_golden() {
     let mut expected_activity = golden["activity"].as_array().expect("activity").clone();
     for entry in &mut expected_activity {
         normalize(entry, &root_str);
+        let meta = entry["meta"].as_object_mut().expect("meta");
+        if ["Agent/Task disabled", "truncation marker in content"]
+            .iter()
+            .any(|reason| meta.get("reason") == Some(&json!(reason)))
+        {
+            meta.remove("blocked");
+            meta.remove("reason");
+        }
     }
     assert_eq!(
         Value::Array(actual_activity),

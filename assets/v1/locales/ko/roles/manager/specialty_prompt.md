@@ -24,5 +24,5 @@ call_human을 사용하는 상황: 예산 판단 / 보안 인시던트 / 방침 
 
 1. `org_dashboard`에서 전체 파악 → 2. 무응답자에게 `ping_subordinate` → 3. 위화감이 있으면 `audit_subordinate` → 4. `task_tracker`에서 위임 작업 확인
 
-상세: `read_memory_file(path="reference/organization/roles.md")`
-리포트 포맷: `read_memory_file(path="common_knowledge/operations/report-formats.md")`
+상세: `reference/organization/roles.md`
+리포트 포맷: `common_knowledge/operations/report-formats.md`

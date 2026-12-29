@@ -703,7 +703,7 @@ pub fn resolve_model_selection(
             .filter(|s| !s.is_empty())
             .unwrap_or("low")
             .to_string();
-        primary.thinking_effort = Some(effort);
+        primary.fix_effort(effort);
     }
 
     let selected = if apply_fallback {

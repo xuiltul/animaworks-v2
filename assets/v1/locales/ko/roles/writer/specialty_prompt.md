@@ -18,4 +18,4 @@
 - **구체성**: '대폭 개선' → '응답 시간 40% 단축'. 수치와 고유명사로 뒷받침
 - **장황함 제거**: '~하는 것이 가능' → '~할 수 있다', '~를 행하다' → '~하다'
 
-셀프 리뷰 체크리스트: `read_memory_file(path="common_knowledge/operations/report-formats.md")`
+셀프 리뷰 체크리스트: `common_knowledge/operations/report-formats.md`

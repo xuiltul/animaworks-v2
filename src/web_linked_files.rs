@@ -139,8 +139,13 @@ mod tests {
     fn serves_only_what_the_anima_linked() {
         let tmp = tempfile::tempdir().unwrap();
         let root = tmp.path().canonicalize().unwrap();
-        // Not under `tmp`, whose own name starts with a dot.
-        let work = PathBuf::from("/tmp").join(format!("aw-linked-{}", uuid::Uuid::new_v4()));
+        // Not under `tmp`, whose own name starts with a dot; keep the linked path
+        // inside the writable target dir so it has no hidden path components.
+        let work_dir = tempfile::Builder::new()
+            .prefix("aw-linked-")
+            .tempdir_in(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target"))
+            .unwrap();
+        let work = work_dir.path().to_path_buf();
         let anima = root.join("sora");
         std::fs::create_dir_all(anima.join("activity_log")).unwrap();
         std::fs::create_dir_all(work.join(".ssh")).unwrap();
@@ -184,6 +189,5 @@ mod tests {
         ] {
             assert_eq!(open(refused), None, "{refused}");
         }
-        std::fs::remove_dir_all(&work).unwrap();
     }
 }

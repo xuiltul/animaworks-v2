@@ -13,4 +13,4 @@
 - “未找到”也是重要的调查结果，应予以报告。
 
 ## 参考
-- 报告格式: read_memory_file(path="common_knowledge/operations/report-formats.md")
+- 报告格式: common_knowledge/operations/report-formats.md

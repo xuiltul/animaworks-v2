@@ -40,6 +40,7 @@ fn message(content: &str, thread_id: &str) -> ChatMessage {
         voice_mode: false,
         model: None,
         effort: None,
+            sender: ChatSender::Human,
     }
 }
 

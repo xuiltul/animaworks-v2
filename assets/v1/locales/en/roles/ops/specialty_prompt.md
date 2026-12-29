@@ -26,4 +26,4 @@ Initial response: record facts (time, symptom, impact scope) → gather primary 
 Confirm operational status → check for log anomalies since last run → review resource trends → confirm cron execution results
 Failed cron jobs are detected and reported at the next heartbeat. Repeated failures warrant a proposal to revise the procedure
 
-Report format: `read_memory_file(path="common_knowledge/operations/report-formats.md")`
+Report format: `common_knowledge/operations/report-formats.md`

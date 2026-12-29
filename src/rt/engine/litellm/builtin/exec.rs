@@ -98,32 +98,19 @@ fn check_command(ctx: &mut ToolContext<'_>, command: &str) -> Option<String> {
     if command.trim().is_empty() {
         return Some(error_result("PermissionDenied", "Empty command", None, ""));
     }
-    let policy_cwd = command_cwd(ctx);
-    let policy_ctx =
-        match crate::command_policy::load_context(ctx.anima_dir, Some(policy_cwd), None) {
-            Ok(c) => c,
-            Err(e) => {
-                let msg = crate::rt::assets::t(
-                    "tooling.command_policy_check_failed",
-                    &[("error", e.to_string().as_str())],
-                );
-                return Some(error_result("PermissionDenied", &msg, None, ""));
-            }
-        };
+    let policy_ctx = match crate::command_policy::load_context(ctx.anima_dir, None) {
+        Ok(c) => c,
+        Err(e) => {
+            let msg = crate::rt::assets::t(
+                "tooling.command_policy_check_failed",
+                &[("error", e.to_string().as_str())],
+            );
+            return Some(error_result("PermissionDenied", &msg, None, ""));
+        }
+    };
     let decision = crate::command_policy::evaluate(command, &policy_ctx);
-    if let Some(hit) = &decision.injection_hit {
-        crate::command_policy::record_injection_hit(command, &policy_ctx, hit, ctx.trigger);
-    }
     if decision.allowed {
         return None;
-    }
-    if decision.layer == "injection" {
-        return Some(error_result(
-            "PermissionDenied",
-            &decision.reason,
-            None,
-            "Use pipes (|) or logical operators (&&) instead of semicolons. Avoid embedded newlines.",
-        ));
     }
     if decision.layer == "allowlist" {
         return Some(error_result(
@@ -427,7 +414,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn bash_policy_denies_injection_and_empty() {
+    async fn bash_follows_the_configured_lists() {
         let (tmp, cfg, mc) = fixture();
         let anima = tmp.path().join("animas/alice");
         std::fs::write(
@@ -453,12 +440,7 @@ mod tests {
         assert!(out.contains("allowed_commands"));
         let out = bash(&mut cx, &json!({"command": "   "})).await;
         assert!(out.contains("\"message\":\"Empty command\""));
-        std::fs::write(
-            tmp.path().join("permissions.global.json"),
-            r#"{"injection_patterns":[{"name":"semi","pattern":"; ","reason":"semicolon"}],"sdk_bash_injection":{"mode":"enforce"}}"#,
-        )
-        .unwrap();
         let out = bash(&mut cx, &json!({"command": "printf a; printf b"})).await;
-        assert!(out.contains("\"suggestion\":\"Use pipes"));
+        assert!(!out.contains("PermissionDenied"), "{out}");
     }
 }

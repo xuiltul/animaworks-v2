@@ -57,14 +57,8 @@ pub fn invalid_arguments_content(raw: &str) -> String {
 pub fn tool_trust_level(name: &str) -> &'static str {
     let effective = name.strip_prefix("mcp__aw__").unwrap_or(name);
     match effective {
-        "read_memory_file"
-        | "write_memory_file"
-        | "archive_memory_file"
-        | "create_skill"
-        | "promote_procedure_to_skill"
+        "write_memory_file"
         | "list_directory"
-        | "report_procedure_outcome"
-        | "report_knowledge_outcome"
         | "refresh_tools"
         | "share_tool"
         | "backlog_task"
@@ -95,13 +89,6 @@ pub fn tool_trust_level(name: &str) -> &'static str {
         | "vault_get"
         | "vault_store"
         | "vault_list"
-        | "trust_skill"
-        | "archive_skill"
-        | "restore_skill"
-        | "block_skill"
-        | "unblock_skill"
-        | "delete_skill"
-        | "curate_skills"
         | "set_skill_lifecycle" => "trusted",
         "read_file"
         | "search_code"

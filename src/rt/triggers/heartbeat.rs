@@ -595,6 +595,15 @@ pub fn heartbeat_prompt(
     if let Some(scoreboard) = stale_task_scoreboard(env, &tasks) {
         parts.push(scoreboard);
     }
+    let anima_name = env
+        .anima_dir
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or("");
+    let goal_lines = crate::rt::goals::goal_reminder_lines(env.data_dir, anima_name, env.now);
+    if !goal_lines.is_empty() {
+        parts.push(goal_lines.join("\n"));
+    }
     let prompt_text = parts.join("\n\n");
     if let Some(episode) = enforce_state_size_limit(env, config.current_state_max_chars())? {
         archived.push(episode);

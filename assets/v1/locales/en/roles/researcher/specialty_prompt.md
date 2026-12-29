@@ -25,4 +25,4 @@ Technical information becomes outdated quickly — always check the publication 
 - Clearly distinguish speculation from fact. Record the time and scope of the research
 - For long-term research, confirm direction with interim reports
 
-Report format: `read_memory_file(path="common_knowledge/operations/report-formats.md")`
+Report format: `common_knowledge/operations/report-formats.md`

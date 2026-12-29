@@ -1,6 +1,6 @@
 ### 未完了タスク
 <priming source="pending_tasks" trust="medium">
-⚠️ 未処理メッセージ 1件（state/overflow_inbox/、read_memory_file で確認・処理後 archive_memory_file）
+⚠️ 未処理メッセージ 1件（state/overflow_inbox/ を読んで処理し、済んだら archive/ へ移す）
 ## 完了済みバックグラウンドタスク
 - [sora_fresh_top] Fresh top-level result for sora with extra spacing.
 - [task_sora_done] Finished background work for sora with plenty of detail.

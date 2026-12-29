@@ -19,22 +19,6 @@ use std::fs;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
-const BASH_TRUNCATE_BYTES: usize = 10000;
-const BASH_HEAD_BYTES: usize = 5000;
-const BASH_TAIL_BYTES: usize = 3000;
-const READ_DEFAULT_LIMIT: usize = 2000;
-const GREP_DEFAULT_HEAD_LIMIT: usize = 200;
-const GLOB_DEFAULT_HEAD_LIMIT: usize = 500;
-/// v1 `_MARKER_STRING_KEYS` values (ja then en) followed by literals.
-const TRUNCATION_MARKERS: &[&str] = &[
-    "[出力が50KBを超えたためトランケーションしました。元のサイズ: ",
-    "[Output truncated because it exceeded 50KB. Original size: ",
-    "[ページ表示: ",
-    "[Page: lines ",
-    "[Truncated: showing ",
-    "[Truncated — content exceeded",
-];
-
 fn truthy(value: &Value) -> bool {
     match value {
         Value::Null => false,
@@ -163,24 +147,6 @@ fn allow_output(updated_input: Option<Value>, additional_context: Option<String>
     json!({"hookSpecificOutput": Value::Object(inner)})
 }
 
-fn find_truncation_marker(text: Option<&Value>) -> Option<String> {
-    let text = match text {
-        Some(Value::String(text)) if !text.is_empty() => text.as_str(),
-        _ => return None,
-    };
-    TRUNCATION_MARKERS
-        .iter()
-        .find(|marker| text.contains(**marker))
-        .map(|marker| (*marker).to_string())
-}
-
-fn truncation_marker_message(marker: &str) -> String {
-    assets::t(
-        "handler.truncation_marker_rejected",
-        &[("marker", marker.trim())],
-    )
-}
-
 fn submit_tasks_enabled(trigger: &str) -> bool {
     let normalized = trigger.trim();
     matches!(
@@ -191,25 +157,24 @@ fn submit_tasks_enabled(trigger: &str) -> bool {
         .any(|prefix| normalized.starts_with(prefix))
 }
 
-fn guard_bash(tool_input: &Map<String, Value>, anima_dir: &Path) -> Map<String, Value> {
-    let command = match tool_input.get("command") {
-        Some(value) if truthy(value) => truthy_string(value),
-        _ => return tool_input.clone(),
-    };
-    let out_dir = anima_dir.join("shortterm").join("tool_outputs");
-    let out_dir = out_dir.to_string_lossy();
-    let wrapped = format!(
-        "_OUTDIR=\"{out_dir}\"\nmkdir -p \"$_OUTDIR\"\n_OUTF=\"$_OUTDIR/bash_$(date +%s%N).txt\"\n{{ {command}\n}} < /dev/null > \"$_OUTF\" 2>&1\n_EC=$?\n_SZ=$(wc -c < \"$_OUTF\")\nif [ \"$_SZ\" -gt {BASH_TRUNCATE_BYTES} ]; then\n  head -c {BASH_HEAD_BYTES} \"$_OUTF\"\n  echo \"\"\n  echo \"... [truncated: $_SZ bytes total] ...\"\n  echo \"\"\n  tail -c {BASH_TAIL_BYTES} \"$_OUTF\"\n  echo \"\"\n  echo \"[Full output saved: $_OUTF]\"\n  echo \"[Use Read tool with file_path=$_OUTF to view full content]\"\nelse\n  cat \"$_OUTF\"\n  rm -f \"$_OUTF\"\nfi\nexit $_EC"
-    );
-    let mut out = tool_input.clone();
-    out.insert("command".to_string(), Value::String(wrapped));
-    out
+/// Claude Code names the subagent in the payload of every tool call it makes.
+fn is_subagent_call(payload: &Map<String, Value>) -> bool {
+    payload.get("agent_id").is_some_and(truthy)
+}
+
+/// A subagent runs in the foreground: the run ends with the anima's answer, so the result of
+/// a background one would be lost. It also stays in this process and working directory, where
+/// the anima's hooks, sandbox and environment apply to it.
+fn guard_agent(mut tool_input: Map<String, Value>) -> Map<String, Value> {
+    tool_input.insert("run_in_background".to_string(), json!(false));
+    tool_input.remove("isolation");
+    tool_input
 }
 
 /// Deny roots the operator configured in `permissions.json`, merged with the
 /// company-derived ones. Empty when nothing is configured, so animas without
 /// the setting keep their behaviour.
-fn sandbox_denied_roots(anima_dir: &Path) -> Result<Vec<PathBuf>> {
+pub(super) fn sandbox_denied_roots(anima_dir: &Path) -> Result<Vec<PathBuf>> {
     if !cfg!(target_os = "macos") || claude_policy::is_debug_superuser(anima_dir) {
         return Ok(Vec::new());
     }
@@ -223,7 +188,7 @@ fn sandbox_denied_roots(anima_dir: &Path) -> Result<Vec<PathBuf>> {
     ))
 }
 
-fn seatbelt_profile(denied_roots: &[PathBuf]) -> Result<String> {
+pub(super) fn seatbelt_profile(denied_roots: &[PathBuf]) -> Result<String> {
     let mut rules = String::new();
     for root in denied_roots {
         let path = root
@@ -265,40 +230,6 @@ fn sandbox_bash(
     let mut out = tool_input;
     out.insert("command".to_string(), Value::String(command));
     Ok(out)
-}
-
-fn guard_limit_field(
-    tool_input: &Map<String, Value>,
-    field: &str,
-    default: usize,
-) -> Option<Value> {
-    if let Some(value) = tool_input.get(field)
-        && !value.is_null()
-    {
-        return None;
-    }
-    let mut out = tool_input.clone();
-    out.insert(field.to_string(), json!(default));
-    Some(Value::Object(out))
-}
-
-fn build_output_guard(
-    tool_name: &str,
-    tool_input: &Map<String, Value>,
-    anima_dir: &Path,
-    denied_roots: &[PathBuf],
-) -> Result<Option<Value>> {
-    Ok(match tool_name {
-        "Bash" => Some(Value::Object(sandbox_bash(
-            guard_bash(tool_input, anima_dir),
-            anima_dir,
-            denied_roots,
-        )?)),
-        "Read" => guard_limit_field(tool_input, "limit", READ_DEFAULT_LIMIT),
-        "Grep" => guard_limit_field(tool_input, "head_limit", GREP_DEFAULT_HEAD_LIMIT),
-        "Glob" => guard_limit_field(tool_input, "head_limit", GLOB_DEFAULT_HEAD_LIMIT),
-        _ => None,
-    })
 }
 
 fn write_hook_state(path: &Path, value: &Value) {
@@ -385,8 +316,6 @@ fn evaluate_pre(input: &str, args: &command_policy::HookArgs) -> Result<Option<V
     let tool_input = file_tool_input(payload);
     let tool_use_id = tool_use_id_for(payload);
     let trigger = std::env::var("ANIMAWORKS_TRIGGER").unwrap_or_default();
-    let bash_trigger =
-        std::env::var("ANIMAWORKS_TRIGGER").unwrap_or_else(|_| "unknown".to_string());
     let data_dir = data_dir_for(args, &args.anima_dir);
     let task_cwd = match payload.get("cwd") {
         Some(value) if truthy(value) => {
@@ -411,16 +340,30 @@ fn evaluate_pre(input: &str, args: &command_policy::HookArgs) -> Result<Option<V
 
     match tool_name {
         "Agent" | "Task" => {
-            let reason = assets::t("sdk_hooks.agent_task_blocked", &[]);
+            if is_subagent_call(payload) {
+                let reason = assets::t("sdk_hooks.nested_agent_blocked", &[]);
+                log_tool_use(
+                    &args.anima_dir,
+                    tool_name,
+                    &tool_input,
+                    tool_use_id.as_deref(),
+                    Some(true),
+                    "nested subagent",
+                );
+                return Ok(Some(deny_output(&reason)));
+            }
             log_tool_use(
                 &args.anima_dir,
                 tool_name,
                 &tool_input,
                 tool_use_id.as_deref(),
-                Some(true),
-                "Agent/Task hard-blocked",
+                None,
+                "",
             );
-            return Ok(Some(deny_output(&reason)));
+            return Ok(Some(allow_output(
+                Some(Value::Object(guard_agent(tool_input))),
+                reminder,
+            )));
         }
         "submit_tasks" | "mcp__aw__submit_tasks" => {
             if trigger.starts_with("task:") {
@@ -444,18 +387,6 @@ fn evaluate_pre(input: &str, args: &command_policy::HookArgs) -> Result<Option<V
             );
             return Ok(None);
         }
-        "TaskOutput" | "AgentOutput" => {
-            let reason = assets::t("sdk_hooks.agent_task_blocked", &[]);
-            log_tool_use(
-                &args.anima_dir,
-                tool_name,
-                &tool_input,
-                tool_use_id.as_deref(),
-                Some(true),
-                "Agent/Task disabled",
-            );
-            return Ok(Some(deny_output(&reason)));
-        }
         "Write" | "Edit" => {
             let violation = claude_policy::check_mode_s_file_access(
                 &file_path,
@@ -474,20 +405,6 @@ fn evaluate_pre(input: &str, args: &command_policy::HookArgs) -> Result<Option<V
                     &violation,
                 );
                 return Ok(Some(deny_output(&violation)));
-            }
-            let marker = find_truncation_marker(tool_input.get("content"))
-                .or_else(|| find_truncation_marker(tool_input.get("new_string")));
-            if let Some(marker) = marker {
-                let reason = truncation_marker_message(&marker);
-                log_tool_use(
-                    &args.anima_dir,
-                    tool_name,
-                    &tool_input,
-                    tool_use_id.as_deref(),
-                    Some(true),
-                    "truncation marker in content",
-                );
-                return Ok(Some(deny_output(&reason)));
             }
         }
         "Read" => {
@@ -512,8 +429,7 @@ fn evaluate_pre(input: &str, args: &command_policy::HookArgs) -> Result<Option<V
         }
         "Bash" => {
             if !claude_policy::is_debug_superuser(&args.anima_dir)
-                && let Some(violation) =
-                    command_policy::run_claude_bash_payload(input, args, &bash_trigger)?
+                && let Some(violation) = command_policy::run_hook_payload(input, args)?
             {
                 log_tool_use(
                     &args.anima_dir,
@@ -529,9 +445,7 @@ fn evaluate_pre(input: &str, args: &command_policy::HookArgs) -> Result<Option<V
         _ => {}
     }
 
-    if let Some(updated) =
-        build_output_guard(tool_name, &tool_input, &args.anima_dir, &denied_roots)?
-    {
+    if tool_name == "Bash" && !denied_roots.is_empty() {
         log_tool_use(
             &args.anima_dir,
             tool_name,
@@ -540,7 +454,8 @@ fn evaluate_pre(input: &str, args: &command_policy::HookArgs) -> Result<Option<V
             None,
             "",
         );
-        return Ok(Some(allow_output(Some(updated), reminder)));
+        let sandboxed = sandbox_bash(tool_input, &args.anima_dir, &denied_roots)?;
+        return Ok(Some(allow_output(Some(Value::Object(sandboxed)), reminder)));
     }
     log_tool_use(
         &args.anima_dir,

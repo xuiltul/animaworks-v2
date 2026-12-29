@@ -26,4 +26,4 @@
 确认运行状态 → 检查上次以来的日志异常 → 确认资源趋势 → 确认cron执行结果
 失败的cron在下次heartbeat中检测并报告。反复失败则提出步骤修订建议
 
-报告格式：`read_memory_file(path="common_knowledge/operations/report-formats.md")`
+报告格式：`common_knowledge/operations/report-formats.md`

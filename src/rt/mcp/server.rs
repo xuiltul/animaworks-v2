@@ -274,7 +274,7 @@ fn resolve_tool_timeout(env: &BTreeMap<String, String>, name: &str) -> Option<f6
         default = parsed;
     }
     let timeout = match name {
-        "create_anima" | "curate_skills" => 1800.0,
+        "create_anima" => 1800.0,
         _ => default,
     };
     if timeout <= 0.0 { None } else { Some(timeout) }
@@ -569,14 +569,12 @@ mod tests {
     #[test]
     fn coerces_string_integers_only_for_integer_fields() {
         let mut args = Map::from_iter([
-            ("offset".to_string(), json!("10")),
-            ("limit".to_string(), json!(" 20 ")),
+            ("next_wake_minutes".to_string(), json!("10")),
             ("path".to_string(), json!("123")),
             ("bad".to_string(), json!("x")),
         ]);
-        coerce_integers(&mut args, "read_memory_file");
-        assert_eq!(args["offset"], json!(10));
-        assert_eq!(args["limit"], json!(20));
+        coerce_integers(&mut args, "heartbeat_done");
+        assert_eq!(args["next_wake_minutes"], json!(10));
         assert_eq!(args["path"], json!("123"));
         assert_eq!(args["bad"], json!("x"));
     }
@@ -588,7 +586,7 @@ mod tests {
         assert_eq!(resolve_tool_timeout(&env, "create_anima"), Some(1800.0));
         env.insert("ANIMAWORKS_MCP_TOOL_TIMEOUT_DEFAULT".into(), "12".into());
         assert_eq!(resolve_tool_timeout(&env, "list_tasks"), Some(12.0));
-        assert_eq!(resolve_tool_timeout(&env, "curate_skills"), Some(1800.0));
+        assert_eq!(resolve_tool_timeout(&env, "create_anima"), Some(1800.0));
         env.insert("ANIMAWORKS_MCP_TOOL_TIMEOUT_DEFAULT".into(), "nope".into());
         assert_eq!(resolve_tool_timeout(&env, "list_tasks"), Some(600.0));
         env.insert("ANIMAWORKS_MCP_TOOL_TIMEOUT_DEFAULT".into(), "0".into());

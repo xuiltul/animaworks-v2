@@ -103,52 +103,6 @@ pub(crate) fn write_procedure_with_meta(
     crate::rt::state::atomic_write_text(path, &full, None, false)
 }
 
-pub(crate) fn rate_or_default(meta: &Map<String, Value>, key: &str, default: f64) -> f64 {
-    match meta.get(key) {
-        Some(Value::Number(n)) => n.as_f64().unwrap_or(default),
-        Some(Value::String(s)) => s.trim().parse::<f64>().unwrap_or(default),
-        _ => default,
-    }
-}
-
-pub(crate) fn increment_count(meta: &mut Map<String, Value>, key: &str) {
-    let next = match meta.get(key) {
-        Some(Value::Bool(b)) => {
-            if *b {
-                Number::from(2)
-            } else {
-                Number::from(1)
-            }
-        }
-        Some(Value::Number(n)) => {
-            if let Some(value) = n.as_i64() {
-                Number::from(value.saturating_add(1))
-            } else if let Some(value) = n.as_u64() {
-                Number::from(value.saturating_add(1))
-            } else if let Some(value) = n.as_f64() {
-                Number::from_f64(value + 1.0).unwrap_or_else(|| Number::from(1))
-            } else {
-                Number::from(1)
-            }
-        }
-        Some(Value::String(s)) => {
-            if let Ok(value) = s.trim().parse::<i64>() {
-                Number::from(value.saturating_add(1))
-            } else if let Ok(value) = s.trim().parse::<f64>() {
-                Number::from_f64(value + 1.0).unwrap_or_else(|| Number::from(1))
-            } else {
-                Number::from(1)
-            }
-        }
-        _ => Number::from(1),
-    };
-    meta.insert(key.to_string(), Value::Number(next));
-}
-
-pub(crate) fn confidence_value(success: f64, failure: f64) -> Value {
-    float_value(success / (success + failure).max(1.0))
-}
-
 pub(crate) fn float_value(v: f64) -> Value {
     Value::Number(Number::from_f64(v).unwrap_or_else(|| Number::from(0)))
 }
@@ -970,30 +924,6 @@ mod tests {
         validate_and_complete_frontmatter(&mut missing, None);
         assert_eq!(missing.get("confidence"), Some(&float_value(0.5)));
 
-        assert_eq!(rate_or_default(&meta, "confidence", 0.0), 0.25);
-        let mut string_meta = Map::new();
-        string_meta.insert("confidence".into(), Value::String("0.75".into()));
-        assert_eq!(rate_or_default(&string_meta, "confidence", 0.0), 0.75);
-        assert_eq!(rate_or_default(&Map::new(), "confidence", 0.4), 0.4);
-
-        let mut counts = Map::new();
-        increment_count(&mut counts, "success_count");
-        assert_eq!(counts.get("success_count"), Some(&Value::from(1)));
-        counts.insert("success_count".into(), Value::from(1.5));
-        increment_count(&mut counts, "success_count");
-        assert_eq!(counts.get("success_count"), Some(&Value::from(2.5)));
-        counts.insert("success_count".into(), Value::Bool(true));
-        increment_count(&mut counts, "success_count");
-        assert_eq!(counts.get("success_count"), Some(&Value::from(2)));
-        counts.insert("success_count".into(), Value::String("3".into()));
-        increment_count(&mut counts, "success_count");
-        assert_eq!(counts.get("success_count"), Some(&Value::from(4)));
-        counts.insert("success_count".into(), Value::String("bad".into()));
-        increment_count(&mut counts, "success_count");
-        assert_eq!(counts.get("success_count"), Some(&Value::from(1)));
-
-        assert_eq!(confidence_value(3.0, 1.0), float_value(0.75));
-        assert_eq!(confidence_value(0.0, 0.0), float_value(0.0));
         assert_eq!(float_value(f64::NAN), Value::from(0));
     }
 

@@ -176,32 +176,8 @@
     }
   },
   {
-    "name": "read_memory_file",
-    "description": "自分の記憶ディレクトリ内のファイルを相対パスで読む。HEARTBEAT.md や cron.md の現在の内容を確認する時、手順書（procedures/）やスキル（skills/）の詳細を読む時、Primingで「->」ポインタが示すファイルの具体的内容を確認する時に使う。\n大きいファイルは約45KBずつ行単位のページで返り、末尾に次の offset が付く。続きはその offset を渡して読む。limit で1回に読む行数を決められる。mode='overwrite' で書き直せるのは、1回で全体を読んだファイル。大きいファイルは章ごとの小さいファイルに分けて書く。",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "path": {
-          "type": "string",
-          "description": "Relative path within anima dir"
-        },
-        "offset": {
-          "type": "integer",
-          "description": "Starting line number (1-based). Use the offset from the page footer to continue."
-        },
-        "limit": {
-          "type": "integer",
-          "description": "Maximum number of lines to return"
-        }
-      },
-      "required": [
-        "path"
-      ]
-    }
-  },
-  {
     "name": "write_memory_file",
-    "description": "自分の記憶ディレクトリ内のファイルに書き込みまたは追記する。記録すべき時: 問題解決→knowledge/に原因と解決策、正しい設定値→knowledge/、手順確立→procedures/、新能力→create_skillで skills/{name}/SKILL.md を作成。mode='overwrite' で全体置換、mode='append' で末尾追記。\n記録先の注意:\n- 根拠を確認していない「Xは使えない／やってはいけない」等の否定的主張を knowledge/・skills/ にしない。\n- 環境依存の一時的な失敗や未解決の試行錯誤は knowledge/ にせず episodes/ に残す。\n- PR番号・SHA・複数の日付に紐づく案件記録は episodes/ に書く。",
+    "description": "IDENTITY.md・SOUL.md・AGENTS.md と共有領域（common_knowledge/・common_skills/）を更新する。ほかの記憶ファイルはホストの組込みツールで直接書く。mode='overwrite' で全体置換、mode='append' で末尾追記。",
     "parameters": {
       "type": "object",
       "properties": {
@@ -257,56 +233,6 @@
         "to",
         "content",
         "intent"
-      ]
-    }
-  },
-  {
-    "name": "report_procedure_outcome",
-    "description": "手順書・スキルについて報告する。成功/失敗のカウントと信頼度が更新される。\n手順書（procedures/）やスキル（skills/）が間違っていた・古かったときに、success=false と notes（何が違ったか）で報告する。\n手順どおりに進んで成功したことを残したいときは success=true で報告する。",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "path": {
-          "type": "string",
-          "description": "Relative path to the procedure or skill file (e.g. 'procedures/deploy.md' or 'skills/git-flow/SKILL.md')"
-        },
-        "success": {
-          "type": "boolean",
-          "description": "Whether the procedure succeeded"
-        },
-        "notes": {
-          "type": "string",
-          "description": "Optional notes on what worked or failed"
-        }
-      },
-      "required": [
-        "path",
-        "success"
-      ]
-    }
-  },
-  {
-    "name": "report_knowledge_outcome",
-    "description": "知識ファイルについて報告する。\n使った知識ファイルが間違っていた・古かったときに、success=false と notes（何が違ったか）で報告する。\n正しく役立ったことを残したいときは success=true で報告する。",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "path": {
-          "type": "string",
-          "description": "Relative path to the knowledge file (e.g. 'knowledge/deployment-notes.md')"
-        },
-        "success": {
-          "type": "boolean",
-          "description": "Whether the knowledge was useful/accurate (true) or inaccurate/irrelevant (false)"
-        },
-        "notes": {
-          "type": "string",
-          "description": "Optional notes on what was useful or inaccurate"
-        }
-      },
-      "required": [
-        "path",
-        "success"
       ]
     }
   },
@@ -896,315 +822,131 @@
     }
   },
   {
-    "name": "create_skill",
-    "description": "スキルをディレクトリ構造で作成する。SKILL.md（frontmatter + 本文）を生成し、オプションでreferences/やtemplates/にファイルを配置する。",
+    "name": "update_goal",
+    "description": "継続中の目標の状況を報告する。目標の作業では、毎回の最後に必ず1回呼ぶ。\noutcome の選び方:\n- continue: まだ自分や部下で進められることがある。すぐ次の回が始まる。迷ったらこれ。\n- wait: いま進められることが1つも無く、返事・任せた仕事・時刻などを待つだけ。waits に待つ相手と再開のきっかけを書く。一部だけが待ちなら、waits に書いたうえで continue にして、ほかを進める。\n- achieved: 目標と完了条件を全部満たし、自分で確かめた。人の確認へ回る。まだ確かめていないものがあれば使わない。\nevidence には、この回で新しく得た、ほかの人が確かめられる成果を書く（URL、ファイルの場所、実行した確認とその結果）。予定や感想は書かない。\nwaits を渡すと、いまの待ちの一覧と入れ替わる。続けて待つものも書く。",
     "parameters": {
       "type": "object",
       "properties": {
-        "skill_name": {
+        "goal_id": {
           "type": "string",
-          "description": "スキル名（ケバブケース。例: my-skill）"
+          "description": "目標のID。目標の作業中と目標の会話では省略できる。"
         },
-        "description": {
-          "type": "string",
-          "description": "frontmatter description（トリガーキーワード含む）"
-        },
-        "body": {
-          "type": "string",
-          "description": "SKILL.md本文（Markdown）"
-        },
-        "location": {
+        "outcome": {
           "type": "string",
           "enum": [
-            "personal",
-            "common"
-          ],
-          "description": "保存先。personal=個人スキル、common=共通スキル。デフォルト: personal"
-        },
-        "references": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "filename": {
-                "type": "string"
-              },
-              "content": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "filename",
-              "content"
-            ]
-          },
-          "description": "references/ に配置するファイル群（任意）"
-        },
-        "templates": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "filename": {
-                "type": "string"
-              },
-              "content": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "filename",
-              "content"
-            ]
-          },
-          "description": "templates/ に配置するファイル群（任意）"
-        },
-        "allowed_tools": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "frontmatter allowed_tools（任意）"
-        },
-        "trust_level": {
-          "type": "string",
-          "enum": [
-            "builtin",
-            "official",
-            "trusted",
-            "community",
-            "untrusted"
-          ],
-          "description": "Trust level (default: trusted)."
-        },
-        "source_type": {
-          "type": "string",
-          "enum": [
-            "local",
-            "anima",
-            "hub",
-            "url"
-          ],
-          "description": "Where the skill came from (default: anima)."
-        },
-        "category": {
-          "type": "string",
-          "description": "Category tag for classification."
-        },
-        "source_origin": {
-          "type": "string",
-          "description": "Provenance origin (manual / auto_created)."
-        },
-        "promotion_status": {
-          "type": "string",
-          "description": "Promotion status (probation / trusted)."
-        },
-        "skill_policy": {
-          "type": "object",
-          "description": "Prompt policy (use_mode, injection fields)."
-        },
-        "use_when": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "Positive routing use cases."
-        },
-        "trigger_phrases": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "Phrases that activate this skill."
-        },
-        "negative_phrases": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "Phrases that suppress this skill."
-        },
-        "domains": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "Routing domains."
-        },
-        "routing_examples": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "Example requests for routing evaluation."
-        }
-      },
-      "required": [
-        "skill_name",
-        "description",
-        "body"
-      ]
-    }
-  },
-  {
-    "name": "trust_skill",
-    "description": "Promote an existing safe skill to trusted operating guidance after explicit human instruction.",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "ref": {
-          "type": "string",
-          "description": "Skill name or pointer such as skills/<name>/SKILL.md."
-        },
-        "trust_reason": {
-          "type": "string",
-          "description": "Reason for promotion, default human_instruction."
-        }
-      },
-      "required": [
-        "ref"
-      ]
-    }
-  },
-  {
-    "name": "curate_skills",
-    "description": "List pending skill changes, lifecycle states and missing metadata.",
-    "parameters": {
-      "type": "object",
-      "properties": {}
-    }
-  },
-  {
-    "name": "archive_skill",
-    "description": "Append an archived lifecycle event for a skill and generate a reference rewrite proposal.",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "skill_name": {
-          "type": "string"
-        },
-        "reason": {
-          "type": "string"
-        },
-        "absorbed_into": {
-          "type": "string",
-          "description": "Optional replacement skill when this archive is part of a merge."
-        }
-      },
-      "required": [
-        "skill_name",
-        "reason"
-      ]
-    }
-  },
-  {
-    "name": "restore_skill",
-    "description": "Append an active lifecycle event for a previously stale/archived skill when policy allows it.",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "skill_name": {
-          "type": "string"
-        },
-        "reason": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "skill_name",
-        "reason"
-      ]
-    }
-  },
-  {
-    "name": "block_skill",
-    "description": "Append a blocked lifecycle event for a skill and generate a reference rewrite proposal.",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "skill_name": {
-          "type": "string"
-        },
-        "reason": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "skill_name",
-        "reason"
-      ]
-    }
-  },
-  {
-    "name": "unblock_skill",
-    "description": "Append an active lifecycle event for a Curator-blocked skill when trust/security policy allows it.",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "skill_name": {
-          "type": "string"
-        },
-        "reason": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "skill_name",
-        "reason"
-      ]
-    }
-  },
-  {
-    "name": "delete_skill",
-    "description": "Append a deleted tombstone lifecycle event and generate a reference rewrite proposal; does not delete files.",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "skill_name": {
-          "type": "string"
-        },
-        "reason": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "skill_name",
-        "reason"
-      ]
-    }
-  },
-  {
-    "name": "set_skill_lifecycle",
-    "description": "Append a specific Skill Curator lifecycle transition.",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "skill_name": {
-          "type": "string"
-        },
-        "state": {
-          "type": "string",
-          "enum": [
-            "active",
-            "review",
-            "stale",
-            "archived",
-            "blocked",
-            "deleted"
+            "continue",
+            "wait",
+            "achieved"
           ]
         },
-        "reason": {
-          "type": "string"
+        "summary": {
+          "type": "string",
+          "description": "いまの到達点と、次にやること。会話が消えても続けられるように書く。"
         },
-        "absorbed_into": {
-          "type": "string"
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "この回の新しい成果。確かめ方が分かる形で1件ずつ。"
+        },
+        "waits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "what": {
+                "type": "string"
+              },
+              "who": {
+                "type": "string"
+              },
+              "due_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "返事などの期限（ISO 8601）"
+              },
+              "on_due": {
+                "type": "string",
+                "description": "期限を過ぎたらすること"
+              },
+              "for_human": {
+                "type": "boolean"
+              },
+              "wake": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "message",
+                      "task",
+                      "time",
+                      "file",
+                      "none"
+                    ]
+                  },
+                  "from": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "task_id": {
+                    "type": "string"
+                  },
+                  "at": {
+                    "type": "string"
+                  },
+                  "path": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "description": "再開のきっかけ。message: from の誰かから連絡が来た（相手の名前を必ず書く。空にすると、この目標あてに届いた連絡だけで起きる）。task: task_id の仕事が終わった。time: at の時刻。file: path のファイルが変わった（自分のフォルダか共有フォルダの中だけ）。none: 自動では気づけない。"
+              }
+            },
+            "required": [
+              "what",
+              "wake"
+            ]
+          },
+          "description": "待っているものの全部。人への質問は for_human を true にし、what に質問と推奨を書く。"
+        },
+        "next_wake_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "この時刻にもう一度見直す（ISO 8601。時差が無ければ現地時刻）。"
+        },
+        "new_title": {
+          "type": "string",
+          "description": "人がこの会話で目標を変えるよう言ったときだけ使える。"
+        },
+        "new_objective": {
+          "type": "string",
+          "description": "人がこの会話で目標を変えるよう言ったときだけ使える。"
+        },
+        "new_done_when": {
+          "type": "string",
+          "description": "人がこの会話で目標を変えるよう言ったときだけ使える。"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "pause",
+            "resume",
+            "close",
+            "send_back"
+          ],
+          "description": "人がこの会話で停止・再開・終了・差し戻しを言ったときだけ使える。"
         }
-      },
-      "required": [
-        "skill_name",
-        "state",
-        "reason"
-      ]
+      }
     }
   }
 ]

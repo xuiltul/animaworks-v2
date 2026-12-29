@@ -14,6 +14,6 @@
 - Include the urgency (immediately / by the end of today / by the end of this week) and the impact of leaving it unresolved.
 
 ## References
-- Delegation procedure: read_memory_file(path="common_knowledge/operations/task-delegation-guide.md")
-- Reporting format: read_memory_file(path="common_knowledge/operations/report-formats.md")
-- Work assignments: read_memory_file(path="common_knowledge/operations/workspace-guide.md")
+- Delegation procedure: common_knowledge/operations/task-delegation-guide.md
+- Reporting format: common_knowledge/operations/report-formats.md
+- Work assignments: common_knowledge/operations/workspace-guide.md

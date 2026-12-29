@@ -120,6 +120,9 @@ pub struct AnimaDefaults {
     pub thinking: Option<bool>,
     #[serde(default)]
     pub thinking_effort: Option<String>,
+    /// Effort per model name or pattern; wins over models.json and `thinking_effort`.
+    #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
+    pub model_thinking_efforts: IndexMap<String, String>,
     #[serde(default)]
     pub mode_s_auth: Option<String>,
     #[serde(default)]
@@ -174,6 +177,7 @@ impl Default for AnimaDefaults {
             extra_mcp_servers: IndexMap::new(),
             thinking: None,
             thinking_effort: None,
+            model_thinking_efforts: IndexMap::new(),
             mode_s_auth: None,
             default_workspace: String::new(),
             heartbeat_enabled: true,

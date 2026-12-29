@@ -26,4 +26,4 @@
 가동 상태 확인 → 이전 이후 로그 이상 점검 → 리소스 추세 확인 → cron 실행 결과 확인
 실패한 cron은 다음 heartbeat에서 감지·보고. 반복 실패는 절차 개선 제안
 
-리포트 형식: `read_memory_file(path="common_knowledge/operations/report-formats.md")`
+리포트 형식: `common_knowledge/operations/report-formats.md`

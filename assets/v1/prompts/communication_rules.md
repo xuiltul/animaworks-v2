@@ -6,4 +6,4 @@
 **報告**: 結論を先に書き、根拠を添える
 **受けた報告**: 報告は根拠のリンクつきで受け、リンク先で確かめる
 
-詳細: `read_memory_file(path="reference/communication/messaging-guide.md")`
+詳細: `reference/communication/messaging-guide.md`

@@ -246,40 +246,52 @@ fn bash_hook_allow_deny_and_errors_match_codex_parity() {
     );
     assert!(deny_reason(&denied).contains("denied list"));
 
-    let recursive = run_hook(
-        &args,
-        &json!({
-            "tool_name": "Bash",
-            "tool_input": {"command": format!("grep -R x {}", fixture.root.display())},
-            "cwd": cwd
-        })
-        .to_string(),
-    );
-    assert!(deny_reason(&recursive).contains("Recursive search"));
-
     let broken = run_hook(&args, "not json");
     let reason = deny_reason(&broken);
     assert!(reason.starts_with("Command policy check failed:"));
     assert!(reason.contains("JSONDecodeError"));
+}
 
-    // Other-anima writes are denied in Bash as in v1, while reads/own writes pass.
-    let other = fixture.root.join("animas/bob/IDENTITY.md");
-    assert_allow(&run_hook(
+#[test]
+fn a_subagent_runs_in_the_foreground_under_the_same_rules_and_does_not_nest() {
+    let fixture = file_fixture();
+    let anima = fixture.anima.display().to_string();
+    let args = ["--anima-dir", anima.as_str()];
+    let input = json!({
+        "description": "look", "prompt": "look at a", "subagent_type": "general-purpose",
+        "run_in_background": true, "isolation": "remote"
+    });
+    let started = run_hook(
         &args,
-        &json!({"tool_name": "Bash", "tool_input": {"command": "ls -la"}}).to_string(),
-    ));
-    let denied = run_hook(
-        &args,
-        &json!({"tool_name": "Bash", "tool_input": {"command": format!("cp {} ./stolen.md", other.display())}})
-            .to_string(),
+        &json!({"tool_name": "Agent", "tool_input": input}).to_string(),
     );
-    assert!(deny_reason(&denied).to_lowercase().contains("other anima"));
-    let denied = run_hook(
-        &args,
-        &json!({"tool_name": "Bash", "tool_input": {"command": format!("mv ./file.md {}", other.display())}})
-            .to_string(),
+    let output: Value = serde_json::from_slice(&started.stdout).unwrap();
+    let output = &output["hookSpecificOutput"];
+    assert_eq!(output["permissionDecision"], "allow");
+    assert_eq!(
+        output["updatedInput"],
+        json!({
+            "description": "look", "prompt": "look at a", "subagent_type": "general-purpose",
+            "run_in_background": false
+        })
     );
-    assert!(deny_reason(&denied).to_lowercase().contains("other anima"));
+
+    let nested = run_hook(
+        &args,
+        &json!({"tool_name": "Agent", "tool_input": input, "agent_id": "a1"}).to_string(),
+    );
+    assert!(deny_reason(&nested).contains("BLOCKED"));
+    let write = run_hook(
+        &args,
+        &json!({
+            "tool_name": "Write", "agent_id": "a1",
+            "tool_input": {
+                "file_path": fixture.root.join("animas/bob/IDENTITY.md"), "content": "x"
+            }
+        })
+        .to_string(),
+    );
+    deny_reason(&write);
 }
 
 #[test]

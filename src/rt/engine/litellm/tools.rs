@@ -22,11 +22,8 @@ pub const BUILDER_TOOL_NAMES: &[&str] = &[
     "Glob",
     "WebSearch",
     "WebFetch",
-    "read_memory_file",
     "write_memory_file",
     "send_message",
-    "report_procedure_outcome",
-    "report_knowledge_outcome",
     "grant_workspace_access",
     "attach_file",
     "call_human",
@@ -38,15 +35,7 @@ pub const BUILDER_TOOL_NAMES: &[&str] = &[
     "heartbeat_done",
     "review_initiative",
     "todo_write",
-    "create_skill",
-    "trust_skill",
-    "curate_skills",
-    "archive_skill",
-    "restore_skill",
-    "block_skill",
-    "unblock_skill",
-    "delete_skill",
-    "set_skill_lifecycle",
+    "update_goal",
 ];
 
 pub const LOCAL_BUILTIN_NAMES: &[&str] = &[
@@ -68,20 +57,8 @@ const COMPACT_TOOL_NAMES: &[&str] = &[
     "Bash",
     "Grep",
     "Glob",
-    "read_memory_file",
     "write_memory_file",
     "send_message",
-];
-
-const SKILL_MANAGEMENT_TOOL_NAMES: &[&str] = &[
-    "curate_skills",
-    "archive_skill",
-    "restore_skill",
-    "block_skill",
-    "unblock_skill",
-    "delete_skill",
-    "set_skill_lifecycle",
-    "promote_procedure_to_skill",
 ];
 
 const WRITE_TOOLS: &[&str] = &[
@@ -97,16 +74,12 @@ pub struct SurfaceContext {
     pub has_subordinates: bool,
     pub include_notification_tools: bool,
     pub compact: bool,
+    /// The anima may own goals (top level, continuous mode on).
+    pub goals: bool,
 }
 
 pub fn is_local_builtin(name: &str) -> bool {
     LOCAL_BUILTIN_NAMES.contains(&name)
-}
-
-fn is_trust_trigger(trigger: &str) -> bool {
-    let normalized = trigger.trim();
-    normalized.starts_with("message:")
-        || matches!(normalized, "" | "manual" | "chat" | "greet:user")
 }
 
 fn submit_tasks_enabled(trigger: &str) -> bool {
@@ -125,7 +98,8 @@ fn heartbeat_done_enabled(trigger: &str) -> bool {
 }
 
 fn attachments_enabled(trigger: &str) -> bool {
-    trigger.trim().starts_with("message:")
+    let normalized = trigger.trim();
+    normalized.starts_with("message:") || normalized.starts_with("goal:")
 }
 
 /// Evaluate Mode A builder gates matching `resolve_tool_surface(..., "A")`.
@@ -143,19 +117,14 @@ pub fn builder_visible_names(context: &SurfaceContext, trigger: &str) -> Vec<Str
     if !heartbeat_done_enabled(normalized) {
         names.remove("heartbeat_done");
     }
-    if !is_trust_trigger(normalized) {
-        names.remove("trust_skill");
-    }
-    if !normalized.is_empty() {
-        for skill in SKILL_MANAGEMENT_TOOL_NAMES {
-            names.remove(skill);
-        }
-    }
     if !submit_tasks_enabled(normalized) {
         names.remove("submit_tasks");
     }
     if !attachments_enabled(normalized) {
         names.remove("attach_file");
+    }
+    if !context.goals || !(normalized.starts_with("goal:") || normalized.starts_with("message:")) {
+        names.remove("update_goal");
     }
     if context.compact {
         let compact: HashSet<&str> = COMPACT_TOOL_NAMES.iter().copied().collect();
@@ -213,6 +182,11 @@ pub fn context_for_run(config: &Config, anima_dir: &Path, context_window: i64) -
         has_subordinates: has_subordinates(config, &name),
         include_notification_tools: notification_tools_enabled(config, &name),
         compact: context_window <= 8192,
+        goals: config.continuous_mode.enabled
+            && anima_dir
+                .parent()
+                .and_then(Path::parent)
+                .is_some_and(|data_dir| crate::rt::goals::is_top_level(data_dir, &name)),
     }
 }
 
@@ -310,7 +284,7 @@ pub fn build_tool_catalog(
     for name in visible {
         let schema = if use_merge {
             let is_local = is_local_builtin(&name);
-            let is_anchor = matches!(name.as_str(), "trust_skill" | "ping_subordinate");
+            let is_anchor = name == "ping_subordinate";
             if !is_local && !is_anchor && !mcp_by_name.contains_key(&name) {
                 continue;
             }
@@ -686,32 +660,34 @@ mod tests {
         assert!(!names.contains(&"call_human".to_string()));
         assert!(!names.contains(&"delegate_task".to_string()));
         assert!(!names.contains(&"ping_subordinate".to_string()));
-        assert!(names.contains(&"trust_skill".to_string()));
         assert!(!names.contains(&"submit_tasks".to_string()));
         assert!(!names.contains(&"attach_file".to_string()));
-        assert!(names.contains(&"create_skill".to_string()));
         assert!(!names.contains(&"heartbeat_done".to_string()));
 
         let all = SurfaceContext {
             has_subordinates: true,
             include_notification_tools: true,
             compact: false,
+            goals: false,
         };
         let chat = builder_visible_names(&all, "message:alice");
         assert!(chat.contains(&"call_human".to_string()));
         assert!(chat.contains(&"attach_file".to_string()));
-        assert!(chat.contains(&"trust_skill".to_string()));
-        assert!(chat.contains(&"create_skill".to_string()));
-        assert!(!chat.contains(&"curate_skills".to_string()));
         assert!(!chat.contains(&"submit_tasks".to_string()));
+        assert!(!chat.contains(&"update_goal".to_string()));
+        let owner = SurfaceContext {
+            goals: true,
+            ..all.clone()
+        };
+        assert!(
+            builder_visible_names(&owner, "goal:g0123456789").contains(&"update_goal".to_string())
+        );
         let heartbeat = builder_visible_names(&all, "heartbeat");
         assert!(heartbeat.contains(&"heartbeat_done".to_string()));
         assert!(heartbeat.contains(&"delegate_task".to_string()));
         assert!(heartbeat.contains(&"submit_tasks".to_string()));
-        assert!(!heartbeat.contains(&"trust_skill".to_string()));
         let cron_msg = builder_visible_names(&all, "cron:daily");
         assert!(cron_msg.contains(&"submit_tasks".to_string()));
-        assert!(cron_msg.contains(&"create_skill".to_string()));
         let compact = builder_visible_names(
             &SurfaceContext {
                 compact: true,
@@ -728,7 +704,6 @@ mod tests {
                 "Bash",
                 "Grep",
                 "Glob",
-                "read_memory_file",
                 "write_memory_file",
                 "send_message"
             ]
@@ -826,11 +801,6 @@ mod tests {
                 input_schema: json!({"type": "object", "properties": {"text": {"type": "string"}}}),
             },
             McpTool {
-                name: "read_memory_file".into(),
-                description: "mcp read".into(),
-                input_schema: json!({"type": "object"}),
-            },
-            McpTool {
                 name: "external_tool".into(),
                 description: "external".into(),
                 input_schema: json!({"type": "object"}),
@@ -840,14 +810,13 @@ mod tests {
             has_subordinates: true,
             include_notification_tools: true,
             compact: false,
+            goals: false,
         };
         let catalog = build_tool_catalog(&ctx, "message:alice", &mcp_tools);
         assert!(catalog.mcp_available);
         let names = catalog.tool_names();
         assert!(names.contains(&"send_message".to_string()));
-        assert!(names.contains(&"read_memory_file".to_string()));
         assert!(names.contains(&"Read".to_string()));
-        assert!(names.contains(&"trust_skill".to_string()));
         assert!(names.contains(&"ping_subordinate".to_string()));
         assert!(!names.contains(&"delegate_task".to_string()));
         assert!(!names.contains(&"call_human".to_string()));
@@ -867,7 +836,6 @@ mod tests {
 
         let fail_open = build_tool_catalog(&SurfaceContext::default(), "", &[]);
         assert!(!fail_open.mcp_available);
-        assert!(fail_open.tool_names().contains(&"create_skill".to_string()));
         let direct = builder_tool_catalog_without_mcp(&SurfaceContext::default(), "");
         assert_eq!(direct.len(), fail_open.len());
     }

@@ -32,6 +32,7 @@
   <link rel="stylesheet" href="__AW_BASE__/_v/__AW_VERSION__/styles/board.css">
   <link rel="stylesheet" href="__AW_BASE__/_v/__AW_VERSION__/styles/hub.css">
   <link rel="stylesheet" href="__AW_BASE__/_v/__AW_VERSION__/styles/task-board.css">
+  <link rel="stylesheet" href="__AW_BASE__/_v/__AW_VERSION__/styles/goals.css">
   <link rel="stylesheet" href="__AW_BASE__/_v/__AW_VERSION__/styles/responsive.css">
   <link rel="stylesheet" href="__AW_BASE__/_v/__AW_VERSION__/styles/chat-memory.css">
   <link rel="stylesheet" href="__AW_BASE__/_v/__AW_VERSION__/styles/voice.css">
@@ -111,6 +112,11 @@
           <rect x="3.5" y="3.5" width="17" height="17" rx="4.5" style="fill:currentColor;fill-opacity:var(--nav-duo,0)"/>
           <path d="M8.5 7.8v7.4M12 7.8v4.4M15.5 7.8v8.6"/>
         </symbol>
+        <symbol id="nav-i-goals" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="8.5" style="fill:currentColor;fill-opacity:var(--nav-duo,0)"/>
+          <circle cx="12" cy="12" r="3.6"/>
+          <path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/>
+        </symbol>
         <symbol id="nav-i-activity" viewBox="0 0 24 24">
           <path d="M3 12.5h3.6l2.6-6.8 4.4 12.8 2.6-6h4.8"/>
         </symbol>
@@ -144,6 +150,10 @@
         <li><a href="#/task-board" class="nav-item" data-route="/task-board">
           <svg class="nav-icon" aria-hidden="true" focusable="false"><use href="#nav-i-tasks"></use></svg>
           <span class="nav-label" data-i18n="nav.task_board">Tasks</span></a></li>
+        <li id="navGoalsItem" hidden><a href="#/goals" class="nav-item" data-route="/goals">
+          <svg class="nav-icon" aria-hidden="true" focusable="false"><use href="#nav-i-goals"></use></svg>
+          <span class="nav-label" data-i18n="nav.goals">Goals</span>
+          <span class="nav-badge" id="navGoalsBadge" hidden></span></a></li>
         <li><a href="#/activity" class="nav-item" data-route="/activity">
           <svg class="nav-icon" aria-hidden="true" focusable="false"><use href="#nav-i-activity"></use></svg>
           <span class="nav-label" data-i18n="nav.activity">Activity</span></a></li>

@@ -5,19 +5,17 @@ mainAgent: true
 subagent: false
 commandExecutionPolicy: auto
 tools:
+- read_file
+- write_file
+- edit_file
 - run_command
-- command_status
-- send_command_input
-- view_file
-- list_dir
-- find_by_name
-- grep_search
-- write_to_file
-- replace_file_content
-- multi_replace_file_content
-- read_url_content
+- manage_task
 - search_web
-- wait
+- update_steps
+- define_subagent
+- invoke_subagent
+- manage_subagents
+- send_message
 mcpServers:
 - name: aw-test-agy
   command: {{V1_ROOT}}/.venv/bin/python

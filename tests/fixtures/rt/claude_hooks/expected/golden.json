@@ -2,7 +2,7 @@
   "fixed_iso": "2026-04-05T06:07:08+09:00",
   "cases": [
     {
-      "name": "agent_deny",
+      "name": "agent_foreground",
       "mode": "pre",
       "payload": {
         "session_id": "golden-session",
@@ -23,13 +23,17 @@
       "expected_output": {
         "hookSpecificOutput": {
           "hookEventName": "PreToolUse",
-          "permissionDecision": "deny",
-          "permissionDecisionReason": "BLOCKED: Agent/Taskツールは無効です（サブエージェント起動は禁止）。以下の方法で作業してください:\n• **直接実行**: Read, Bash, Grep, Edit 等のツールで自分で作業する（推奨）\n• **部下に委譲**: `delegate_task` で部下にタスクを委任する（部下が実行する）\nAgent/Taskの代わりに上記を使ってください。"
+          "permissionDecision": "allow",
+          "updatedInput": {
+            "prompt": "x",
+            "description": "d",
+            "run_in_background": false
+          }
         }
       }
     },
     {
-      "name": "task_deny",
+      "name": "task_foreground",
       "mode": "pre",
       "payload": {
         "session_id": "golden-session",
@@ -50,8 +54,12 @@
       "expected_output": {
         "hookSpecificOutput": {
           "hookEventName": "PreToolUse",
-          "permissionDecision": "deny",
-          "permissionDecisionReason": "BLOCKED: Agent/Taskツールは無効です（サブエージェント起動は禁止）。以下の方法で作業してください:\n• **直接実行**: Read, Bash, Grep, Edit 等のツールで自分で作業する（推奨）\n• **部下に委譲**: `delegate_task` で部下にタスクを委任する（部下が実行する）\nAgent/Taskの代わりに上記を使ってください。"
+          "permissionDecision": "allow",
+          "updatedInput": {
+            "prompt": "y",
+            "description": "e",
+            "run_in_background": false
+          }
         }
       }
     },
@@ -78,7 +86,7 @@
         "hookSpecificOutput": {
           "hookEventName": "PreToolUse",
           "permissionDecision": "deny",
-          "permissionDecisionReason": "BLOCKED: Agent/Taskツールは無効です（サブエージェント起動は禁止）。以下の方法で作業してください:\n• **直接実行**: Read, Bash, Grep, Edit 等のツールで自分で作業する（推奨）\n• **部下に委譲**: `delegate_task` で部下にタスクを委任する（部下が実行する）\nAgent/Taskの代わりに上記を使ってください。"
+          "permissionDecisionReason": "BLOCKED: このツールは使えません。サブエージェントの結果は Agent ツールの戻り値で届きます。"
         }
       }
     },
@@ -104,7 +112,7 @@
         "hookSpecificOutput": {
           "hookEventName": "PreToolUse",
           "permissionDecision": "deny",
-          "permissionDecisionReason": "BLOCKED: Agent/Taskツールは無効です（サブエージェント起動は禁止）。以下の方法で作業してください:\n• **直接実行**: Read, Bash, Grep, Edit 等のツールで自分で作業する（推奨）\n• **部下に委譲**: `delegate_task` で部下にタスクを委任する（部下が実行する）\nAgent/Taskの代わりに上記を使ってください。"
+          "permissionDecisionReason": "BLOCKED: このツールは使えません。サブエージェントの結果は Agent ツールの戻り値で届きます。"
         }
       }
     },
@@ -134,7 +142,7 @@
         "hookSpecificOutput": {
           "hookEventName": "PreToolUse",
           "permissionDecision": "deny",
-          "permissionDecisionReason": "BLOCKED: TaskExecセッション内でAgent/Task/submit_tasksサブタスクは起動できません（再帰防止）。自分で直接Bash/Read/Grep等のツールを使って作業してください。"
+          "permissionDecisionReason": "BLOCKED: TaskExecセッション内でsubmit_tasks は使えません（再帰防止）。自分のツールで直接作業してください。手分けが要るときは Agent ツールを使えます。"
         }
       }
     },
@@ -725,7 +733,7 @@
         "hookSpecificOutput": {
           "hookEventName": "PreToolUse",
           "permissionDecision": "allow",
-          "additionalContext": "⏰ Heartbeatの制限時間が近づいています。次の2つを済ませて終了してください:\n1. 未完了の作業は submit_tasks でタスクに入れる\n2. 観察と計画は write_memory_file で state/current_state.md に書く"
+          "additionalContext": "⏰ Heartbeatの制限時間が近づいています。次の2つを済ませて終了してください:\n1. 未完了の作業は submit_tasks でタスクに入れる\n2. 観察と計画は state/current_state.md に書く"
         }
       }
     },
@@ -937,9 +945,7 @@
           "prompt": "x",
           "description": "d"
         },
-        "tool_use_id": "tu-agent",
-        "blocked": true,
-        "reason": "Agent/Task hard-blocked"
+        "tool_use_id": "tu-agent"
       },
       "ctx": "chat"
     },
@@ -953,9 +959,7 @@
           "prompt": "y",
           "description": "e"
         },
-        "tool_use_id": "tu-task",
-        "blocked": true,
-        "reason": "Agent/Task hard-blocked"
+        "tool_use_id": "tu-task"
       },
       "ctx": "chat"
     },

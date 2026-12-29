@@ -24,5 +24,5 @@
 
 1. `org_dashboard` 掌握整体情况 → 2. 对无响应者使用 `ping_subordinate` → 3. 如有违和感则使用 `audit_subordinate` → 4. 通过 `task_tracker` 确认委派任务
 
-详情: `read_memory_file(path="reference/organization/roles.md")`
-报告格式: `read_memory_file(path="common_knowledge/operations/report-formats.md")`
+详情: `reference/organization/roles.md`
+报告格式: `common_knowledge/operations/report-formats.md`

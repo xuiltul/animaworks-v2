@@ -104,7 +104,10 @@ pub(crate) fn default_path_env(req: &RunRequest, executable: Option<&Path>) -> S
 
 /// Resolve the runtime session namespace for a trigger (v1 `session_types.py`).
 pub(crate) fn resolve_runtime_session_type(trigger: &str) -> &'static str {
-    if trigger.is_empty() || trigger.starts_with("chat") || trigger.starts_with("message") {
+    if trigger.is_empty()
+        || trigger.starts_with("chat")
+        || trigger.starts_with("message")
+        || trigger.starts_with("goal:") {
         return "chat";
     }
     if trigger == "inbox" || trigger.starts_with("inbox:") {

@@ -3,6 +3,7 @@
 pub mod admin;
 pub mod comms;
 pub mod ctx;
+pub mod goals;
 pub mod memory;
 pub mod registry;
 pub mod server;

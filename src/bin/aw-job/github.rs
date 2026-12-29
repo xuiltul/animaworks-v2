@@ -367,7 +367,37 @@ fn store_json(cfg: &Value) -> Result<Value> {
     }
     let bundle = valid(field(cfg, "ios_bundle")?)?;
     let url = format!("https://itunes.apple.com/lookup?bundleId={bundle}&country=jp");
-    block(async { fetch(client()?.get(url)).await })
+    // The CDN keeps the plain URL's answer for up to a day, so a new release shows up late.
+    // A query that changes every time gets past it; the plain one stays as the fallback.
+    let unique = format!(
+        "{url}&t={}{}",
+        Utc::now().timestamp(),
+        uuid::Uuid::new_v4().simple()
+    );
+    let get = |url: String| block(async { fetch(client()?.get(url)).await });
+    newer_store(get(unique), get(url))
+}
+
+/// The answer's version as numbers, or None when it is missing or malformed.
+fn store_version(answer: &Value) -> Option<Vec<u64>> {
+    let ver = answer["results"][0]["version"].as_str()?;
+    if !Regex::new(r"^[0-9]+(\.[0-9]+)*$").is_ok_and(|re| re.is_match(ver)) {
+        return None;
+    }
+    ver.split('.').map(|n| n.parse().ok()).collect()
+}
+
+/// One whole answer, never a mix: the newer version, and the fresh one on a tie.
+/// With no usable version in either, the caller reports it as before.
+fn newer_store(fresh: Result<Value>, plain: Result<Value>) -> Result<Value> {
+    match (fresh, plain) {
+        (Ok(fresh), Ok(plain)) => Ok(if store_version(&fresh) >= store_version(&plain) {
+            fresh
+        } else {
+            plain
+        }),
+        (fresh, plain) => fresh.or(plain),
+    }
 }
 
 /// Anything unreadable is a reason, never a store state.
@@ -797,6 +827,35 @@ fn due_soon() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn newer_store_answer_wins_whole() {
+        let a = |ver: &str, day: &str| {
+            Ok(json!({"results":[{"version":ver,"currentVersionReleaseDate":day}]}))
+        };
+        let fail = || Err(anyhow::anyhow!("offline"));
+        let pick = |fresh, plain| {
+            newer_store(fresh, plain).ok().map(|v: Value| {
+                let r = &v["results"][0];
+                format!("{}/{}", r["version"], r["currentVersionReleaseDate"]).replace('"', "")
+            })
+        };
+        let some = |s: &str| Some(s.to_owned());
+        assert_eq!(pick(a("1.0.16", "f"), a("1.0.15", "p")), some("1.0.16/f"));
+        assert_eq!(pick(a("1.0.15", "f"), a("1.0.16", "p")), some("1.0.16/p"));
+        assert_eq!(pick(a("1.0.16", "f"), a("1.0.16", "p")), some("1.0.16/f"));
+        assert_eq!(pick(a("1.0.10", "f"), a("1.0.9", "p")), some("1.0.10/f"));
+        assert_eq!(pick(a("1.0.9", "f"), a("1.0.10", "p")), some("1.0.10/p"));
+        assert_eq!(pick(fail(), a("1.0.15", "p")), some("1.0.15/p"));
+        assert_eq!(pick(a("1.0.16", "f"), fail()), some("1.0.16/f"));
+        assert_eq!(pick(fail(), fail()), None);
+        // A malformed version loses to a usable one; two malformed ones stay malformed.
+        assert_eq!(pick(a("1.0.x", "f"), a("1.0.15", "p")), some("1.0.15/p"));
+        assert_eq!(pick(a("1.0.16", "f"), a("", "p")), some("1.0.16/f"));
+        assert_eq!(pick(a("1.0.x", "f"), a("", "p")), some("1.0.x/f"));
+        let empty = || Ok(json!({"resultCount":0,"results":[]}));
+        assert_eq!(pick(empty(), a("1.0.15", "p")), some("1.0.15/p"));
+    }
 
     #[test]
     fn real_ymd_accepts_calendar_days_only() {

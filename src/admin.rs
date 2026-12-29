@@ -719,6 +719,55 @@ async fn put_background_model(
     })))
 }
 
+/// Set or clear (`effort: null`) one model's thinking effort while the server runs.
+/// The next run reads it; nothing restarts.
+async fn put_model_effort(State(a): State<Shared>, Path(name): Path<String>, body: Bytes) -> Out {
+    let dir = anima_dir(&a, &name, true)?;
+    let data = parse_json(&body)?;
+    let model = data
+        .get("model")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .trim();
+    if model.is_empty() {
+        return Err(bad("model is required"));
+    }
+    let effort = match data.get("effort") {
+        None | Some(Value::Null) => None,
+        Some(Value::String(s)) if crate::rt::config::EFFORT_LEVELS.contains(&s.as_str()) => {
+            Some(s.clone())
+        }
+        Some(_) => {
+            return Err(bad(
+                "effort must be one of minimal, low, medium, high, xhigh, max, ultra",
+            ));
+        }
+    };
+    let mut efforts = Map::new();
+    update_status(&dir, false, |status| {
+        if let Some(Value::Object(current)) = status.get("model_thinking_efforts") {
+            efforts = current.clone();
+        }
+        efforts.remove(model);
+        if let Some(effort) = effort {
+            efforts.insert(model.to_string(), Value::String(effort));
+        }
+        status.insert(
+            "model_thinking_efforts".into(),
+            Value::Object(efforts.clone()),
+        );
+    })
+    .map_err(|e| match e {
+        Fail::Corrupt => conflict(),
+        Fail::Io | Fail::Missing => internal(),
+    })?;
+    Ok(Json(json!({
+        "status": "ok",
+        "name": name,
+        "model_thinking_efforts": efforts,
+    })))
+}
+
 const ROLE_DEFAULTS: &[(&str, &str, f64, f64)] = &[
     ("engineer", "claude-opus-5-5", 0.80, 0.40),
     ("researcher", "claude-sonnet-5-5", 0.50, 0.30),
@@ -983,6 +1032,10 @@ pub fn routes() -> Router<Shared> {
             "/api/animas/{name}/background-model",
             axum::routing::put(put_background_model),
         )
+        .route(
+            "/api/animas/{name}/model-effort",
+            axum::routing::put(put_model_effort),
+        )
         .route("/api/animas/{name}/role", axum::routing::put(put_role))
         .route("/api/animas/{name}/config", get(get_config))
         .route("/api/animas/{name}/cron", get(get_cron))
@@ -1159,6 +1212,42 @@ mod tests {
         .unwrap();
         assert!(st.get("background_model").is_none());
         assert!(st.get("background_credential").is_none());
+    }
+
+    #[tokio::test]
+    async fn model_effort_is_set_validated_and_cleared() {
+        let a = app();
+        let path = a.root.join("animas/alice/status.json");
+        fs::write(&path, r#"{"model":"claude-opus-5-6","role":"writer"}"#).unwrap();
+        let put = |v: Value| put_model_effort(State(a.clone()), Path("alice".into()), body(v));
+        let read =
+            || -> Value { serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap() };
+
+        let r = put(json!({"model": " claude-* ", "effort": "medium"}))
+            .await
+            .unwrap();
+        assert_eq!(r.0["model_thinking_efforts"], json!({"claude-*": "medium"}));
+        let _ = put(json!({"model": "codex/*", "effort": "low"}))
+            .await
+            .unwrap();
+        assert_eq!(
+            read()["model_thinking_efforts"],
+            json!({"claude-*": "medium", "codex/*": "low"})
+        );
+        assert_eq!(read()["role"], "writer");
+
+        for wrong in [
+            json!({"model": "claude-*", "effort": "huge"}),
+            json!({"model": "claude-*", "effort": 3}),
+            json!({"model": "", "effort": "low"}),
+            json!([]),
+        ] {
+            assert_eq!(put(wrong).await.unwrap_err().0, StatusCode::BAD_REQUEST);
+        }
+        let _ = put(json!({"model": "claude-*", "effort": null}))
+            .await
+            .unwrap();
+        assert_eq!(read()["model_thinking_efforts"], json!({"codex/*": "low"}));
     }
 
     #[tokio::test]

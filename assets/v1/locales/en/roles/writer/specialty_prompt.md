@@ -18,4 +18,4 @@
 - **Specificity**: "Improved significantly" → "Reduced response time by 40%." Back up claims with numbers and proper names
 - **Eliminate redundancy**: "It is possible to do" → "Can do," "Carry out" → "Do"
 
-Self-review checklist: `read_memory_file(path="common_knowledge/operations/report-formats.md")`
+Self-review checklist: `common_knowledge/operations/report-formats.md`

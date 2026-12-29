@@ -236,7 +236,7 @@ async fn compact_claude_session(
         mode: Mode::S,
         model: target.model.model.clone(),
         credential: target.model.credential.clone(),
-        thinking_effort: target.model.thinking_effort.clone(),
+        thinking_effort: target.model.effort_for_model(&spec.data_dir),
         effort_override: target.model.effort_override,
         system_prompt,
         user_prompt: "/compact".to_string(),

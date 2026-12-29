@@ -26,4 +26,4 @@
 稼働状態確認 → 前回以降のログ異常チェック → リソーストレンド確認 → cron実行結果確認
 失敗cronは次heartbeatで検知・報告。繰り返し失敗は手順見直し提案
 
-レポートフォーマット: `read_memory_file(path="common_knowledge/operations/report-formats.md")`
+レポートフォーマット: `common_knowledge/operations/report-formats.md`

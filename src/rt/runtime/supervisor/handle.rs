@@ -9,6 +9,8 @@ use super::lane_loops::{run_inbox_loop, run_task_loop, shutdown_drain_seconds};
 use super::process_lock::AnimaProcessLock;
 use super::scheduler_loop::run_scheduler;
 use crate::rt::runtime::idle_compaction::run_idle_compaction_loop;
+use crate::rt::goals::runner::run_goal_loop;
+use crate::rt::goals::store::is_top_level;
 use super::server_pid::{other_running_server, read_server_pid};
 use crate::rt::activity::{ActivityFields, ActivityLogger};
 use crate::rt::internal_auth::InternalAuth;
@@ -204,12 +206,17 @@ fn spawn_anima(
         ctx = ctx.with_internal_auth(auth);
     }
     let (shutdown_tx, shutdown_rx) = watch::channel(false);
-    let rt = Arc::new(AnimaRuntime::new(ctx, shutdown_rx, lock));
+    let mut runtime = AnimaRuntime::new(ctx, shutdown_rx, lock);
+    runtime.chat_deps = opts.chat_deps.clone();
+    let rt = Arc::new(runtime);
     let mut loops = JoinSet::new();
     loops.spawn(run_scheduler(Arc::clone(&rt)));
     loops.spawn(run_inbox_loop(Arc::clone(&rt)));
     loops.spawn(run_idle_compaction_loop(Arc::clone(&rt)));
     loops.spawn(run_task_loop(Arc::clone(&rt)));
+    if is_top_level(data_dir, anima) {
+        loops.spawn(run_goal_loop(Arc::clone(&rt)));
+    }
     (
         rt,
         AnimaControl {
@@ -467,6 +474,7 @@ async fn drain_anima(rt: &AnimaRuntime, control: &mut AnimaControl, deadline: In
     let _ = control.shutdown_tx.send(true);
     rt.inbox_wake.notify_one();
     rt.task_wake.notify_one();
+    rt.goal_wake.notify_one();
     while !control.loops.is_empty() {
         let remaining = deadline.saturating_duration_since(Instant::now());
         if remaining.is_zero() {
@@ -573,6 +581,16 @@ impl RuntimeHandle {
         }
     }
 
+    /// Wake the goal loop for `anima`. Returns whether the anima exists.
+    pub fn wake_goals(&self, anima: &str) -> bool {
+        if let Some(rt) = self.anima(anima) {
+            rt.goal_wake.notify_one();
+            true
+        } else {
+            false
+        }
+    }
+
     /// Snapshot live inbox/task work and lock state for each anima.
     pub fn status(&self) -> RuntimeStatus {
         let animas = self
@@ -610,6 +628,7 @@ impl RuntimeHandle {
             if let Some(rt) = animas.iter().find(|rt| rt.anima() == name) {
                 rt.inbox_wake.notify_one();
                 rt.task_wake.notify_one();
+                rt.goal_wake.notify_one();
             }
         }
         let deadline = Instant::now() + drain;

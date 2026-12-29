@@ -21,6 +21,7 @@ mod board;
 mod call_human;
 mod company;
 mod create;
+mod goals;
 mod interactions;
 mod messages;
 mod notify;
@@ -316,6 +317,14 @@ pub fn router(state: InternalApiState) -> Router {
         .route(
             "/api/internal/voice/meeting-leave",
             post(voice_meeting::internal_meeting_leave),
+        )
+        .route(
+            "/api/internal/goals/report",
+            post(goals::internal_goals_report),
+        )
+        .route(
+            "/api/internal/goals/message",
+            post(goals::internal_goals_message),
         )
         .layer(middleware::from_fn_with_state(state.clone(), authenticate))
         .with_state(state)

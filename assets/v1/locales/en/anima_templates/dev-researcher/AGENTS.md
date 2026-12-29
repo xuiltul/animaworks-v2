@@ -13,4 +13,4 @@
 - Report “not found” as an important research result as well.
 
 ## References
-- Report format: read_memory_file(path="common_knowledge/operations/report-formats.md")
+- Report format: common_knowledge/operations/report-formats.md

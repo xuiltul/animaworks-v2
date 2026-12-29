@@ -10,11 +10,7 @@ use std::path::Path;
 
 /// Ordered MCP tool names, matching v1 `surface.py:20-47`.
 pub const MCP_TOOL_NAMES: &[&str] = &[
-    "read_memory_file",
     "write_memory_file",
-    "archive_memory_file",
-    "report_procedure_outcome",
-    "report_knowledge_outcome",
     "send_message",
     "attach_file",
     "call_human",
@@ -25,29 +21,12 @@ pub const MCP_TOOL_NAMES: &[&str] = &[
     "heartbeat_done",
     "review_initiative",
     "grant_workspace_access",
-    "create_skill",
-    "promote_procedure_to_skill",
-    "curate_skills",
-    "archive_skill",
-    "restore_skill",
-    "block_skill",
-    "unblock_skill",
-    "delete_skill",
-    "set_skill_lifecycle",
     "create_anima",
+    "update_goal",
 ];
 
-pub const SKILL_MANAGEMENT_TOOL_NAMES: &[&str] = &[
-    "curate_skills",
-    "archive_skill",
-    "restore_skill",
-    "block_skill",
-    "unblock_skill",
-    "delete_skill",
-    "set_skill_lifecycle",
-    "promote_procedure_to_skill",
-];
-
+// `goal:` is left out: a goal's own turns and the human's messages share one session, and a
+// different tool list would throw its prompt cache away at every switch.
 const SUBMIT_TASKS_ALLOWED_TRIGGERS: &[&str] =
     &["background", "submit_tasks", "heartbeat", "cron", "inbox"];
 const SUBMIT_TASKS_ALLOWED_PREFIXES: &[&str] = &["background:", "submit_tasks:", "cron:", "inbox:"];
@@ -57,8 +36,9 @@ pub struct ToolSurfaceContext {
     pub has_subordinates: bool,
     pub has_newstaff_skill: bool,
     pub include_notification_tools: bool,
-    pub trigger_scoped_tools: bool,
     pub force_submit_tasks: bool,
+    pub is_top_level: bool,
+    pub continuous_mode_enabled: bool,
 }
 
 impl Default for ToolSurfaceContext {
@@ -67,8 +47,9 @@ impl Default for ToolSurfaceContext {
             has_subordinates: false,
             has_newstaff_skill: false,
             include_notification_tools: false,
-            trigger_scoped_tools: true,
             force_submit_tasks: false,
+            is_top_level: false,
+            continuous_mode_enabled: false,
         }
     }
 }
@@ -91,7 +72,8 @@ pub fn heartbeat_done_enabled_for_trigger(trigger: Option<&str>) -> bool {
 }
 
 pub fn chat_attachments_enabled_for_trigger(trigger: Option<&str>) -> bool {
-    trigger.unwrap_or("").trim().starts_with("message:")
+    let normalized = trigger.unwrap_or("").trim();
+    normalized.starts_with("message:") || normalized.starts_with("goal:")
 }
 
 /// Port of v1 `resolve_tool_surface(ctx, trigger, "S")`.
@@ -111,16 +93,15 @@ pub fn resolve_mcp_tool_surface(ctx: &ToolSurfaceContext, trigger: &str) -> Vec<
     if !ctx.has_newstaff_skill {
         names.remove("create_anima");
     }
-    if ctx.trigger_scoped_tools && !is_full_tool_trigger(Some(normalized)) {
-        for name in SKILL_MANAGEMENT_TOOL_NAMES {
-            names.remove(name);
-        }
-    }
     if !(ctx.force_submit_tasks || submit_tasks_enabled_for_trigger(Some(normalized))) {
         names.remove("submit_tasks");
     }
     if !chat_attachments_enabled_for_trigger(Some(normalized)) {
         names.remove("attach_file");
+    }
+    let goal_trigger = normalized.starts_with("goal:") || normalized.starts_with("message:");
+    if !(ctx.is_top_level && ctx.continuous_mode_enabled && goal_trigger) {
+        names.remove("update_goal");
     }
     MCP_TOOL_NAMES
         .iter()
@@ -251,8 +232,16 @@ pub fn surface_context_from_env(
         has_subordinates: has_subordinates_for_anima(data_dir, anima_name),
         has_newstaff_skill: has_newstaff_skill(anima_dir),
         include_notification_tools: has_notification_channels_for_anima(data_dir, anima_dir),
-        trigger_scoped_tools: trigger_scoped_tools_enabled(data_dir),
         force_submit_tasks,
+        is_top_level: crate::rt::goals::is_top_level(data_dir, anima_name),
+        // Only the goal's own conversation reports on it; other chats keep their tool list.
+        continuous_mode_enabled: crate::rt::goals::continuous_mode_config(data_dir).enabled
+            && (env
+                .get("ANIMAWORKS_TRIGGER")
+                .is_some_and(|t| t.trim().starts_with("goal:"))
+                || env
+                    .get("ANIMAWORKS_THREAD_ID")
+                    .is_some_and(|t| crate::rt::goals::goal_id_from_thread(t.trim()).is_some())),
     }
 }
 
@@ -263,8 +252,9 @@ pub fn exposed_names_for_env(env: &BTreeMap<String, String>) -> HashSet<String> 
         has_subordinates: true,
         has_newstaff_skill: true,
         include_notification_tools: true,
-        trigger_scoped_tools: false,
         force_submit_tasks: false,
+        is_top_level: true,
+        continuous_mode_enabled: true,
     };
     let mut exposed: HashSet<String> = resolve_mcp_tool_surface(&widest, "heartbeat")
         .into_iter()
@@ -272,6 +262,9 @@ pub fn exposed_names_for_env(env: &BTreeMap<String, String>) -> HashSet<String> 
         .collect();
     if MCP_TOOL_NAMES.contains(&"attach_file") {
         exposed.insert("attach_file".to_string());
+    }
+    if MCP_TOOL_NAMES.contains(&"update_goal") {
+        exposed.insert("update_goal".to_string());
     }
     if let Some(configured) = env.get("ANIMAWORKS_MCP_TOOLS") {
         let requested: HashSet<String> = configured
@@ -380,23 +373,39 @@ mod tests {
     }
 
     #[test]
+    fn only_the_goal_conversation_gets_update_goal() {
+        let dir = tempfile::tempdir().unwrap();
+        let anima_dir = dir.path().join("animas/alice");
+        std::fs::create_dir_all(&anima_dir).unwrap();
+        let shown = |trigger: &str, thread: &str| {
+            let env: BTreeMap<String, String> = [
+                ("ANIMAWORKS_TRIGGER".to_string(), trigger.to_string()),
+                ("ANIMAWORKS_THREAD_ID".to_string(), thread.to_string()),
+            ]
+            .into();
+            let ctx = surface_context_from_env(&env, dir.path(), &anima_dir, "alice");
+            resolve_mcp_tool_surface(&ctx, trigger).contains(&"update_goal")
+        };
+        assert!(shown("goal:g0123456789", "goal-g0123456789"));
+        assert!(shown("message:owner", "goal-g0123456789"));
+        assert!(!shown("message:owner", "default"));
+    }
+
+    #[test]
     fn surface_gates_and_order_match_v1() {
         let ctx = ToolSurfaceContext {
             has_subordinates: true,
             has_newstaff_skill: true,
             include_notification_tools: true,
-            trigger_scoped_tools: true,
             force_submit_tasks: false,
+            is_top_level: false,
+            continuous_mode_enabled: false,
         };
         let chat = resolve_mcp_tool_surface(&ctx, "chat");
         assert_eq!(
             chat,
             vec![
-                "read_memory_file",
                 "write_memory_file",
-                "archive_memory_file",
-                "report_procedure_outcome",
-                "report_knowledge_outcome",
                 "send_message",
                 "call_human",
                 "delegate_task",
@@ -404,7 +413,6 @@ mod tests {
                 "list_tasks",
                 "review_initiative",
                 "grant_workspace_access",
-                "create_skill",
                 "create_anima",
             ]
         );
@@ -416,6 +424,7 @@ mod tests {
         assert!(message.contains(&"attach_file"));
         assert!(!message.contains(&"heartbeat_done"));
         assert!(!message.contains(&"submit_tasks"));
+        assert_eq!(resolve_mcp_tool_surface(&ctx, "goal:g0123456789"), message);
         let no_sub = resolve_mcp_tool_surface(&ToolSurfaceContext::default(), "chat");
         assert!(!no_sub.contains(&"delegate_task"));
         assert!(!no_sub.contains(&"review_initiative"));
@@ -463,15 +472,18 @@ mod tests {
 
     #[test]
     fn list_tools_uses_embedded_schemas_and_visible_set() {
-        let visible: HashSet<String> = ["list_tasks", "read_memory_file"]
+        let visible: HashSet<String> = ["list_tasks", "heartbeat_done"]
             .into_iter()
             .map(String::from)
             .collect();
         let tools = list_tools(&visible);
         assert_eq!(tools.len(), 2);
-        assert_eq!(tools[0]["name"], "read_memory_file");
-        assert_eq!(tools[1]["name"], "list_tasks");
-        let props = tools[0]["inputSchema"]["properties"].as_object().unwrap();
-        assert_eq!(props["offset"]["type"], json!(["integer", "string"]));
+        assert_eq!(tools[0]["name"], "list_tasks");
+        assert_eq!(tools[1]["name"], "heartbeat_done");
+        let props = tools[1]["inputSchema"]["properties"].as_object().unwrap();
+        assert_eq!(
+            props["next_wake_minutes"]["type"],
+            json!(["integer", "string"])
+        );
     }
 }

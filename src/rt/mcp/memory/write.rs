@@ -658,27 +658,6 @@ pub(super) fn handle_write_memory_file(ctx: &mut ToolCtx, args: &Value) -> Resul
     }
     let was_existing = path.exists();
     let skill_capture = capture_skill_document(&path, &ctx.anima_dir, &ctx.data_dir);
-    let is_skill_doc = skill_capture.is_some();
-    let rbw_skip = mode == "append"
-        || !was_existing
-        || rel.starts_with("episodes/")
-        || rel.starts_with("state/")
-        || rel.starts_with("shortterm/");
-    if !rbw_skip && !ctx.state.read_paths.contains(&rel) {
-        let existing = fs::read_to_string(&path)
-            .map(|s| s.chars().take(2000).collect::<String>())
-            .unwrap_or_else(|_| "(could not read existing content)".to_string());
-        let key = if is_skill_doc {
-            "handler.skill_read_before_write"
-        } else {
-            "handler.read_before_write"
-        };
-        return Ok(error_result(
-            "ReadBeforeWrite",
-            &assets::t(key, &[("path", &rel), ("existing", &existing)]),
-            "",
-        ));
-    }
     let write_origin = if rel.starts_with("knowledge/") && rel.ends_with(".md") {
         write_origin(ctx)
     } else {

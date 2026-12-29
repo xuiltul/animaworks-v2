@@ -10,7 +10,10 @@ const CHAT_TRIGGERS: &[&str] = &["", "manual", "chat", "bootstrap", "greet:user"
 
 /// Resolve the persistent state namespace for a runtime trigger.
 pub fn resolve_runtime_session_type(trigger: &str) -> &'static str {
-    if trigger.is_empty() || trigger.starts_with("chat") || trigger.starts_with("message") {
+    if trigger.is_empty()
+        || trigger.starts_with("chat")
+        || trigger.starts_with("message")
+        || trigger.starts_with("goal:") {
         return SESSION_TYPE_CHAT;
     }
     if trigger == "inbox" || trigger.starts_with("inbox:") {

@@ -117,6 +117,10 @@ pub struct AnimaRuntime {
     pub inbox_wake: Arc<Notify>,
     /// Nudge for the task loop (v1 `PendingTaskExecutor.wake`, `register_wake`).
     pub task_wake: Arc<Notify>,
+    /// Nudge for the continuous-mode goal runner (new goal message / wake).
+    pub goal_wake: Arc<Notify>,
+    /// Cycle dependencies for chat runs injected by tests (None = production).
+    pub chat_deps: Option<crate::rt::runtime::chat::ChatDepsFn>,
     /// `true` once shutdown started: loops stop taking new work.
     pub shutdown: watch::Receiver<bool>,
     /// Held for the process lifetime (`run/animas/<name>.lock` + `.pid`, v1 runner.py:180-208).
@@ -149,6 +153,8 @@ impl AnimaRuntime {
             chat,
             inbox_wake: Arc::new(Notify::new()),
             task_wake: Arc::new(Notify::new()),
+            goal_wake: Arc::new(Notify::new()),
+            chat_deps: None,
             shutdown,
             process_lock: std::sync::Mutex::new(Some(lock)),
             activity: Arc::new(AnimaActivity::default()),

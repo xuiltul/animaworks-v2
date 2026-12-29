@@ -18,4 +18,4 @@
 
 ## 参照
 - リポジトリ固有の規約はリポジトリのルートの CLAUDE.md や設定ファイルを参照する。
-- 作業の配置: read_memory_file(path="common_knowledge/operations/workspace-guide.md")
+- 作業の配置: common_knowledge/operations/workspace-guide.md

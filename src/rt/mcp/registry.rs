@@ -7,6 +7,7 @@ pub fn all_tools() -> Vec<(&'static str, Handler)> {
     tools.extend(crate::rt::mcp::comms::tools());
     tools.extend(crate::rt::mcp::tasks::tools());
     tools.extend(crate::rt::mcp::memory::tools());
+    tools.extend(crate::rt::mcp::goals::tools());
     tools.extend(crate::rt::mcp::admin::tools());
     tools
 }
@@ -27,13 +28,10 @@ mod tests {
         assert!(names.contains(&"attach_file"));
         assert!(names.contains(&"call_human"));
         assert!(names.contains(&"submit_tasks"));
-        assert!(names.contains(&"read_memory_file"));
         assert!(names.contains(&"write_memory_file"));
-        assert!(names.contains(&"archive_memory_file"));
-        assert!(names.contains(&"report_procedure_outcome"));
-        assert!(names.contains(&"report_knowledge_outcome"));
         assert!(names.contains(&"heartbeat_done"));
         assert!(names.contains(&"create_anima"));
         assert!(names.contains(&"grant_workspace_access"));
+        assert!(names.contains(&"update_goal"));
     }
 }

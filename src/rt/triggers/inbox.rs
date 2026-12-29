@@ -36,7 +36,8 @@ pub struct InboxPrompt {
 }
 
 const THREAD_CTX_BUDGET: usize = 300;
-const MSG_BODY_BUDGET: usize = 2000;
+/// Longer bodies are cut with a note; instructions and evidence often run past a few thousand.
+const MSG_BODY_BUDGET: usize = 20_000;
 
 fn thread_ctx_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
@@ -76,6 +77,21 @@ pub(crate) fn truncate_with_thread_ctx(
     }
     ctx_part.push_str(&body_part.chars().take(body_budget).collect::<String>());
     ctx_part
+}
+
+fn message_body(content: &str) -> String {
+    let mut body = truncate_with_thread_ctx(content, THREAD_CTX_BUDGET, MSG_BODY_BUDGET);
+    let start = thread_ctx_re()
+        .find(content)
+        .filter(|m| m.start() == 0)
+        .map_or(0, |m| m.end());
+    let total = content[start..].chars().count();
+    if total > MSG_BODY_BUDGET {
+        body.push_str(&format!(
+            "\n[truncated: first {MSG_BODY_BUDGET} of {total} characters]"
+        ));
+    }
+    body
 }
 
 fn extract_user_body(content: &str) -> String {
@@ -417,8 +433,7 @@ pub(crate) fn inbox_prompt_with_counts_and_hint(
         } else {
             Some(message.external_user_id.as_str())
         };
-        let truncated =
-            truncate_with_thread_ctx(&message.content, THREAD_CTX_BUDGET, MSG_BODY_BUDGET);
+        let truncated = message_body(&message.content);
         let body = wrap_inbox_message(env.data_dir, &truncated, &message.source, origin, sender);
         let count = retry_counts.get(&message.id).copied().unwrap_or(1);
         let key = if count == 1 {
@@ -460,6 +475,16 @@ pub(crate) fn inbox_prompt_with_counts_and_hint(
         }
         lines.push(line);
     }
+    let anima_name = env
+        .anima_dir
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or("");
+    lines.extend(crate::rt::goals::goal_reminder_lines(
+        env.data_dir,
+        anima_name,
+        env.now,
+    ));
 
     let summary = lines.join("\n");
     let mut prompt_parts: Vec<String> = Vec::new();
@@ -487,4 +512,18 @@ pub(crate) fn inbox_prompt_with_counts_and_hint(
         presented_ids: presented.iter().map(|m| m.id.clone()).collect(),
         delegation_items,
     })
+}
+
+#[cfg(test)]
+mod body_tests {
+    use super::*;
+
+    #[test]
+    fn a_long_message_arrives_whole_and_a_cut_one_says_so() {
+        let long = "あ".repeat(MSG_BODY_BUDGET);
+        assert_eq!(message_body(&long), long);
+        let cut = message_body(&format!("{long}い"));
+        assert!(cut.starts_with(&long) && !cut.contains('い'));
+        assert!(cut.ends_with("[truncated: first 20000 of 20001 characters]"));
+    }
 }

@@ -55,6 +55,9 @@ pub struct ModelConfig {
     /// `thinking_effort` was picked in the chat for this message; never stored.
     #[serde(skip)]
     pub effort_override: bool,
+    /// Effort per model name or pattern; wins over models.json and `thinking_effort`.
+    #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
+    pub model_thinking_efforts: IndexMap<String, String>,
     #[serde(default)]
     pub background_model: Option<String>,
     #[serde(default)]
@@ -123,6 +126,7 @@ impl Default for ModelConfig {
             thinking: None,
             thinking_effort: None,
             effort_override: false,
+            model_thinking_efforts: IndexMap::new(),
             background_model: None,
             background_credential: None,
             background_thinking_effort: None,
@@ -143,7 +147,7 @@ impl Default for ModelConfig {
     }
 }
 
-const STATUS_JSON_FIELD_MAP: [(&str, &str); 25] = [
+const STATUS_JSON_FIELD_MAP: [(&str, &str); 26] = [
     ("model", "model"),
     ("background_model", "background_model"),
     ("background_credential", "background_credential"),
@@ -165,6 +169,7 @@ const STATUS_JSON_FIELD_MAP: [(&str, &str); 25] = [
     ("fallback_models", "fallback_models"),
     ("thinking", "thinking"),
     ("thinking_effort", "thinking_effort"),
+    ("model_thinking_efforts", "model_thinking_efforts"),
     ("background_thinking_effort", "background_thinking_effort"),
     ("voice_thinking_effort", "voice_thinking_effort"),
     ("mode_s_auth", "mode_s_auth"),
@@ -309,6 +314,7 @@ pub fn resolve_anima_config(
         "extra_mcp_servers",
         "thinking",
         "thinking_effort",
+        "model_thinking_efforts",
         "mode_s_auth",
         "default_workspace",
         "heartbeat_enabled",
@@ -461,6 +467,49 @@ fn match_pattern_table(model_name: &str, table: &IndexMap<String, String>) -> Op
 /// runtime data directory through `paths::data_dir()`.
 pub fn match_models_json_entry(model_name: &str) -> Option<Map<String, Value>> {
     match_models_json(&paths::data_dir(), model_name)
+}
+
+/// Levels a per-model effort setting accepts (v1 `EFFORT_LEVELS`).
+pub const EFFORT_LEVELS: [&str; 7] = ["minimal", "low", "medium", "high", "xhigh", "max", "ultra"];
+
+/// Effort set for this model itself: `model_thinking_efforts`, then the
+/// `reasoning_effort` of the matching models.json entry (v1 `configured_model_effort`).
+pub fn configured_model_effort(
+    data_dir: &Path,
+    efforts: &IndexMap<String, String>,
+    model: &str,
+) -> Option<String> {
+    let own = efforts.get(model).or_else(|| {
+        efforts
+            .iter()
+            .filter(|(pattern, _)| glob_match(pattern, model))
+            .min_by_key(|(pattern, _)| pattern_specificity(pattern))
+            .map(|(_, effort)| effort)
+    });
+    if let Some(effort) = own {
+        return Some(effort.clone());
+    }
+    match_models_json(data_dir, model)?
+        .get("reasoning_effort")
+        .and_then(Value::as_str)
+        .filter(|effort| !effort.is_empty())
+        .map(str::to_string)
+}
+
+impl ModelConfig {
+    /// Effort for the model that actually runs. A fallback inherits the Anima's
+    /// `thinking_effort`, which its provider may reject, so a setting for the
+    /// model itself comes first (v1 `effort_for_model`).
+    pub fn effort_for_model(&self, data_dir: &Path) -> Option<String> {
+        configured_model_effort(data_dir, &self.model_thinking_efforts, &self.model)
+            .or_else(|| self.thinking_effort.clone())
+    }
+
+    /// Use *effort* on whichever model runs (v1 `with_fixed_effort`).
+    pub fn fix_effort(&mut self, effort: String) {
+        self.model_thinking_efforts = IndexMap::from([("*".to_string(), effort.clone())]);
+        self.thinking_effort = Some(effort);
+    }
 }
 
 /// Port of v1 `parse_fallback_entry` (`core/config/model_mode.py:429-479`).
@@ -699,6 +748,7 @@ fn load_model_config_from(path: &Path, anima_dir: &Path) -> Result<ModelConfig> 
         thinking: resolved.thinking,
         thinking_effort: resolved.thinking_effort,
         effort_override: false,
+        model_thinking_efforts: resolved.model_thinking_efforts,
         background_thinking_effort: resolved.background_thinking_effort,
         voice_thinking_effort: resolved.voice_thinking_effort,
         heartbeat_enabled: resolved.heartbeat_enabled,
@@ -719,6 +769,43 @@ fn load_model_config_from(path: &Path, anima_dir: &Path) -> Result<ModelConfig> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn effort_prefers_own_table_then_models_json_then_anima_default() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let anima = root.join("animas/alice");
+        fs::create_dir_all(&anima).unwrap();
+        fs::write(
+            root.join("config.json"),
+            r#"{"credentials":{"anthropic":{"type":"claude_code_login"}}}"#,
+        )
+        .unwrap();
+        fs::write(
+            root.join("models.json"),
+            r#"{"openai/deepseek-*":{"reasoning_effort":"high"}}"#,
+        )
+        .unwrap();
+        fs::write(
+            anima.join("status.json"),
+            r#"{"model":"claude-opus-5-6","credential":"anthropic","thinking_effort":"xhigh",
+                "model_thinking_efforts":{"codex/*":"low","codex/gpt-6*":"medium"}}"#,
+        )
+        .unwrap();
+        let mut config = load_model_config_in(root, &anima).unwrap();
+        let mut effort = |model: &str| {
+            config.model = model.into();
+            config.effort_for_model(root)
+        };
+        assert_eq!(effort("codex/gpt-6.3-astra").as_deref(), Some("medium"));
+        assert_eq!(effort("codex/o3").as_deref(), Some("low"));
+        assert_eq!(effort("openai/deepseek-v4").as_deref(), Some("high"));
+        assert_eq!(effort("claude-opus-5-6").as_deref(), Some("xhigh"));
+
+        config.fix_effort("low".into());
+        config.model = "openai/deepseek-v4".into();
+        assert_eq!(config.effort_for_model(root).as_deref(), Some("low"));
+    }
 
     #[test]
     fn parse_fallback_entry_matches_v1_shapes() {

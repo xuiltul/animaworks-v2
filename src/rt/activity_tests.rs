@@ -17,6 +17,7 @@ fn context_labels_match_v1() {
     assert_eq!(activity_context_from_trigger("task:a", ""), "task:a");
     assert_eq!(activity_context_from_trigger("cron:b", ""), "cron:b");
     assert_eq!(activity_context_from_trigger("message:hi", ""), "chat");
+    assert_eq!(activity_context_from_trigger("goal:g0123456789", ""), "chat");
     assert_eq!(activity_context_from_trigger("manual", ""), "chat");
     assert_eq!(activity_context_from_trigger("", "chat"), "chat");
     assert_eq!(activity_context_from_trigger("", "heartbeat"), "heartbeat");

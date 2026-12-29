@@ -14,6 +14,6 @@
 - 緊急度（即時 / 今日中 / 今週中）と、放置した場合の影響を併記する。
 
 ## 参照
-- 委任の手順: read_memory_file(path="common_knowledge/operations/task-delegation-guide.md")
-- 報告の形式: read_memory_file(path="common_knowledge/operations/report-formats.md")
-- 作業の配置: read_memory_file(path="common_knowledge/operations/workspace-guide.md")
+- 委任の手順: common_knowledge/operations/task-delegation-guide.md
+- 報告の形式: common_knowledge/operations/report-formats.md
+- 作業の配置: common_knowledge/operations/workspace-guide.md

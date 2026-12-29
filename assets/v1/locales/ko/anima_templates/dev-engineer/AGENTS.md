@@ -18,4 +18,4 @@
 
 ## 참고
 - 저장소별 규정은 저장소 루트의 CLAUDE.md 또는 설정 파일을 참조한다.
-- 작업 위치: read_memory_file(path="common_knowledge/operations/workspace-guide.md")
+- 작업 위치: common_knowledge/operations/workspace-guide.md

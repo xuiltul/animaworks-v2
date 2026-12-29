@@ -290,6 +290,11 @@ impl TaskLane {
             anima,
             self.ctx.clock.clone(),
         )?;
+        let thread_id = payload
+            .get("thread_id")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_string();
         for recipient in recipients {
             messenger.send_with(
                 &recipient,
@@ -297,6 +302,7 @@ impl TaskLane {
                 SendOptions {
                     msg_type: "system_alert".into(),
                     intent: "report".into(),
+                    thread_id: thread_id.clone(),
                     meta: Map::from_iter([
                         ("task_id".into(), json!(task_id.clone())),
                         ("attempt_token".into(), json!(token.clone())),
@@ -553,8 +559,12 @@ impl TaskLane {
                 ("error", reason),
             ],
         );
+        let thread = task_desc
+            .get("thread_id")
+            .and_then(Value::as_str)
+            .filter(|s| !s.trim().is_empty());
         for _ in 0..2 {
-            if self.send_to_recipient(&recipient, &notify_text).is_ok() {
+            if self.send_to_recipient(&recipient, &notify_text, thread).is_ok() {
                 break;
             }
         }
@@ -959,8 +969,12 @@ impl TaskLane {
             return;
         };
         let mut delivered = false;
+        let thread = task_desc
+            .get("thread_id")
+            .and_then(Value::as_str)
+            .filter(|s| !s.trim().is_empty());
         for _ in 0..2 {
-            if self.send_to_recipient(&reply_to, &notify_text).is_ok() {
+            if self.send_to_recipient(&reply_to, &notify_text, thread).is_ok() {
                 delivered = true;
                 break;
             }
@@ -976,7 +990,7 @@ impl TaskLane {
         }
     }
 
-    fn send_to_recipient(&self, recipient: &str, content: &str) -> Result<()> {
+    fn send_to_recipient(&self, recipient: &str, content: &str, thread_id: Option<&str>) -> Result<()> {
         let messenger = Messenger::with_clock_arc(
             self.ctx.data_dir.join("shared"),
             self.ctx.anima.clone(),
@@ -986,6 +1000,7 @@ impl TaskLane {
             recipient,
             content,
             SendOptions {
+                thread_id: thread_id.unwrap_or("").to_string(),
                 origin_chain: vec![ORIGIN_ANIMA.to_string()],
                 ..Default::default()
             },

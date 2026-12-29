@@ -14,6 +14,6 @@
 - 同时写明紧急度（即时 / 今日内 / 本周内）以及放置不管时的影响。
 
 ## 参照
-- 委派步骤: read_memory_file(path="common_knowledge/operations/task-delegation-guide.md")
-- 报告格式: read_memory_file(path="common_knowledge/operations/report-formats.md")
-- 作业配置: read_memory_file(path="common_knowledge/operations/workspace-guide.md")
+- 委派步骤: common_knowledge/operations/task-delegation-guide.md
+- 报告格式: common_knowledge/operations/report-formats.md
+- 作业配置: common_knowledge/operations/workspace-guide.md

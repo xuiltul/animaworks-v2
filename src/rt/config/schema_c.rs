@@ -629,3 +629,69 @@ impl Default for VoiceConfig {
         }
     }
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct ContinuousModeConfig {
+    #[serde(default = "default_true")]
+    pub enabled: bool,
+    #[serde(
+        default = "continuous_check_interval_default",
+        deserialize_with = "clamped_positive_i64"
+    )]
+    pub check_interval_minutes: i64,
+    #[serde(
+        default = "continuous_max_active_goals_default",
+        deserialize_with = "clamped_positive_i64"
+    )]
+    pub max_active_goals: i64,
+    #[serde(
+        default = "continuous_max_turns_without_progress_default",
+        deserialize_with = "clamped_positive_i64"
+    )]
+    pub max_turns_without_progress: i64,
+    #[serde(
+        default = "continuous_max_revisit_hours_default",
+        deserialize_with = "clamped_positive_i64"
+    )]
+    pub max_revisit_hours: i64,
+    #[serde(default)]
+    pub allow_model_fallback: bool,
+}
+fn continuous_check_interval_default() -> i64 {
+    60
+}
+fn continuous_max_active_goals_default() -> i64 {
+    1
+}
+fn continuous_max_turns_without_progress_default() -> i64 {
+    3
+}
+fn continuous_max_revisit_hours_default() -> i64 {
+    24
+}
+/// Positive settings are clamped to at least 1 so a zero or negative value in
+/// config cannot stall the runner or disable progress tracking.
+fn clamped_positive_i64<'de, D>(deserializer: D) -> std::result::Result<i64, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let value = i64::deserialize(deserializer)?;
+    Ok(value.max(1))
+}
+impl ContinuousModeConfig {
+    pub fn is_default(&self) -> bool {
+        *self == Self::default()
+    }
+}
+impl Default for ContinuousModeConfig {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            check_interval_minutes: continuous_check_interval_default(),
+            max_active_goals: continuous_max_active_goals_default(),
+            max_turns_without_progress: continuous_max_turns_without_progress_default(),
+            max_revisit_hours: continuous_max_revisit_hours_default(),
+            allow_model_fallback: false,
+        }
+    }
+}

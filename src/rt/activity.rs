@@ -38,6 +38,7 @@ pub fn activity_context_from_trigger(trigger: &str, session_type: &str) -> Strin
         return "inbox".to_string();
     }
     if trigger.starts_with("message:")
+        || trigger.starts_with("goal:")
         || matches!(trigger, "" | "manual" | "chat" | "bootstrap" | "greet:user")
     {
         if session_type == "chat" || !trigger.is_empty() {

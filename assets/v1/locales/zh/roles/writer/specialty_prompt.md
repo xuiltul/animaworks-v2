@@ -18,4 +18,4 @@
 - **具体性**: “大幅改善”→“响应时间缩短40%”。用数值和专有名词佐证
 - **去除冗余**: “〜することが可能”→“〜できる”“〜を行う”→“〜する”
 
-自我审查检查清单: `read_memory_file(path="common_knowledge/operations/report-formats.md")`
+自我审查检查清单: `common_knowledge/operations/report-formats.md`

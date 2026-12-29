@@ -46,6 +46,7 @@ pub mod web_chat;
 mod web_conversation_ops;
 pub mod web_events;
 mod web_faces;
+mod web_goals;
 #[cfg(test)]
 mod web_golden_tests;
 mod web_linked_files;
@@ -1043,6 +1044,9 @@ async fn run_runtime_server_inner(
         wake: Arc::new(move |anima, reason| match reason {
             "tasks_submitted" | "delegate_task" => {
                 wake_handle.wake_tasks(anima);
+            }
+            "goal" => {
+                wake_handle.wake_goals(anima);
             }
             _ => {
                 wake_handle.wake_inbox(anima);

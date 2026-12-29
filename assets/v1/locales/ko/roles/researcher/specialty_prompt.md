@@ -25,4 +25,4 @@
 - 추측과 사실을 명확히 구분. 조사 시간・범위를 기록
 - 장기 조사는 중간 보고로 방향성 확인
 
-리포트 형식: `read_memory_file(path="common_knowledge/operations/report-formats.md")`
+리포트 형식: `common_knowledge/operations/report-formats.md`

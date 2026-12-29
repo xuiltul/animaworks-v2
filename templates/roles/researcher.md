@@ -25,4 +25,4 @@
 - 推測と事実を明確に区別。調査の時間・範囲を記録
 - 長期調査は中間報告で方向性確認
 
-レポートフォーマット: `read_memory_file(path="common_knowledge/operations/report-formats.md")`
+レポートフォーマット: `common_knowledge/operations/report-formats.md`

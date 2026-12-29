@@ -352,10 +352,8 @@ export function createPaneHost(rootContainer, options = {}) {
 
     ctx.controllers.events.bindPaneEvents();
     const loadPromise = ctx.controllers.anima.loadAnimas();
-    if (embedded) {
-      pane.loadAnimasPromise = loadPromise;
-      loadPromise.catch(() => {});
-    }
+    pane.loadAnimasPromise = loadPromise;
+    loadPromise.catch(() => {});
 
     // A member hired after this page loaded is otherwise unknown here, so its
     // DMs with the leader would not fold into the activity bundle.
@@ -685,6 +683,29 @@ export function createPaneHost(rootContainer, options = {}) {
     return addPane();
   }
 
+  /** Open an anima on a specific thread (used by goal conversation links). */
+  async function openConversation(animaName, threadId = "default", label = "") {
+    if (!animaName) return;
+    const pane = getFocused() || addPane();
+    if (!pane) return;
+    // The initial load restores the saved threads and would replace the one opened here.
+    try { await pane.loadAnimasPromise; } catch { /* controller logs it */ }
+    if (!panes.includes(pane)) return;
+    const { state, controllers } = pane.ctx;
+    const list = state.threads[animaName]
+      || [{ id: "default", label: t("thread.default_label"), unread: false }];
+    const known = list.find((thread) => thread.id === threadId);
+    if (known) known.archived = false;
+    else list.push({ id: threadId, label: label || threadId, unread: false });
+    state.threads[animaName] = list;
+    // Leaving a selected anima saves its current thread over the one asked for.
+    if (state.selectedAnima === animaName) await controllers.thread.selectThread(threadId);
+    else {
+      state.activeThreadByAnima[animaName] = threadId;
+      await controllers.anima.openOrSelectAnima(animaName);
+    }
+  }
+
   /** Show an anima in the (single) embedded pane, winning the initial-load race. */
   async function openAnima(name) {
     if (!name) return;
@@ -713,6 +734,7 @@ export function createPaneHost(rootContainer, options = {}) {
     removePane,
     splitPane,
     openAnima,
+    openConversation,
     setVisible,
     getFocused,
     bindSharedEvents,

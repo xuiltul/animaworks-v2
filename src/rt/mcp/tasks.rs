@@ -1056,6 +1056,14 @@ fn delegate_task(ctx: &mut ToolCtx, args: &Value) -> Result<String> {
     task_desc.insert("submitted_at".into(), Value::String(submitted_at));
     task_desc.insert("reply_to".into(), Value::String(ctx.anima.clone()));
     task_desc.insert("source".into(), Value::String("delegation".into()));
+    let goal_thread = crate::rt::goals::goal_id_from_trigger(&ctx.trigger)
+        .map(crate::rt::goals::goal_thread_id)
+        .or_else(|| {
+            crate::rt::goals::goal_id_from_thread(&ctx.thread_id).map(|_| ctx.thread_id.clone())
+        });
+    if let Some(thread) = goal_thread {
+        task_desc.insert("thread_id".into(), Value::String(thread));
+    }
     task_desc.insert(
         "working_directory".into(),
         Value::String(if working_directory.as_os_str().is_empty() {

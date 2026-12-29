@@ -13,4 +13,4 @@
 - 「見つからなかった」ことも重要な調査結果として報告する。
 
 ## 参照
-- 報告の形式: read_memory_file(path="common_knowledge/operations/report-formats.md")
+- 報告の形式: common_knowledge/operations/report-formats.md

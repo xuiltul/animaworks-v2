@@ -2,7 +2,7 @@ use super::*;
 
 use std::os::unix::fs::PermissionsExt;
 
-use crate::rt::runtime::chat::{ChatMessage, process_message_stream_with};
+use crate::rt::runtime::chat::{ChatMessage, ChatSender, process_message_stream_with};
 use crate::rt::runtime::cycle::tests::{Fixture, fake_llm, fixture, spec, test_deps};
 
 const COMPACTED: &str = r#"{"type":"system","subtype":"compact_boundary","session_id":"sdk-1","compact_metadata":{"trigger":"manual","pre_tokens":120000,"post_tokens":4000}}"#;
@@ -313,6 +313,7 @@ async fn a_full_claude_session_is_compacted_before_the_message_and_marked_after_
         voice_mode: false,
         model: None,
         effort: None,
+            sender: ChatSender::Human,
     };
     process_message_stream_with(&AnimaChat::new(), &ctx, message, tx, test_deps(), false)
         .await

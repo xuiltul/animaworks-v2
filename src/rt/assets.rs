@@ -196,10 +196,6 @@ static PROMPTS: &[(&str, &str)] = &[
         include_str!("../../assets/v1/prompts/task_exec.md"),
     ),
     (
-        "tool_descriptions/archive_memory_file",
-        include_str!("../../assets/v1/prompts/tool_descriptions/archive_memory_file.md"),
-    ),
-    (
         "tool_descriptions/Bash",
         include_str!("../../assets/v1/prompts/tool_descriptions/Bash.md"),
     ),
@@ -248,18 +244,6 @@ static PROMPTS: &[(&str, &str)] = &[
         include_str!("../../assets/v1/prompts/tool_descriptions/read_dm_history.md"),
     ),
     (
-        "tool_descriptions/read_memory_file",
-        include_str!("../../assets/v1/prompts/tool_descriptions/read_memory_file.md"),
-    ),
-    (
-        "tool_descriptions/report_knowledge_outcome",
-        include_str!("../../assets/v1/prompts/tool_descriptions/report_knowledge_outcome.md"),
-    ),
-    (
-        "tool_descriptions/report_procedure_outcome",
-        include_str!("../../assets/v1/prompts/tool_descriptions/report_procedure_outcome.md"),
-    ),
-    (
         "tool_descriptions/send_message",
         include_str!("../../assets/v1/prompts/tool_descriptions/send_message.md"),
     ),
@@ -302,6 +286,10 @@ static PROMPTS: &[(&str, &str)] = &[
     (
         "unread_messages",
         include_str!("../../assets/v1/prompts/unread_messages.md"),
+    ),
+    (
+        "goal_brief",
+        include_str!("../../assets/v1/prompts/goal_brief.md"),
     ),
 ];
 static I18N_JSON: &str = include_str!("../../assets/v1/i18n_ja.json");
@@ -394,7 +382,7 @@ mod tests {
     fn embedded_assets_load() {
         assert!(prompt_text("behavior_rules").is_some());
         assert!(prompt_text("builder/sections").is_some());
-        assert_eq!(MCP_TOOLS.len(), 25);
+        assert_eq!(MCP_TOOLS.len(), 13);
         assert!(!I18N.is_empty());
     }
 }

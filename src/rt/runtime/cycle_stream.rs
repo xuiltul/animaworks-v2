@@ -470,6 +470,7 @@ async fn streaming_cycle(
         if !fallback_swapped
             && stream_stop_kind != "interrupted"
             && !primary.fallback_models.is_empty()
+            && crate::rt::runtime::cycle::goal_fallback_allowed(&spec.data_dir, &spec.trigger)
             && let Ok(ctx) = cycle_fallback_context(spec)
             && let Some(swap_config) = fallback::runtime_fallback_config(
                 &ctx,

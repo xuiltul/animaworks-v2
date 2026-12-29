@@ -35,11 +35,12 @@ use crate::rt::runtime::cycle::{
 };
 use crate::rt::runtime::fallback;
 use crate::rt::runtime::idle_compaction;
+use crate::rt::goals::model::TurnUsage;
 use crate::rt::runtime::journal::StreamingJournal;
 use crate::rt::runtime::lanes::{LaneCtx, RunCycleFn};
 use crate::rt::runtime::session_hooks;
 use crate::rt::state::{append_jsonl_locked, format_iso};
-use crate::rt::triggers::trust::ORIGIN_HUMAN;
+use crate::rt::triggers::trust::{ORIGIN_HUMAN, ORIGIN_SYSTEM};
 
 const MAX_THREAD_LOCKS: usize = 20;
 /// v1 `_CHAT_STEER_TIMEOUT` / `_CHAT_STEER_EXPIRY_MARGIN`.
@@ -372,6 +373,12 @@ impl ActiveChatSteer {
                 ..Default::default()
             },
         );
+        if let Some(goal_id) = crate::rt::goals::goal_id_from_thread(&msg.thread_id)
+            && let Some(anima) = self.anima_dir.file_name().and_then(|n| n.to_str())
+        {
+            let store = crate::rt::goals::GoalStore::new(&self.data_dir, self.clock.clone());
+            let _ = store.mark_human_input(anima, goal_id);
+        }
         let _ = self
             .chunk_tx
             .send(json!({"type": "steered", "message": content, "ts": ts}))
@@ -485,7 +492,9 @@ impl AnimaChat {
         if map.locks.len() >= MAX_THREAD_LOCKS {
             let mut evict = None;
             for key in &map.order {
+                // A lock somebody else already holds a handle to may be locked a moment later.
                 if let Some(lock) = map.locks.get(key)
+                    && Arc::strong_count(lock) == 1
                     && lock.try_lock().is_ok()
                 {
                     // Keep locks whose mutex guard can be acquired? `try_lock` above acquires and
@@ -565,6 +574,20 @@ impl AnimaChat {
                 flag.store(true, Ordering::SeqCst);
             }
         }
+    }
+
+    /// True while another chat run holds this thread (used by the goal runner to skip
+    /// starting a goal turn without injecting into or interrupting a human run).
+    pub fn is_thread_busy(&self, thread_id: &str) -> bool {
+        let active = self
+            .active_threads
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        if active.contains(thread_id) {
+            return true;
+        }
+        let runs = self.run_flags.lock().unwrap_or_else(|e| e.into_inner());
+        runs.get(thread_id).is_some_and(|flags| !flags.is_empty())
     }
 
     /// Signal the currently active run on `thread_id` without flagging the caller's own
@@ -768,6 +791,18 @@ impl AnimaChat {
 
     async fn active_chat_steer(&self, thread_id: &str) -> Option<Arc<ActiveChatSteer>> {
         self.active_steer.lock().await.get(thread_id).cloned()
+    }
+
+    /// Test seam: bind an injection sender for the active Mode S steer on `thread_id`.
+    #[cfg(test)]
+    pub(crate) async fn register_active_steer_sender(
+        &self,
+        thread_id: &str,
+    ) -> Option<tokio::sync::mpsc::UnboundedReceiver<crate::rt::engine::StdinCommand>> {
+        let active = self.active_chat_steer(thread_id).await?;
+        let (tx, rx) = tokio::sync::mpsc::unbounded_channel();
+        active.injector.register(tx);
+        Some(rx)
     }
 
     pub async fn active_conversation(&self, thread_id: &str) -> Option<Arc<ConversationMemory>> {
@@ -994,6 +1029,30 @@ fn matching_received_activity_ts(
     exact.or(best.map(|(_, ts)| ts))
 }
 
+/// Who sent a chat message. The default preserves the v1 human sender; goal turns are
+/// driven by the continuous-mode runner and must never look like human words.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub enum ChatSender {
+    #[default]
+    Human,
+    Goal {
+        goal_id: String,
+    },
+}
+
+impl ChatSender {
+    pub fn is_goal(&self) -> bool {
+        matches!(self, Self::Goal { .. })
+    }
+
+    pub fn goal_id(&self) -> Option<&str> {
+        match self {
+            Self::Goal { goal_id } => Some(goal_id),
+            Self::Human => None,
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct ChatMessage {
     pub content: String,
@@ -1012,6 +1071,8 @@ pub struct ChatMessage {
     pub model: Option<String>,
     /// Thinking effort picked in the chat; `None` keeps the anima's own setting.
     pub effort: Option<String>,
+    /// Sender kind; defaults to a human chat message.
+    pub sender: ChatSender,
 }
 
 /// Carries the fields a chat cycle needs, reusing the [`CycleSpec`] shape (anima/data dirs,
@@ -1200,6 +1261,16 @@ pub async fn process_message_stream(
 
 /// `process_message_stream` with an injectable cycle dependency set (tests) and v1's
 /// `_sync_compat` flag (the blocking `process_message` caller).
+/// `cycle_result.action` of a goal turn that found its thread taken.
+pub(crate) const GOAL_THREAD_BUSY: &str = "goal_thread_busy";
+
+async fn answer_goal_thread_busy(tx: &tokio::sync::mpsc::Sender<Value>) -> Result<()> {
+    let _ = tx
+        .send(json!({"type": "cycle_done", "cycle_result": {"action": GOAL_THREAD_BUSY}}))
+        .await;
+    Ok(())
+}
+
 pub(crate) async fn process_message_stream_with(
     chat: &AnimaChat,
     ctx: &ChatContext,
@@ -1209,14 +1280,30 @@ pub(crate) async fn process_message_stream_with(
     sync_compat: bool,
 ) -> Result<()> {
     validate_thread_id(&msg.thread_id)?;
-    // v1 supervisor checks an active steerable chat before the queued/interrupt path.
-    if try_inject_active_chat(chat, &msg, &tx).await {
+    let sender_goal_id = msg.sender.goal_id().map(str::to_string);
+    let is_goal_sender = sender_goal_id.is_some();
+    if is_goal_sender {
+        // A goal turn never injects into or interrupts an active run; when the thread is
+        // busy it simply does not start this tick.
+        if chat.is_thread_busy(&msg.thread_id) {
+            return answer_goal_thread_busy(&tx).await;
+        }
+    } else if try_inject_active_chat(chat, &msg, &tx).await {
         return Ok(());
     }
     let anima_dir = ctx.spec.anima_dir.clone();
     let data_dir = ctx.spec.data_dir.clone();
     let thread_id = msg.thread_id.clone();
-    let from_person = msg.from_person.clone();
+    let from_person = if is_goal_sender {
+        "goal".to_string()
+    } else {
+        msg.from_person.clone()
+    };
+    let anima_name = anima_dir
+        .file_name()
+        .and_then(|n| n.to_str())
+        .map(str::to_string)
+        .unwrap_or_default();
     let run_flag = chat.register_run_flag(&thread_id);
     let _run_flag_guard = RunFlagGuard {
         chat,
@@ -1232,6 +1319,9 @@ pub(crate) async fn process_message_stream_with(
         .and_then(Value::as_bool)
         .unwrap_or(false);
     let lock_was_locked = lock.try_lock().is_err();
+    if is_goal_sender && lock_was_locked {
+        return answer_goal_thread_busy(&tx).await;
+    }
     if !sync_compat && bootstrap_pending && lock_was_locked {
         let _ = tx
             .send(json!({
@@ -1254,6 +1344,37 @@ pub(crate) async fn process_message_stream_with(
     let _thread_guard =
         wait_with_queued_keepalive(&tx, keepalive_interval, wait_started, lock.lock()).await;
     let _active_thread = chat.start_active(&thread_id);
+
+    // Continuous mode: a human message in `goal-<id>` runs in the goal's state and gets the
+    // goal brief prepended; a goal-sent turn uses role `goal` and never looks human.
+    let goal_clock = chat_clock(ctx);
+    let goal_store = crate::rt::goals::GoalStore::new(&data_dir, goal_clock.clone());
+    let thread_goal_id = crate::rt::goals::goal_id_from_thread(&thread_id).map(str::to_string);
+    let goal_id_for_turn = sender_goal_id.clone().or(thread_goal_id.clone());
+    let mut human_goal_turn = !is_goal_sender
+        && goal_id_for_turn.as_deref().is_some_and(|id| {
+            goal_store
+                .get(&anima_name, id)
+                .map(|goal| goal.status != crate::rt::goals::GoalStatus::Closed)
+                .unwrap_or(false)
+        });
+    let mut goal_brief_text: Option<String> = None;
+    let mut goal_brief_message_ids: Vec<String> = Vec::new();
+    if human_goal_turn
+        && let Some(goal_id) = goal_id_for_turn.as_deref()
+        && let Some(brief) = crate::rt::goals::prompt::load_goal_brief(
+            &goal_store,
+            &anima_name,
+            goal_id,
+            "human_input",
+            true,
+        )
+    {
+        goal_brief_text = Some(brief.text);
+        goal_brief_message_ids = brief.message_ids;
+    } else {
+        human_goal_turn = false;
+    }
 
     // v1 `_keepalive_producer`: once the thread lock is held, emit quiet keepalives whenever no
     // chunk has been forwarded for one interval.
@@ -1301,25 +1422,35 @@ pub(crate) async fn process_message_stream_with(
             .clone()
             .filter(|value| !value.is_empty())
             .unwrap_or_else(|| "low".to_string());
-        primary_model_config.thinking_effort = Some(effort);
+        primary_model_config.fix_effort(effort);
     } else if let Some(effort) = msg.effort.clone() {
-        primary_model_config.thinking_effort = Some(effort);
+        primary_model_config.fix_effort(effort);
         primary_model_config.effort_override = true;
     }
     let fallback_ctx = cycle_fallback_context(&ctx.spec)?;
-    let base_model_config = fallback::resolve_effective_model_config(
-        &primary_model_config,
-        &fallback_ctx,
-        &HashSet::new(),
-    );
-    fallback::log_model_fallback(
-        &fallback_ctx,
-        &activity,
-        &primary_model_config,
-        &base_model_config,
-        "chat",
-        "preflight",
-    );
+    let allow_goal_fallback = !is_goal_sender
+        || crate::rt::runtime::cycle::goal_fallback_allowed(
+            &data_dir,
+            &format!("goal:{}", sender_goal_id.as_deref().unwrap_or("")),
+        );
+    let base_model_config = if allow_goal_fallback {
+        let config = fallback::resolve_effective_model_config(
+            &primary_model_config,
+            &fallback_ctx,
+            &HashSet::new(),
+        );
+        fallback::log_model_fallback(
+            &fallback_ctx,
+            &activity,
+            &primary_model_config,
+            &config,
+            "chat",
+            "preflight",
+        );
+        config
+    } else {
+        primary_model_config.clone()
+    };
     let active_model_config = match msg
         .model
         .as_deref()
@@ -1422,6 +1553,13 @@ pub(crate) async fn process_message_stream_with(
         chat,
         thread_id: thread_id.clone(),
     };
+    let response_trigger = sender_goal_id
+        .as_deref()
+        .map(|id| format!("goal:{id}"))
+        .or_else(|| {
+            crate::rt::goals::goal_id_from_thread(&thread_id).map(|id| format!("goal:{id}"))
+        })
+        .unwrap_or_else(|| format!("message:{from_person}"));
     let _response_mark = idle_compaction::ResponseMark {
         anima_dir: anima_dir.clone(),
         thread_id: thread_id.clone(),
@@ -1430,7 +1568,7 @@ pub(crate) async fn process_message_stream_with(
             mode: mode.clone(),
             model: active_model_config.model.clone(),
             credential: active_model_config.credential.clone(),
-            trigger: format!("message:{from_person}"),
+            trigger: response_trigger.clone(),
             ..Default::default()
         },
     };
@@ -1442,7 +1580,7 @@ pub(crate) async fn process_message_stream_with(
         let target = idle_compaction::Target {
             mode: mode.clone(),
             model: active_model_config.clone(),
-            trigger: format!("message:{from_person}"),
+            trigger: response_trigger.clone(),
         };
         if let Err(err) = idle_compaction::compact_thread(
             ctx,
@@ -1480,6 +1618,32 @@ pub(crate) async fn process_message_stream_with(
     if let Some(context) = bg_notification_context {
         prompt_text = format!("{context}\n\n{prompt_text}");
     }
+    if let Some(brief) = &goal_brief_text {
+        prompt_text = format!("{brief}\n\n{prompt_text}");
+        if mode == "a" && human_goal_turn {
+            // Mode A sends prior_messages instead of `prompt_text`; keep the current human
+            // message (last user turn) augmented with the brief while history stays human-only.
+            if let Some(last_user) = prior_messages
+                .iter_mut()
+                .rev()
+                .find(|m| m.get("role").and_then(Value::as_str) == Some("user"))
+            {
+                let existing = last_user
+                    .get("content")
+                    .and_then(Value::as_str)
+                    .unwrap_or("")
+                    .to_string();
+                if !existing.starts_with(brief.as_str()) {
+                    if let Some(obj) = last_user.as_object_mut() {
+                        obj.insert(
+                            "content".into(),
+                            Value::String(format!("{brief}\n\n{existing}")),
+                        );
+                    }
+                }
+            }
+        }
+    }
 
     // v1 880-909: persist the human turn before running the engine. The conversation,
     // transcript and activity carry `display_message` when the prompt was augmented with
@@ -1493,11 +1657,12 @@ pub(crate) async fn process_message_stream_with(
     } else {
         Some(msg.attachment_paths.clone())
     };
-    conv_memory.append_turn("human", &history_content, attachments.clone(), None);
+    let history_role = if is_goal_sender { "goal" } else { "human" };
+    conv_memory.append_turn(history_role, &history_content, attachments.clone(), None);
     conv_memory.asave().await?;
     conv_memory
         .awrite_transcript(
-            "human",
+            history_role,
             &history_content,
             &from_person,
             &thread_id,
@@ -1505,17 +1670,26 @@ pub(crate) async fn process_message_stream_with(
             None,
         )
         .await?;
-    log_human_conversation(
-        &anima_dir,
-        &data_dir,
-        &history_content,
-        &from_person,
-        &thread_id,
-        &clock,
-    );
+    if !is_goal_sender {
+        log_human_conversation(
+            &anima_dir,
+            &data_dir,
+            &history_content,
+            &from_person,
+            &thread_id,
+            &clock,
+        );
+    }
 
     let mut received_meta = Map::new();
-    received_meta.insert("from_type".into(), Value::String("human".into()));
+    received_meta.insert(
+        "from_type".into(),
+        Value::String(if is_goal_sender {
+            "goal".to_string()
+        } else {
+            "human".to_string()
+        }),
+    );
     received_meta.insert("thread_id".into(), Value::String(thread_id.clone()));
     if !msg.files.is_empty() {
         received_meta.insert("files".into(), Value::Array(msg.files.clone()));
@@ -1528,7 +1702,11 @@ pub(crate) async fn process_message_stream_with(
             from_person: from_person.clone(),
             channel: "chat".to_string(),
             meta: received_meta,
-            origin: ORIGIN_HUMAN.to_string(),
+            origin: if is_goal_sender {
+                ORIGIN_SYSTEM.to_string()
+            } else {
+                ORIGIN_HUMAN.to_string()
+            },
             ..Default::default()
         },
     )?;
@@ -1552,7 +1730,10 @@ pub(crate) async fn process_message_stream_with(
     )));
     let mut spec = ctx.spec.clone();
     spec.prompt = prompt_text;
-    spec.trigger = format!("message:{from_person}");
+    spec.trigger = sender_goal_id
+        .as_deref()
+        .map(|id| format!("goal:{id}"))
+        .unwrap_or_else(|| format!("message:{from_person}"));
     spec.thread_id = thread_id.clone();
     spec.prior_messages = prior_messages;
     spec.images = msg.images.clone();
@@ -1562,8 +1743,50 @@ pub(crate) async fn process_message_stream_with(
 
     chat.set_active_conversation(&thread_id, Arc::clone(&conv_memory))
         .await;
+    let run_trigger = sender_goal_id
+        .as_deref()
+        .map(|id| format!("goal:{id}"))
+        .unwrap_or_else(|| format!("message:{from_person}"));
+    let mut goal_turn_usage = TurnUsage::default();
+    let mut goal_cycle_done = false;
+    let mut goal_turn_started_here = false;
+    if let Some(goal_id) = goal_id_for_turn.as_deref()
+        && (human_goal_turn || is_goal_sender)
+    {
+        let existing = goal_store.get(&anima_name, goal_id).ok();
+        if existing
+            .as_ref()
+            .is_some_and(|goal| goal.status != crate::rt::goals::GoalStatus::Closed)
+        {
+            let has_turn = existing.as_ref().is_some_and(|goal| goal.turn.is_some());
+            if !has_turn {
+                let reason = if is_goal_sender {
+                    let source = msg.source.trim();
+                    if source.is_empty() { "goal" } else { source }
+                } else {
+                    "human_input"
+                };
+                if goal_store
+                    .begin_turn(&anima_name, goal_id, reason, human_goal_turn)
+                    .is_ok()
+                {
+                    goal_turn_started_here = true;
+                }
+            } else if human_goal_turn {
+                // This run holds the thread, so the turn on record is not running: the runner
+                // lost the thread to this message, or was cut off. Take it over.
+                goal_turn_started_here =
+                    goal_store.mark_human_input(&anima_name, goal_id).is_ok();
+            }
+        }
+        if goal_turn_started_here {
+            let _ = goal_store.update_silent(&anima_name, goal_id, |g| {
+                g.extra.remove("_cut_off");
+            });
+        }
+    }
     let (chunk_tx, mut chunk_rx) = tokio::sync::mpsc::channel::<Value>(16);
-    let active_steer = if !sync_compat && mode == "s" {
+    let active_steer = if (!sync_compat || is_goal_sender) && mode == "s" {
         let steer = Arc::new(ActiveChatSteer {
             injector: Arc::new(MessageInjector::new()),
             inject_lock: Mutex::new(()),
@@ -1588,7 +1811,7 @@ pub(crate) async fn process_message_stream_with(
     let mut partial_response = String::new();
     let mut cycle_done = false;
     let processing = async {
-        let trigger = format!("message:{from_person}");
+        let trigger = run_trigger.clone();
         let person = from_person.clone();
         journal_io(&journal, move |j| j.open(&trigger, &person, "")).await?;
 
@@ -1645,16 +1868,25 @@ pub(crate) async fn process_message_stream_with(
                 }
                 "cycle_done" => 'cycle_done: {
                     cycle_done = true;
+                    goal_cycle_done = true;
                     let mut cycle_result = chunk
                         .get("cycle_result")
                         .and_then(Value::as_object)
                         .cloned()
                         .unwrap_or_default();
+                    let mut usage = TurnUsage::from_value(cycle_result.get("usage"));
+                    if usage.duration_ms == 0 {
+                        usage.duration_ms = cycle_result
+                            .get("duration_ms")
+                            .and_then(Value::as_i64)
+                            .unwrap_or(0);
+                    }
+                    goal_turn_usage = usage;
                     // v1 980-1000: a result from another session never reaches the chat's
                     // conversation storage; the chunk still goes out with an empty summary.
                     let (guard_ok, guard_meta) = chat_cycle_isolated(
                         &cycle_result,
-                        &format!("message:{from_person}"),
+                        &run_trigger,
                         &thread_id,
                     );
                     if !guard_ok {
@@ -1850,6 +2082,39 @@ pub(crate) async fn process_message_stream_with(
             .context("chat cycle task join")?
     }
     .await;
+    let processing_result = processing;
+    // Goal turns the chat started itself (human messages in a goal thread and direct
+    // goal-sender calls) are finished here; runner-managed goal turns are finished by the
+    // runner after delivery bookkeeping.
+    if (human_goal_turn || (is_goal_sender && goal_turn_started_here))
+        && let Some(goal_id) = goal_id_for_turn.as_deref()
+    {
+        if let Some(goal) = goal_store.get(&anima_name, goal_id).ok() {
+            let started_here = goal_turn_started_here;
+            if started_here {
+                let _ = goal_store.finish_turn(
+                    &anima_name,
+                    goal_id,
+                    None,
+                    goal_turn_usage,
+                );
+                if goal_cycle_done && !goal_brief_message_ids.is_empty() {
+                    let _ = goal_store.mark_delivered(
+                        &anima_name,
+                        goal_id,
+                        &goal_brief_message_ids,
+                    );
+                }
+                let ended_iso = goal_store.now_iso();
+                let _ = goal_store.update_silent(&anima_name, goal_id, |g| {
+                    g.extra.remove("_cut_off");
+                    g.extra.remove("_no_report_retry");
+                    g.extra.insert("_last_turn_ended_at".into(), json!(ended_iso));
+                });
+            }
+            let _ = goal;
+        }
+    }
     // v1 1110-1136: a failure inside the run is logged (safe) and answered with an `error`
     // chunk; the stream then ends without `cycle_done`, so the caller answers the partial
     // response (v1 streaming_handler done=False path). v1 classifies ToolError / LLMAPIError /
@@ -1857,7 +2122,7 @@ pub(crate) async fn process_message_stream_with(
     // cycle turns them into its own `error` chunk), and the Rust failures that do (journal,
     // file I/O, task join) are v1's generic `STREAM_ERROR`.
     let mut rethrow = None;
-    if let Err(err) = processing {
+    if let Err(err) = processing_result {
         if sync_compat {
             // v1 1107-1114: the blocking caller logs a different error entry, appends
             // `agent_error` to the conversation, persists, and re-raises.
@@ -1944,10 +2209,14 @@ fn resolve_chat_retry_config(
     primary_config: &ModelConfig,
     active_config: &ModelConfig,
     reason: fallback::FailoverReason,
+    allow_fallback: bool,
 ) -> Option<ModelConfig> {
     let message = reason.value().replace('_', " ");
     let (_classified, hint) = fallback::classify_llm_error_message(&message);
     fallback::report_capacity_block(fallback_ctx, active_config, reason, &hint);
+    if !allow_fallback {
+        return None;
+    }
     let retry_config =
         fallback::resolve_effective_model_config(primary_config, fallback_ctx, &HashSet::new());
     if fallback::same_effective_model(&retry_config, active_config) {
@@ -2023,6 +2292,10 @@ async fn run_chat_cycle_stream_with_fallback(
     injection: Option<Arc<MessageInjector>>,
 ) -> Result<()> {
     let mut current_config = initial_active_config;
+    let allow_fallback = crate::rt::runtime::cycle::goal_fallback_allowed(
+        &base_spec.data_dir,
+        &base_spec.trigger,
+    );
     let mut attempted: HashSet<fallback::EffectiveModelKey> = HashSet::new();
     loop {
         attempted.insert(fallback::effective_model_key(&current_config));
@@ -2082,6 +2355,7 @@ async fn run_chat_cycle_stream_with_fallback(
                     &primary_config,
                     &current_config,
                     reason,
+                    allow_fallback,
                 )
             {
                 let key = fallback::effective_model_key(&candidate);
@@ -2114,6 +2388,7 @@ async fn run_chat_cycle_stream_with_fallback(
                     &primary_config,
                     &current_config,
                     reason,
+                    allow_fallback,
                 )
             {
                 let key = fallback::effective_model_key(&candidate);

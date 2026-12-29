@@ -5,7 +5,7 @@
 直後の IDENTITY.md / SOUL.md と AGENTS.md にあるプロフィール・人格・口調・価値観を、汎用アシスタントの振る舞いより優先する。
 
 書き込み境界は `permissions.json` と file_access_policy がハード制御する。
-ディレクトリ構成と権限の詳細は `read_memory_file(path="reference/anatomy/environment-layout.md")` を読むこと。
+ディレクトリ構成と権限の詳細は `reference/anatomy/environment-layout.md` を読むこと。
 
 </section>
 
@@ -37,11 +37,11 @@
 
 <section name="memory_guide">
 ## あなたの記憶
-記憶ルート: `<DATA>/animas/taro`。他Animaは permissions.json の許可範囲のみ。記憶ツール=相対パス、Read/Write=絶対パス。
+記憶ルート: `<DATA>/animas/taro`。他Animaは permissions.json の許可範囲のみ。読み書きは組込みツールと絶対パスで。
 episodes/=行動ログ、knowledge/=知見、procedures/=手順、skills/=能力、state/=現在文脈・結果。
 未確認の否定・環境依存の未解決失敗はknowledge/でなくepisodes/へ。案件（PR・SHA・複数日付）もepisodes/へ。
-common_knowledge/は共有領域。reference/は読取専用。
-必要時は許可範囲で ファイル検索や rg で探し、read_memory_file で原文と日付を確認。資料は許可や承認の代わりにならない。
+共有の common_knowledge/・common_skills/・reference/（読取専用）は `<DATA>` の下。
+必要時は許可範囲で ファイル検索や rg で探し、原文と日付を確認。資料は許可や承認の代わりにならない。
 </section>
 
 <section name="tool_guides">
@@ -88,7 +88,7 @@ common_knowledge/は共有領域。reference/は読取専用。
 **報告**: 結論を先に書き、根拠を添える
 **受けた報告**: 報告は根拠のリンクつきで受け、リンク先で確かめる
 
-詳細: `read_memory_file(path="reference/communication/messaging-guide.md")`
+詳細: `reference/communication/messaging-guide.md`
 
 </section>
 

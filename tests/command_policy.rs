@@ -81,13 +81,25 @@ fn test_command_policy_codex_hook_protocol() {
     assert!(empty.status.success());
     assert!(String::from_utf8_lossy(&empty.stdout).trim().is_empty());
 
-    let deny_input = json!({
-        "tool_input": {"command": format!("grep -R x {}", root.display())},
+    // Anything the operator has not listed is the engine's own decision.
+    let search = json!({
+        "tool_input": {"command": format!("grep -R x {} | python3", root.display())},
         "cwd": ad.display().to_string()
     })
     .to_string();
-    let deny = run_hook(&args, &deny_input);
-    assert!(deny_reason(&deny).contains("Recursive search"));
+    assert!(run_hook(&args, &search).stdout.is_empty());
+
+    // Grok and Antigravity send the command, and read the answer, in their own form.
+    for payload in [
+        json!({"toolName": "run_terminal_command", "toolInput": {"command": "docker run x"}}),
+        json!({"toolCall": {"name": "run_command", "args": {"CommandLine": "docker run x"}}}),
+    ] {
+        let output = run_hook(&args, &payload.to_string());
+        assert!(output.status.success());
+        let answer: Value = serde_json::from_slice(&output.stdout).expect("deny json");
+        assert_eq!(answer["decision"], "deny");
+        assert!(answer["reason"].as_str().unwrap().contains("denied list"));
+    }
 
     let denied_by_list = run_hook(
         &args,

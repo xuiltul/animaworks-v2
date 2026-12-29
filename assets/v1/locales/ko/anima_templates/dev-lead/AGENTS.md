@@ -14,6 +14,6 @@
 - 긴급도(즉시 / 오늘 중 / 이번 주 중)와 방치했을 때의 영향도 함께 기재한다.
 
 ## 참고
-- 위임 절차: read_memory_file(path="common_knowledge/operations/task-delegation-guide.md")
-- 보고 형식: read_memory_file(path="common_knowledge/operations/report-formats.md")
-- 작업 배치: read_memory_file(path="common_knowledge/operations/workspace-guide.md")
+- 위임 절차: common_knowledge/operations/task-delegation-guide.md
+- 보고 형식: common_knowledge/operations/report-formats.md
+- 작업 배치: common_knowledge/operations/workspace-guide.md

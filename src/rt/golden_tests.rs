@@ -1194,114 +1194,6 @@ fn mcp_memory_tools_match_v1_golden() {
         }};
     }
 
-    let read_topic = call!(
-        "read_memory_file",
-        0,
-        json!({"path": "knowledge/topic.md"}),
-        false
-    );
-    let read_common_guide = call!(
-        "read_memory_file",
-        1,
-        json!({"path": "common_knowledge/shared-guide.md"}),
-        false
-    );
-    let read_company_guide = call!(
-        "read_memory_file",
-        2,
-        json!({"path": "companies/acme/knowledge/company-guide.md"}),
-        false
-    );
-    let read_external_skill = call!(
-        "read_memory_file",
-        3,
-        json!({"path": "external/claude/ext-skill/SKILL.md"}),
-        false
-    );
-    let read_reference = call!(
-        "read_memory_file",
-        4,
-        json!({"path": "reference/readme.md"}),
-        false
-    );
-    let read_denied = call!(
-        "read_memory_file",
-        5,
-        json!({"path": "denied/secret.md"}),
-        false
-    );
-    let read_oversize = call!(
-        "read_memory_file",
-        6,
-        json!({"path": "knowledge/large.md"}),
-        false
-    );
-    let read_offset_past_end = call!(
-        "read_memory_file",
-        7,
-        json!({"path": "knowledge/topic.md", "offset": 100}),
-        false
-    );
-    let read_missing = call!(
-        "read_memory_file",
-        8,
-        json!({"path": "knowledge/missing.md"}),
-        false
-    );
-    let read_personal_skill = call!(
-        "read_memory_file",
-        9,
-        json!({"path": "skills/my-skill/SKILL.md"}),
-        false
-    );
-    let read_common_skill = call!(
-        "read_memory_file",
-        10,
-        json!({"path": "common_skills/guide/SKILL.md"}),
-        false
-    );
-    let report_skill_success = call!(
-        "report_procedure_outcome",
-        11,
-        json!({
-            "path": "skills/my-skill/SKILL.md",
-            "success": true,
-            "notes": "worked well"
-        }),
-        false
-    );
-    let report_procedure_success = call!(
-        "report_procedure_outcome",
-        12,
-        json!({
-            "path": "procedures/deploy.md",
-            "success": true,
-            "notes": "deployed cleanly"
-        }),
-        false
-    );
-    let report_procedure_missing = call!(
-        "report_procedure_outcome",
-        13,
-        json!({"path": "procedures/missing.md", "success": false}),
-        false
-    );
-    let report_knowledge_success = call!(
-        "report_knowledge_outcome",
-        14,
-        json!({
-            "path": "knowledge/topic.md",
-            "success": true,
-            "notes": "useful knowledge"
-        }),
-        false
-    );
-    let report_knowledge_missing = call!(
-        "report_knowledge_outcome",
-        15,
-        json!({"path": "knowledge/missing.md", "success": false}),
-        false
-    );
     let write_new_knowledge = call!(
         "write_memory_file",
         16,
@@ -1378,34 +1270,6 @@ fn mcp_memory_tools_match_v1_golden() {
         }),
         false
     );
-    let archive_success = call!(
-        "archive_memory_file",
-        24,
-        json!({"path": "knowledge/project_alpha_notes.md", "reason": "superseded"}),
-        false
-    );
-    let archive_missing = call!(
-        "archive_memory_file",
-        25,
-        json!({"path": "knowledge/missing.md", "reason": "cleanup"}),
-        false
-    );
-    let read_outcome_note = call!(
-        "read_memory_file",
-        29,
-        json!({"path": "knowledge/outcome-note.md"}),
-        false
-    );
-    let report_knowledge_failure = call!(
-        "report_knowledge_outcome",
-        30,
-        json!({
-            "path": "knowledge/outcome-note.md",
-            "success": false,
-            "notes": "not useful"
-        }),
-        false
-    );
     let heartbeat_not_session = call!(
         "heartbeat_done",
         31,
@@ -1444,22 +1308,6 @@ fn mcp_memory_tools_match_v1_golden() {
     );
 
     let actual_results = json!({
-        "read_topic": read_topic,
-        "read_common_guide": read_common_guide,
-        "read_company_guide": read_company_guide,
-        "read_external_skill": read_external_skill,
-        "read_reference": read_reference,
-        "read_denied": read_denied,
-        "read_oversize": read_oversize,
-        "read_offset_past_end": read_offset_past_end,
-        "read_missing": read_missing,
-        "read_personal_skill": read_personal_skill,
-        "read_common_skill": read_common_skill,
-        "report_skill_success": report_skill_success,
-        "report_procedure_success": report_procedure_success,
-        "report_procedure_missing": report_procedure_missing,
-        "report_knowledge_success": report_knowledge_success,
-        "report_knowledge_missing": report_knowledge_missing,
         "write_new_knowledge": write_new_knowledge,
         "write_topic_overwrite": write_topic_overwrite,
         "write_topic_append": write_topic_append,
@@ -1468,10 +1316,6 @@ fn mcp_memory_tools_match_v1_golden() {
         "write_common_append": write_common_append,
         "write_protected": write_protected,
         "write_read_before_write": write_read_before_write,
-        "archive_success": archive_success,
-        "archive_missing": archive_missing,
-        "read_outcome_note": read_outcome_note,
-        "report_knowledge_failure": report_knowledge_failure,
         "heartbeat_not_session": heartbeat_not_session,
         "heartbeat_followup": heartbeat_followup,
         "heartbeat_initiative": heartbeat_initiative,
@@ -1566,7 +1410,6 @@ fn collect_m2_snapshot_entry(
 #[test]
 fn mcp_memory_skills_match_v1_golden() {
     use crate::rt::mcp::ctx::ToolCtx;
-    use crate::rt::state::serialize_json;
     use std::collections::BTreeMap;
     use std::collections::HashMap;
 
@@ -1607,91 +1450,7 @@ fn mcp_memory_skills_match_v1_golden() {
             normalize(out)
         }};
     }
-    let pydantic_utc = |minute: i64| {
-        let dt = (base_time + chrono::Duration::minutes(minute)).with_timezone(&chrono::Utc);
-        let base = dt.format("%Y-%m-%dT%H:%M:%S").to_string();
-        let micros = dt.timestamp_subsec_micros();
-        if micros == 0 {
-            format!("{base}Z")
-        } else {
-            format!("{base}.{micros:06}Z")
-        }
-    };
-    let resolve_callback = |callback_id: &str, decision: &str, minute: i64| {
-        let path = data.join("run/interaction_map.json");
-        let mut value = read_json(&path);
-        value["entries"][callback_id]["resolved"] = serde_json::json!(true);
-        value["entries"][callback_id]["result"] = serde_json::json!({
-            "callback_id": callback_id,
-            "decision": decision,
-            "actor": "reviewer",
-            "source": "web",
-            "text": "",
-            "resolved_at": pydantic_utc(minute),
-        });
-        fs::write(
-            &path,
-            format!("{}\n", serialize_json(&value, Some(2), false)),
-        )
-        .unwrap();
-    };
 
-    let create_skill_success = call!(
-        "create_skill",
-        0,
-        json!({
-            "skill_name": "new-skill",
-            "description": "デモ用スキル",
-            "body": "# New Skill\n\nDo new things.\n",
-            "location": "personal",
-            "category": "demo",
-            "use_when": ["when testing"],
-            "trigger_phrases": ["new skill"],
-            "domains": ["demo"],
-            "allowed_tools": ["read_memory_file", "write_memory_file"],
-            "references": [{"filename": "ref.md", "content": "# Ref\n"}],
-            "templates": [{"filename": "tpl.txt", "content": "template\n"}],
-            "source_origin": "test-origin"
-        })
-    );
-    let create_skill_invalid_name = call!(
-        "create_skill",
-        1,
-        json!({"skill_name": "   ", "description": "d", "body": "b"})
-    );
-    let create_skill_invalid_path = call!(
-        "create_skill",
-        2,
-        json!({"skill_name": "bad/name", "description": "d", "body": "b"})
-    );
-    let create_skill_invalid_location = call!(
-        "create_skill",
-        3,
-        json!({"skill_name": "x", "location": "shared", "description": "d", "body": "b"})
-    );
-    let create_skill_missing_description =
-        call!("create_skill", 4, json!({"skill_name": "x", "body": "b"}));
-    let create_skill_missing_body = call!(
-        "create_skill",
-        5,
-        json!({"skill_name": "x", "description": "d"})
-    );
-    let create_skill_read_before_write = call!(
-        "create_skill",
-        6,
-        json!({"skill_name": "my-skill", "description": "d", "body": "b"})
-    );
-    let create_skill_common = call!(
-        "create_skill",
-        7,
-        json!({
-            "skill_name": "common-new",
-            "location": "common",
-            "description": "共通スキル",
-            "body": "# Common New\n\nShared body.\n",
-            "use_when": ["shared use"]
-        })
-    );
     let write_shared_skill_denied = call!(
         "write_memory_file",
         8,
@@ -1700,131 +1459,6 @@ fn mcp_memory_skills_match_v1_golden() {
             "content": "# Changed\n",
             "mode": "overwrite"
         })
-    );
-    let archive_proposed = call!(
-        "archive_skill",
-        9,
-        json!({"skill_name": "proposal-skill", "reason": "pending cleanup"})
-    );
-    let archive_proposed_duplicate = call!(
-        "archive_skill",
-        10,
-        json!({"skill_name": "proposal-skill", "reason": "pending cleanup again"})
-    );
-    let block_skill = call!(
-        "block_skill",
-        11,
-        json!({"skill_name": "blocked-skill", "reason": "unsafe"})
-    );
-    std::thread::sleep(std::time::Duration::from_millis(50));
-    let config_path = data.join("config.json");
-    let mut current = read_json(&config_path);
-    current["consolidation"]["curator_auto_apply_enabled"] = serde_json::json!(true);
-    fs::write(
-        &config_path,
-        format!("{}\n", serialize_json(&current, Some(2), false)),
-    )
-    .unwrap();
-    let archive_applied = call!(
-        "archive_skill",
-        12,
-        json!({"skill_name": "legacy-skill", "reason": "legacy cleanup"})
-    );
-    let restore_applied = call!(
-        "restore_skill",
-        13,
-        json!({"skill_name": "legacy-skill", "reason": "needed again"})
-    );
-    let unblock_applied = call!(
-        "unblock_skill",
-        14,
-        json!({"skill_name": "blocked-skill", "reason": "fixed"})
-    );
-    let delete_applied = call!(
-        "delete_skill",
-        15,
-        json!({"skill_name": "deleted-skill", "reason": "obsolete", "absorbed_into": "legacy-skill"})
-    );
-    let set_lifecycle = call!(
-        "set_skill_lifecycle",
-        16,
-        json!({"skill_name": "lifecycle-skill", "state": "stale", "reason": "old"})
-    );
-    let set_lifecycle_missing_state = call!(
-        "set_skill_lifecycle",
-        17,
-        json!({"skill_name": "lifecycle-skill", "reason": "old"})
-    );
-    let restore_dangerous_refused = call!(
-        "restore_skill",
-        18,
-        json!({"skill_name": "dangerous-skill", "reason": "try"})
-    );
-    let promotion_draft = call!(
-        "promote_procedure_to_skill",
-        19,
-        json!({
-            "action": "draft",
-            "path": "procedures/promote-me.md",
-            "skill_name": "Promote Me!",
-            "description": "Promoted override",
-            "use_when": ["override use"],
-            "domains": ["override-domain"],
-            "risk": {"credential": true}
-        })
-    );
-    let promotion_draft_missing_path =
-        call!("promote_procedure_to_skill", 20, json!({"action": "draft"}));
-    let promotion_draft_ineligible = call!(
-        "promote_procedure_to_skill",
-        21,
-        json!({"action": "draft", "path": "procedures/young.md"})
-    );
-    let promotion_unsupported_action =
-        call!("promote_procedure_to_skill", 22, json!({"action": "bogus"}));
-    resolve_callback("golden-callback-1", "reject", 23);
-    let promotion_approve_rejected = call!(
-        "promote_procedure_to_skill",
-        23,
-        json!({
-            "action": "approve",
-            "skill_name": "promote-me",
-            "approval_callback_id": "golden-callback-1"
-        })
-    );
-    resolve_callback("golden-callback-1", "approve", 24);
-    let promotion_approve = call!(
-        "promote_procedure_to_skill",
-        24,
-        json!({
-            "action": "approve",
-            "skill_name": "promote-me",
-            "approval_callback_id": "golden-callback-1"
-        })
-    );
-    let promotion_approve_missing_skill = call!(
-        "promote_procedure_to_skill",
-        25,
-        json!({"action": "approve", "approval_callback_id": "golden-callback-1"})
-    );
-    let promotion_approve_missing_callback = call!(
-        "promote_procedure_to_skill",
-        26,
-        json!({"action": "approve", "skill_name": "promote-me"})
-    );
-    let promotion_approve_unresolved = call!(
-        "promote_procedure_to_skill",
-        27,
-        json!({
-            "action": "approve",
-            "skill_name": "promote-me",
-            "approval_callback_id": "golden-callback-999"
-        })
-    );
-    let promotion_draft_duplicate = call!(
-        "promote_procedure_to_skill",
-        28,
-        json!({"action": "draft", "path": "procedures/promote-me.md"})
     );
     let review_initiative_open = call!(
         "review_initiative",
@@ -1872,44 +1506,14 @@ fn mcp_memory_skills_match_v1_golden() {
             "verdict": "maybe"
         })
     );
-    let curate_skills = call!("curate_skills", 34, json!({}));
 
     let actual_results = json!({
-        "create_skill_success": create_skill_success,
-        "create_skill_invalid_name": create_skill_invalid_name,
-        "create_skill_invalid_path": create_skill_invalid_path,
-        "create_skill_invalid_location": create_skill_invalid_location,
-        "create_skill_missing_description": create_skill_missing_description,
-        "create_skill_missing_body": create_skill_missing_body,
-        "create_skill_read_before_write": create_skill_read_before_write,
-        "create_skill_common": create_skill_common,
         "write_shared_skill_denied": write_shared_skill_denied,
-        "archive_proposed": archive_proposed,
-        "archive_proposed_duplicate": archive_proposed_duplicate,
-        "block_skill": block_skill,
-        "archive_applied": archive_applied,
-        "restore_applied": restore_applied,
-        "unblock_applied": unblock_applied,
-        "delete_applied": delete_applied,
-        "set_lifecycle": set_lifecycle,
-        "set_lifecycle_missing_state": set_lifecycle_missing_state,
-        "restore_dangerous_refused": restore_dangerous_refused,
-        "promotion_draft": promotion_draft,
-        "promotion_draft_missing_path": promotion_draft_missing_path,
-        "promotion_draft_ineligible": promotion_draft_ineligible,
-        "promotion_unsupported_action": promotion_unsupported_action,
-        "promotion_approve_rejected": promotion_approve_rejected,
-        "promotion_approve": promotion_approve,
-        "promotion_approve_missing_skill": promotion_approve_missing_skill,
-        "promotion_approve_missing_callback": promotion_approve_missing_callback,
-        "promotion_approve_unresolved": promotion_approve_unresolved,
-        "promotion_draft_duplicate": promotion_draft_duplicate,
         "review_initiative_open": review_initiative_open,
         "review_initiative_missing": review_initiative_missing,
         "review_initiative_self": review_initiative_self,
         "review_initiative_not_subordinate": review_initiative_not_subordinate,
         "review_initiative_invalid_verdict": review_initiative_invalid_verdict,
-        "curate_skills": curate_skills,
     });
 
     let expected_results = read_json(&root.join("expected.json"));

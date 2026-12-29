@@ -141,7 +141,11 @@ pub fn collect_event_context(
     trigger: &str,
     clock: &Clock,
 ) -> EventContext {
-    let sender = trigger.strip_prefix("message:").unwrap_or("human");
+    let sender = if trigger.starts_with("goal:") {
+        "goal"
+    } else {
+        trigger.strip_prefix("message:").unwrap_or("human")
+    };
     let channel = resolve_runtime_session_type(trigger);
     let now = clock();
     super::priming::engine::collect_event_context_with_data_dir(
@@ -176,6 +180,9 @@ pub fn preflight_size_check(system_prompt: String, prompt: String) -> (String, S
 /// v1 `AgentCore._extract_sender`.
 pub fn extract_sender(prompt: &str, trigger: &str) -> String {
     let _ = prompt;
+    if trigger.starts_with("goal:") {
+        return "goal".to_string();
+    }
     match trigger.strip_prefix("message:") {
         Some(rest) => rest.to_string(),
         None => trigger.to_string(),

@@ -31,6 +31,11 @@ pub fn format_history(state: &ConversationState) -> String {
         let start = state.turns.len().saturating_sub(MAX_DISPLAY_TURNS);
         let mut turn_lines = Vec::new();
         for turn in &state.turns[start..] {
+            // Goal turns are internal briefs persisted for their own thread; they are
+            // marked role "goal" and never quoted back as a human's history.
+            if turn.role == "goal" {
+                continue;
+            }
             let ts: String = if turn.timestamp.chars().count() >= 16 {
                 turn.timestamp.chars().skip(11).take(5).collect()
             } else {

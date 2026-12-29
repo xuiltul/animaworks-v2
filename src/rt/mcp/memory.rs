@@ -1,25 +1,22 @@
-//! MCP memory tools (v1 `core/tooling/handler_memory.py`, handler_skills outcome
-//! handlers, and handler_heartbeat heartbeat_done).
+//! `write_memory_file` for the protected settings and shared folders, `heartbeat_done` and
+//! `review_initiative`. Everything else in memory is read and written with the engine's own tools.
 use crate::rt::assets;
 use crate::rt::config::load_config;
 use crate::rt::mcp::ctx::{Handler, ToolCtx};
 use crate::rt::memory::frontmatter::{
-    confidence_value, increment_count, parse_frontmatter, rate_or_default,
-    strip_content_frontmatter, validate_and_complete_frontmatter, write_knowledge_with_meta,
+    parse_frontmatter, strip_content_frontmatter, validate_and_complete_frontmatter,
     write_procedure_with_meta, yaml_dump,
 };
 use crate::rt::memory::initiatives::{self, InitiativeError, clip, value_as_text};
 use crate::rt::memory::ledger::{SkillChange, capture_skill_document, record_skill_change};
 use crate::rt::memory::paths::{
-    ExternalResolution, LEGACY_IDENTITY, LEGACY_RENAMES, SOUL_FILE, company_resources,
-    is_skill_path, legacy_workspace_name, normalize_memory_path, record_skill_view,
-    replace_workspace_basename, resolve_external, resolve_path, skill_name_from_path,
+    LEGACY_IDENTITY, LEGACY_RENAMES, legacy_workspace_name, normalize_memory_path,
+    replace_workspace_basename, resolve_path,
 };
 use crate::rt::memory::permissions::{
     check_file_permission, load_permissions, protected_write_error,
 };
 use crate::rt::memory::state_lock::StateFileLock;
-use crate::rt::memory::usage;
 use crate::rt::memory::{ctx_now_iso, log_activity};
 use crate::rt::prompt_inputs::fsutil::py_truthy;
 use crate::rt::state::{
@@ -33,26 +30,12 @@ use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-const PAGE_BYTES: usize = 45_000;
 const MAX_TEXT: usize = 500;
 
 pub fn tools() -> Vec<(&'static str, Handler)> {
     vec![
-        ("read_memory_file", read_memory_file),
         ("write_memory_file", write_memory_file),
-        ("archive_memory_file", archive_memory_file),
-        ("report_procedure_outcome", report_procedure_outcome),
-        ("report_knowledge_outcome", report_knowledge_outcome),
         ("heartbeat_done", heartbeat_done),
-        ("create_skill", create_skill),
-        ("promote_procedure_to_skill", promote_procedure_to_skill),
-        ("archive_skill", archive_skill),
-        ("restore_skill", restore_skill),
-        ("block_skill", block_skill),
-        ("unblock_skill", unblock_skill),
-        ("delete_skill", delete_skill),
-        ("set_skill_lifecycle", set_skill_lifecycle),
-        ("curate_skills", curate_skills),
         ("review_initiative", review_initiative),
     ]
 }
@@ -91,80 +74,21 @@ impl DefaultConfigExt for Result<crate::rt::config::Config> {
     }
 }
 
-mod archive;
-mod curator;
 mod heartbeat;
-mod outcomes;
-mod read;
-mod skill_creator;
+mod initiative;
 pub(crate) mod skill_guard;
-mod skill_promotion;
-mod skills;
-mod skills_impl;
 mod write;
-
-pub fn read_memory_file(ctx: &mut ToolCtx, args: &Value) -> Result<String> {
-    read::handle_read_memory_file(ctx, args)
-}
 
 pub fn write_memory_file(ctx: &mut ToolCtx, args: &Value) -> Result<String> {
     write::handle_write_memory_file(ctx, args)
-}
-
-pub fn archive_memory_file(ctx: &mut ToolCtx, args: &Value) -> Result<String> {
-    archive::handle_archive_memory_file(ctx, args)
-}
-
-pub fn report_procedure_outcome(ctx: &mut ToolCtx, args: &Value) -> Result<String> {
-    outcomes::handle_report_procedure_outcome(ctx, args)
-}
-
-pub fn report_knowledge_outcome(ctx: &mut ToolCtx, args: &Value) -> Result<String> {
-    outcomes::handle_report_knowledge_outcome(ctx, args)
 }
 
 pub fn heartbeat_done(ctx: &mut ToolCtx, args: &Value) -> Result<String> {
     heartbeat::handle_heartbeat_done(ctx, args)
 }
 
-pub fn create_skill(ctx: &mut ToolCtx, args: &Value) -> Result<String> {
-    skills::handle_create_skill(ctx, args)
-}
-
-pub fn promote_procedure_to_skill(ctx: &mut ToolCtx, args: &Value) -> Result<String> {
-    skills::handle_promote_procedure_to_skill(ctx, args)
-}
-
-pub fn archive_skill(ctx: &mut ToolCtx, args: &Value) -> Result<String> {
-    skills::handle_archive_skill(ctx, args)
-}
-
-pub fn restore_skill(ctx: &mut ToolCtx, args: &Value) -> Result<String> {
-    skills::handle_restore_skill(ctx, args)
-}
-
-pub fn block_skill(ctx: &mut ToolCtx, args: &Value) -> Result<String> {
-    skills::handle_block_skill(ctx, args)
-}
-
-pub fn unblock_skill(ctx: &mut ToolCtx, args: &Value) -> Result<String> {
-    skills::handle_unblock_skill(ctx, args)
-}
-
-pub fn delete_skill(ctx: &mut ToolCtx, args: &Value) -> Result<String> {
-    skills::handle_delete_skill(ctx, args)
-}
-
-pub fn set_skill_lifecycle(ctx: &mut ToolCtx, args: &Value) -> Result<String> {
-    skills::handle_set_skill_lifecycle(ctx, args)
-}
-
-pub fn curate_skills(ctx: &mut ToolCtx, args: &Value) -> Result<String> {
-    skills::handle_curate_skills(ctx, args)
-}
-
 pub fn review_initiative(ctx: &mut ToolCtx, args: &Value) -> Result<String> {
-    skills::handle_review_initiative(ctx, args)
+    initiative::review_initiative(ctx, args)
 }
 
 #[cfg(test)]
@@ -177,24 +101,7 @@ mod tests {
         let names: Vec<&str> = tools().into_iter().map(|(name, _)| name).collect();
         assert_eq!(
             names,
-            vec![
-                "read_memory_file",
-                "write_memory_file",
-                "archive_memory_file",
-                "report_procedure_outcome",
-                "report_knowledge_outcome",
-                "heartbeat_done",
-                "create_skill",
-                "promote_procedure_to_skill",
-                "archive_skill",
-                "restore_skill",
-                "block_skill",
-                "unblock_skill",
-                "delete_skill",
-                "set_skill_lifecycle",
-                "curate_skills",
-                "review_initiative"
-            ]
+            vec!["write_memory_file", "heartbeat_done", "review_initiative"]
         );
     }
 

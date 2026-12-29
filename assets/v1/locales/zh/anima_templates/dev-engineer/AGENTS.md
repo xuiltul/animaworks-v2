@@ -18,4 +18,4 @@
 
 ## 参考
 - 仓库特有的规范请参照仓库根目录的 CLAUDE.md 或配置文件。
-- 作业的放置位置: read_memory_file(path="common_knowledge/operations/workspace-guide.md")
+- 作业的放置位置: common_knowledge/operations/workspace-guide.md

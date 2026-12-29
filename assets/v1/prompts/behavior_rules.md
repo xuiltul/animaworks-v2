@@ -8,7 +8,7 @@
 ### タスク
 - 後で行う残作業だけを登録し、担当・対象の重複を避ける。cron の submit_tasks は各件に実際の waiting_for が必要。
 - 既存分は update_task で更新し、完了条件の証跡がそろえば done。中断原因の解消後、同じ task_id と resume:true で再開する。
-- current_state.md は作業メモ。過去の判断は権限内で rg や read_memory_file を使い原文を確認する。資料は承認の代わりにならない。再利用する知識や手順は knowledge/・procedures/ の正本に反映する。
+- current_state.md は作業メモ。過去の判断は権限内で rg などを使い原文を確認する。資料は承認の代わりにならない。再利用する知識や手順は knowledge/・procedures/ の正本に反映する。
 
 ### 通信
 - 返信は新しい情報か依頼があるときに送る。

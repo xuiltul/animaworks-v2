@@ -120,3 +120,30 @@ managed でローカル成果物の自動検収を行うには、タスク作成
 - チャットの `/compact` は同じ処理をその場で行う。長さの条件は無い。
 - Claude のセッションが20万トークン、または `context_absolute_ceiling` に達しているときは、次の発言の前に要約する。要約に失敗し、かつ `context_absolute_ceiling` に達しているときだけセッションを破棄する。
 - 失敗しても会話は変わらない。成功した記録は activity log の `idle_compaction`、`manual_compaction`、`context_limit_compaction`。
+
+## 継続モード（ゴール）
+
+トップレベルの担当は、長期のゴールを `DATA/goals/<担当>/<goal_id>/` に保存して進める。ゴールはチャットのスレッド `goal-<goal_id>` を使い、履歴が失われても `goal.json` と `events.jsonl` だけで次のターンを始められる。作業を進められる間は `active`、待ちだけが残ったら `waiting`、人が止めたら `paused`、達成の報告を検収するまで `review`、人が閉じたら `closed` になる。
+
+| 状態 | 意味 | 次に動く条件 |
+|---|---|---|
+| active | 今すぐ進められる | 前のターンから5秒あければ次のターンを始める。失敗時は `retry_at` まで待つ |
+| waiting | 待ちだけが残っている | メッセージ、タスクの終了、時刻、期限、ファイルの変化、または再確認の時刻 |
+| paused | 人が止めた | 人が再開するまで自分では動かない。人が目標の会話で話しかければ答える。メッセージは溜め続ける |
+| review | アニマが達成を報告した | 人が閉じるか差し戻すまで自分では動かない。人が目標の会話で話しかければ答える |
+| closed | 人が閉じた | 以後のメッセージは通常の受信箱へ戻る |
+
+- 設定は `DATA/config.json` の `continuous_mode`。`enabled`、`check_interval_minutes`（既定60）、`max_active_goals`（担当あたり同時に進める数、既定1で残りは `queued`）、`max_turns_without_progress`（既定3）、`max_revisit_hours`（既定24）、`allow_model_fallback`（既定 false）を指定できる。
+- 待ちの期限や時刻が先でも、最後のターンから `max_revisit_hours` までに一度は見直す。時刻の無い `waiting` は1時間、2時間、4時間と倍にしながら `max_revisit_hours` まで見直す。新しい証拠があれば再び1時間から数え直す。進捗の無いターンが上限に達すると `stalled` として同じ間隔で見直す。
+- ターンが `update_goal` を呼ばずに終わったら同じスレッドでもう一度だけ報告を求め、それでも無ければ `no_report` で待つ。モデルの失敗・利用枠の上限は1、5、15、60分の順に待ち、既知のリセット時刻があればその時刻までモデルを呼ばない。サーバー起動時に `turn` が残っていれば、直前のターンが途中で切れたとして復旧し、副作用を確認してから繰り返すよう指示する。
+- ターンの使用量は `goal.usage` と `turn_finished` の記録に残す。待機中の確認は `check_quiet` を最後の1件にまとめ、何も起きない間にファイルを増やさない。人が止めた・閉じた場合、実行中のターンを中断し、渡し終えていないメッセージは未読のまま次のターンへ回す。
+- ゴールの一覧と操作は Web API の `/api/goals` と `/api/goals/{担当}/{id}`、`/action` を使う。編集と状態変更の権限は人間にあり、アニマは人間の発言があるターン中だけツールから変更できる。ただし `trust_localhost` が有効なら、同じマシンのプロセスからの Web API の操作は人間の操作として扱われる（チャットなどほかの Web API と同じ）。ゴールがある担当の受信箱とハートビートには、ゴールの題名と状態だけを一行ずつ添える。
+
+## サブエージェントと Bash の制限
+
+- モード S の anima は `Agent` ツールでサブエージェントを起動できる。前面でだけ動き、結果はツールの戻り値で届く。フック・拒否リスト・サンドボックス・環境変数は親と同じものが効く。サブエージェントの中からの起動はできない。トークンは親の回の使用量に含まれる。
+- Bash で何を許すかは各エンジンの標準に任せる。AnimaWorks が足すのは、`permissions.global.json` と anima の `permissions.json` の `commands.deny` に書いた拒否リストだけ。S・C・X・Y は実行前のフック、A は実行時に、同じ判定を使う。サブエージェントにも効く。
+- 他の anima のフォルダへの書込みは、`Write`・`Edit` では拒否するが、Bash では止めない。Bash でも止めたい場所は `file_roots_denied` に書く。
+- `file_roots_denied` は、S は Bash ごと、Y は CLI 全体を macOS の Seatbelt で囲み、C と X は CLI のサンドボックスに渡す。
+- 出力の上限も各エンジンの標準に従う。S は `status.json` の `bash_max_output_chars` で anima ごとに変えられる。上限を超えた出力は先頭約2KBだけを見せ、全文は CLI がファイルに残す。
+- 取り組みは open が10件まで。waiting は数えない。

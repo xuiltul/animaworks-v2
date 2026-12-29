@@ -13,4 +13,4 @@
 - ‘찾지 못했다’는 점도 중요한 조사 결과로 보고한다.
 
 ## 참조
-- 보고 형식: read_memory_file(path="common_knowledge/operations/report-formats.md")
+- 보고 형식: common_knowledge/operations/report-formats.md

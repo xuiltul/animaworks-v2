@@ -2010,6 +2010,11 @@ fn is_user_item_entry(
         if !is_human_channel && !is_external_human {
             return false;
         }
+        // Goal turns are recorded in chat activity for history, but no human sent them;
+        // they must not count as user items or be displayed as a human's words.
+        if from_type == "goal" {
+            return false;
+        }
         return !sibling_names.contains(&entry.from_person) && from_type != "anima";
     }
     if entry.r#type == "response_sent" {
@@ -2281,9 +2286,14 @@ fn entries_to_feed_messages(
                     .get(&entry.from_person)
                     .cloned()
                     .unwrap_or_else(|| entry.from_person.clone());
+                let role = if entry.meta.get("from_type").and_then(Value::as_str) == Some("goal") {
+                    "goal"
+                } else {
+                    "human"
+                };
                 let mut msg = json!({
                     "ts": entry.ts,
-                    "role": "human",
+                    "role": role,
                     "content": entry.content,
                     "from_person": from,
                     "to_person": entry.to_person,

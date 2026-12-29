@@ -650,30 +650,6 @@ impl SkillIndex {
         company_resources_for(anima_dir, &self.data_dir)
     }
 
-    pub fn search(&mut self, query: &str, include_blocked: bool) -> Vec<SkillMetadata> {
-        self.ensure_built();
-        let base = if include_blocked {
-            self.all_entries.clone()
-        } else {
-            self.entries.clone()
-        };
-        if query.is_empty() {
-            return base;
-        }
-        let q = casefold(query);
-        base.into_iter()
-            .filter(|meta| {
-                casefold(&meta.name).contains(&q)
-                    || casefold(&meta.description).contains(&q)
-                    || meta
-                        .category
-                        .as_deref()
-                        .map(|cat| casefold(cat).contains(&q))
-                        .unwrap_or(false)
-            })
-            .collect()
-    }
-
     pub fn resolve_skill_reference(&mut self, raw_ref: &str) -> Option<SkillMetadata> {
         let value = raw_ref.trim();
         if !is_safe_reference(value) {

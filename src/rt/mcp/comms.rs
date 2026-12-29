@@ -457,6 +457,16 @@ fn resolve_dm_reply(
 ) -> (String, String, Option<String>) {
     let trigger_id = triggers.last().map(|t| t.id.clone());
     let message_trigger = trigger_id.filter(|id| !id.is_empty());
+    // An answer to a goal goes back to that goal, whatever thread the model wrote.
+    if crate::rt::goals::goal_id_from_thread(&thread_id).is_none()
+        && let Some(asked) = triggers.iter().rev().find(|trigger| {
+            trigger.from == to
+                && (reply_to.is_empty() || trigger.id == reply_to)
+                && crate::rt::goals::goal_id_from_thread(&trigger.thread_id).is_some()
+        })
+    {
+        thread_id = asked.thread_id.clone();
+    }
     if !reply_to.is_empty() || triggers.is_empty() {
         return (reply_to, thread_id, message_trigger);
     }
@@ -828,12 +838,18 @@ fn send_message(ctx: &mut ToolCtx, args: &Value) -> Result<String> {
     let triggers = current_run_triggers(ctx.env.get("ANIMAWORKS_RUN_TRIGGERS").map(String::as_str));
     let reply_to_arg = args.get("reply_to").and_then(Value::as_str).unwrap_or("");
     let thread_arg = args.get("thread_id").and_then(Value::as_str).unwrap_or("");
-    let (reply_to, thread_id, trigger_id) = resolve_dm_reply(
+    let (reply_to, mut thread_id, trigger_id) = resolve_dm_reply(
         &internal_to,
         &triggers,
         reply_to_arg.to_string(),
         thread_arg.to_string(),
     );
+    if thread_id.is_empty()
+        && let Some(goal_id) = crate::rt::goals::goal_id_from_trigger(&ctx.trigger)
+            .or_else(|| crate::rt::goals::goal_id_from_thread(&ctx.thread_id))
+    {
+        thread_id = crate::rt::goals::goal_thread_id(goal_id);
+    }
     let mut meta = Map::new();
     if let Some(trigger_id) = trigger_id {
         meta.insert("trigger_id".into(), Value::String(trigger_id));
@@ -1871,7 +1887,8 @@ fn attach_file(ctx: &mut ToolCtx, args: &Value) -> Result<String> {
             &assets::t("tooling.attach_file.not_found_suggestion", &[]),
         ));
     }
-    if !ctx.trigger.trim().starts_with("message:") {
+    let trigger = ctx.trigger.trim();
+    if !trigger.starts_with("message:") && !trigger.starts_with("goal:") {
         return Ok(error_result(
             "ToolBlocked",
             &assets::t("tooling.attach_file.chat_only", &[]),
@@ -1931,6 +1948,26 @@ fn attach_file(ctx: &mut ToolCtx, args: &Value) -> Result<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_answer_to_a_goal_keeps_the_goal_whatever_thread_was_written() {
+        let asked = |id: &str, thread: &str| RunTrigger {
+            id: id.into(),
+            from: "alice".into(),
+            kind: "message".into(),
+            thread_id: thread.into(),
+            board_channel: String::new(),
+            board_post_id: String::new(),
+        };
+        let runs = [asked("m1", "goal-g0123456789"), asked("m2", "default")];
+        let thread = |to: &str, reply_to: &str, given: &str| {
+            resolve_dm_reply(to, &runs, reply_to.into(), given.into()).1
+        };
+        assert_eq!(thread("alice", "m1", "inbox"), "goal-g0123456789");
+        assert_eq!(thread("alice", "m1", ""), "goal-g0123456789");
+        assert_eq!(thread("alice", "m2", "inbox"), "inbox");
+        assert_eq!(thread("bob", "m1", "inbox"), "inbox");
+    }
     use std::collections::BTreeMap;
 
     fn ctx_for(anima: &str, session: &str) -> ToolCtx {

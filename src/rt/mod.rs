@@ -13,6 +13,7 @@ pub mod chat_rewinds;
 pub mod config;
 pub mod engine;
 pub mod gateways;
+pub mod goals;
 pub mod internal_api;
 pub mod internal_auth;
 pub mod llm;

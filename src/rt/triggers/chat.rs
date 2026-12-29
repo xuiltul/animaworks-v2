@@ -52,6 +52,9 @@ fn format_history(state: &Value) -> String {
         let mut turn_lines: Vec<String> = Vec::new();
         for turn in &turns[start..] {
             let role = turn.get("role").and_then(Value::as_str).unwrap_or("");
+            if role == "goal" {
+                continue;
+            }
             let content = turn.get("content").and_then(Value::as_str).unwrap_or("");
             let timestamp = turn.get("timestamp").and_then(Value::as_str).unwrap_or("");
             let ts: String = if timestamp.chars().count() >= 16 {

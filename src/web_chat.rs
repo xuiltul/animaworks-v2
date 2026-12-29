@@ -681,7 +681,11 @@ async fn call_unary(
                 return Err(UnaryCallError::Other("stream incomplete".into()));
             }
             Err(_) => {
-                if let Some(task) = task.take() {
+                // Only the answer is given up. A chat run keeps its thread until it has ended;
+                // aborting it here would free the thread while the engine still works on it.
+                if let Some(task) = task.take()
+                    && method != "process_message"
+                {
                     task.abort();
                 }
                 return Err(UnaryCallError::Timeout);
@@ -1147,5 +1151,32 @@ pub async fn chat_rewind(
             StatusCode::INTERNAL_SERVER_ERROR,
             Value::String(err.display_message()),
         ),
+    }
+}
+
+#[cfg(test)]
+mod unary_tests {
+    use super::*;
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    #[tokio::test]
+    async fn a_chat_run_outlives_the_answer_that_timed_out() {
+        for (method, survives) in [("process_message", true), ("greet", false)] {
+            let ended = Arc::new(AtomicBool::new(false));
+            let flag = Arc::clone(&ended);
+            let backend: ChatBackend = Arc::new(move |_, _, _, out| {
+                let flag = Arc::clone(&flag);
+                Box::pin(async move {
+                    let _out = out;
+                    tokio::time::sleep(Duration::from_millis(200)).await;
+                    flag.store(true, Ordering::SeqCst);
+                    Ok(())
+                })
+            });
+            let result = call_unary(backend, "a".into(), method, json!({}), 0.05).await;
+            assert!(matches!(result, Err(UnaryCallError::Timeout)));
+            tokio::time::sleep(Duration::from_millis(400)).await;
+            assert_eq!(ended.load(Ordering::SeqCst), survives, "{method}");
+        }
     }
 }

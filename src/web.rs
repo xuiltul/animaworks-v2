@@ -2072,6 +2072,7 @@ pub fn routers_with(
         .merge(admin::routes())
         .merge(crate::web_skills::routes())
         .merge(crate::web_animas_extra::routes())
+        .merge(crate::web_goals::routes())
         .merge(crate::web_sesschat::routes())
         .merge(crate::web_logs::routes())
         .merge(settings::routes())

@@ -184,10 +184,8 @@ pub(crate) fn open(
         ));
     }
     let existing = fold(anima_dir);
-    let active: Vec<&Initiative> = existing
-        .iter()
-        .filter(|r| r.state == "open" || r.state == "waiting")
-        .collect();
+    // Waiting ones need no attention until something arrives, so they do not take a place.
+    let active: Vec<&Initiative> = existing.iter().filter(|r| r.state == "open").collect();
     if active.len() >= MAX_OPEN {
         let ids = active
             .iter()
@@ -195,7 +193,7 @@ pub(crate) fn open(
             .collect::<Vec<_>>()
             .join(", ");
         return Err(InitiativeError::Invalid(format!(
-            "{MAX_OPEN} initiatives are already open ({ids}); close one first"
+            "{MAX_OPEN} initiatives are already open ({ids}); close one or mark it waiting first"
         )));
     }
     let id = new_id(anima_dir, &existing, ts)?;
@@ -460,5 +458,24 @@ mod tests {
         let error = open(anima, "2026-01-02T03:04:05+00:00", "objective", "", "", "").unwrap_err();
         assert!(matches!(error, InitiativeError::Persistence(_)));
         assert!(!error.message().is_empty());
+    }
+
+    #[test]
+    fn waiting_initiatives_do_not_take_a_place() -> Result<()> {
+        let temp = tempfile::tempdir()?;
+        let ts = "2026-01-02T03:04:05+00:00";
+        let open_one = |n: usize| open(temp.path(), ts, &format!("goal {n}"), "", "t", "");
+        let first = open_one(0).expect("open");
+        for n in 1..MAX_OPEN {
+            open_one(n).expect("open");
+        }
+        assert!(open_one(MAX_OPEN).is_err());
+        let mut event = Map::new();
+        event.insert("op".into(), serde_json::json!("state"));
+        event.insert("id".into(), serde_json::json!(first.id));
+        event.insert("state".into(), serde_json::json!("waiting"));
+        append(temp.path(), ts, event)?;
+        assert!(open_one(MAX_OPEN).is_ok());
+        Ok(())
     }
 }

@@ -48,6 +48,10 @@ fn denied_policy(denied: &Path) -> Value {
 }
 
 fn hook(f: &Fixture, tool: &str, input: Value, env: &[(&str, &str)]) -> Value {
+    serde_json::from_str(&hook_stdout(f, tool, input, env)).expect("hook json")
+}
+
+fn hook_stdout(f: &Fixture, tool: &str, input: Value, env: &[(&str, &str)]) -> String {
     let mut child = Command::new(env!("CARGO_BIN_EXE_animaworks-v2"))
         .args(["claude-hook", "--anima-dir"])
         .arg(&f.anima)
@@ -68,7 +72,7 @@ fn hook(f: &Fixture, tool: &str, input: Value, env: &[(&str, &str)]) -> Value {
         .expect("payload");
     let out = child.wait_with_output().expect("wait");
     assert!(out.status.success());
-    serde_json::from_slice(&out.stdout).expect("hook json")
+    String::from_utf8(out.stdout).expect("text")
 }
 
 fn updated_command(f: &Fixture, command: &str) -> String {
@@ -160,9 +164,10 @@ fn nothing_changes_without_configured_denied_roots() {
         json!({"commands": {"allow_all": true}, "file_roots": ["/"], "file_roots_denied": []}),
     ] {
         let f = fixture(|_| policy.clone());
-        let command = updated_command(&f, "echo ok");
-        assert!(command.starts_with("_OUTDIR="), "{command}");
-        assert!(!command.contains("sandbox-exec"));
+        assert_eq!(
+            hook_stdout(&f, "Bash", json!({"command": "echo ok"}), &[]),
+            ""
+        );
     }
 }
 

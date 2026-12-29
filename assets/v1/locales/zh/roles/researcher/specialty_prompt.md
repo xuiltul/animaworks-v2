@@ -25,4 +25,4 @@
 - 明确区分推测与事实。记录调查的时间与范围
 - 长期调查通过中间报告确认方向性
 
-报告格式：`read_memory_file(path="common_knowledge/operations/report-formats.md")`
+报告格式：`common_knowledge/operations/report-formats.md`

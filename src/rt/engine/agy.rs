@@ -10,6 +10,7 @@ use serde_json::{Map, Value, json};
 
 use super::claude_config;
 use super::claude_failure::{Reason, classify_message, failure_from_message};
+use super::claude_hook;
 use super::process;
 use super::run_env;
 use super::tool_evidence::{ToolEvidence, tool_input_map};
@@ -17,27 +18,25 @@ use super::{Event, EventSink, Failure, RunOutcome, RunRequest, codex_config, cod
 use crate::rt::assets::t;
 use crate::rt::prompt::session::{is_resumable_trigger, resolve_runtime_session_type};
 
+/// The CLI's own tools, less those that need a person or outlive the run. An agent
+/// definition has to name them: without a list it gets only a few read-only ones.
 const AGY_BUILTIN_TOOLS: &[&str] = &[
+    "read_file",
+    "write_file",
+    "edit_file",
     "run_command",
-    "command_status",
-    "send_command_input",
-    "view_file",
-    "list_dir",
-    "find_by_name",
-    "grep_search",
-    "write_to_file",
-    "replace_file_content",
-    "multi_replace_file_content",
-    "read_url_content",
+    "manage_task",
     "search_web",
-    "wait",
+    "update_steps",
+    "define_subagent",
+    "invoke_subagent",
+    "manage_subagents",
+    "send_message",
 ];
 
 const AGY_SETTINGS: &str = r#"{"artifactReviewPolicy":"always-proceed","allowNonWorkspaceAccess":true,"showTips":false,"notifications":false,"showFeedbackSurvey":false}"#;
 
 const RESUME_BODY: &str = "# AnimaWorks Anima\n\nContinue the existing conversation.\n";
-
-const MAX_SESSION_TURNS: u32 = 10;
 
 pub async fn run(req: &RunRequest, sink: &mut dyn EventSink) -> Result<RunOutcome> {
     let Some(binary) = find_agy_binary(req) else {
@@ -77,11 +76,7 @@ pub async fn run(req: &RunRequest, sink: &mut dyn EventSink) -> Result<RunOutcom
     } else {
         None
     };
-    let resume_record = if req.resume {
-        stored.filter(|record| record.turn_count < MAX_SESSION_TURNS)
-    } else {
-        None
-    };
+    let resume_record = stored.filter(|_| req.resume);
 
     let env = build_env(req, &config)?;
 
@@ -252,14 +247,19 @@ fn resolve_effort(
                 .filter(|s| !s.is_empty())
                 .map(str::to_string)
         });
-    let raw = credential_effort.or(models_effort).or_else(|| {
-        config
-            .thinking_effort
-            .as_deref()
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .map(str::to_string)
-    })?;
+    // The runtime already resolved the request's effort for this model.
+    let request_effort = req.thinking_effort.clone().filter(|s| !s.trim().is_empty());
+    let raw = credential_effort
+        .or(request_effort)
+        .or(models_effort)
+        .or_else(|| {
+            config
+                .thinking_effort
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_string)
+        })?;
     normalize_effort(&raw)
 }
 
@@ -275,6 +275,42 @@ fn ensure_workspace(anima_dir: &Path) -> Result<PathBuf> {
         .with_context(|| format!("create agy workspace {}", agents_dir.display()))?;
     cleanup_stale_agents(&agents_dir);
     Ok(workspace_dir)
+}
+
+/// The operator's deny lists as an Antigravity hook.
+fn write_hooks(req: &RunRequest, workspace_dir: &Path) -> Result<()> {
+    let command = crate::command_policy::hook_command_line(&req.anima_dir, &req.data_dir)?;
+    let hooks = serde_json::json!({"animaworks": {"PreToolUse": [{
+        "matcher": "run_command",
+        "hooks": [{"type": "command", "command": command, "timeout": 30}],
+    }]}});
+    let path = workspace_dir.join(".agents").join("hooks.json");
+    crate::rt::state::atomic_write_json(&path, &hooks)
+        .with_context(|| format!("write agy hooks {}", path.display()))
+}
+
+/// Antigravity has no setting for folders it may not read, so with `file_roots_denied` the
+/// whole CLI runs under Seatbelt, with the anima's `bin/sandbox-env.sh` as for Claude's Bash.
+fn confine(req: &RunRequest, binary: &Path, args: Vec<String>) -> Result<(PathBuf, Vec<String>)> {
+    let denied = claude_hook::sandbox_denied_roots(&req.anima_dir)?;
+    if denied.is_empty() {
+        return Ok((binary.to_path_buf(), args));
+    }
+    let mut confined = vec![
+        "-p".to_string(),
+        claude_hook::seatbelt_profile(&denied)?,
+        "/bin/sh".to_string(),
+        "-c".to_string(),
+        r#"if [ -f "$0" ]; then . "$0"; fi; exec "$@""#.to_string(),
+        req.anima_dir
+            .join("bin")
+            .join("sandbox-env.sh")
+            .to_string_lossy()
+            .into_owned(),
+        binary.to_string_lossy().into_owned(),
+    ];
+    confined.extend(args);
+    Ok((PathBuf::from("/usr/bin/sandbox-exec"), confined))
 }
 
 fn cleanup_stale_agents(agents_dir: &Path) {
@@ -679,8 +715,10 @@ async fn run_attempt(input: AttemptInput<'_>, resume_id: Option<&str>) -> Result
     let prompt = prompt_text(&req.user_prompt);
     let stdin = stdin_payload(&prompt);
 
+    write_hooks(req, workspace_dir)?;
+    let (program, args) = confine(req, binary, args)?;
     let spawn_result = process::spawn(
-        binary,
+        &program,
         &args,
         workspace_dir,
         env,
@@ -2138,7 +2176,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn failed_fresh_chat_clears_rotated_session() {
+    async fn failed_fresh_chat_clears_the_stored_session() {
         let fake = FakeAgy::new(vec![AttemptSpec::success(error_result(
             "failed fresh",
             None,
@@ -2148,8 +2186,7 @@ mod tests {
             .join("shortterm/chat/default/agy_session_id.txt");
         fs::create_dir_all(session_path.parent().expect("session parent")).expect("session dir");
         fs::write(&session_path, "conv-old\n10").expect("seed session");
-        let mut req = fake.request();
-        req.resume = true;
+        let req = fake.request();
         let (outcome, _events, captures) = fake.run(&req).await;
         assert_eq!(captures.len(), 1);
         assert!(!captures[0].argv.iter().any(|arg| arg == "--conversation"));
@@ -2158,11 +2195,11 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn resume_stops_at_ten_turns_and_non_chat_does_not_persist() {
+    async fn a_long_conversation_continues_and_non_chat_does_not_persist() {
         let fake = FakeAgy::new(vec![AttemptSpec::success(success_events(
-            "conv-new",
-            "fresh",
-            &["fresh"],
+            "conv-old",
+            "ok",
+            &["ok"],
             false,
         ))]);
         let session_path = fake
@@ -2174,20 +2211,10 @@ mod tests {
         req.resume = true;
         let (outcome, _events, captures) = fake.run(&req).await;
         assert!(outcome.failure.is_none());
-        assert_eq!(captures.len(), 1);
-        assert!(!captures[0].argv.iter().any(|arg| arg == "--conversation"));
-        assert_eq!(
-            captures[0]
-                .agent_file
-                .split_once("\n---\n")
-                .expect("body")
-                .1
-                .trim(),
-            "You are Agy."
-        );
+        assert!(captures[0].argv.iter().any(|arg| arg == "--conversation"));
         assert_eq!(
             fs::read_to_string(&session_path).expect("session"),
-            "conv-new\n1"
+            "conv-old\n11"
         );
 
         let heartbeat = FakeAgy::new(vec![AttemptSpec::success(success_events(
@@ -2207,6 +2234,51 @@ mod tests {
                 .join("shortterm/heartbeat/default/agy_session_id.txt")
                 .exists()
         );
+    }
+
+    #[test]
+    fn deny_lists_and_denied_folders_reach_the_cli() {
+        let fake = FakeAgy::new(Vec::new());
+        let req = fake.request();
+        let workspace = ensure_workspace(&req.anima_dir).expect("workspace");
+        write_hooks(&req, &workspace).expect("hooks");
+        let hooks: Value = serde_json::from_str(
+            &fs::read_to_string(workspace.join(".agents/hooks.json")).expect("hooks"),
+        )
+        .expect("json");
+        let entry = &hooks["animaworks"]["PreToolUse"][0];
+        assert_eq!(entry["matcher"], "run_command");
+        let command = entry["hooks"][0]["command"].as_str().expect("command");
+        assert!(command.contains(" codex-hook --anima-dir "), "{command}");
+
+        let args = vec!["-p=".to_string()];
+        let (program, plain) = confine(&req, Path::new("/bin/agy"), args.clone()).expect("plain");
+        assert_eq!((program, plain), (PathBuf::from("/bin/agy"), args));
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn a_denied_folder_is_unreadable_for_the_whole_cli() {
+        let fake = FakeAgy::new(Vec::new());
+        let req = fake.request();
+        let root = req.data_dir.canonicalize().expect("root");
+        let denied = root.join("private");
+        fs::create_dir_all(&denied).expect("denied");
+        fs::write(denied.join("f"), "SYNTHETIC").expect("file");
+        fs::write(root.join("open"), "OPEN").expect("open");
+        fs::write(
+            req.anima_dir.join("permissions.json"),
+            json!({"file_roots_denied": [denied]}).to_string(),
+        )
+        .expect("permissions");
+        let files = [denied.join("f"), root.join("open")].map(|p| p.display().to_string());
+        let (program, args) =
+            confine(&req, Path::new("/bin/cat"), files.to_vec()).expect("confined");
+        let out = std::process::Command::new(program)
+            .args(args)
+            .output()
+            .expect("run");
+        assert_eq!(String::from_utf8_lossy(&out.stdout), "OPEN");
     }
 
     #[tokio::test]

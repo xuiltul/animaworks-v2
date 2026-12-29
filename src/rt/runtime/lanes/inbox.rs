@@ -14,6 +14,7 @@ use chrono::{DateTime, FixedOffset};
 use serde_json::{Map, Value, json};
 
 use crate::rt::activity::ActivityFields;
+use crate::rt::goals::{GoalStatus, GoalStore, goal_id_from_thread};
 use crate::rt::assets::t;
 use crate::rt::messenger::{InboxItem, Messenger};
 use crate::rt::model::Message;
@@ -50,11 +51,21 @@ pub(crate) struct InboxResult {
 pub struct InboxLane {
     ctx: LaneCtx,
     lock: Arc<tokio::sync::Mutex<()>>,
+    goal_wake: Option<Arc<tokio::sync::Notify>>,
 }
 
 impl InboxLane {
     pub fn new(ctx: LaneCtx, lock: Arc<tokio::sync::Mutex<()>>) -> Self {
-        Self { ctx, lock }
+        Self {
+            ctx,
+            lock,
+            goal_wake: None,
+        }
+    }
+
+    pub fn with_goal_wake(mut self, wake: Arc<tokio::sync::Notify>) -> Self {
+        self.goal_wake = Some(wake);
+        self
     }
 
     pub fn lock(&self) -> Arc<tokio::sync::Mutex<()>> {
@@ -375,13 +386,79 @@ impl InboxLane {
         Ok(result)
     }
 
-    async fn process_inbox_messages(&self, track_retries: bool) -> Result<InboxResult> {
+    pub(crate) async fn process_inbox_messages(&self, track_retries: bool) -> Result<InboxResult> {
         let messenger = messenger(&self.ctx)?;
         if !messenger.has_unread() {
             return Ok(InboxResult::default());
         }
 
-        let mut inbox_items = messenger.receive_with_paths();
+        let mut received = messenger.receive_with_paths();
+        // Messages addressed to a goal chat thread go straight into that goal's queue; only
+        // non-closed goals claim them, closed goals keep the normal inbox path.
+        let mut inbox_items: Vec<InboxItem> = Vec::with_capacity(received.len());
+        if !received.is_empty() {
+            let store = GoalStore::new(&self.ctx.data_dir, self.ctx.clock.clone());
+            let mut routed_any = false;
+            let open_goals: Vec<_> = store
+                .list(&self.ctx.anima)
+                .unwrap_or_default()
+                .into_iter()
+                .filter(|goal| goal.status != GoalStatus::Closed)
+                .collect();
+            for item in received.drain(..) {
+                let mut routed = false;
+                if let Some(goal_id) = goal_id_from_thread(&item.msg.thread_id)
+                    && let Ok(goal) = store.get(&self.ctx.anima, &goal_id)
+                    && goal.status != GoalStatus::Closed
+                {
+                    match store.enqueue_message_status(
+                        &self.ctx.anima,
+                        &goal_id,
+                        &item.msg.id,
+                        &item.msg.content,
+                        &item.msg.from_person,
+                    ) {
+                        Ok(_) => {
+                            routed = true;
+                            routed_any = true;
+                            // The message is already durable in the goal queue; an archive
+                            // failure leaves the source file for an idempotent retry and
+                            // must not send this copy down the normal inbox path too.
+                            let _ = messenger.archive_paths(std::slice::from_ref(&item));
+                        }
+                        Err(_) => {}
+                    }
+                }
+                if !routed {
+                    // The one a goal waits for may write without naming the goal. It gets a copy;
+                    // the message may be about something else, so it stays in the inbox too.
+                    for goal in &open_goals {
+                        if crate::rt::goals::runner::awaits_sender(goal, &item.msg.from_person)
+                            && store
+                                .enqueue_message_status(
+                                    &self.ctx.anima,
+                                    &goal.id,
+                                    &item.msg.id,
+                                    &item.msg.content,
+                                    &item.msg.from_person,
+                                )
+                                .is_ok_and(|(_, created)| created)
+                        {
+                            routed_any = true;
+                        }
+                    }
+                    inbox_items.push(item);
+                }
+            }
+            if routed_any {
+                if let Some(wake) = &self.goal_wake {
+                    wake.notify_one();
+                }
+                if inbox_items.is_empty() {
+                    return Ok(InboxResult::default());
+                }
+            }
+        }
         let mut messages: Vec<Message> = inbox_items.iter().map(|i| i.msg.clone()).collect();
         let mut unread_count = messages.len();
         let mut senders: BTreeSet<String> =

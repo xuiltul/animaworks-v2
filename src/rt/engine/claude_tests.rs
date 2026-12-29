@@ -286,7 +286,7 @@ JSON"#;
                 is_error: false,
             },
             Event::Usage {
-                input_tokens: 12,
+                input_tokens: 2,
                 output_tokens: 5,
                 cache_read_tokens: 0,
                 cache_write_tokens: 0,
@@ -378,7 +378,7 @@ JSON"#;
         .collect();
     assert_eq!(
         usage,
-        vec![(100, 0, 2000, 300), (50, 0, 5000, 800), (120, 5, 3000, 500),]
+        vec![(100, 0, 2000, 300), (50, 0, 3000, 500), (0, 5, 0, 0)]
     );
     let chunks: Vec<Value> = sink
         .iter()

@@ -27,7 +27,6 @@ use crate::rt::assets::t;
 use crate::rt::board::activity::py_dumps_spaced;
 use crate::rt::prompt::session::{is_resumable_trigger, resolve_runtime_session_type};
 
-const MAX_SESSION_TURNS: u32 = 10;
 const MAX_SUMMARY_CHARS: usize = 500;
 const REAL_ERROR_LOG_BYTES: u64 = 256 * 1024;
 const REAL_ERROR_CLOCK_SKEW_SECONDS: f64 = 5.0;
@@ -99,8 +98,7 @@ pub async fn run(req: &RunRequest, sink: &mut dyn EventSink) -> Result<RunOutcom
         Some(state.session_id.clone())
     };
     let completed = state.completed && session_id.is_some();
-    let rotated = decision.rotated || rotated_during_run;
-    let new_turn = if rotated || !resumed {
+    let new_turn = if rotated_during_run || !resumed {
         1
     } else {
         decision.turn_count.saturating_add(1)
@@ -160,7 +158,7 @@ pub async fn run(req: &RunRequest, sink: &mut dyn EventSink) -> Result<RunOutcom
         stop_kind,
         num_turns: new_turn as i64,
         truncated: false,
-        session_rotation_pending: decision.resumable && !rotated && new_turn >= MAX_SESSION_TURNS,
+        session_rotation_pending: false,
         stream_disconnect_cause: None,
         stream_disconnect_reason: None,
     })
@@ -182,7 +180,6 @@ struct SessionDecision {
     session_id: Option<String>,
     turn_count: u32,
     resumable: bool,
-    rotated: bool,
 }
 
 struct SessionRecord {
@@ -196,7 +193,6 @@ fn session_decision(req: &RunRequest, resumable: bool, path: &Path) -> Result<Se
             session_id: None,
             turn_count: 0,
             resumable: false,
-            rotated: false,
         });
     }
     let Some(record) = read_session(path) else {
@@ -204,32 +200,20 @@ fn session_decision(req: &RunRequest, resumable: bool, path: &Path) -> Result<Se
             session_id: None,
             turn_count: 0,
             resumable: true,
-            rotated: false,
         });
     };
-    if record.turn_count >= MAX_SESSION_TURNS {
-        clear_session(path)?;
-        return Ok(SessionDecision {
-            session_id: None,
-            turn_count: 0,
-            resumable: true,
-            rotated: true,
-        });
-    }
     if !req.resume {
         clear_session(path)?;
         return Ok(SessionDecision {
             session_id: None,
             turn_count: 0,
             resumable: true,
-            rotated: false,
         });
     }
     Ok(SessionDecision {
         session_id: Some(record.session_id),
         turn_count: record.turn_count,
         resumable: true,
-        rotated: false,
     })
 }
 
@@ -370,7 +354,24 @@ fn build_env(req: &RunRequest, sandbox_enabled: bool) -> Result<Vec<(String, Str
         "GROK_CLAUDE_SKILLS_ENABLED".to_string(),
         "false".to_string(),
     );
+    // Hooks of the workspace, which only we write, run without the interactive trust prompt.
+    env.insert("GROK_FOLDER_TRUST".to_string(), "0".to_string());
     Ok(env.into_iter().collect())
+}
+
+/// The operator's deny lists as a Grok hook; a failing check refuses the command.
+fn write_hooks(req: &RunRequest, workspace_dir: &Path) -> Result<()> {
+    let hooks_dir = workspace_dir.join(".grok").join("hooks");
+    fs::create_dir_all(&hooks_dir)
+        .with_context(|| format!("create grok hooks dir {}", hooks_dir.display()))?;
+    let command = crate::command_policy::hook_command_line(&req.anima_dir, &req.data_dir)?;
+    let hooks = json!({"hooks": {"PreToolUse": [{
+        "matcher": "Bash",
+        "hooks": [{"type": "command", "command": command, "timeout": 30, "failClosed": true}],
+    }]}});
+    let path = hooks_dir.join("animaworks.json");
+    crate::rt::state::atomic_write_json(&path, &hooks)
+        .with_context(|| format!("write grok hooks {}", path.display()))
 }
 
 fn write_sandbox_config(
@@ -458,6 +459,14 @@ struct Attempt {
     resume_failed: bool,
 }
 
+/// Grok keeps its own default unless an effort is set for this model.
+fn own_effort(req: &RunRequest) -> Option<String> {
+    let efforts = crate::rt::config::load_model_config_in(&req.data_dir, &req.anima_dir)
+        .map(|config| config.model_thinking_efforts)
+        .unwrap_or_default();
+    crate::rt::config::configured_model_effort(&req.data_dir, &efforts, &req.model)
+}
+
 async fn run_attempt(
     req: &RunRequest,
     sink: &mut dyn EventSink,
@@ -472,15 +481,19 @@ async fn run_attempt(
         .unwrap_or(0.0);
     let config = claude_config::load(req);
     let sandbox_enabled = write_sandbox_config(req, &config, workspace_dir)?;
+    write_hooks(req, workspace_dir)?;
     let env = build_env(req, sandbox_enabled)?;
-    let argv = vec![
+    let mut argv = vec![
         "agent".to_string(),
         "--always-approve".to_string(),
         "--no-leader".to_string(),
         "-m".to_string(),
         strip_grok_model(&req.model).to_string(),
-        "stdio".to_string(),
     ];
+    if let Some(effort) = own_effort(req) {
+        argv.extend(["--reasoning-effort".to_string(), effort]);
+    }
+    argv.push("stdio".to_string());
 
     let spawn_result = spawn_grok(binary, &argv, workspace_dir, &env, sandbox_enabled).await;
     let mut proc = match spawn_result {
@@ -2138,6 +2151,21 @@ mod tests {
         );
     }
 
+    #[test]
+    fn effort_is_sent_only_when_set_for_the_model() {
+        let fake = FakeGrok::new(Vec::new());
+        let mut req = fake.request();
+        req.thinking_effort = Some("medium".to_string());
+        assert_eq!(own_effort(&req), None);
+        fs::write(
+            req.data_dir.join("models.json"),
+            r#"{"grok/*":{"reasoning_effort":"high"}}"#,
+        )
+        .expect("write models");
+        req.model = "grok/grok-4.7".to_string();
+        assert_eq!(own_effort(&req).as_deref(), Some("high"));
+    }
+
     #[tokio::test]
     async fn success_fresh_streams_text_tools_usage_and_persists_session() {
         let fake = FakeGrok::new(vec![success_spec("conv-new")]);
@@ -2339,8 +2367,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn turn_limit_rotates_and_clears_session() {
-        let mut spec = AttemptSpec::base(fresh_session("conv-rotated"));
+    async fn a_long_session_keeps_its_conversation() {
+        let mut spec = AttemptSpec::base(fresh_session("conv-old"));
         spec.post = prompt_ok(json!({}));
         let fake = FakeGrok::new(vec![spec]);
         fake.write_session("chat", "default", "conv-old\n10");
@@ -2348,12 +2376,32 @@ mod tests {
         req.resume = true;
         let (outcome, _events, captures) = fake.run(&req).await;
         assert!(outcome.failure.is_none());
-        assert_eq!(outcome.session_id.as_deref(), Some("conv-rotated"));
-        assert_eq!(captures[0].requests[1]["method"], "session/new");
+        assert_eq!(captures[0].requests[1]["method"], "session/load");
         assert_eq!(
             fs::read_to_string(fake.session_file("chat", "default")).expect("session file"),
-            "conv-rotated\n1"
+            "conv-old\n11"
         );
+    }
+
+    #[tokio::test]
+    async fn the_deny_lists_are_installed_as_a_hook() {
+        let mut spec = AttemptSpec::base(fresh_session("conv"));
+        spec.post = prompt_ok(json!({}));
+        let fake = FakeGrok::new(vec![spec]);
+        let req = fake.request();
+        fake.run(&req).await;
+        let path = req
+            .anima_dir
+            .join(".grok-workspace/.grok/hooks/animaworks.json");
+        let hooks: Value =
+            serde_json::from_str(&fs::read_to_string(path).expect("hooks")).expect("json");
+        let entry = &hooks["hooks"]["PreToolUse"][0];
+        assert_eq!(entry["matcher"], "Bash");
+        assert_eq!(entry["hooks"][0]["failClosed"], true);
+        let command = entry["hooks"][0]["command"].as_str().expect("command");
+        assert!(command.contains(" codex-hook --anima-dir "), "{command}");
+        let env = build_env(&req, false).expect("env");
+        assert!(env.contains(&("GROK_FOLDER_TRUST".to_string(), "0".to_string())));
     }
 
     #[tokio::test]

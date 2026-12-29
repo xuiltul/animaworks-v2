@@ -15,7 +15,7 @@ use crate::rt::config::load_model_config_in;
 use crate::rt::memory::conversation::HelperLlm;
 use crate::rt::memory::conversation::memory::ConversationMemory;
 use crate::rt::runtime::chat::{
-    AnimaChat, ChatContext, ChatDepsFn, ChatMessage, process_greet_with,
+    AnimaChat, ChatContext, ChatDepsFn, ChatMessage, ChatSender, process_greet_with,
     process_message_stream_with,
 };
 use crate::rt::runtime::cycle::CycleDeps;
@@ -342,6 +342,7 @@ fn message_from_params(params: &Value) -> ChatMessage {
             .filter(|model| !model.is_empty())
             .map(String::from),
         effort: effort_from_params(params),
+        sender: ChatSender::Human,
     }
 }
 
@@ -395,6 +396,7 @@ fn sync_message_from_params(params: &Value) -> ChatMessage {
             .filter(|value| crate::web_channels::py_truthy(Some(value)))
             .map(crate::rt::prompt_inputs::fsutil::py_str),
         effort: effort_from_params(params),
+        sender: ChatSender::Human,
     }
 }
 

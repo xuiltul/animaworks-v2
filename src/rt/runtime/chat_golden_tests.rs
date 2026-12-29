@@ -404,6 +404,7 @@ fn message(case: &str) -> ChatMessage {
         voice_mode: false,
         model: None,
         effort: None,
+        sender: ChatSender::Human,
     }
 }
 

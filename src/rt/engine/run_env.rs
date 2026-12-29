@@ -432,8 +432,9 @@ pub(crate) fn mcp_tools_env_for_trigger(trigger: &str, enabled: bool) -> Option<
         has_subordinates: true,
         has_newstaff_skill: true,
         include_notification_tools: true,
-        trigger_scoped_tools: true,
         force_submit_tasks: false,
+        is_top_level: true,
+        continuous_mode_enabled: true,
     };
     let mut names: Vec<String> = surface::resolve_tool_surface(&ctx, trigger, "S")
         .unwrap_or_default()
@@ -752,7 +753,7 @@ mod tests {
         let chat = mcp_tools_env_for_trigger("chat", true).expect("chat tools");
         assert_eq!(
             chat,
-            "archive_memory_file,call_human,create_anima,create_skill,delegate_task,grant_workspace_access,list_tasks,read_memory_file,report_knowledge_outcome,report_procedure_outcome,review_initiative,send_message,update_task,write_memory_file"
+            "call_human,create_anima,delegate_task,grant_workspace_access,list_tasks,review_initiative,send_message,update_task,write_memory_file"
         );
         let heartbeat = mcp_tools_env_for_trigger("heartbeat", true).expect("heartbeat tools");
         assert!(heartbeat.split(',').all(|name| !name.is_empty()));

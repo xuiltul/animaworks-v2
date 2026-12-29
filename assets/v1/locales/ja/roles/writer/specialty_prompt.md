@@ -18,4 +18,4 @@
 - **具体性**: 「大幅に改善」→「レスポンス時間40%短縮」。数値と固有名詞で裏付け
 - **冗長排除**: 「〜することが可能」→「〜できる」「〜を行う」→「〜する」
 
-セルフレビューチェックリスト: `read_memory_file(path="common_knowledge/operations/report-formats.md")`
+セルフレビューチェックリスト: `common_knowledge/operations/report-formats.md`

@@ -43,11 +43,15 @@ pub(crate) struct StreamState {
     pub(crate) session_id: Option<String>,
     pub(crate) stream_input_tokens: u64,
     pub(crate) stream_output_tokens: u64,
-    pub(crate) stream_cache_read_tokens: u64,
-    pub(crate) stream_cache_write_tokens: u64,
+    /// Usage events are summed by the reader, so a result only adds what its messages have not
+    /// reported yet: input, output, cache read, cache write since the last result.
+    reported_usage: [u64; 4],
     pub(crate) result_input_tokens: Option<u64>,
     pub(crate) result_output_tokens: Option<u64>,
     result_num_turns: i64,
+    subagent_seen: bool,
+    /// `modelUsage` totals already reported; the CLI counts them up over the whole process.
+    reported_model_usage: [u64; 4],
     tracker: Option<ContextTracker>,
     result_seen: bool,
     stream_tool_indices: HashMap<u64, String>,
@@ -121,11 +125,12 @@ impl StreamState {
             session_id: None,
             stream_input_tokens: 0,
             stream_output_tokens: 0,
-            stream_cache_read_tokens: 0,
-            stream_cache_write_tokens: 0,
+            reported_usage: [0; 4],
             result_input_tokens: None,
             result_output_tokens: None,
             result_num_turns: 0,
+            subagent_seen: false,
+            reported_model_usage: [0; 4],
             tracker: None,
             result_seen: false,
             stream_tool_indices: HashMap::new(),
@@ -244,6 +249,13 @@ impl StreamState {
     }
 
     fn emit_usage(&mut self, input: u64, output: u64, cache_read: u64, cache_write: u64) {
+        for (sum, value) in self
+            .reported_usage
+            .iter_mut()
+            .zip([input, output, cache_read, cache_write])
+        {
+            *sum = sum.saturating_add(value);
+        }
         self.events.push(Event::Usage {
             input_tokens: input,
             output_tokens: output,
@@ -313,13 +325,8 @@ impl StreamState {
                     self.stream_input_tokens = input;
                     self.stream_output_tokens = output;
                     let tracker_update = self.tracker.as_mut().map(|tracker| {
-                        let (cache_read, cache_write) = usage_cache_fields(usage);
                         tracker.update_from_message_start(Some(usage));
                         tracker.persist_session_measurement();
-                        self.stream_cache_read_tokens =
-                            self.stream_cache_read_tokens.saturating_add(cache_read);
-                        self.stream_cache_write_tokens =
-                            self.stream_cache_write_tokens.saturating_add(cache_write);
                         (
                             tracker.usage_ratio(),
                             tracker.input_tokens().max(0) as u64,
@@ -328,12 +335,8 @@ impl StreamState {
                         )
                     });
                     if let Some((ratio, tracker_input, window, threshold)) = tracker_update {
-                        self.emit_usage(
-                            input,
-                            output,
-                            self.stream_cache_read_tokens,
-                            self.stream_cache_write_tokens,
-                        );
+                        let (cache_read, cache_write) = usage_cache_fields(usage);
+                        self.emit_usage(input, output, cache_read, cache_write);
                         self.events.push(Event::ContextUpdate {
                             context_usage_ratio: ratio,
                             input_tokens: tracker_input,
@@ -596,12 +599,46 @@ impl StreamState {
             let (cache_read, cache_write) = usage_cache_fields(usage);
             self.result_input_tokens = Some(self.result_input_tokens.unwrap_or(0) + input);
             self.result_output_tokens = Some(self.result_output_tokens.unwrap_or(0) + output);
+            let own = [input, output, cache_read, cache_write];
+            let total = self.usage_with_subagents(message.get("modelUsage"), own);
+            let reported = std::mem::take(&mut self.reported_usage);
+            let [input, output, cache_read, cache_write] =
+                std::array::from_fn(|i| total[i].saturating_sub(reported[i]));
             self.emit_usage(input, output, cache_read, cache_write);
+            self.reported_usage = [0; 4];
         }
     }
 
+    /// `usage` leaves out what subagents used; `modelUsage` has it. Without a subagent the
+    /// result's own numbers are kept.
+    fn usage_with_subagents(&mut self, model_usage: Option<&Value>, own: [u64; 4]) -> [u64; 4] {
+        let Some(models) = model_usage.and_then(Value::as_object) else {
+            return own;
+        };
+        let mut total = [0u64; 4];
+        for usage in models.values() {
+            for (sum, key) in total.iter_mut().zip([
+                "inputTokens",
+                "outputTokens",
+                "cacheReadInputTokens",
+                "cacheCreationInputTokens",
+            ]) {
+                *sum = sum.saturating_add(usage.get(key).map(as_u64).unwrap_or(0));
+            }
+        }
+        let before = std::mem::replace(&mut self.reported_model_usage, total);
+        if !std::mem::take(&mut self.subagent_seen) {
+            return own;
+        }
+        std::array::from_fn(|i| total[i].saturating_sub(before[i]).max(own[i]))
+    }
+
     /// Parse one line; returns whether this line itself was a result message.
-    fn feed_line_message(&mut self, line: &str, injector: Option<&MessageInjector>) -> Option<bool> {
+    fn feed_line_message(
+        &mut self,
+        line: &str,
+        injector: Option<&MessageInjector>,
+    ) -> Option<bool> {
         let trimmed = line.trim();
         if trimmed.is_empty() {
             return None;
@@ -610,6 +647,15 @@ impl StreamState {
             return None;
         };
         let message_type = message.get("type").and_then(Value::as_str).unwrap_or("");
+        // A subagent's own messages: the anima's answer is only what the anima itself wrote.
+        if message
+            .get("parent_tool_use_id")
+            .and_then(Value::as_str)
+            .is_some_and(|id| !id.is_empty())
+        {
+            self.subagent_seen = true;
+            return Some(false);
+        }
         if message_type == "user"
             && (message.get("isReplay").and_then(Value::as_bool) == Some(true)
                 || message
@@ -688,5 +734,72 @@ impl StreamState {
             }
         }
         self.events
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn usage(events: &[Event]) -> Vec<(u64, u64, u64, u64)> {
+        events
+            .iter()
+            .filter_map(|event| match event {
+                Event::Usage {
+                    input_tokens,
+                    output_tokens,
+                    cache_read_tokens,
+                    cache_write_tokens,
+                } => Some((
+                    *input_tokens,
+                    *output_tokens,
+                    *cache_read_tokens,
+                    *cache_write_tokens,
+                )),
+                _ => None,
+            })
+            .collect()
+    }
+
+    fn result(own: u64, total: u64) -> Value {
+        json!({
+            "type": "result", "num_turns": 1,
+            "usage": {"input_tokens": own, "output_tokens": own,
+                "cache_read_input_tokens": own, "cache_creation_input_tokens": own},
+            "modelUsage": {"m": {"inputTokens": total, "outputTokens": total,
+                "cacheReadInputTokens": total, "cacheCreationInputTokens": total}}
+        })
+    }
+
+    #[test]
+    fn a_subagent_stays_out_of_the_answer_but_its_tokens_count() {
+        let mut state = StreamState::new();
+        let lines = [
+            json!({"type": "assistant", "message": {"content": [
+                {"type": "tool_use", "id": "t1", "name": "Agent", "input": {}}]}}),
+            json!({"type": "stream_event", "parent_tool_use_id": "t1", "event": {
+                "type": "content_block_delta", "delta": {"type": "text_delta", "text": "child"}}}),
+            json!({"type": "assistant", "parent_tool_use_id": "t1", "message": {"content": [
+                {"type": "text", "text": "child"},
+                {"type": "tool_use", "id": "c1", "name": "Bash", "input": {}}]}}),
+            json!({"type": "user", "parent_tool_use_id": "t1", "message": {"content": [
+                {"type": "tool_result", "tool_use_id": "c1", "content": "child"}]}}),
+            json!({"type": "user", "parent_tool_use_id": null, "message": {"content": [
+                {"type": "tool_result", "tool_use_id": "t1", "content": "report"}]}}),
+            json!({"type": "assistant", "parent_tool_use_id": null, "message": {"content": [
+                {"type": "text", "text": "answer"}]}}),
+            result(10, 25),
+            // A later answer in the same process, without a subagent.
+            result(5, 30),
+        ];
+        for line in &lines {
+            state.feed_line(&line.to_string());
+        }
+        assert_eq!(state.outcome_text(), "answer");
+        assert_eq!(state.tool_call_count(), 1);
+        let events = state.finish();
+        assert!(!format!("{events:?}").contains("child"));
+        assert_eq!(usage(&events), [(25, 25, 25, 25), (5, 5, 5, 5)]);
     }
 }

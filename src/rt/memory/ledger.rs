@@ -7,7 +7,6 @@ use std::path::{Path, PathBuf};
 
 use crate::rt::memory::frontmatter::parse_frontmatter;
 use crate::rt::memory::paths::resolve_path;
-use crate::rt::prompt_inputs::fsutil::{py_str, py_truthy};
 
 #[derive(Debug, Clone)]
 pub(crate) struct SkillCapture {
@@ -223,61 +222,6 @@ pub(crate) fn record_skill_change(change: SkillChange<'_>) -> Result<()> {
     Ok(())
 }
 
-pub(crate) fn metadata_has_human_or_pinned(meta: &Map<String, Value>) -> bool {
-    let truthy = |value: Option<&Value>| -> bool {
-        match value {
-            Some(Value::String(s)) => matches!(
-                s.trim().to_ascii_lowercase().as_str(),
-                "1" | "true" | "yes" | "on" | "pinned"
-            ),
-            Some(other) => py_truthy(other),
-            None => false,
-        }
-    };
-    if truthy(meta.get("pinned")) {
-        return true;
-    }
-    let human = [
-        "human",
-        "user",
-        "manual",
-        "human-authored",
-        "human_written",
-        "human-written",
-    ];
-    let author = meta
-        .get("author")
-        .filter(|v| py_truthy(v))
-        .map(py_str)
-        .unwrap_or_default()
-        .trim()
-        .to_ascii_lowercase();
-    if human.contains(&author.as_str()) {
-        return true;
-    }
-    let mut origins: Vec<String> = Vec::new();
-    origins.push(
-        meta.get("origin")
-            .filter(|v| py_truthy(v))
-            .map(py_str)
-            .unwrap_or_default(),
-    );
-    if let Some(Value::Object(source)) = meta.get("source") {
-        for key in ["origin", "type"] {
-            origins.push(
-                source
-                    .get(key)
-                    .filter(|v| py_truthy(v))
-                    .map(py_str)
-                    .unwrap_or_default(),
-            );
-        }
-    }
-    origins
-        .iter()
-        .any(|origin| human.contains(&origin.trim().to_ascii_lowercase().as_str()))
-}
-
 pub(crate) fn read_skill_metadata_name(path: &Path) -> String {
     if let Ok(text) = fs::read_to_string(path) {
         let (meta, _) = parse_frontmatter(&text);
@@ -433,45 +377,7 @@ mod tests {
     }
 
     #[test]
-    fn metadata_human_pinned_and_skill_names() {
-        assert!(metadata_has_human_or_pinned(
-            &json!({"pinned": "PINNED"}).as_object().unwrap().clone()
-        ));
-        assert!(metadata_has_human_or_pinned(
-            &json!({"pinned": true}).as_object().unwrap().clone()
-        ));
-        assert!(metadata_has_human_or_pinned(
-            &json!({"pinned": 1}).as_object().unwrap().clone()
-        ));
-        assert!(!metadata_has_human_or_pinned(
-            &json!({"pinned": "false"}).as_object().unwrap().clone()
-        ));
-        assert!(metadata_has_human_or_pinned(
-            &json!({"author": "Human"}).as_object().unwrap().clone()
-        ));
-        assert!(metadata_has_human_or_pinned(
-            &json!({"origin": "manual"}).as_object().unwrap().clone()
-        ));
-        assert!(metadata_has_human_or_pinned(
-            &json!({"source": {"origin": "human"}})
-                .as_object()
-                .unwrap()
-                .clone()
-        ));
-        assert!(metadata_has_human_or_pinned(
-            &json!({"source": {"type": "human-authored"}})
-                .as_object()
-                .unwrap()
-                .clone()
-        ));
-        assert!(!metadata_has_human_or_pinned(
-            &json!({"author": true, "origin": 5})
-                .as_object()
-                .unwrap()
-                .clone()
-        ));
-        assert!(!metadata_has_human_or_pinned(&Map::new()));
-
+    fn skill_metadata_names() {
         let dir = tempdir().unwrap();
         let with_name = dir.path().join("skills/demo.md");
         fs::create_dir_all(with_name.parent().unwrap()).unwrap();

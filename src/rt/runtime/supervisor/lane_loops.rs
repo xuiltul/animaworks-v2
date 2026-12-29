@@ -57,7 +57,8 @@ pub(crate) fn shutdown_drain_seconds(data_dir: &Path) -> Duration {
 }
 
 pub async fn run_inbox_loop(rt: Arc<AnimaRuntime>) {
-    let lane = InboxLane::new(rt.ctx.clone(), rt.locks.inbox.clone());
+    let lane = InboxLane::new(rt.ctx.clone(), rt.locks.inbox.clone())
+        .with_goal_wake(Arc::clone(&rt.goal_wake));
     let mut limiter = InboxRateLimiter::from_ctx(&rt.ctx);
     let mut shutdown = rt.shutdown.clone();
     let mut was_busy = false;

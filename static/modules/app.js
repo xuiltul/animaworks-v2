@@ -10,6 +10,7 @@ import { connectWebSocket } from "./websocket.js";
 // state.authMode is set by login.js checkAuth()
 import { loadSystemStatus } from "./status.js";
 import { initHubNav } from "./nav-hub.js";
+import { initGoalsNav } from "./nav-goals.js";
 
 // ── Display Mode ─────────────────────────────
 
@@ -119,6 +120,7 @@ async function startDashboard() {
   connectWebSocket();
   loadSystemStatus();
   initHubNav();
+  initGoalsNav();
   showAuthBannerIfNeeded();
   if (state.demoMode) showDemoSplashIfNeeded();
 }

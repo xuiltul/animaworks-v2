@@ -8,13 +8,12 @@ use std::path::PathBuf;
 
 /// Mutable state v1 keeps on its `ToolHandler` for the duration of one run
 /// (`core/tooling/handler.py:114-490`): recipients already messaged, board channels posted
-/// to, files read (read-before-write guard), call_human bookkeeping, todos, ...
+/// to, call_human bookkeeping, todos, ...
 /// Tool modules add what they need under their own keys in `extra`.
 #[derive(Debug, Default)]
 pub struct RunState {
     pub replied_to: BTreeSet<String>,
     pub posted_channels: BTreeSet<String>,
-    pub read_paths: BTreeSet<String>,
     pub extra: Map<String, Value>,
 }
 

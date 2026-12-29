@@ -529,7 +529,7 @@ pub(crate) fn cycle_preflight_config(
         Some(override_config) => override_config.clone(),
         None => crate::rt::config::load_model_config_in(&spec.data_dir, &spec.anima_dir)?,
     };
-    if primary.fallback_models.is_empty() {
+    if primary.fallback_models.is_empty() || !goal_fallback_allowed(&spec.data_dir, &spec.trigger) {
         return Ok((primary, spec.model_config_override.clone()));
     }
     let ctx = cycle_fallback_context(spec)?;
@@ -554,7 +554,9 @@ pub(crate) fn cycle_runtime_fallback_with_ctx(
     primary: &ModelConfig,
     active_override: Option<&ModelConfig>,
 ) -> Option<ModelConfig> {
-    if primary.fallback_models.is_empty() {
+    if primary.fallback_models.is_empty()
+        || !goal_fallback_allowed(&spec.data_dir, &spec.trigger)
+    {
         return None;
     }
     if result.action != "error" && result.reason.is_empty() {
@@ -647,6 +649,16 @@ pub(crate) fn load_cycle_config(data_dir: &std::path::Path) -> Result<crate::rt:
     } else {
         Ok(crate::rt::config::Config::default())
     }
+}
+
+/// Goal turns only fall back to another model when continuous mode explicitly allows it.
+pub(crate) fn goal_fallback_allowed(data_dir: &std::path::Path, trigger: &str) -> bool {
+    if !trigger.starts_with("goal:") {
+        return true;
+    }
+    load_cycle_config(data_dir)
+        .map(|config| config.continuous_mode.allow_model_fallback)
+        .unwrap_or(false)
 }
 
 /// v1 `RuntimeSessionContext.create` ids, in the format the engines generate them
@@ -890,7 +902,7 @@ pub(crate) fn build_run_request(
         mode: engine_mode,
         model: model.model.clone(),
         credential: model.credential.clone(),
-        thinking_effort: model.thinking_effort.clone(),
+        thinking_effort: model.effort_for_model(&spec.data_dir),
         system_prompt: prepared.system_prompt.clone(),
         user_prompt: prepared.prompt.clone(),
         cwd: spec.anima_dir.clone(),

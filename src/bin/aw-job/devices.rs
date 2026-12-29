@@ -273,6 +273,13 @@ fn clear(lock: &Path, host: &dyn Holders) -> Result<bool> {
     };
     Ok(stale().unwrap_or(false))
 }
+/// Someone runs 5598 by hand: the mark sits next to the pause mark. Anything but a clear
+/// "no such file" (a broken symlink, an unreadable folder) counts as the mark being there.
+fn manual(cfg: &Value) -> Result<bool> {
+    let mark = path(cfg, "pause")?.with_file_name("sora-5598.manual");
+    Ok(!matches!(fs::symlink_metadata(mark),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound))
+}
 fn adb(cfg: &Value, launch: bool) -> Result<String> {
     let avd = github::valid(field(cfg, "avd")?)?;
     let run = |a: &[&str]| probe(cfg, "platform-tools/adb", a, 12);
@@ -308,6 +315,9 @@ fn adb(cfg: &Value, launch: bool) -> Result<String> {
     }
     for port in [5598, 5599] {
         std::net::TcpListener::bind(("127.0.0.1", port))?;
+    }
+    if manual(cfg)? {
+        return Ok("manual".into());
     }
     record(cfg, "専用 Android 仮想端末起動")?;
     use std::os::unix::process::CommandExt;
@@ -455,8 +465,8 @@ pub fn run(args: &[String], cfg: &Value) -> Result<()> {
     if audit::load(&path(cfg, "status")?)?["background_worker_pool_size"] != 8 {
         issues.push("pool")
     }
-    let available = allowed(true, busy, gb, path(cfg, "pause")?.try_exists()?);
-    let eligible = apply && available;
+    let paused = path(cfg, "pause")?.try_exists()?;
+    let eligible = allowed(apply, busy, gb, paused);
     let need_ios = Regex::new("(?i)iOS|CoreSimulator|simctl|iPad")?.is_match(&text);
     let avd = field(cfg, "avd")?;
     type Probe = fn(&Value, bool) -> Result<String>;
@@ -495,14 +505,18 @@ pub fn run(args: &[String], cfg: &Value) -> Result<()> {
         issues.push("ios-service")
     }
     let mut boot = last["boot_attempt"].as_i64().unwrap_or_default();
-    if available && out["android"] == avd && Regex::new("(?i)API ?34")?.is_match(&text) {
+    if gb >= 16 && !paused && out["android"] == avd && Regex::new("(?i)API ?34")?.is_match(&text) {
+        // While sora works, or 5598 is run by hand, only look at 5598: never boot, never alert.
+        let start = eligible && !manual(cfg)?;
+        out["adb_probe_only"] = json!(!start);
         let mut status =
-            adb(cfg, eligible && t - boot >= 1800).unwrap_or_else(|_| "probe-failed".into());
+            adb(cfg, start && t - boot >= 1800).unwrap_or_else(|_| "probe-failed".into());
         if status == "launched" {
             boot = t;
             status = "starting".into()
         }
-        if status != SERIAL
+        if start
+            && status != SERIAL
             && (!matches!(status.as_str(), "starting" | "offline") || t - boot >= 300)
         {
             issues.push("adb")

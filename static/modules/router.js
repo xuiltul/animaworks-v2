@@ -126,6 +126,7 @@ function registerRoutes() {
   routes["/chat"] = () => import("../pages/chat.js" + _v);
   routes["/board"] = () => import("../pages/board.js" + _v);
   routes["/hub"] = () => import("../pages/hub.js" + _v);
+  routes["/goals"] = () => import("../pages/goals.js" + _v);
   routes["/task-board"] = () => import("../pages/task-board.js" + _v);
   // /users removed — redirected to #/settings/users (see REDIRECTS)
   routes["/animas"] = () => import("../pages/animas.js" + _v);
@@ -140,7 +141,11 @@ function registerRoutes() {
 
 async function handleRoute() {
   const hash = window.location.hash || "#/chat";
-  const path = hash.slice(1) || "/chat"; // Remove leading '#'
+  const rawPath = hash.slice(1) || "/chat"; // Remove leading '#'
+  const queryIndex = rawPath.indexOf("?");
+  const path = queryIndex >= 0 ? rawPath.slice(0, queryIndex) : rawPath;
+  const query = queryIndex >= 0 ? rawPath.slice(queryIndex + 1) : "";
+  const params = new URLSearchParams(query);
 
   // Legacy SPA #/setup was merged into #/settings (API & Authentication)
   if (path === "/setup" || path.startsWith("/setup/")) {
@@ -199,7 +204,7 @@ async function handleRoute() {
     const mod = await loader();
     currentPage = mod;
     if (typeof mod.render === "function") {
-      await mod.render(containerEl, { subPath });
+      await mod.render(containerEl, { subPath, query, params });
     } else {
       console.error(`[Router] Page module for "${path}" has no render() function`);
       containerEl.innerHTML = `<div class="page-error">${t("router.page_load_failed")}</div>`;

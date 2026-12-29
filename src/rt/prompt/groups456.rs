@@ -80,9 +80,16 @@ pub fn group4(
     let resolved_anima = anima_dir
         .canonicalize()
         .unwrap_or_else(|_| anima_dir.to_path_buf());
+    let shared_root = resolved_anima
+        .parent()
+        .and_then(Path::parent)
+        .unwrap_or(&resolved_anima);
     let mg = assets::prompt(
         "memory_guide",
-        &[("anima_dir", resolved_anima.to_string_lossy().as_ref())],
+        &[
+            ("anima_dir", resolved_anima.to_string_lossy().as_ref()),
+            ("data_dir", shared_root.to_string_lossy().as_ref()),
+        ],
     )
     .unwrap_or_default()
     .trim()
