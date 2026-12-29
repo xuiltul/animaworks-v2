@@ -194,10 +194,14 @@ fn claude_hooks_decision_text_activity_and_frontmatter_match_v1_golden() {
             {
                 *command = case["payload"]["tool_input"]["command"].clone();
             }
-            #[cfg(not(target_os = "macos"))]
-            {
-                expected = json!({});
-            }
+        }
+        // Without Seatbelt nothing rewrites the command, so Bash calls pass unchanged.
+        #[cfg(not(target_os = "macos"))]
+        if expected
+            .pointer("/hookSpecificOutput/updatedInput")
+            .is_some_and(|input| *input == case["payload"]["tool_input"])
+        {
+            expected = json!({});
         }
         normalize(&mut actual, &root_str);
         normalize(&mut expected, &root_str);
