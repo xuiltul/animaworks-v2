@@ -249,10 +249,10 @@ impl StreamState {
     }
 
     fn emit_usage(&mut self, input: u64, output: u64, cache_read: u64, cache_write: u64) {
-        for (sum, value) in self
-            .reported_usage
-            .iter_mut()
-            .zip([input, output, cache_read, cache_write])
+        for (sum, value) in
+            self.reported_usage
+                .iter_mut()
+                .zip([input, output, cache_read, cache_write])
         {
             *sum = sum.saturating_add(value);
         }
@@ -541,8 +541,22 @@ impl StreamState {
             .find(|tool| tool.id == id)
             .map(|tool| tool.name.clone())
             .unwrap_or_else(|| "unknown".to_string());
-        self.evidence
-            .record_tool_result(&evidence_name, &id, &content, is_error, None);
+        let evidence_input = self
+            .pending_tools
+            .iter()
+            .find(|tool| tool.id == id)
+            .and_then(|tool| tool.input.as_object())
+            .cloned()
+            .unwrap_or_default();
+        self.evidence.record_shell_aware_result(
+            &evidence_name,
+            &evidence_input,
+            &id,
+            &content,
+            is_error,
+            None,
+        );
+
         if let Some(index) = self.pending_tools.iter().position(|tool| tool.id == id) {
             self.ensure_tool_use_emitted(index);
             let (name, first_result) = {
@@ -770,6 +784,38 @@ mod tests {
             "modelUsage": {"m": {"inputTokens": total, "outputTokens": total,
                 "cacheReadInputTokens": total, "cacheCreationInputTokens": total}}
         })
+    }
+
+    #[test]
+    fn bash_vault_activity_keeps_stream_result_unchanged() {
+        let dir = tempfile::tempdir().unwrap();
+        let value = "synthetic-vault-value-123";
+        let mut state = StreamState::new();
+        state.evidence = ToolEvidence::new(Some(dir.path().to_path_buf()));
+        let input = json!({"command": "x=$(animaworks-tool vault get EXAMPLE); echo $x"});
+        state.feed_line(
+            &json!({"type":"assistant", "message":{"content":[
+                {"type":"tool_use", "id":"synthetic", "name":"Bash", "input":input}
+            ]}})
+            .to_string(),
+        );
+        state.feed_line(
+            &json!({"type":"user", "message":{"content":[
+                {"type":"tool_result", "tool_use_id":"synthetic", "content":value}
+            ]}})
+            .to_string(),
+        );
+        let events = state.finish();
+        assert!(events.iter().any(|event| matches!(event,
+            Event::ToolResult {output, ..} if output == value)));
+        assert!(events.iter().any(|event| matches!(event,
+            Event::ToolUse {input: original, ..} if original == &input)));
+        let logs: String = std::fs::read_dir(dir.path().join("activity_log"))
+            .unwrap()
+            .map(|entry| std::fs::read_to_string(entry.unwrap().path()).unwrap())
+            .collect();
+        assert!(!logs.contains(value));
+        assert!(logs.contains("[REDACTED]"));
     }
 
     #[test]

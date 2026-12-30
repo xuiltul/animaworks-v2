@@ -81,7 +81,28 @@ fn py_repr(value: &Value) -> String {
     }
 }
 
+/// Mask the entire logged shell call, not the input/output sent to its caller.
+/// Intentionally conservative: shell composition can move a value anywhere.
+/// This does not evaluate indirect calls hidden in scripts or dynamic names.
+pub(crate) fn is_sensitive_shell(tool_name: &str, input: &Map<String, Value>) -> bool {
+    if !matches!(tool_name, "Bash" | "execute_command") {
+        return false;
+    }
+    let command = input.get("command").and_then(Value::as_str).unwrap_or("");
+    let normalized: String = command
+        .replace("\\\n", "")
+        .chars()
+        .filter(|c| !matches!(c, '\'' | '"' | '\\'))
+        .collect();
+    normalized
+        .split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+        .any(|word| word == "vault")
+}
+
 pub(crate) fn summarise_tool_input(tool_name: &str, tool_input: &Map<String, Value>) -> String {
+    if is_sensitive_shell(tool_name, tool_input) {
+        return "[REDACTED]".to_string();
+    }
     match tool_name {
         "Bash" => match tool_input.get("command") {
             Some(value) if truthy(value) => truncate_chars(&truthy_string(value), 300),
@@ -123,6 +144,9 @@ pub(crate) fn tool_input_map(value: &Value) -> Map<String, Value> {
 }
 
 pub(crate) fn sanitise_tool_args(tool_name: &str, tool_input: &Map<String, Value>) -> Value {
+    if is_sensitive_shell(tool_name, tool_input) {
+        return json!({"command": "[REDACTED]"});
+    }
     match tool_name {
         "Write" => {
             let mut out = Map::new();
@@ -309,6 +333,23 @@ impl ToolEvidence {
         );
     }
 
+    pub fn record_shell_aware_result(
+        &self,
+        tool_name: &str,
+        tool_input: &Map<String, Value>,
+        tool_use_id: &str,
+        result_content: &str,
+        is_error: bool,
+        extra_meta: Option<&Map<String, Value>>,
+    ) {
+        let logged = if is_sensitive_shell(tool_name, tool_input) {
+            "[REDACTED]"
+        } else {
+            result_content
+        };
+        self.record_tool_result(tool_name, tool_use_id, logged, is_error, extra_meta);
+    }
+
     /// Write one tool-use/result pair, suppressing duplicate completions.
     pub fn record_tool_call(
         &mut self,
@@ -329,7 +370,14 @@ impl ToolEvidence {
         }
         self.logged.insert(key);
         self.record_tool_use(tool_name, tool_input, Some(tool_use_id), false, "");
-        self.record_tool_result(tool_name, tool_use_id, result_content, is_error, extra_meta);
+        self.record_shell_aware_result(
+            tool_name,
+            tool_input,
+            tool_use_id,
+            result_content,
+            is_error,
+            extra_meta,
+        );
     }
 }
 
@@ -351,6 +399,47 @@ mod tests {
 
     fn map(value: Value) -> Map<String, Value> {
         value.as_object().cloned().unwrap()
+    }
+
+    #[test]
+    fn bash_vault_activity_masks_synthetic_values_only() {
+        let value = "synthetic-vault-value-123";
+        let commands = [
+            "animaworks-tool vault get EXAMPLE".to_string(),
+            format!("animaworks-tool vault store EXAMPLE {value}"),
+            "true && animaworks-tool vault get EXAMPLE; true".to_string(),
+            "animaworks-tool vault get EXAMPLE | cat".to_string(),
+            "x=$(animaworks-tool vault get EXAMPLE); printf %s \"$x\"".to_string(),
+            format!("x={value}; animaworks-tool vault store EXAMPLE \"$x\""),
+            "animaworks vault get EXAMPLE".to_string(),
+            "animaworks-tool \"vault\" get EXAMPLE".to_string(),
+            "animaworks-tool va\\ult get EXAMPLE".to_string(),
+            "animaworks-tool va\\\nult get EXAMPLE".to_string(),
+            format!(
+                "true; {}animaworks-tool vault get EXAMPLE",
+                " ".repeat(2000)
+            ),
+        ];
+        for command in commands {
+            let dir = tempfile::tempdir().unwrap();
+            let anima = dir.path().join("animas/alice");
+            let mut evidence = ToolEvidence::with_clock(Some(anima.clone()), fixed_clock());
+            let args = map(json!({"command": command, "description": value}));
+            let original = args.clone();
+            evidence.record_tool_call("Bash", &args, "synthetic", value, false, None);
+            let log = std::fs::read_to_string(anima.join("activity_log/2026-01-02.jsonl")).unwrap();
+            assert!(!log.contains(value));
+            let entries: Vec<Value> = log
+                .lines()
+                .map(|line| serde_json::from_str(line).unwrap())
+                .collect();
+            assert_eq!(entries.len(), 2);
+            assert_eq!(entries[0]["content"], "[REDACTED]");
+            assert_eq!(entries[0]["meta"]["args"], json!({"command": "[REDACTED]"}));
+            assert_eq!(entries[1]["content"], "[REDACTED]");
+            assert_eq!(args, original);
+            assert_eq!(value, "synthetic-vault-value-123");
+        }
     }
 
     #[test]
