@@ -3,13 +3,16 @@
    ============================================ */
 
 import { initI18n, applyTranslations, t } from "/shared/i18n.js";
-import { api } from "./api.js";
 import { basePath } from "/shared/base-path.js";
 import { state } from "./state.js";
 import { connectWebSocket } from "./websocket.js";
 // state.authMode is set by login.js checkAuth()
 import { loadSystemStatus } from "./status.js";
 import { initHubNav } from "./nav-hub.js";
+import { bootConfig, systemConfig } from "./system-config.js";
+import { forgetLocalData, readBoot, tidyLocalStore, writeBoot } from "./local-store.js";
+import { initNetStatus } from "./net-status.js";
+import { initPwa } from "./pwa.js";
 import { initGoalsNav } from "./nav-goals.js";
 
 // ── Display Mode ─────────────────────────────
@@ -67,6 +70,20 @@ export function applyTheme(theme) {
     document.body.removeAttribute("data-theme");
   }
   localStorage.setItem("aw-theme", theme);
+  _rememberBootColors();
+}
+
+/** The colours index.html paints before the stylesheet and scripts are there. */
+function _rememberBootColors() {
+  requestAnimationFrame(() => {
+    const style = getComputedStyle(document.body);
+    const pick = (name) => style.getPropertyValue(name).trim();
+    try {
+      localStorage.setItem("aw-boot-colors", JSON.stringify({
+        bg: pick("--aw-color-bg-primary"), line: pick("--aw-color-border"), fill: pick("--aw-color-bg-hover"),
+      }));
+    } catch { /* storage unavailable */ }
+  });
 }
 
 async function initTheme() {
@@ -86,7 +103,7 @@ async function initTheme() {
 
   let serverTheme = "default";
   try {
-    const cfg = await api("/api/system/config", { redirectOnUnauthorized: false });
+    const cfg = await systemConfig();
     if (cfg?.ui?.theme) {
       serverTheme = cfg.ui.theme;
     }
@@ -98,15 +115,16 @@ async function initTheme() {
     applyTheme(serverTheme);
   }
 }
-import { checkAuth, logout, showLoginScreen, hideLoginScreen, setStartDashboard } from "./login.js";
-import { initRouter } from "./router.js";
+import {
+  applyUser, checkAuth, hideLoginScreen, logout, setStartDashboard, showLoginScreen, signedInUser,
+} from "./login.js";
+import { initRouter, preloadRoute } from "./router.js";
 
 // ── Demo Mode ────────────────────────────────
 
 async function initDemoMode() {
   try {
-    const cfg = await api("/api/system/config");
-    state.demoMode = cfg?.ui?.demo_mode === true;
+    state.demoMode = bootConfig(await systemConfig()).demoMode;
   } catch {
     state.demoMode = false;
   }
@@ -114,15 +132,41 @@ async function initDemoMode() {
 
 // ── Dashboard Startup ───────────────────────
 
-async function startDashboard() {
-  await initDemoMode();
+/** @param {object} [known] Settings kept from the last start, to draw without asking first */
+async function startDashboard(known) {
+  if (known) state.demoMode = known.demoMode === true;
+  else await initDemoMode();
   initRouter("pageContent");
   connectWebSocket();
   loadSystemStatus();
   initHubNav();
-  initGoalsNav();
   showAuthBannerIfNeeded();
   if (state.demoMode) showDemoSplashIfNeeded();
+  // After the first screen: these compete with it for a slow line.
+  setTimeout(() => { void initPwa(); void tidyLocalStore(); }, 1500);
+}
+
+async function _rememberStart() {
+  writeBoot({ user: signedInUser() });
+  try { writeBoot({ config: bootConfig(await systemConfig()) }); } catch { /* next start asks again */ }
+}
+
+/** The screen came from the last start: check behind it that the session still holds. */
+async function confirmSession(boot) {
+  const result = await checkAuth();
+  if (result === "unreachable") {
+    window.addEventListener("aw:net-recovered", () => void confirmSession(boot), { once: true });
+    return;
+  }
+  if (result === "denied" || signedInUser().username !== boot.user.username) {
+    await forgetLocalData();
+    window.location.reload();
+    return;
+  }
+  const demoBefore = state.demoMode;
+  await _rememberStart();
+  await initDemoMode();
+  if (state.demoMode !== demoBefore) window.location.reload();
 }
 
 function showAuthBannerIfNeeded() {
@@ -278,29 +322,39 @@ function initMobileNav() {
 // ── Init ────────────────────────────────────
 
 async function init() {
-  // i18n (before auth so UI looks correct)
-  await initI18n();
-  applyTranslations();
-
-  // Display mode, theme & font size (before auth so UI looks correct immediately)
+  initNetStatus();
+  // Display mode and font size (before auth so UI looks correct immediately)
   initDisplayMode();
   initFontSize();
-  await initTheme();
+  preloadRoute();
+  const boot = readBoot();
+  const themeReady = initTheme();
 
-  // Logout button binding
   document.getElementById("logoutBtn").addEventListener("click", logout);
 
-  // Mobile navigation
-  initMobileNav();
-  initDesktopSidebarCollapse();
-
-  // Try to authenticate via existing session cookie
-  const authenticated = await checkAuth();
-  if (authenticated) {
+  if (boot?.config) {
+    await initI18n();
+    applyTranslations();
+    initMobileNav();
+    initDesktopSidebarCollapse();
+    applyUser(boot.user);
     hideLoginScreen();
-    await startDashboard();
+    void startDashboard(boot.config);
+    void confirmSession(boot);
   } else {
-    showLoginScreen();
+    const [, auth] = await Promise.all([initI18n(), checkAuth(), themeReady]);
+    applyTranslations();
+    initMobileNav();
+    initDesktopSidebarCollapse();
+    if (auth === "ok") {
+      void _rememberStart();
+      hideLoginScreen();
+      await startDashboard();
+    } else {
+      if (auth === "denied") await forgetLocalData();
+      document.getElementById("bootShell")?.remove();
+      showLoginScreen();
+    }
   }
 
   // Periodic refresh: system status every 60s

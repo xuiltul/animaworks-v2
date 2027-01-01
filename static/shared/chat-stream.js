@@ -20,6 +20,85 @@ const logger = createLogger("chat-stream");
  * the caller's `isStreaming` state is never cleared (history polling stalls).
  */
 const SSE_IDLE_TIMEOUT_MS = 90_000;
+/** How long a message keeps being sent again while the server cannot be reached. */
+const SEND_RETRY_MS = 3 * 60_000;
+/** A phone suspends a hidden app; after this long its connection is assumed dead. */
+const SUSPENDED_MS = 10_000;
+
+function _newRequestId() {
+  if (typeof crypto?.randomUUID === "function") return crypto.randomUUID();
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+/** Wait `ms`, or less when the connection comes back or the app is opened again. */
+function _pause(ms, signal) {
+  return new Promise((resolve) => {
+    const events = [[globalThis.window, "aw:net-recovered"], [globalThis.window, "online"]];
+    const done = () => {
+      clearTimeout(timer);
+      for (const [target, name] of events) target?.removeEventListener?.(name, done);
+      signal?.removeEventListener?.("abort", done);
+      resolve();
+    };
+    const timer = setTimeout(done, ms);
+    for (const [target, name] of events) target?.addEventListener?.(name, done);
+    signal?.addEventListener?.("abort", done);
+  });
+}
+
+/**
+ * Send the message, again and again while the network fails. Every try carries the same
+ * `request_id`, so a message whose first try did arrive still runs only once.
+ */
+async function _postWithRetry(url, init, signal, callbacks) {
+  const deadline = Date.now() + SEND_RETRY_MS;
+  let delay = 1000;
+  let waited = false;
+  for (;;) {
+    let failure;
+    try {
+      const res = await fetch(url, init);
+      // The proxy answers for a server that is restarting.
+      if (![502, 503, 504].includes(res.status)) {
+        if (waited) {
+          globalThis.document?.dispatchEvent?.(new CustomEvent("aw:net", { detail: { ok: true } }));
+          callbacks.onReconnected?.();
+        }
+        return res;
+      }
+      failure = new Error(`API ${res.status}`);
+    } catch (err) {
+      if (err.name === "AbortError") throw err;
+      failure = err;
+    }
+    if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+    if (Date.now() + delay > deadline) throw failure;
+    waited = true;
+    globalThis.document?.dispatchEvent?.(new CustomEvent("aw:net", { detail: { ok: false } }));
+    callbacks.onReconnecting?.();
+    await _pause(delay, signal);
+    delay = Math.min(delay * 2, 15_000);
+  }
+}
+
+/** Rejects when the app comes back after being suspended; `stop()` ends the watch. */
+function _watchSuspension() {
+  const doc = globalThis.document;
+  let hiddenAt = 0;
+  let reject;
+  const woke = new Promise((_, no) => { reject = no; });
+  woke.catch(() => {});
+  const onChange = () => {
+    if (doc.visibilityState === "hidden") { hiddenAt = Date.now(); return; }
+    if (hiddenAt && Date.now() - hiddenAt > SUSPENDED_MS) {
+      const err = new Error("resumed after suspension");
+      err.name = "SuspendedError";
+      reject(err);
+    }
+  };
+  doc?.addEventListener?.("visibilitychange", onChange);
+  return { woke, stop: () => doc?.removeEventListener?.("visibilitychange", onChange) };
+}
 
 /**
  * Wrap `reader.read()` with an idle timeout.
@@ -137,13 +216,23 @@ export async function streamChat(animaName, body, signal, callbacks, options = {
 
   const headers = body instanceof FormData ? {} : { "Content-Type": "application/json" };
 
-  const res = await fetch(url, {
-    method: "POST",
-    headers,
-    body,
-    ...(signal ? { signal } : {}),
-  });
+  let isSend = false;
+  if (typeof body === "string") {
+    try {
+      const parsed = JSON.parse(body);
+      isSend = !parsed.resume;
+      if (isSend && !parsed.request_id) body = JSON.stringify({ ...parsed, request_id: _newRequestId() });
+    } catch { /* not ours to change */ }
+  }
+  const init = { method: "POST", headers, body, ...(signal ? { signal } : {}) };
+  const res = isSend ? await _postWithRetry(url, init, signal, callbacks) : await fetch(url, init);
 
+  if (isSend && res.status === 409) {
+    // An earlier try arrived and its reply is over: the conversation already holds both.
+    logger.info(`[SSE-FE] message already received anima=${animaName}`);
+    callbacks.onDone?.({ summary: null, emotion: "neutral", images: [], files: [] });
+    return;
+  }
   if (!res.ok) {
     const text = await res.text().catch(() => res.statusText);
     logger.error(`[SSE-FE] fetch FAILED status=${res.status} body=${text.slice(0, 200)}`);
@@ -161,7 +250,7 @@ export async function streamChat(animaName, body, signal, callbacks, options = {
     if (responseId) {
       logger.info(`[SSE-FE] reconnect attempt anima=${animaName} responseId=${responseId} lastEventId=${lastEventId}`);
       const reconnected = await _reconnectWithBackoff(
-        animaName, responseId, lastEventId, body, signal, callbacks, options,
+        animaName, responseId, lastEventId, body, signal, callbacks, options, err.name,
       );
       if (reconnected) {
         logger.info(`[SSE-FE] reconnect SUCCESS anima=${animaName}`);
@@ -192,6 +281,7 @@ async function _processStream(res, callbacks, setResponseId, setLastEventId, sig
   let chunkCount = 0;
   let sseEventCount = 0;
   const streamStart = performance.now();
+  const suspension = _watchSuspension();
 
   logger.debug(`[SSE-FE] _processStream: reader opened idleTimeoutMs=${idleTimeoutMs}`);
 
@@ -199,7 +289,7 @@ async function _processStream(res, callbacks, setResponseId, setLastEventId, sig
     while (true) {
       if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
 
-      const { done, value } = await _readWithIdleTimeout(reader, idleTimeoutMs);
+      const { done, value } = await Promise.race([_readWithIdleTimeout(reader, idleTimeoutMs), suspension.woke]);
 
       if (done) {
         const totalElapsed = ((performance.now() - streamStart) / 1000).toFixed(1);
@@ -354,14 +444,15 @@ async function _processStream(res, callbacks, setResponseId, setLastEventId, sig
       }
     }
   } catch (err) {
-    if (err?.name === "SseIdleTimeoutError") {
+    if (err?.name === "SseIdleTimeoutError" || err?.name === "SuspendedError") {
       const totalElapsed = ((performance.now() - streamStart) / 1000).toFixed(1);
-      logger.warn(`[SSE-FE] IDLE TIMEOUT chunks=${chunkCount} sseEvents=${sseEventCount} elapsed=${totalElapsed}s idleTimeoutMs=${idleTimeoutMs}`);
+      logger.warn(`[SSE-FE] ${err.name} chunks=${chunkCount} sseEvents=${sseEventCount} elapsed=${totalElapsed}s idleTimeoutMs=${idleTimeoutMs}`);
       // Tear down the underlying connection; the pending read() is settled by cancel().
       _cancelReaderQuietly(reader, err.message);
     }
     throw err;
   } finally {
+    suspension.stop();
     const totalElapsed = ((performance.now() - streamStart) / 1000).toFixed(1);
     logger.info(`[SSE-FE] reader.releaseLock chunks=${chunkCount} sseEvents=${sseEventCount} elapsed=${totalElapsed}s`);
     reader.releaseLock();
@@ -371,9 +462,9 @@ async function _processStream(res, callbacks, setResponseId, setLastEventId, sig
 /**
  * Reconnect with exponential backoff (1s -> 2s -> 4s -> ... max 30s, 5 attempts).
  */
-async function _reconnectWithBackoff(animaName, responseId, lastEventId, originalBody, signal, callbacks, options = {}) {
-  const MAX_RETRIES = 5;
-  const MAX_DELAY = 30000;
+async function _reconnectWithBackoff(animaName, responseId, lastEventId, originalBody, signal, callbacks, options = {}, _reason = "") {
+  const MAX_RETRIES = 12;
+  const MAX_DELAY = 15000;
   let delay = 1000;
   const reconnectStart = performance.now();
 
@@ -388,7 +479,7 @@ async function _reconnectWithBackoff(animaName, responseId, lastEventId, origina
     logger.info(`[SSE-FE] reconnect attempt=${attempt}/${MAX_RETRIES} delay=${delay}ms`);
     callbacks.onReconnecting?.();
 
-    await new Promise((r) => setTimeout(r, delay));
+    if (attempt > 1 || _reason !== "SuspendedError") await _pause(delay, signal);
 
     try {
       // Parse from_person from original body

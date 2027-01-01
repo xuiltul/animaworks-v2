@@ -2,6 +2,7 @@
 
 import { state, dom, escapeHtml } from "./state.js";
 import { api } from "./api.js";
+import { forgetLocalData, writeBoot } from "./local-store.js";
 import { initI18n, t } from "/shared/i18n.js";
 
 let _startDashboard = null;
@@ -39,8 +40,8 @@ async function initLoginScreen() {
         redirectOnUnauthorized: false,
         body: JSON.stringify({ username, password }),
       });
-      state.currentUser = user.username;
-      state.currentUserRole = user.role;
+      applyUser(user);
+      writeBoot({ user: signedInUser() });
       hideLoginScreen();
       if (_startDashboard) _startDashboard();
     } catch (err) {
@@ -50,15 +51,29 @@ async function initLoginScreen() {
   });
 }
 
+/** @returns {Promise<"ok"|"denied"|"unreachable">} */
 export async function checkAuth() {
   try {
-    const user = await api("/api/auth/me", { redirectOnUnauthorized: false });
-    state.currentUser = user.username;
-    state.currentUserRole = user.role;
-    state.authMode = user.auth_mode || null;
-    return true;
-  } catch { /* not authenticated */ }
-  return false;
+    applyUser(await api("/api/auth/me", { redirectOnUnauthorized: false }));
+    return "ok";
+  } catch (err) {
+    // No answer says nothing about the session.
+    return err?.status === 401 || err?.status === 403 ? "denied" : "unreachable";
+  }
+}
+
+/** Take over the signed-in user, from the server or from the last start. */
+export function applyUser(user) {
+  state.currentUser = user.username;
+  state.currentUserRole = user.role;
+  state.authMode = user.auth_mode || null;
+  // Only what the next start needs; the answer also lists other things.
+  _lastUser = { username: user.username, role: user.role, auth_mode: user.auth_mode || null };
+}
+
+let _lastUser = null;
+export function signedInUser() {
+  return _lastUser;
 }
 
 export async function logout() {
@@ -68,6 +83,7 @@ export async function logout() {
   state.currentUser = null;
   state.currentUserRole = null;
   localStorage.removeItem("animaworks_user");
+  await forgetLocalData();
   showLoginScreen();
 }
 

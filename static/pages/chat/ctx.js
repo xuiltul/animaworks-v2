@@ -17,6 +17,7 @@ import {
   autoArchiveStaleThreads,
 } from "../../shared/chat/thread-logic.js";
 import { ChatSessionManager } from "../../shared/chat/session-manager.js";
+import { recall, remember, rememberedAt } from "../../modules/local-store.js";
 
 const logger = createLogger("chat-page");
 
@@ -30,6 +31,13 @@ export const CONSTANTS = Object.freeze({
   STREAMING_GUARD_MAX_MS: 120000,
 });
 
+const feedKey = (anima, threadId) => `feed|${anima}|${threadId}`;
+
+/** The newest page of a conversation as this device last saw it, or null. */
+export const recallFeed = (anima, threadId) => recall(feedKey(anima, threadId));
+
+export const feedKeptAt = (anima, threadId) => rememberedAt(feedKey(anima, threadId));
+
 export function createChatContext() {
   const mgr = ChatSessionManager.getInstance();
   const fetchChatFeedHistory = async (animaName, limit, before, threadId) => {
@@ -37,7 +45,9 @@ export function createChatContext() {
     if (before) url += `&before=${encodeURIComponent(before)}`;
     url += `&thread_id=${encodeURIComponent(threadId)}`;
     if (threadId !== "default") url += `&strict_thread=1`;
-    return await api(url);
+    const data = await api(url);
+    if (!before && Array.isArray(data?.items)) void remember(feedKey(animaName, threadId), data);
+    return data;
   };
   const interrupt = (anima, thread) => api(
     `/api/animas/${encodeURIComponent(anima)}/interrupt?thread_id=${encodeURIComponent(thread)}`,
@@ -100,6 +110,9 @@ export function createChatContext() {
     bustupUrl: null,
     replyTarget: null,
     chatUiStateSaveTimer: null,
+    // Until the server's tab state has been read, saving ours would overwrite it.
+    uiStateKnown: false,
+    uiStateDirty: false,
     animaTabAvatarUrls: {},
     animaTabAvatarLoading: {},
     chatPollingInFlight: false,
@@ -254,6 +267,7 @@ async function saveChatUiStateNow(ctx) {
 
 export function scheduleSaveChatUiState(ctx) {
   if (ctx.state.embedded) return;
+  if (!ctx.state.uiStateKnown) { ctx.state.uiStateDirty = true; return; }
   if (ctx.state.chatUiStateSaveTimer) clearTimeout(ctx.state.chatUiStateSaveTimer);
   ctx.state.chatUiStateSaveTimer = setTimeout(() => {
     ctx.state.chatUiStateSaveTimer = null;
@@ -262,12 +276,16 @@ export function scheduleSaveChatUiState(ctx) {
 }
 
 export async function fetchChatUiState(ctx) {
-  try {
-    const data = await ctx.deps.api("/api/chat/ui-state");
-    return data?.state || null;
-  } catch {
-    return null;
-  }
+  const data = await ctx.deps.api("/api/chat/ui-state");
+  return data?.state || null;
+}
+
+/** The server's tab state is in place: saves may go out again. */
+export function markUiStateKnown(ctx) {
+  ctx.state.uiStateKnown = true;
+  if (!ctx.state.uiStateDirty) return;
+  ctx.state.uiStateDirty = false;
+  scheduleSaveChatUiState(ctx);
 }
 
 // ── Per-Thread Model Selection ──

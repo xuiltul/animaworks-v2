@@ -81,6 +81,19 @@ export function onEvent(type, fn) {
   return () => _eventHandlers.get(type)?.delete(fn);
 }
 
+/** Connect now instead of at the next backoff step. */
+function reconnectNow() {
+  if (document.visibilityState !== "visible" || !wsReconnectTimer) return;
+  clearTimeout(wsReconnectTimer);
+  wsReconnectTimer = null;
+  wsReconnectAttempt = 0;
+  connectWebSocket();
+}
+if (typeof window !== "undefined" && typeof document !== "undefined") {
+  window.addEventListener?.("aw:net-recovered", reconnectNow);
+  document.addEventListener?.("visibilitychange", reconnectNow);
+}
+
 function scheduleReconnect() {
   if (wsReconnectTimer) return;
   const delay = Math.min(

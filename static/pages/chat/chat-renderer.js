@@ -1,6 +1,6 @@
 // ── Chat Rendering / Infinite Scroll / Polling ──
 import {
-  setThreadUnread, refreshAnimaUnread, scheduleSaveChatUiState, CONSTANTS,
+  setThreadUnread, refreshAnimaUnread, scheduleSaveChatUiState, recallFeed, CONSTANTS,
 } from "./ctx.js";
 import {
   renderHistoryMessage as _sharedRenderHistoryMessage,
@@ -25,7 +25,7 @@ import {
 } from "../../shared/chat/render-utils.js";
 import { createScrollObserver } from "../../shared/chat/scroll-observer.js";
 import { thinkRenderHooks } from "../../shared/chat/thinking-bubble.js";
-import { mergePolledHistory, hasFeedConversation } from "../../shared/chat/history-loader.js";
+import { mergePolledHistory, hasFeedConversation, hasHistoryContent } from "../../shared/chat/history-loader.js";
 import { patchKeyedList, holdScrollPosition } from "../../shared/chat/keyed-list.js";
 import { unsettledMessages } from "../../shared/chat/live-messages.js";
 import { initTextArtifactHandlers } from "../../shared/text-artifact.js";
@@ -127,6 +127,10 @@ export function createChatRenderer(ctx) {
     _htmlCacheScope = scope;
     _htmlCache = new WeakMap();
   }
+
+  const _onMathReady = () => { _htmlCache = new WeakMap(); if (state.selectedAnima) renderChat(!_userDetached); };
+  document.addEventListener?.("aw:math-ready", _onMathReady);
+  state.boundListeners?.push({ el: document, event: "aw:math-ready", handler: _onMathReady });
 
   function _cachedHtml(item, render) {
     let html = _htmlCache.get(item);
@@ -353,7 +357,7 @@ export function createChatRenderer(ctx) {
   }
 
   function _scheduleOlderFeedPrefetch(name, threadId, historyState) {
-    if (!historyState?.isFeed || !historyState.hasMore || !historyState.nextBefore || historyState.olderFailed) return;
+    if (!historyState?.isFeed || historyState.stale || !historyState.hasMore || !historyState.nextBefore || historyState.olderFailed) return;
     const key = JSON.stringify([name, threadId, historyState.nextBefore]);
     if (_prefetchScheduledKey === key) return;
     _prefetchScheduledKey = key;
@@ -385,7 +389,7 @@ export function createChatRenderer(ctx) {
     const key = _autoloadKey(name, threadId);
     const status = _conversationAutoload.get(key);
     if (status) return status === "running";
-    if (!historyState.hasMore || !historyState.nextBefore || historyState.olderFailed) return false;
+    if (!historyState.hasMore || !historyState.nextBefore || historyState.olderFailed || historyState.stale) return false;
 
     _conversationAutoload.set(key, "running");
     const isCurrent = () => state.selectedAnima === name && (state.selectedThreadId || "default") === threadId;
@@ -559,7 +563,7 @@ export function createChatRenderer(ctx) {
     }
 
     // Only background work so far: keep looking a little, then say so plainly.
-    const noConversation = hs.isFeed && !state.demoMode && history.length === 0 && !hasFeedConversation(hs);
+    const noConversation = hs.isFeed && !hs.stale && !state.demoMode && history.length === 0 && !hasFeedConversation(hs);
     const searching = noConversation && _ensureConversationAutoload(name, tid, hs);
 
     const blocks = [];
@@ -573,7 +577,7 @@ export function createChatRenderer(ctx) {
     } else if (noConversation) {
       addBlock("top:note", _renderNoConversationNote(hs));
     }
-    if (hs.hasMore && !hs.olderFailed) addBlock("top:sentinel", '<div class="chat-load-sentinel"></div>');
+    if (hs.hasMore && !hs.olderFailed && !hs.stale) addBlock("top:sentinel", '<div class="chat-load-sentinel"></div>');
 
     const prevScrollHeight = messagesEl.scrollHeight;
 
@@ -759,7 +763,7 @@ export function createChatRenderer(ctx) {
     if (!name) return;
     const mgr = state.manager;
     const hs = mgr.getHistoryState(name, tid);
-    if (!hs || !hs.hasMore || hs.loading) return;
+    if (!hs || !hs.hasMore || hs.loading || hs.stale) return;
     if (_loadingOlder) return;
 
     // A quiet thread spans many log pages without a single message; reading on is the
@@ -780,6 +784,31 @@ export function createChatRenderer(ctx) {
       _loadingOlder = false;
       if (isCurrent()) renderChat(false, true);
     }
+  }
+
+  /**
+   * Show a conversation: the copy kept on this device at once, then the server's.
+   * @returns {Promise<object|null>} The loaded history, or null when it was already here
+   */
+  async function openHistory(name, tid) {
+    const mgr = state.manager;
+    const isCurrent = () => state.selectedAnima === name && (state.selectedThreadId || "default") === tid;
+    if (hasHistoryContent(mgr.getHistoryState(name, tid))) {
+      renderChat();
+      void pollSelectedChat();
+      return null;
+    }
+    // Ask the server right away; the kept copy is normally on screen long before it answers.
+    const fetching = state.fetchChatFeedHistory(name, CONSTANTS.HISTORY_PAGE_SIZE, null, tid);
+    fetching.catch(() => {});
+    // The device answers within a few ms. Waiting for it avoids a flash of the spinner.
+    const kept = await recallFeed(name, tid);
+    if (mgr.showKeptHistory(name, tid, kept) && isCurrent()) renderChat();
+    const loading = mgr.loadHistory(name, tid, CONSTANTS.HISTORY_PAGE_SIZE, () => fetching);
+    if (!kept && isCurrent()) renderChat();
+    const loaded = await loading;
+    if (isCurrent()) renderChat(!_userDetached);
+    return loaded;
   }
 
   async function retryHistoryLoad() {
@@ -857,7 +886,7 @@ export function createChatRenderer(ctx) {
     showBootstrapComplete, clearBootstrapInterval: _clearBootstrapInterval,
     isUserDetached: () => _userDetached,
     markUserDetached: () => { _userDetached = true; _updateScrollBtn(); },
-    loadOlderMessages,
+    loadOlderMessages, openHistory,
     reattach: () => { _userDetached = false; _updateScrollBtn(); },
   };
 }

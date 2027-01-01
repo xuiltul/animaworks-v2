@@ -12,7 +12,36 @@
   <link rel="apple-touch-icon" href="__AW_BASE__/shared/icons/apple-touch-icon.png">
   <meta name="aw-base-path" content="__AW_BASE__">
   <title>AnimaWorks — Dashboard</title>
+  <style>
+    /* Painted before the stylesheet arrives, in the colours of the last start. */
+    html { background: var(--boot-bg, #fff); }
+    .boot-shell {
+      --bg: var(--boot-bg, #fff); --line: var(--boot-line, #e5e5e5); --fill: var(--boot-fill, #f0f0f0);
+      position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column;
+      box-sizing: border-box; background: var(--bg);
+      padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+    }
+    .boot-shell i { display: block; background: var(--fill); border-radius: 16px; }
+    .boot-head { flex: none; height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 12px 0 44px; border-bottom: 1px solid var(--line); }
+    .boot-head i:first-child { width: 36px; height: 36px; border-radius: 50%; }
+    .boot-head i:last-child { width: 110px; height: 14px; }
+    .boot-talk { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; padding: 14px; overflow: hidden; animation: boot-pulse 1.6s ease-in-out infinite; }
+    .boot-talk i:nth-child(odd) { width: 72%; } .boot-talk i:nth-child(even) { width: 48%; align-self: flex-end; }
+    .boot-foot { flex: none; padding: 6px 8px 10px; } .boot-foot i { height: 76px; border-radius: 20px; }
+    @keyframes boot-pulse { 50% { opacity: .55; } }
+    @media (prefers-reduced-motion: reduce) { .boot-talk { animation: none; } }
+  </style>
+  <script>
+    try {
+      const c = JSON.parse(localStorage.getItem("aw-boot-colors") || "{}"), r = document.documentElement.style;
+      const dark = !c.bg && matchMedia("(prefers-color-scheme: dark)").matches;
+      r.setProperty("--boot-bg", c.bg || (dark ? "#16181d" : "#fff"));
+      if (c.line || dark) r.setProperty("--boot-line", c.line || "#2b2f38");
+      if (c.fill || dark) r.setProperty("--boot-fill", c.fill || "#242832");
+    } catch { /* storage unavailable */ }
+  </script>
   <link rel="icon" type="image/svg+xml" href="__AW_BASE__/shared/favicon.svg">
+  <!-- build:head -->
   <link rel="stylesheet" href="__AW_BASE__/_v/__AW_VERSION__/styles/tokens.css">
   <link rel="stylesheet" href="__AW_BASE__/_v/__AW_VERSION__/styles/base.css">
   <link rel="stylesheet" href="__AW_BASE__/_v/__AW_VERSION__/styles/layout.css">
@@ -38,6 +67,7 @@
   <link rel="stylesheet" href="__AW_BASE__/_v/__AW_VERSION__/styles/voice.css">
   <link rel="stylesheet" href="__AW_BASE__/_v/__AW_VERSION__/styles/settings.css">
   <link rel="stylesheet" href="__AW_BASE__/_v/__AW_VERSION__/styles/chat-mobile.css">
+  <link rel="stylesheet" href="__AW_BASE__/_v/__AW_VERSION__/styles/pwa.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.44/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.44/dist/katex.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -53,8 +83,16 @@
     }
   }
   </script>
+  <!-- /build:head -->
 </head>
 <body>
+  <div class="boot-shell" id="bootShell" aria-hidden="true">
+    <div class="boot-head"><i></i><i></i></div>
+    <div class="boot-talk"><i style="height:64px"></i><i style="height:40px"></i><i style="height:120px"></i><i style="height:40px"></i><i style="height:88px"></i></div>
+    <div class="boot-foot"><i></i></div>
+  </div>
+  <!-- build:style -->
+  <!-- /build:style -->
   <!-- Login Screen -->
   <div id="loginScreen" class="login-screen">
     <!-- Login form is rendered dynamically by login.js -->
@@ -174,6 +212,7 @@
     </div>
   </div>
 
+  <!-- build:scripts -->
   <script src="__AW_BASE__/vendor/lucide/lucide.min.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
@@ -186,5 +225,6 @@
     s.src = '__AW_BASE__/_v/__AW_VERSION__/modules/app.js';
     document.body.appendChild(s);
   </script>
+  <!-- /build:scripts -->
 </body>
 </html>

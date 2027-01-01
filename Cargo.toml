@@ -26,6 +26,7 @@ async-stream = "0.3"
 shlex = "1"
 
 futures-util="0.3"
+tower-http = {version="0.6",features=["compression-br","compression-gzip"]}
 tokio-tungstenite = {version="0.29",features=["rustls-tls-webpki-roots"]}
 base64="0.22"
 crypto_box = {version="0.9.1",features=["seal"]}

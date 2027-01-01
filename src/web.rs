@@ -382,7 +382,9 @@ fn json_error(status: StatusCode, body: Value) -> Response {
 }
 
 fn apply_static_cache(path: &str, res: &mut Response) {
-    if path.ends_with(".js")
+    if path.starts_with("/_v/") {
+        // `versioned_static` knows whether the version is the current one.
+    } else if path.ends_with(".js")
         || path.ends_with(".css")
         || path.ends_with(".html")
         || path == "/"
@@ -865,7 +867,25 @@ fn render_page(config: &StaticConfig, rel: &str, cache: &'static str) -> Respons
 }
 
 async fn index_page(State(a): State<Shared>) -> Response {
-    render_page(&a.static_config, "index.html", "no-store")
+    // `dist/` is the bundled UI that `scripts/build-web.mjs` writes for a release.
+    let page = ["dist/index.html", "index.html"]
+        .into_iter()
+        .find(|page| a.static_config.dir.join(page).is_file())
+        .unwrap_or("index.html");
+    render_page(&a.static_config, page, "no-store")
+}
+
+/// The service worker must be served above everything it controls, and must always be
+/// asked for again: a browser that kept an old one would never see an update.
+async fn service_worker(State(a): State<Shared>) -> Response {
+    let mut res = render_page(&a.static_config, "dist/sw.js", "no-cache");
+    if res.status() == StatusCode::OK {
+        res.headers_mut().insert(
+            header::CONTENT_TYPE,
+            HeaderValue::from_static("application/javascript"),
+        );
+    }
+    res
 }
 
 async fn setup_page(State(a): State<Shared>) -> Response {
@@ -900,7 +920,7 @@ async fn battle_page(State(a): State<Shared>, req: Request) -> Response {
 
 async fn versioned_static(
     State(a): State<Shared>,
-    Path((_version, rel)): Path<(String, String)>,
+    Path((version, rel)): Path<(String, String)>,
 ) -> Response {
     if rel.split('/').any(|part| part == "..") {
         return json_error(StatusCode::BAD_REQUEST, json!({"detail": "Invalid path"}));
@@ -915,7 +935,14 @@ async fn versioned_static(
             return json_error(StatusCode::NOT_FOUND, json!({"detail": "Not Found"}));
         }
     };
-    response_with_bytes(bytes, versioned_mime(&path), Some("no-store"))
+    // A page from before an update may still ask for the old version by name; what it gets
+    // is the new file, which must not be remembered under the old name.
+    let cache = if version == a.static_config.version {
+        crate::web_cache::IMMUTABLE
+    } else {
+        "no-store"
+    };
+    response_with_bytes(bytes, versioned_mime(&path), Some(cache))
 }
 
 async fn pixel_scene(State(a): State<Shared>) -> Response {
@@ -2061,6 +2088,7 @@ pub fn routers_with(
         .route("/battle", get(battle_page))
         .route("/battle/", get(battle_page))
         .route("/_v/{version}/{*path}", get(versioned_static))
+        .route("/sw.js", get(service_worker))
         .merge(crate::api::routes())
         .merge(crate::web_system::routes())
         .merge(web_channels::routes())
@@ -2090,7 +2118,9 @@ pub fn routers_with(
     let base_path = a.static_config.base_path.clone();
     let browser = Router::new()
         .fallback_service(browser)
-        .layer(middleware::from_fn_with_state(base_path, strip_base_path));
+        .layer(middleware::from_fn_with_state(base_path, strip_base_path))
+        .layer(middleware::from_fn(crate::web_cache::conditional_json))
+        .layer(crate::web_cache::compression());
     (browser, private)
 }
 

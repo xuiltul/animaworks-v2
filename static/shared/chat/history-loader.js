@@ -12,8 +12,32 @@
 export function createHistoryState() {
   return {
     sessions: [], feedItems: [], isFeed: false, hasMore: false, nextBefore: null,
-    loading: false, loaded: false, loadFailed: false, olderFailed: false,
+    loading: false, loaded: false, loadFailed: false, olderFailed: false, stale: false,
   };
+}
+
+/**
+ * State for a newest page kept on this device. `stale` until the server's page arrives:
+ * it is shown, but nothing is paged or concluded from it.
+ */
+export function keptHistoryState(data) {
+  const hs = applyHistoryData(createHistoryState(), data);
+  hs.stale = true;
+  return hs;
+}
+
+/** The server's newest page over a kept one. */
+function _replaceKept(prev, data) {
+  const kept = prev.feedItems || [];
+  const items = data.items;
+  const oldest = _feedItemTs(items[0]);
+  const keptNewest = _feedItemTs(kept[kept.length - 1], true);
+  // Without an overlap there may be messages in between that neither page holds.
+  if (oldest && keptNewest && keptNewest >= oldest) {
+    const { merged } = mergePolledHistory({ ...prev, stale: false }, data);
+    return { ...merged, stale: false, loaded: true, loadFailed: false };
+  }
+  return { ...applyHistoryData(createHistoryState(), { ...data, items: _keepIdentity(kept, items) }), loaded: true };
 }
 
 /**
@@ -147,6 +171,7 @@ function _polledPaging(prev, pollData) {
 
 export function mergePolledHistory(prev, pollData) {
   if (pollData && Array.isArray(pollData.items)) {
+    if (prev?.stale) return { changed: true, merged: _replaceKept(prev, pollData) };
     if (prev?.loading) return { changed: false, merged: prev };
     const previousItems = prev?.isFeed ? (prev.feedItems || []) : [];
     if (previousItems.length === 0) {

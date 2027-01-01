@@ -29,6 +29,9 @@ pub struct ChatRequest {
     pub thread_id: String,
     pub model: Option<String>,
     pub effort: Option<String>,
+    /// Names one send. A phone that lost its connection repeats the request with the same
+    /// ID, and the message still runs only once.
+    pub request_id: Option<String>,
 }
 
 #[derive(Clone, Debug)]
@@ -239,6 +242,8 @@ pub fn parse_chat_request_bytes(bytes: &[u8]) -> Result<ChatRequest, Response> {
             Value::String(value.clone()),
         ));
     }
+    let request_id = validate_optional_string_field(body, "request_id", &mut errors)
+        .filter(|id| !id.is_empty() && id.len() <= 100);
     if !errors.is_empty() {
         return Err((
             StatusCode::UNPROCESSABLE_ENTITY,
@@ -274,6 +279,7 @@ pub fn parse_chat_request_bytes(bytes: &[u8]) -> Result<ChatRequest, Response> {
         thread_id: thread_id.unwrap_or_else(|| "default".into()),
         model,
         effort,
+        request_id,
     })
 }
 

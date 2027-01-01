@@ -1790,5 +1790,7 @@
   "goals.wake_none": "なし",
   "goals.wake_task": "タスク {id}",
   "goals.wake_time": "{time}に見直す",
-  "nav.goals": "目標"
+  "nav.goals": "目標",
+  "pwa.update_ready": "新しい版を適用する",
+  "pwa.offline": "接続を待っています（保存済みを表示中）"
 }

@@ -3,9 +3,9 @@ import {
   isTabOpen, refreshAnimaUnread,
   clearUnreadForActiveThread, loadDraft, saveDraft, chatInputMaxHeight,
   fetchChatUiState, scheduleSaveChatUiState, mergeThreadsFromSessions,
-  setThreadUnread, threadTimeValue, syncModelSelect, EFFORTS, CONSTANTS,
+  setThreadUnread, threadTimeValue, syncModelSelect, markUiStateKnown, EFFORTS,
 } from "./ctx.js";
-import { hasHistoryContent } from "../../shared/chat/history-loader.js";
+import { recall, remember } from "../../modules/local-store.js";
 import { resolveActiveThreadId } from "../../shared/chat/thread-logic.js";
 import { animaStatusLabel } from "../../shared/anima-status.js";
 import { bustupCandidates, resolveCachedAvatar } from "../../modules/avatar-resolver.js";
@@ -367,29 +367,18 @@ export function createAnimaController(ctx) {
 
     const tid = state.selectedThreadId;
 
-    const mgr = state.manager;
-    // Start the load before rendering so the wait shows a spinner, not "no messages".
-    const convPromise = hasHistoryContent(mgr.getHistoryState(name, tid))
-      ? Promise.resolve(null)
-      : mgr.loadHistory(name, tid, CONSTANTS.HISTORY_PAGE_SIZE, state.fetchChatFeedHistory);
-    ctx.controllers.renderer.renderChat();
-
+    const historyPromise = ctx.controllers.renderer.openHistory(name, tid);
     const summaryPromise = api(`/api/animas/${encodeURIComponent(name)}/summary`).catch(() => null);
     void refreshSessions(name);
 
-    const [loadedHs, summary] = await Promise.all([convPromise, summaryPromise]);
-
-    if (gen !== _selectGen) return;
-
-    if (loadedHs) resolveHistoryAvatars(loadedHs.sessions);
-
-    if (!state.threads[name].some(th => th.id === state.selectedThreadId)) {
-      state.selectedThreadId = "default";
-      state.activeThreadByAnima[name] = "default";
-    }
-
+    // The conversation does not wait for the summary, nor the other way round.
+    void historyPromise.then((loaded) => {
+      if (gen === _selectGen && loaded) resolveHistoryAvatars(loaded.sessions);
+    });
     ctx.controllers.thread.renderThreadTabs();
-    ctx.controllers.renderer.renderChat();
+
+    const summary = await summaryPromise;
+    if (gen !== _selectGen) return;
 
     state.animaSummary = summary;
     if (summary) {
@@ -410,7 +399,13 @@ export function createAnimaController(ctx) {
         || ["busy", "running_task"].includes(summary.status?.status);
       presence.setWorking(name, busy, "status", summary.status?.active_label || "");
       ctx.controllers.anima.renderAnimaTabs();
+      // A summary can turn the talk into the setup screen (and back).
+      if (anima && (anima.needs_repair || anima.bootstrapping || anima.needs_user_input)) {
+        ctx.controllers.renderer.renderChat(false);
+      }
     }
+    await historyPromise;
+    if (gen !== _selectGen) return;
     ctx.controllers.streaming.resumeActiveStream(name);
     scheduleSaveChatUiState(ctx);
     state.paneHost?.savePaneStates?.();
@@ -507,45 +502,135 @@ export function createAnimaController(ctx) {
     }
   }
 
-  async function loadAnimas() {
-    try {
-      const [animas, uiState, users] = await Promise.all([
-        api("/api/animas"),
-        fetchChatUiState(ctx),
-        api("/api/users").catch(() => []),
-      ]);
-      state.animas = animas || [];
-      state.users = Array.isArray(users) ? users : [];
-      restoreChatUiState(uiState);
-      renderAddConversationMenu();
-      renderAnimaTabs();
+  const START_KEY = "chat-start";
+  const RETRY_MS = [3000, 6000, 12000, 30000];
+  let _shown = null;
+  let _loading = null;
+  let _unknownTarget = null;
 
-      const paneState = state.paneHost?.getPaneState?.(state.paneIdx);
-      const known = new Set(state.animas.map(a => a.name));
-      const pending = presence.takePendingOpen();
-      const target = pending?.name || pending;
-      if (target && known.has(target)) {
-        if (pending.ts) state.activeThreadByAnima[target] = "default";
-        await openOrSelectAnima(target);
-        if (pending.ts && state.selectedAnima === target) await jumpToMessage(ctx, pending.ts);
-      } else if (paneState?.anima && known.has(paneState.anima)) {
-        state.selectedAnima = null;
-        if (!isTabOpen(ctx, paneState.anima)) {
-          state.animaTabs.push({ name: paneState.anima, unreadStar: false });
-        }
-        state.activeThreadByAnima[paneState.anima] = resolveActiveThreadId(state.threads[paneState.anima], paneState.threadId);
-        renderAnimaTabs();
-        openOrSelectAnima(paneState.anima);
-      } else if (state.animas.length > 0 && !state.selectedAnima) {
-        const firstTab = state.animaTabs[0]?.name;
-        // With nothing remembered, start with the organization's leader.
-        const leader = state.animas.find(a => !a.supervisor && a.enabled !== false);
-        openOrSelectAnima(firstTab || leader?.name || state.animas[0].name);
-      } else if (state.selectedAnima) {
-        selectAnima(state.selectedAnima);
+  /** Draw the last known animas at once, then bring them up to date. */
+  function loadAnimas() {
+    if (!_loading) _loading = _loadAnimas().finally(() => { _loading = null; });
+    return _loading;
+  }
+
+  async function _loadAnimas() {
+    const fetching = Promise.all([
+      api("/api/animas"),
+      fetchChatUiState(ctx),
+      api("/api/users").catch(() => null),
+    ]);
+    fetching.catch(() => {});
+    if (!_shown) {
+      const kept = await recall(START_KEY);
+      if (kept?.animas?.length) _show({ ...kept, animas: kept.animas.map(_settled) });
+    }
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        const [animas, uiState, users] = await (attempt === 0 ? fetching : Promise.all([
+          api("/api/animas"), fetchChatUiState(ctx), api("/api/users").catch(() => null),
+        ]));
+        const fresh = { animas: animas || [], uiState, users: Array.isArray(users) ? users : _shown?.users || [] };
+        if (_shown) _update(fresh); else _show(fresh);
+        markUiStateKnown(ctx);
+        if (fresh.animas.length) void remember(START_KEY, fresh);
+        return;
+      } catch (err) {
+        logger.warn("Failed to load animas; trying again", { error: err?.message });
+        if (!state.container?.isConnected) return;
+        await _pause(RETRY_MS[Math.min(attempt, RETRY_MS.length - 1)]);
       }
-    } catch (err) {
-      logger.error("Failed to load animas", err);
+    }
+  }
+
+  /** A kept status such as "starting" is long over; only the server may show that screen. */
+  function _settled(anima) {
+    return {
+      ...anima, status: "idle", bootstrapping: false, needs_repair: false, needs_user_input: false,
+      bootstrap_state: null,
+    };
+  }
+
+  /** Wait, or go on as soon as the server answers something else. */
+  function _pause(ms) {
+    return new Promise((resolve) => {
+      const done = () => { clearTimeout(timer); window.removeEventListener("aw:net-recovered", done); resolve(); };
+      const timer = setTimeout(done, ms);
+      window.addEventListener("aw:net-recovered", done);
+    });
+  }
+
+  /** Newer data under a screen that is already in use: the open conversation stays open. */
+  function _update(fresh) {
+    const before = _shown;
+    _shown = fresh;
+    const own = new Map((state.animas || []).map((a) => [a.name, a]));
+    state.animas = fresh.animas.map((a) => ({ ...a, role: a.role ?? own.get(a.name)?.role, model: a.model ?? own.get(a.name)?.model }));
+    state.users = fresh.users;
+    const name = state.selectedAnima;
+    const known = new Set(state.animas.map((a) => a.name));
+    if (_unknownTarget) { presence.requestOpen(_unknownTarget.name || _unknownTarget, _unknownTarget.ts || ""); _unknownTarget = null; _show(fresh); return; }
+    if (!name || !known.has(name)) { _shown = null; state.selectedAnima = null; _show(fresh); return; }
+
+    if (!state.uiStateKnown && JSON.stringify(before.uiState) !== JSON.stringify(fresh.uiState)) {
+      const tid = state.selectedThreadId || "default";
+      const thread = (state.threads[name] || []).find((th) => th.id === tid);
+      const { modelByThread, effortByThread } = state;
+      restoreChatUiState(fresh.uiState);
+      state.modelByThread = { ...modelByThread, ...state.modelByThread };
+      state.effortByThread = { ...effortByThread, ...state.effortByThread };
+      state.selectedAnima = name;
+      state.selectedThreadId = tid;
+      if (!isTabOpen(ctx, name)) state.animaTabs.push({ name, unreadStar: false });
+      const list = state.threads[name] || [{ id: "default", label: t("thread.default_label"), unread: false }];
+      if (!list.some((th) => th.id === tid) && thread) list.push(thread);
+      state.threads[name] = list;
+      state.activeThreadByAnima[name] = tid;
+      clearUnreadForActiveThread(ctx, name, tid);
+      void refreshSessions(name);
+    }
+    renderAddConversationMenu();
+    renderAnimaTabs();
+    ctx.controllers.thread.renderThreadTabs();
+    syncModelSelect(ctx);
+    ctx.controllers.renderer.renderChat(false);
+  }
+
+  function _show({ animas, uiState, users }) {
+    _shown = { animas, uiState, users };
+    state.animas = animas;
+    state.users = Array.isArray(users) ? users : [];
+    restoreChatUiState(uiState);
+    renderAddConversationMenu();
+    renderAnimaTabs();
+
+    const paneState = state.paneHost?.getPaneState?.(state.paneIdx);
+    const known = new Set(state.animas.map(a => a.name));
+    const pending = presence.takePendingOpen();
+    const target = pending?.name || pending;
+    // A notification can name someone hired after the kept list was written.
+    _unknownTarget = target && !known.has(target) && !state.uiStateKnown ? pending : null;
+    if (target && known.has(target)) {
+      if (pending.ts) state.activeThreadByAnima[target] = "default";
+      void Promise.resolve(openOrSelectAnima(target)).then(() => {
+        if (pending.ts && state.selectedAnima === target) return jumpToMessage(ctx, pending.ts);
+        return null;
+      });
+    } else if (paneState?.anima && known.has(paneState.anima)) {
+      state.selectedAnima = null;
+      if (!isTabOpen(ctx, paneState.anima)) {
+        state.animaTabs.push({ name: paneState.anima, unreadStar: false });
+      }
+      state.activeThreadByAnima[paneState.anima] = resolveActiveThreadId(state.threads[paneState.anima], paneState.threadId);
+      renderAnimaTabs();
+      openOrSelectAnima(paneState.anima);
+    } else if (state.animas.length > 0 && !state.selectedAnima) {
+      const firstTab = state.animaTabs[0]?.name;
+      // With nothing remembered, start with the organization's leader.
+      const leader = state.animas.find(a => !a.supervisor && a.enabled !== false);
+      openOrSelectAnima(firstTab || leader?.name || state.animas[0].name);
+    } else if (state.selectedAnima) {
+      selectAnima(state.selectedAnima);
     }
   }
 

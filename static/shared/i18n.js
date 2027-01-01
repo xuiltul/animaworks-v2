@@ -1,6 +1,6 @@
 /* ── Shared i18n Module ────────────────────── */
 
-import { api } from "../modules/api.js";
+import { systemConfig } from "../modules/system-config.js";
 import { basePath } from "/shared/base-path.js";
 
 let _translations = {};
@@ -13,29 +13,63 @@ export async function initI18n() {
   return _initPromise;
 }
 
+/** Language of the last start, if there was one. */
+function _storedLocale() {
+  try { return localStorage.getItem('animaworks-locale'); } catch { return null; }
+}
+
+async function _serverLocale() {
+  const data = await systemConfig();
+  return data.locale || 'ja';
+}
+
 async function _doInit() {
-  try {
-    const data = await api("/api/system/config", { redirectOnUnauthorized: false });
-    _locale = data.locale || 'ja';
-  } catch {
-    const stored = localStorage.getItem('animaworks-locale');
-    _locale = stored || (navigator.language?.startsWith('en') ? 'en' : 'ja');
+  const stored = _storedLocale();
+  if (stored) {
+    // Draw in the language of the last start; the server's answer only matters if it differs.
+    await loadTranslations(stored);
+    _serverLocale().then(async (locale) => {
+      if (locale === _locale || _locale !== stored) return;
+      localStorage.setItem('animaworks-locale', locale);
+      await loadTranslations(locale);
+      applyTranslations();
+    }).catch(() => {});
+    return;
   }
-  localStorage.setItem('animaworks-locale', _locale);
-  await loadTranslations(_locale);
+  // First start: fetch the likely dictionary while the server says which one it wants.
+  const guess = ['en', 'ko'].find((code) => navigator.language?.startsWith(code)) || 'ja';
+  const guessed = loadTranslations(guess);
+  const locale = await _serverLocale().catch(() => guess);
+  await guessed;
+  if (locale !== guess) await loadTranslations(locale);
+  localStorage.setItem('animaworks-locale', locale);
+}
+
+/** Next to this module's own folder, so a page under `/_v/<version>/` gets a file it can keep. */
+function _dictionaryUrl(locale) {
+  try {
+    const url = new URL(`../i18n/${locale}.json`, import.meta.url);
+    if (url.protocol.startsWith('http')) return url.href;
+  } catch { /* fall through */ }
+  return `${basePath}/i18n/${locale}.json`;
+}
+
+async function _fetchDictionary(locale) {
+  const url = _dictionaryUrl(locale);
+  const res = await fetch(url, url.includes('/_v/') ? {} : { cache: 'no-store' });
+  if (!res.ok) throw new Error(`dictionary ${res.status}`);
+  return res.json();
 }
 
 export async function loadTranslations(locale) {
   _locale = locale;
   document.documentElement.lang = locale;
   try {
-    const res = await fetch(`${basePath}/i18n/${locale}.json`, { cache: 'no-store' });
-    _translations = await res.json();
+    _translations = await _fetchDictionary(locale);
   } catch {
     if (locale !== 'ja') {
       try {
-        const res = await fetch(`${basePath}/i18n/ja.json`, { cache: 'no-store' });
-        _translations = await res.json();
+        _translations = await _fetchDictionary('ja');
       } catch { /* use empty dict */ }
     }
   }

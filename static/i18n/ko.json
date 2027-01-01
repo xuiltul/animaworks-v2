@@ -1738,5 +1738,7 @@
   "goals.wake_none": "없음",
   "goals.wake_task": "작업 {id}",
   "goals.wake_time": "{time}에 시간",
-  "nav.goals": "목표"
+  "nav.goals": "목표",
+  "pwa.update_ready": "새 버전 적용",
+  "pwa.offline": "연결을 기다리는 중 (저장된 내용 표시)"
 }

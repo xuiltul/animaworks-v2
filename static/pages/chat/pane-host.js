@@ -2,7 +2,8 @@
 import { t } from "/shared/i18n.js";
 import { api } from "../../modules/api.js";
 import { escapeHtml } from "../../modules/state.js";
-import { createChatContext, CONSTANTS, EFFORTS } from "./ctx.js";
+import { createChatContext, feedKeptAt, CONSTANTS, EFFORTS } from "./ctx.js";
+import { startFeedPrefetch } from "../../modules/feed-prefetch.js";
 import { createAnimaController } from "./anima-controller.js";
 import { createThreadController } from "./thread-controller.js";
 import { createChatRenderer } from "./chat-renderer.js";
@@ -14,6 +15,7 @@ import { createEditController } from "./edit-controller.js";
 import { createEventsController } from "./events-controller.js";
 import { createImageVoiceController } from "./image-voice-controller.js";
 import { createWorkIndicatorController } from "./work-indicator-controller.js";
+import { faceUrl } from "../../shared/chat/emotion-face.js";
 import { initSplitter } from "./splitter.js";
 import { onEvent as defaultOnEvent } from "../../modules/websocket.js";
 import { invalidateAvatarCache } from "../../modules/avatar-resolver.js";
@@ -373,10 +375,39 @@ export function createPaneHost(rootContainer, options = {}) {
     pane.intervals.push(emptyListRetry);
 
     const chatInterval = setInterval(
-      () => ctx.controllers.renderer.pollSelectedChat(),
+      () => { if (document.visibilityState === "visible") void ctx.controllers.renderer.pollSelectedChat(); },
       CONSTANTS.CHAT_POLL_INTERVAL_MS,
     );
     pane.intervals.push(chatInterval);
+
+    // Coming back to the app, or back on line: do not wait for the next tick.
+    const refreshNow = () => {
+      if (document.visibilityState !== "visible") return;
+      void ctx.controllers.renderer.pollSelectedChat();
+      void ctx.controllers.anima.refreshSessions();
+    };
+    window.addEventListener("aw:net-recovered", refreshNow);
+    document.addEventListener("visibilitychange", refreshNow);
+    ctx.state.boundListeners.push(
+      { el: window, event: "aw:net-recovered", handler: refreshNow },
+      { el: document, event: "visibilitychange", handler: refreshNow },
+    );
+
+    if (!embedded && panes.length === 1) {
+      pane.intervals.push(startFeedPrefetch({
+        list: () => ctx.state.animas
+          .filter((a) => a.name !== ctx.state.selectedAnima && a.enabled !== false)
+          .sort((a, b) => (ctx.state.animaLastAccess[b.name] || 0) - (ctx.state.animaLastAccess[a.name] || 0))
+          .map((a) => ({ anima: a.name, threadId: ctx.state.activeThreadByAnima[a.name] || "default" })),
+        fetchFeed: (anima, threadId) => {
+          new Image().src = faceUrl(anima, "neutral");
+          return ctx.state.fetchChatFeedHistory(anima, CONSTANTS.HISTORY_PAGE_SIZE, null, threadId);
+        },
+        keptAt: feedKeptAt,
+        busy: () => ctx.state.manager.isAnyStreaming()
+          || Boolean(ctx.state.manager.getHistoryState(ctx.state.selectedAnima, ctx.state.selectedThreadId)?.stale),
+      }));
+    }
 
     pane.intervals.push(startSessionsRefreshFallback(
       () => ctx.controllers.anima.refreshSessions(),

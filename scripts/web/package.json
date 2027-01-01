@@ -1,0 +1,12 @@
+{
+  "name": "animaworks-web-build",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "katex": "0.16.44",
+    "marked": "15.0.12",
+    "marked-katex-extension": "5.1.7"
+  }
+}

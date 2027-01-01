@@ -6,6 +6,14 @@ import { basePath } from "../shared/base-path.js";
 const logger = createLogger("api");
 const _inflightRequests = new Map();
 
+// The body and ETag of recent JSON answers. Asking again with the ETag costs a few
+// bytes while nothing has changed, which is what most polls find.
+const _known = new Map();
+const KNOWN_MAX = 80;
+const KNOWN_MAX_CHARS = 1_000_000;
+/** A read that is still running after this is on a dead connection. */
+const READ_TIMEOUT_MS = 60_000;
+
 function _prefixed(path) {
   if (basePath && path.startsWith(`${basePath}/`)) return path;
   if (basePath && path.startsWith("/")) return `${basePath}${path}`;
@@ -54,6 +62,12 @@ export function api(path, opts = {}) {
   return request;
 }
 
+function _reportNetwork(ok) {
+  if (typeof document !== "undefined" && typeof CustomEvent === "function") {
+    document.dispatchEvent?.(new CustomEvent("aw:net", { detail: { ok } }));
+  }
+}
+
 async function _sendRequest(path, opts = {}) {
   const {
     redirectOnUnauthorized = true,
@@ -66,13 +80,32 @@ async function _sendRequest(path, opts = {}) {
   try {
     fetchOpts.credentials = "same-origin";
     if (!fetchOpts.cache) fetchOpts.cache = "no-store";
-    const res = await fetch(_prefixed(path), fetchOpts);
+    const url = _prefixed(path);
+    const callerSignal = fetchOpts.signal;
+    const isRead = String(fetchOpts.method || "GET").toUpperCase() === "GET" && !rawResponse;
+    const known = isRead ? _known.get(url) : null;
+    if (known) {
+      const headers = new Headers(fetchOpts.headers || {});
+      headers.set("If-None-Match", known.etag);
+      fetchOpts.headers = headers;
+    }
+    if (isRead && !fetchOpts.signal && typeof AbortSignal?.timeout === "function") {
+      fetchOpts.signal = AbortSignal.timeout(READ_TIMEOUT_MS);
+    }
+    const res = await fetch(url, fetchOpts).catch((err) => {
+      if (!callerSignal?.aborted) _reportNetwork(false);
+      throw err;
+    });
+    _reportNetwork(true);
+    if (known && res.status === 304) return JSON.parse(known.text);
 
     if (res.status === 401 && redirectOnUnauthorized) {
       // Redirect to the top-level login screen on auth failure. Reloading the
       // current page loops on sub-apps like /workspace/ that start from a
       // saved username and hit 401 again on every load.
       if (logErrors) logger.warn("Unauthorized, redirecting to login", { url: path });
+      // Without this the next start would trust the remembered session and come back here.
+      try { localStorage.removeItem("aw-boot"); } catch { /* storage unavailable */ }
       window.location.href = `${basePath}/`;
       throw new Error("Unauthorized");
     }
@@ -87,7 +120,16 @@ async function _sendRequest(path, opts = {}) {
       error.payload = payload;
       throw error;
     }
-    return rawResponse ? res : res.json();
+    if (!isRead) return rawResponse ? res : res.json();
+    const etag = res.headers?.get?.("etag");
+    if (!etag || res.status !== 200) return res.json();
+    const text = await res.text();
+    _known.delete(url);
+    if (text.length <= KNOWN_MAX_CHARS) {
+      _known.set(url, { etag, text });
+      if (_known.size > KNOWN_MAX) _known.delete(_known.keys().next().value);
+    }
+    return JSON.parse(text);
   } catch (err) {
     if (logErrors && err.message && !err.message.startsWith("API ") && err.message !== "Unauthorized" && !err.status) {
       logger.error("Network error", { url: path, error: err.message });

@@ -3,7 +3,7 @@
 // Singleton EventTarget; manages anima:thread → ChatSession map.
 
 import {
-  createHistoryState, applyHistoryData, mergePolledHistory, hasHistoryContent, hasFeedConversation,
+  keptHistoryState, createHistoryState, applyHistoryData, mergePolledHistory, hasHistoryContent, hasFeedConversation,
 } from "./history-loader.js";
 import { newestHistoryTs, unsettledMessages } from "./live-messages.js";
 import { api } from "../../modules/api.js";
@@ -158,6 +158,16 @@ export class ChatSessionManager extends EventTarget {
     this.getSession(anima, thread).historyState = hs;
   }
 
+  /** Show a page kept on this device until the server's arrives. */
+  showKeptHistory(anima, thread, data) {
+    const session = this.getSession(anima, thread);
+    if (!Array.isArray(data?.items) || hasHistoryContent(session.historyState)) return false;
+    const kept = keptHistoryState(data);
+    if (!hasHistoryContent(kept)) return false;
+    session.historyState = kept;
+    return true;
+  }
+
   async loadHistory(anima, thread = "default", limit = 50, fetchHistory = null) {
     const session = this.getSession(anima, thread);
     const previous = session.historyState;
@@ -173,6 +183,7 @@ export class ChatSessionManager extends EventTarget {
         // Older pages the reader has already opened stay.
         const { merged } = mergePolledHistory(session.historyState, data);
         session.historyState = merged;
+        session.historyState.loadFailed = false;
         this.pruneSettled(anima, thread);
         this.#dispatch("history-loaded", { anima, thread });
         return session.historyState;
@@ -194,7 +205,7 @@ export class ChatSessionManager extends EventTarget {
   async loadMoreHistory(anima, thread = "default", limit = 50, fetchHistory = null) {
     const session = this.getSession(anima, thread);
     const hs = session.historyState;
-    if (!hs || !hs.hasMore || hs.loading) return;
+    if (!hs || !hs.hasMore || hs.loading || hs.stale) return;
 
     hs.loading = true;
     hs.olderFailed = false;
@@ -245,7 +256,7 @@ export class ChatSessionManager extends EventTarget {
     let pages = 0;
     while (pages < maxPages && Date.now() < deadline && shouldContinue()) {
       const hs = session.historyState;
-      if (!hs.isFeed || !hs.hasMore || !hs.nextBefore || hs.loading || hs.olderFailed || hasFeedConversation(hs)) break;
+      if (!hs.isFeed || !hs.hasMore || !hs.nextBefore || hs.loading || hs.stale || hs.olderFailed || hasFeedConversation(hs)) break;
       const loading = this.loadMoreHistory(anima, thread, limit, fetchHistory);
       onProgress?.();
       await loading;
@@ -258,7 +269,7 @@ export class ChatSessionManager extends EventTarget {
   prefetchMoreHistory(anima, thread = "default", limit = 50, fetchHistory = null) {
     const session = this.getSession(anima, thread);
     const hs = session.historyState;
-    if (!hs?.hasMore || hs.loading || !hs.nextBefore) return null;
+    if (!hs?.hasMore || hs.loading || hs.stale || !hs.nextBefore) return null;
     const fetcher = fetchHistory || this.#config.fetchHistory;
     if (session._prefetchedHistory?.before === hs.nextBefore
         && session._prefetchedHistory.fetchHistory === fetcher) return session._prefetchedHistory.promise;
@@ -346,6 +357,10 @@ export class ChatSessionManager extends EventTarget {
       if (key.startsWith(`${anima}:`) && session.isStreaming) return true;
     }
     return false;
+  }
+
+  isAnyStreaming() {
+    return [...this.#sessions.values()].some((session) => session.isStreaming);
   }
 
   isStreamingFor(anima, thread = "default") {

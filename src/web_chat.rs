@@ -93,6 +93,41 @@ pub struct ChatState {
     installed_bootstrapping: Arc<std::sync::OnceLock<IsBootstrappingHook>>,
     /// The runtime's per-anima process status; unset in the preview, whose animas never run.
     installed_process_status: Arc<std::sync::OnceLock<ProcessStatusHook>>,
+    received: Arc<ReceivedSends>,
+}
+
+/// Sends already accepted, by request ID. A phone that lost the line before the first
+/// byte of the answer cannot tell whether its message arrived, so it sends it again.
+#[derive(Default)]
+struct ReceivedSends(std::sync::Mutex<std::collections::HashMap<SendKey, (std::time::Instant, String)>>);
+
+type SendKey = (String, String, String);
+
+const RECEIVED_SEND_TTL: Duration = Duration::from_secs(24 * 3600);
+
+impl ReceivedSends {
+    /// Start the send with `register` unless its ID is known; `Err` holds the response ID
+    /// the first one got.
+    fn start<T>(
+        &self,
+        key: Option<SendKey>,
+        register: impl FnOnce() -> T,
+        response_id: impl FnOnce(&T) -> String,
+    ) -> Result<T, String> {
+        let Some(key) = key else { return Ok(register()) };
+        let mut known = self.0.lock().unwrap();
+        known.retain(|_, (at, _)| at.elapsed() < RECEIVED_SEND_TTL);
+        if let Some((_, id)) = known.get(&key) {
+            return Err(id.clone());
+        }
+        let started = register();
+        known.insert(key, (std::time::Instant::now(), response_id(&started)));
+        Ok(started)
+    }
+
+    fn get(&self, key: &SendKey) -> Option<String> {
+        self.0.lock().unwrap().get(key).map(|(_, id)| id.clone())
+    }
 }
 
 impl Default for ChatState {
@@ -105,6 +140,7 @@ impl Default for ChatState {
             installed: Default::default(),
             installed_bootstrapping: Default::default(),
             installed_process_status: Default::default(),
+            received: Default::default(),
         }
     }
 }
@@ -124,6 +160,7 @@ impl ChatState {
             installed: Default::default(),
             installed_bootstrapping: Default::default(),
             installed_process_status: Default::default(),
+            received: Default::default(),
         }
     }
 
@@ -272,6 +309,14 @@ pub async fn chat_stream(
     {
         return file_error(status, msg);
     }
+    let send_key = body
+        .request_id
+        .clone()
+        .filter(|_| body.resume.as_deref().is_none_or(str::is_empty))
+        .map(|id| (name.clone(), body.from_person.clone(), id));
+    if let Some(id) = send_key.as_ref().and_then(|key| a.chat.received.get(key)) {
+        return repeated_send(&a, &id);
+    }
     let clock = a.chat.clock.clone();
     let mut saved_paths = match save_images(&a.root, &name, &body.images, &clock) {
         Ok(p) => p,
@@ -348,10 +393,19 @@ pub async fn chat_stream(
         let stream_body = resume_stream(stream, after_seq);
         return sse_response(Body::from_stream(stream_body));
     }
-    let stream = a
-        .chat
-        .registry
-        .register(&name, &body.from_person, &body.thread_id);
+    let started = a.chat.received.start(
+        send_key,
+        || {
+            a.chat
+                .registry
+                .register(&name, &body.from_person, &body.thread_id)
+        },
+        |stream| stream.response_id().to_string(),
+    );
+    let stream = match started {
+        Ok(stream) => stream,
+        Err(id) => return repeated_send(&a, &id),
+    };
     let backend = a.chat.backend().unwrap();
     let registry = a.chat.registry.clone();
     let root = a.root.clone();
@@ -405,6 +459,19 @@ pub async fn chat_stream(
         }
     };
     sse_response(Body::from_stream(body_stream))
+}
+
+/// Answer a send that was accepted before: with its reply from the start, or, once that
+/// stream is forgotten, by saying that the conversation already holds it.
+fn repeated_send(a: &Shared, response_id: &str) -> Response {
+    match a.chat.registry.get(response_id) {
+        Some(stream) => sse_response(Body::from_stream(resume_stream(stream, -1))),
+        None => (
+            StatusCode::CONFLICT,
+            Json(json!({"code": "ALREADY_RECEIVED"})),
+        )
+            .into_response(),
+    }
 }
 
 fn resume_stream(

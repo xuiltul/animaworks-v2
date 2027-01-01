@@ -14,6 +14,21 @@ const _headProbeCache = new Map();
 /** @type {Map<string, string>} animaName -> ETag/Last-Modified from HEAD */
 const _headValidatorCache = new Map();
 
+// Which file each Anima's picture is, from the last time it was asked. Probing takes a
+// round trip or more per Anima, and the answer rarely changes.
+const KEPT_KEY = "aw-avatars";
+const KEPT_CHECK_MS = 6 * 3600 * 1000;
+
+function _readKept() {
+  try { return JSON.parse(localStorage.getItem(KEPT_KEY) || "{}"); } catch { return {}; }
+}
+
+function _keep(id, entry) {
+  const kept = _readKept();
+  if (entry) kept[id] = entry; else delete kept[id];
+  try { localStorage.setItem(KEPT_KEY, JSON.stringify(kept)); } catch { /* storage unavailable */ }
+}
+
 export function isRealisticMode() {
   return document.body.classList.contains("mode-realistic");
 }
@@ -67,6 +82,23 @@ export function assetUrl(animaName, filename, size = "") {
 async function resolveAvatar(animaName, candidates) {
   if (_headProbeCache.has(animaName)) return _headProbeCache.get(animaName);
 
+  const id = `${animaName}|${candidates[0]}`;
+  const kept = _readKept()[id];
+  if (kept?.file) {
+    const url = assetUrl(animaName, kept.file);
+    _headProbeCache.set(animaName, url);
+    _headValidatorCache.set(animaName, kept.validator);
+    // Checked again later; a changed picture shows from the next start.
+    if (Date.now() - kept.at > KEPT_CHECK_MS) setTimeout(() => void _probe(animaName, candidates, id), 8000);
+    return url;
+  }
+  const found = await _probe(animaName, candidates, id);
+  _headProbeCache.set(animaName, found?.url || null);
+  if (found) _headValidatorCache.set(animaName, found.validator);
+  return found?.url || null;
+}
+
+async function _probe(animaName, candidates, id) {
   for (const filename of candidates) {
     const url = assetUrl(animaName, filename);
     try {
@@ -79,16 +111,14 @@ async function resolveAvatar(animaName, candidates) {
         logErrors: false,
       });
       if (resp.ok) {
-        _headProbeCache.set(animaName, url);
         const validator = resp.headers.get("etag") || resp.headers.get("last-modified") || "";
-        _headValidatorCache.set(animaName, validator);
-        return url;
+        _keep(id, { file: filename, validator, at: Date.now() });
+        return { url, validator };
       }
     } catch {
       /* network error — try next */
     }
   }
-  _headProbeCache.set(animaName, null);
   return null;
 }
 
@@ -118,6 +148,7 @@ export async function invalidateAvatarCache(animaName) {
   const oldUrl = _headProbeCache.get(animaName);
   _headProbeCache.delete(animaName);
   _headValidatorCache.delete(animaName);
+  for (const id of Object.keys(_readKept())) if (id.startsWith(`${animaName}|`)) _keep(id, null);
     if (oldUrl) {
       await invalidateCache(oldUrl);
   }

@@ -1790,5 +1790,7 @@
   "goals.wake_none": "none",
   "goals.wake_task": "task {id}",
   "goals.wake_time": "time at {time}",
-  "nav.goals": "Goals"
+  "nav.goals": "Goals",
+  "pwa.update_ready": "Apply the new version",
+  "pwa.offline": "Waiting for connection (showing saved)"
 }

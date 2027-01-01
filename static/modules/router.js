@@ -100,7 +100,6 @@ export function initRouter(containerId) {
 
   // Listen for hash changes
   window.addEventListener("hashchange", handleRoute);
-  window.addEventListener("load", handleRoute);
 
   // Trigger initial route
   handleRoute();
@@ -116,25 +115,31 @@ function navigateTo(hash) {
 
 // ── Route Registration ──────────────────────
 
-// Cache-bust suffix for ES module dynamic imports.
-// Uses a timestamp so every page load fetches the latest code.
-const _v = "?v=" + Date.now();
+// The folder these modules come from is named after the release, so their URLs never go stale.
 
 function registerRoutes() {
-  routes["/"] = () => import("../pages/home.js" + _v);
-  routes["/activity"] = () => import("../pages/activity.js" + _v);
-  routes["/chat"] = () => import("../pages/chat.js" + _v);
-  routes["/board"] = () => import("../pages/board.js" + _v);
-  routes["/hub"] = () => import("../pages/hub.js" + _v);
-  routes["/goals"] = () => import("../pages/goals.js" + _v);
-  routes["/task-board"] = () => import("../pages/task-board.js" + _v);
+  routes["/"] = () => import("../pages/home.js");
+  routes["/activity"] = () => import("../pages/activity.js");
+  routes["/chat"] = () => import("../pages/chat.js");
+  routes["/board"] = () => import("../pages/board.js");
+  routes["/hub"] = () => import("../pages/hub.js");
+  routes["/goals"] = () => import("../pages/goals.js");
+  routes["/task-board"] = () => import("../pages/task-board.js");
   // /users removed — redirected to #/settings/users (see REDIRECTS)
-  routes["/animas"] = () => import("../pages/animas.js" + _v);
+  routes["/animas"] = () => import("../pages/animas.js");
   // /processes, /memory, /assets removed — redirected to #/ (home org chart; see REDIRECTS)
   // /server removed — redirected to #/ (see REDIRECTS)
   // /logs removed — redirected to #/activity/logs (see REDIRECTS)
   // /activity-report removed — redirected to #/activity (see REDIRECTS)
-  routes["/settings"] = () => import("../pages/settings.js" + _v);
+  routes["/settings"] = () => import("../pages/settings.js");
+}
+
+/** Fetch the page the address asks for while the sign-in is still being checked. */
+export function preloadRoute() {
+  if (Object.keys(routes).length === 0) registerRoutes();
+  const path = (window.location.hash || "#/chat").slice(1) || "/chat";
+  const matched = resolveRouteMatch(path);
+  void routes[matched?.route || "/chat"]?.().catch(() => {});
 }
 
 // ── Route Handler ───────────────────────────
@@ -210,8 +215,10 @@ async function handleRoute() {
       containerEl.innerHTML = `<div class="page-error">${t("router.page_load_failed")}</div>`;
     }
     applyTranslations();
+    document.getElementById("bootShell")?.remove();
   } catch (err) {
     console.error(`[Router] Failed to load page "${path}":`, err);
+    document.getElementById("bootShell")?.remove();
     containerEl.innerHTML = `<div class="page-error">${t("router.page_load_failed")}</div>`;
     currentPage = null;
     applyTranslations();

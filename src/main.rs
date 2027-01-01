@@ -41,6 +41,7 @@ pub mod web;
 mod web_animas_extra;
 mod web_assets_extra;
 mod web_assets_generate;
+mod web_cache;
 mod web_channels;
 pub mod web_chat;
 mod web_conversation_ops;
@@ -173,11 +174,9 @@ fn config() -> Result<Shared> {
     let static_dir = std::env::var_os("AW_V2_STATIC")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("static"));
-    let version = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0)
-        .to_string();
+    // Files under `/_v/<version>/` are cached for good, so the version names their content.
+    let version = web_cache::content_version(&static_dir)
+        .with_context(|| format!("read UI files in {}", static_dir.display()))?;
     let base_path = rt::config::load_config(Some(root.as_path()))
         .map(|config| web::StaticConfig::normalize_base_path(&config.server.base_path))
         .unwrap_or_default();

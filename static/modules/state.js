@@ -52,12 +52,29 @@ export function statusClass(status) {
 }
 
 // ── KaTeX integration ────────────────────────
+// The bundled UI loads the formula library only when a text may hold a formula;
+// "aw:math-ready" then asks for that text to be drawn again.
+let _mathLoading = null;
+function _ensureMath(text) {
+  if (_mathInitialized || _mathLoading || !window.__awLoadMath || !/\$|\\[([]/.test(text)) return;
+  _mathLoading = window.__awLoadMath().then(() => {
+    _initMath();
+    document.dispatchEvent(new CustomEvent("aw:math-ready"));
+  }).catch(() => { _mathLoading = null; });
+}
+
+let _mathInitialized = false;
+function _initMath() {
+  if (_mathInitialized || typeof markedKatex === "undefined") return;
+  marked.use(markedKatex({ throwOnError: false, output: "htmlAndMathml" }));
+  _mathInitialized = true;
+}
+
 let _katexInitialized = false;
-function _ensureKatex() {
+function _ensureKatex(text) {
+  _ensureMath(text);
   if (_katexInitialized) return;
-  if (typeof markedKatex !== "undefined") {
-    marked.use(markedKatex({ throwOnError: false, output: "htmlAndMathml" }));
-  }
+  _initMath();
   marked.use({ extensions: [_cjkStrongExtension], tokenizer: { del: _doubleTildeOnly } });
   _katexInitialized = true;
 }
@@ -192,7 +209,7 @@ export function breakSetextHeadings(text) {
 }
 
 export function renderMarkdown(text, animaName) {
-  _ensureKatex();
+  _ensureKatex(text);
   _mdAnimaCtx = animaName || null;
   try {
     return _ensureClosedTags(marked.parse(bracketLinkedPaths(breakSetextHeadings(text)), _markedOptions));
@@ -205,7 +222,7 @@ export function renderMarkdown(text, animaName) {
 
 export function renderSafeMarkdown(text) {
   if (!text) return "";
-  _ensureKatex();
+  _ensureKatex(text);
   try {
     return _ensureClosedTags(marked.parse(breakSetextHeadings(escapeHtml(text)), _markedOptions));
   } catch {
