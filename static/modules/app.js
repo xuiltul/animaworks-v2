@@ -13,6 +13,7 @@ import { bootConfig, systemConfig } from "./system-config.js";
 import { forgetLocalData, readBoot, tidyLocalStore, writeBoot } from "./local-store.js";
 import { initNetStatus } from "./net-status.js";
 import { initPwa } from "./pwa.js";
+import { addLaunchImage } from "./launch-image.js";
 import { initGoalsNav } from "./nav-goals.js";
 
 // ── Display Mode ─────────────────────────────
@@ -143,7 +144,7 @@ async function startDashboard(known) {
   showAuthBannerIfNeeded();
   if (state.demoMode) showDemoSplashIfNeeded();
   // After the first screen: these compete with it for a slow line.
-  setTimeout(() => { void initPwa(); void tidyLocalStore(); }, 1500);
+  setTimeout(() => { void initPwa(); void tidyLocalStore(); addLaunchImage(); }, 1500);
 }
 
 async function _rememberStart() {

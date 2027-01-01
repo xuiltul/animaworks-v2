@@ -70,10 +70,9 @@ pub fn compression() -> CompressionLayer<impl Predicate> {
 /// Answer a repeated `GET /api/...` with 304 when the JSON is what the client has.
 pub async fn conditional_json(req: Request, next: Next) -> Response {
     let path = req.uri().path();
-    let wanted = (req.method() == Method::GET
-        && path.contains("/api/")
-        && !path.contains("/api/vault/"))
-        .then(|| req.headers().get(header::IF_NONE_MATCH).cloned());
+    let wanted =
+        (req.method() == Method::GET && path.contains("/api/") && !path.contains("/api/vault/"))
+            .then(|| req.headers().get(header::IF_NONE_MATCH).cloned());
     let res = next.run(req).await;
     let Some(known) = wanted else { return res };
     let is_json = res
@@ -141,7 +140,10 @@ mod tests {
         for (name, value) in headers {
             req = req.header(name, *value);
         }
-        app().oneshot(req.body(Body::empty()).unwrap()).await.unwrap()
+        app()
+            .oneshot(req.body(Body::empty()).unwrap())
+            .await
+            .unwrap()
     }
 
     #[tokio::test]

@@ -43,6 +43,10 @@
   cursor: pointer;
 }
 
+/* The last conversation is about to replace this; do not flash the prompt first. */
+.chat-empty--late { animation: aw-late .2s .9s both; }
+@keyframes aw-late { from { opacity: 0; } }
+
 @media (max-width: 768px) {
   /* A tap acts at once (no wait for a double tap) and shows that it was felt. */
   button, a, .chat-thread-dd-item, .chat-rail * { touch-action: manipulation; }

@@ -4,6 +4,16 @@
 
 Rust stable と Cargo を使う。実行ファイルと `static/` をセットで配布する。別の場所へ移す場合は `AW_V2_STATIC` で静的ファイルの絶対パスを指定する。Web UI 内の一部のライブラリと 3D 素材は外部配信元に接続する。
 
+配布する `static/` は、先に Web UI をまとめておく。JS と CSS が `static/dist/` に入り、iPhone のホーム画面に置いたアプリが端末の控えから開くようになる。
+
+```sh
+(cd scripts/web && npm ci && npm run build)
+```
+
+- `static/dist/index.html` があればサーバーはそれを使い、なければ `static/index.html` と個々のファイルを使う。UI を書き換えながら試すときは `static/dist/` を消す。
+- 版の番号は `static/` の中身から起動時に計算する。ビルドや書き換えのあとはサーバーを起動し直す。利用者の端末は新しい版を裏で受け取り、画面を離れたときに切り替わる。
+- iOS の起動時の絵はホーム画面に追加したときに決まる。以前から置いてあるアイコンは、追加し直すと黒や白の画面の代わりに骨組みが出る。
+
 ```sh
 cargo build --release --locked
 bin="$PWD/target/release/animaworks-v2"

@@ -64,7 +64,12 @@ async function serveFile(request, path) {
   const hash = FILES[path];
   const cache = await caches.open(FILE_CACHE);
   const held = await cache.match(fileKey(hash));
-  if (held) return held;
+  if (held) {
+    // A kept response remembers the address it came from, and a module's imports resolve
+    // against that: after an update the page would run old and new copies side by side.
+    // A response made here takes the address that was asked for.
+    return new Response(held.body, { headers: { "Content-Type": held.headers.get("Content-Type") || "" } });
+  }
   const res = await fetch(request);
   if (res.ok) await cache.put(fileKey(hash), res.clone());
   return res;
@@ -126,12 +131,14 @@ self.addEventListener("fetch", (event) => {
     if (Object.hasOwn(FILES, path)) event.respondWith(serveFile(request, path));
     return;
   }
-  if (/\/api\/animas\/[^/]+\/assets\/face\//.test(url.pathname)) {
+  // Small pictures without a version in the address are handled like faces.
+  const asset = /\/api\/animas\/[^/]+\/assets\//.test(url.pathname);
+  if (asset && (url.pathname.includes("/assets/face/")
+      || (url.searchParams.has("size") && !url.searchParams.has("v")))) {
     event.respondWith(serveFace(event));
     return;
   }
-  if (/\/api\/animas\/[^/]+\/assets\//.test(url.pathname) && url.searchParams.has("v")
-      && !request.headers.has("range")) {
+  if (asset && url.searchParams.has("v") && !request.headers.has("range")) {
     event.respondWith(serveMedia(request));
   }
 });

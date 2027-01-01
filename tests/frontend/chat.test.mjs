@@ -37,6 +37,16 @@ describe("live messages", () => {
     assert.deepEqual(unsettledMessages(live, history(["human", "A", 2], ["human", "B", 3])), []);
   });
 
+  it("keeps a reply that is not stored yet when the one before had the same words", () => {
+    const stored = history(["human", "A", 1], ["assistant", "了解です", 2], ["human", "B", 3]);
+    const reply = { role: "assistant", text: "了解です", timestamp: at(3) };
+    const left = unsettledMessages([sent("B", 2), reply], stored);
+    assert.deepEqual(left, [reply]);
+    assert.deepEqual(unsettledMessages(left, stored), [reply]);
+    const later = history(["human", "A", 1], ["assistant", "了解です", 2], ["human", "B", 3], ["assistant", "了解です", 4]);
+    assert.deepEqual(unsettledMessages(left, later), []);
+  });
+
   it("finds the newest server time", () => {
     assert.equal(newestHistoryTs({ sessions: history(["human", "A", 1], ["assistant", "B", 4]) }), at(4));
     assert.equal(newestHistoryTs(null), "");

@@ -140,7 +140,8 @@ body.sidebar-collapsed .sidebar-collapse-btn {
   /* --- Mobile nav backdrop --- */
   .mobile-nav-backdrop {
     display: none;
-    position: fixed;
+    /* Not fixed: iOS tints the clock area with fixed layers and keeps the tint afterwards. */
+    position: absolute;
     inset: 0;
     background: rgba(0, 0, 0, 0.4);
     z-index: 1050;

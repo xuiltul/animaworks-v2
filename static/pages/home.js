@@ -2,6 +2,7 @@
 import { t } from "/shared/i18n.js";
 import { basePath } from "/shared/base-path.js";
 import { api } from "../modules/api.js";
+import { keepPanels } from "../modules/kept-panels.js";
 import { presence } from "../modules/anima-presence.js";
 import { escapeHtml, escapeAttr, timeStr } from "../modules/state.js";
 import {
@@ -148,6 +149,10 @@ export function render(container) {
     presence.requestOpen(button.dataset.workOwner, button.dataset.notificationTs);
     window.location.hash = "#/chat";
   });
+  keepPanels(container, "home", [
+    "homeOrgTree", "homeAttentionChips", "homeDecisions", "homeOutcomes", "usageClaudeBody", "usageOpenaiBody",
+    "usageNanogptBody", "homeStatusBar", "homeActivityTimeline", "extTasksList",
+  ]);
   _loadAll();
   _loadUsage();
   _initExternalTasksWidget();

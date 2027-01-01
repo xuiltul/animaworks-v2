@@ -1,3 +1,9 @@
+FROM node:22-bookworm-slim AS web
+WORKDIR /src
+COPY scripts/web scripts/web
+RUN cd scripts/web && npm ci --ignore-scripts && node node_modules/esbuild/install.js
+COPY static static
+RUN cd scripts/web && npm run build
 FROM rust:slim-bookworm AS build
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
@@ -36,6 +42,6 @@ RUN --mount=type=cache,id=aw-test-target,target=/src/target,uid=1000 cargo build
 FROM debian:bookworm-slim
 COPY --from=build /usr/local/bin/animaworks-v2 /usr/local/bin/
 COPY --from=build /usr/local/bin/aw-job /usr/local/bin/
-COPY --from=build /src/static /opt/aw/static
+COPY --from=web /src/static /opt/aw/static
 ENV AW_V2_STATIC=/opt/aw/static
 ENTRYPOINT ["animaworks-v2"]

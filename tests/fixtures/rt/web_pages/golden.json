@@ -178,7 +178,7 @@
       "target": "/_v/1700000000/app.js",
       "status": 200,
       "content_type": "application/javascript",
-      "cache_control": "no-cache, no-store, must-revalidate",
+      "cache_control": "public, max-age=31536000, immutable",
       "location": "",
       "body_b64": "Y29uc29sZS5sb2coImpzIik7Cg=="
     },
@@ -190,7 +190,7 @@
       "target": "/_v/1700000000/app.css",
       "status": 200,
       "content_type": "text/css; charset=utf-8",
-      "cache_control": "no-cache, no-store, must-revalidate",
+      "cache_control": "public, max-age=31536000, immutable",
       "location": "",
       "body_b64": "Ym9keSB7IGNvbG9yOiByZWQ7IH0K"
     },
@@ -202,7 +202,7 @@
       "target": "/_v/1700000000/icon.svg",
       "status": 200,
       "content_type": "image/svg+xml",
-      "cache_control": "no-store",
+      "cache_control": "public, max-age=31536000, immutable",
       "location": "",
       "body_b64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjwvc3ZnPgo="
     },
@@ -214,7 +214,7 @@
       "target": "/_v/1700000000/font.woff2",
       "status": 200,
       "content_type": "font/woff2",
-      "cache_control": "no-store",
+      "cache_control": "public, max-age=31536000, immutable",
       "location": "",
       "body_b64": "d29mZjItdGVzdC1kYXRhAAE="
     },
@@ -226,7 +226,7 @@
       "target": "/_v/1700000000/workspace/index.html",
       "status": 200,
       "content_type": "text/html; charset=utf-8",
-      "cache_control": "no-cache, no-store, must-revalidate",
+      "cache_control": "public, max-age=31536000, immutable",
       "location": "",
       "body_b64": "V09SS1NQQUNFIF9fQVdfVkVSU0lPTl9fIF9fQVdfQkFTRV9fCg=="
     },
@@ -252,7 +252,7 @@
       "target": "/_v/1700000000/nested/file.txt",
       "status": 200,
       "content_type": "application/octet-stream",
-      "cache_control": "no-store",
+      "cache_control": "public, max-age=31536000, immutable",
       "location": "",
       "body_b64": "bmVzdGVkIHRleHQK"
     },
@@ -292,7 +292,7 @@
       "target": "/_v/1700000000/missing.js",
       "status": 404,
       "content_type": "application/json",
-      "cache_control": "no-cache, no-store, must-revalidate",
+      "cache_control": "",
       "location": "",
       "json": {
         "detail": "Not Found"
@@ -712,7 +712,7 @@
       "target": "/aw/_v/1700000000/app.js",
       "status": 200,
       "content_type": "application/javascript",
-      "cache_control": "no-cache, no-store, must-revalidate",
+      "cache_control": "public, max-age=31536000, immutable",
       "location": "",
       "body_b64": "Y29uc29sZS5sb2coImpzIik7Cg=="
     },
@@ -724,7 +724,7 @@
       "target": "/aw/_v/1700000000/app.css",
       "status": 200,
       "content_type": "text/css; charset=utf-8",
-      "cache_control": "no-cache, no-store, must-revalidate",
+      "cache_control": "public, max-age=31536000, immutable",
       "location": "",
       "body_b64": "Ym9keSB7IGNvbG9yOiByZWQ7IH0K"
     },
@@ -736,7 +736,7 @@
       "target": "/aw/_v/1700000000/icon.svg",
       "status": 200,
       "content_type": "image/svg+xml",
-      "cache_control": "no-store",
+      "cache_control": "public, max-age=31536000, immutable",
       "location": "",
       "body_b64": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjwvc3ZnPgo="
     },
@@ -748,7 +748,7 @@
       "target": "/aw/_v/1700000000/font.woff2",
       "status": 200,
       "content_type": "font/woff2",
-      "cache_control": "no-store",
+      "cache_control": "public, max-age=31536000, immutable",
       "location": "",
       "body_b64": "d29mZjItdGVzdC1kYXRhAAE="
     },
@@ -760,7 +760,7 @@
       "target": "/aw/_v/1700000000/workspace/index.html",
       "status": 200,
       "content_type": "text/html; charset=utf-8",
-      "cache_control": "no-cache, no-store, must-revalidate",
+      "cache_control": "public, max-age=31536000, immutable",
       "location": "",
       "body_b64": "V09SS1NQQUNFIF9fQVdfVkVSU0lPTl9fIF9fQVdfQkFTRV9fCg=="
     },
@@ -786,7 +786,7 @@
       "target": "/aw/_v/1700000000/nested/file.txt",
       "status": 200,
       "content_type": "application/octet-stream",
-      "cache_control": "no-store",
+      "cache_control": "public, max-age=31536000, immutable",
       "location": "",
       "body_b64": "bmVzdGVkIHRleHQK"
     },
@@ -826,7 +826,7 @@
       "target": "/aw/_v/1700000000/missing.js",
       "status": 404,
       "content_type": "application/json",
-      "cache_control": "no-cache, no-store, must-revalidate",
+      "cache_control": "",
       "location": "",
       "json": {
         "detail": "Not Found"

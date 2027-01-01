@@ -1716,3 +1716,26 @@ async fn rewind_validates_input_and_maps_status_and_errors() {
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
     assert!(text.contains(r#""loc":["body","thread_id"]"#), "{text}");
 }
+
+#[test]
+fn a_send_repeated_with_its_id_starts_once() {
+    let sends = ReceivedSends::default();
+    let key = |id: &str| Some(("bob".to_string(), "owner".to_string(), id.to_string()));
+    let starts = std::cell::Cell::new(0);
+    let send = |key| {
+        sends.start(
+            key,
+            || {
+                starts.set(starts.get() + 1);
+                format!("stream-{}", starts.get())
+            },
+            |id| id.clone(),
+        )
+    };
+    assert_eq!(send(key("a")), Ok("stream-1".to_string()));
+    assert_eq!(send(key("a")), Err("stream-1".to_string()));
+    assert_eq!(send(key("b")), Ok("stream-2".to_string()));
+    // Without an ID every send is a new one.
+    assert_eq!(send(None), Ok("stream-3".to_string()));
+    assert_eq!(send(None), Ok("stream-4".to_string()));
+}

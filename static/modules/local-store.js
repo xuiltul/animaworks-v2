@@ -65,6 +65,9 @@ export async function remember(key, value) {
   }
 }
 
+/** Changes when the store is emptied: what was gathered before must not be written after. */
+export const storeGeneration = () => _generation;
+
 /** The value kept under `key`, or null. Never throws. */
 export async function recall(key) {
   try {

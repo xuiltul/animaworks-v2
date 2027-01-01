@@ -5,6 +5,7 @@
 // the same post can never be rendered twice.
 import { basePath } from "/shared/base-path.js";
 import { api } from "../../modules/api.js";
+import { recall, remember } from "../../modules/local-store.js";
 import { bustupCandidates, resolveCachedAvatar } from "../../modules/avatar-resolver.js";
 import { animaHashColor } from "../../shared/avatar-utils.js";
 import { kindGroup } from "./avatar.js";
@@ -502,9 +503,7 @@ export function createBoardStore() {
     try {
       const list = await api("/api/animas");
       state.animas = Array.isArray(list) ? list : [];
-    } catch {
-      state.animas = [];
-    }
+    } catch { /* what was shown stays */ }
     state.animaByName = new Map(state.animas.map((anima) => [anima.name, anima]));
     syncAnimaColorStyles();
     await ensureAvatars(state.animas.map((anima) => anima.name));
@@ -539,22 +538,38 @@ export function createBoardStore() {
 
   // ── Rail data ──────────────────────────────
   async function loadChannels() {
-    try {
-      const list = await api("/api/channels");
-      state.channels = Array.isArray(list) ? list : [];
-    } catch {
-      state.channels = [];
+    const fetching = api("/api/channels");
+    fetching.catch(() => {});
+    if (!state.channels.length) {
+      const kept = await recall("board-channels");
+      if (Array.isArray(kept) && kept.length && !state.channels.length) {
+        state.channels = kept;
+        emit("channels");
+      }
     }
+    try {
+      const list = await fetching;
+      state.channels = Array.isArray(list) ? list : [];
+      void remember("board-channels", state.channels);
+    } catch { /* what was shown stays */ }
     emit("channels");
   }
 
   async function loadDmPairs() {
-    try {
-      const list = await api("/api/dm");
-      state.dmPairs = Array.isArray(list) ? list : [];
-    } catch {
-      state.dmPairs = [];
+    const fetching = api("/api/dm");
+    fetching.catch(() => {});
+    if (!state.dmPairs.length) {
+      const kept = await recall("board-dm");
+      if (Array.isArray(kept) && kept.length && !state.dmPairs.length) {
+        state.dmPairs = kept;
+        emit("dm");
+      }
     }
+    try {
+      const list = await fetching;
+      state.dmPairs = Array.isArray(list) ? list : [];
+      void remember("board-dm", state.dmPairs);
+    } catch { /* what was shown stays */ }
     const names = state.dmPairs.flatMap((pair) => pair.participants || []);
     await ensureAvatars(names);
     emit("dm");
@@ -835,11 +850,31 @@ export function createBoardStore() {
     state.error = "";
     emit("loading");
 
+    const plain = state.kindFilter === "all" && !state.query;
+    const keptId = `board-posts|${type}|${name}`;
+    const keptKeys = new Set();
     try {
-      const data = type === "channel"
-        ? await api(`/api/channels/${encodeURIComponent(name)}?${_channelQuery({ limit: 50, offset: 0 })}`)
-        : await api(`/api/dm/${encodeURIComponent(name)}?limit=50`);
+      const fetching = type === "channel"
+        ? api(`/api/channels/${encodeURIComponent(name)}?${_channelQuery({ limit: 50, offset: 0 })}`)
+        : api(`/api/dm/${encodeURIComponent(name)}?limit=50`);
+      fetching.catch(() => {});
+      // The posts shown last time, until the server's arrive.
+      if (plain && !state.messages.length) {
+        const kept = await recall(keptId);
+        if (token !== state.loadToken) return;
+        if (Array.isArray(kept) && kept.length) {
+          for (const row of kept) if (!state.messageKeys.has(messageKey(row))) keptKeys.add(messageKey(row));
+          mergeMessages(kept, { type });
+          emit("messages");
+        }
+      }
+      const data = await fetching;
       if (token !== state.loadToken) return;
+      if (keptKeys.size) {
+        state.messages = state.messages.filter((message) => !keptKeys.has(messageKey(message)));
+        state.messageKeys = new Set(state.messages.map(messageKey));
+      }
+      if (plain) void remember(keptId, data.messages || []);
 
       // Merge rather than replace: a WebSocket post may have arrived while
       // this fetch was in flight, and mergeMessages() keys it exactly once.
@@ -877,6 +912,7 @@ export function createBoardStore() {
     } catch (error) {
       if (token !== state.loadToken) return;
       state.loading = false;
+      if (keptKeys.size) return; // the kept posts stay on screen; the offline notice says why
       state.error = error?.message || String(error);
       emit("error");
     }

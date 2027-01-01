@@ -22,6 +22,10 @@ const SEND_BTN_ICONS = {
   queue_send: `<svg class="chat-send-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" /></svg>`,
 };
 
+function _touchScreen() {
+  return Boolean(globalThis.matchMedia?.("(hover: none), (pointer: coarse)")?.matches);
+}
+
 export function createStreamingController(ctx) {
   const $ = ctx.$;
   const { state, deps } = ctx;
@@ -883,7 +887,8 @@ export function createStreamingController(ctx) {
       // Someone typing elsewhere (editing a message, renaming a thread) keeps the cursor.
       const active = typeof document !== "undefined" ? document.activeElement : null;
       const typingElsewhere = active && active !== inputEl && /^(TEXTAREA|INPUT|SELECT)$/.test(active.tagName || "");
-      if (!typingElsewhere && (!paneEl || paneEl.classList.contains("focused"))) {
+      // On a phone, taking the cursor opens the keyboard over the reply that just arrived.
+      if (!typingElsewhere && !_touchScreen() && (!paneEl || paneEl.classList.contains("focused"))) {
         inputEl.focus?.();
       }
     }

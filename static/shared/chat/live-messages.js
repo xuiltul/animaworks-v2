@@ -117,6 +117,7 @@ export function unsettledMessages(live, sessions) {
     let at = stored.findIndex((item, i) => {
       if (claimed.has(i) || item.role !== "assistant" || item.type) return false;
       if (sentAt >= 0) return i > sentAt;
+      if (message.afterTs && _ms(item.ts) <= _ms(message.afterTs)) return false;
       const floor = _ms(message.timestamp) - CLOCK_TOLERANCE_MS;
       return _ms(item.ts) >= floor && _sameReplyText(message.text, item.content);
     });
@@ -131,6 +132,10 @@ export function unsettledMessages(live, sessions) {
     if (at >= 0) {
       claimed.add(at);
       settled.add(index);
+    } else if (sentAt >= 0) {
+      // Its question may be forgotten before it is stored: an earlier reply with the
+      // same words is still not this one.
+      message.afterTs = stored[sentAt].ts;
     }
     sentAt = -1;
   });

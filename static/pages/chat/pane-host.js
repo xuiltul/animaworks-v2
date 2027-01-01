@@ -97,7 +97,7 @@ function paneHtml(embedded) {
 
       <div class="chat-messages-area">
         <div data-chat-id="chatPageMessages" class="chat-messages chat-line-talk" style="flex:1; overflow-y:auto; padding:1rem;">
-          <div class="chat-empty">${t("chat.anima_select_first")}</div>
+          <div class="chat-empty chat-empty--late">${t("chat.anima_select_first")}</div>
         </div>
       </div>
 
