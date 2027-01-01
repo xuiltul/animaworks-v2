@@ -14,7 +14,7 @@ const KNOWN_MAX = 80;
 const KNOWN_MAX_CHARS = 1_000_000;
 /* The last answer to what the pages list, shown again while the line is down. Nothing
    that may carry a secret is here: not the configuration, not the vault. */
-const KEPT = /^\/api\/(system\/(status|connections|scheduler)|notifications\/awaiting|external-tasks|task-board(\/summary|\/outcomes)?|activity\/recent|org\/chart|usage|goals(\/[^/?]+\/[^/?]+)?|hub\/(info|members)|users|auth\/me|settings\/(activity-level|openai-auth|anthropic-auth)|animas)(\?|$)/;
+const KEPT = /^\/api\/(system\/(status|connections|scheduler)|notifications\/awaiting|external-tasks|task-board(\/summary|\/outcomes)?|activity\/recent|org\/chart|usage|goals(\/[^/?]+\/[^/?]+)?|hub\/(info|members)|users|auth\/me|settings\/(activity-level|openai-auth|anthropic-auth|cli-tools)|animas)(\?|$)/;
 
 /** A read that is still running after this is on a dead connection. */
 const READ_TIMEOUT_MS = 60_000;

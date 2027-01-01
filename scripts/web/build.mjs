@@ -120,11 +120,40 @@ const closure = (file, seen = new Set()) => {
   }
   return seen;
 };
-const chat = outputs.find((o) => o.entryPoint === "pages/chat.js").file;
-const js = entry("main");
 const css = entry("styles");
-// Named up front, so the browser fetches them together instead of finding them one by one.
-const preload = [...closure(chat, closure(js))].filter((file) => file !== js);
+
+// ── What the start needs, in one file ──
+// The other pages stay apart: with them in it, the first visit on a slow line takes half as long again.
+
+const chat = outputs.find((o) => o.entryPoint === "pages/chat.js").file;
+const start = [...closure(chat, closure(entry("main")))];
+const alias = (file, name) => `${file.replace(/\W/g, "_")}$${name}`;
+const names = (file) => outputs.find((o) => o.file === file).exports;
+const joined = await build({
+  stdin: {
+    contents: start.map((file) => [
+      `import "./${file}";`,
+      ...names(file).map((name) => `export { ${name} as ${alias(file, name)} } from "./${file}";`),
+    ].join("\n")).join("\n"),
+    resolveDir: dist,
+  },
+  outfile: path.join(dist, "app.js"), bundle: true, format: "esm", minify: true, write: false,
+  target: ["es2022", "safari16"], legalComments: "none", logLevel: "warning", charset: "utf8",
+  plugins: [{
+    name: "other-pages-stay-apart",
+    setup(b) {
+      b.onResolve({ filter: /^\.\// }, ({ path: p }) => (start.includes(p.slice(2)) ? null : { path: p, external: true }));
+    },
+  }],
+});
+const code = joined.outputFiles[0].contents;
+const js = `start-${createHash("sha256").update(code).digest("hex").slice(0, 8)}.js`;
+await writeFile(path.join(dist, js), code);
+// The other pages import the parts by their own names, so those now point into the one file.
+for (const file of start) {
+  const list = names(file).map((name) => `${alias(file, name)} as ${name}`).join(",");
+  await writeFile(path.join(dist, file), `export{${list}}from"./${js}";`);
+}
 const url = (file) => `__AW_BASE__/_v/__AW_VERSION__/dist/${file}`;
 
 const replace = (text, name, body) => {
@@ -135,7 +164,7 @@ const replace = (text, name, body) => {
 let page = replace(html, "head", [
   '<meta name="aw-bundled" content="1">',
   `<link rel="preload" as="style" href="${url(css)}">`,
-  ...[js, ...preload].map((file) => `<link rel="modulepreload" href="${url(file)}">`),
+  `<link rel="modulepreload" href="${url(js)}">`,
 ].join("\n  "));
 // After the boot shell: a stylesheet blocks the painting of what follows it only.
 page = replace(page, "style", `<link rel="stylesheet" href="${url(css)}">`);
@@ -148,7 +177,7 @@ const keep = {};
 const add = async (rel) => {
   keep[rel] = createHash("sha256").update(await readFile(path.join(root, rel))).digest("hex").slice(0, 16);
 };
-for (const { file } of outputs) if (!/LEGAL|\.map$/.test(file)) await add(`dist/${file}`);
+for (const file of [js, ...outputs.map((o) => o.file)]) if (!/LEGAL|\.map$/.test(file)) await add(`dist/${file}`);
 for (const locale of ["ja", "en", "ko"]) await add(`i18n/${locale}.json`);
 await add("modules/voice-worklet.js");
 await add("vendor/d3.v7.min.js");
@@ -157,5 +186,4 @@ if (!worker.includes("{/*AW_FILES*/}")) throw new Error("file list marker missin
 await writeFile(path.join(dist, "sw.js"), worker.replace("{/*AW_FILES*/}", JSON.stringify(keep)));
 
 const kb = (n) => `${(n / 1024).toFixed(0)} KB`;
-const first = [js, ...preload].reduce((n, f) => n + outputs.find((o) => o.file === f).bytes, 0);
-console.log(`start: ${1 + preload.length} js ${kb(first)}, css ${kb(outputs.find((o) => o.file === css).bytes)}; kept files: ${Object.keys(keep).length}`);
+console.log(`start: 1 js ${kb(code.length)}, css ${kb(outputs.find((o) => o.file === css).bytes)}; kept files: ${Object.keys(keep).length}`);

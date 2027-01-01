@@ -80,7 +80,7 @@ const THEMES = [
 ];
 
 /** What the tabs read from the server. */
-const _TAB_READS = /^\/api\/(settings\/|vault\/|users|auth\/me|system\/config|setup\/)/;
+const _TAB_READS = /^\/api\/(settings\/|vault\/|users|auth\/me|system\/config)/;
 
 /**
  * @param {HTMLElement} container
@@ -205,7 +205,7 @@ function _renderApiAuth(container) {
   `;
 
   // Not the keys: what the configuration holds stays off the phone.
-  keepPanels(container, "settings-api", ["anthropicAuthSettings", "openaiAuthSettings", "authSettings"], { inert: true });
+  keepPanels(container, "settings-api", ["anthropicAuthSettings", "openaiAuthSettings", "cliToolsAuth", "authSettings"], { inert: true });
   _loadApiKeys();
   _loadAnthropicAuthSettings();
   _loadOpenAIAuthSettings();
@@ -916,7 +916,7 @@ async function _loadCliToolsAuth() {
   if (!el) return;
 
   try {
-    const env = await api("/api/setup/environment");
+    const env = await api("/api/settings/cli-tools");
     const rows = [
       { label: t("settings.api_auth.cli_claude_code"), ok: !!env.claude_code_available },
       { label: t("settings.api_auth.cli_codex_cli"), ok: !!env.codex_cli_available },

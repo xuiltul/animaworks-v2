@@ -140,6 +140,9 @@ impl SetupState {
 pub fn routes() -> Router<Shared> {
     Router::new()
         .route("/api/setup/environment", get(environment))
+        // The same facts for the settings page: /api/setup needs no sign-in, so it closes
+        // once the setup is done.
+        .route("/api/settings/cli-tools", get(environment))
         .route("/api/setup/detect-locale", get(detect_locale))
         .route("/api/setup/validate-key", post(validate_key))
         .route("/api/setup/codex/device-login", post(codex_device_login))
