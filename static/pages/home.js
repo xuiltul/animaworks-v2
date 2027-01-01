@@ -3,6 +3,7 @@ import { t } from "/shared/i18n.js";
 import { basePath } from "/shared/base-path.js";
 import { api } from "../modules/api.js";
 import { keepPanels } from "../modules/kept-panels.js";
+import { onLineBack } from "../modules/net-status.js";
 import { presence } from "../modules/anima-presence.js";
 import { escapeHtml, escapeAttr, timeStr } from "../modules/state.js";
 import {
@@ -155,6 +156,7 @@ export function render(container) {
   ]);
   _loadAll();
   _loadUsage();
+  onLineBack(container, () => { void _loadAll(); void _loadUsage(); });
   _initExternalTasksWidget();
   _refreshInterval = setInterval(_loadAll, 30000);
   _usageInterval = setInterval(_loadUsage, 60000);

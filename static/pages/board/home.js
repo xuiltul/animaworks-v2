@@ -1,6 +1,7 @@
 // ── Board home ──────────────────────────────
 // A single overview of the boards that are still open, newest post first.
 import { api } from "../../modules/api.js";
+import { recall, remember } from "../../modules/local-store.js";
 import { escapeAttr, escapeHtml } from "../../modules/state.js";
 import { t } from "/shared/i18n.js";
 import { avatarMarkup } from "./avatar.js";
@@ -107,10 +108,19 @@ function _card(channel, cached, store) {
   </button>`;
 }
 
+const RETRY_MS = 15_000;
+
 export function createHomeView({ element, store }) {
   const cache = new Map();
   const pending = new Set();
+  const failedAt = new Map();
   let destroyed = false;
+  // Last lines from the previous visit; `ts` decides whether each is still the last one.
+  void recall("board-last").then((kept) => {
+    if (destroyed || !Array.isArray(kept)) return;
+    for (const [name, last] of kept) if (!cache.has(name)) cache.set(name, last);
+    if (store.state.channels.length) render();
+  });
   // The timeline keeps its own element so ordinary home re-renders (which only
   // refresh board cards) never reset the read marks or the live list.
   const timelineElement = document.createElement("section");
@@ -134,6 +144,7 @@ export function createHomeView({ element, store }) {
     if (!name || !ts || pending.has(name)) return;
     const cached = cache.get(name);
     if (cached && cached.ts === ts) return;
+    if (Date.now() - (failedAt.get(name) || 0) < RETRY_MS) return;
     pending.add(name);
     api(`/api/channels/${encodeURIComponent(name)}?limit=1`)
       .then((data) => {
@@ -144,9 +155,10 @@ export function createHomeView({ element, store }) {
           from: last?.from || channel.last_from || "",
           text: last?.text || "",
         });
+        if (!destroyed) void remember("board-last", [...cache]);
       })
       .catch(() => {
-        cache.set(name, { ts, from: channel.last_from || "", text: "" });
+        failedAt.set(name, Date.now()); // what was shown stays
       })
       .finally(() => {
         pending.delete(name);

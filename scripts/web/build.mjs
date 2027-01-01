@@ -151,6 +151,7 @@ const add = async (rel) => {
 for (const { file } of outputs) if (!/LEGAL|\.map$/.test(file)) await add(`dist/${file}`);
 for (const locale of ["ja", "en", "ko"]) await add(`i18n/${locale}.json`);
 await add("modules/voice-worklet.js");
+await add("vendor/d3.v7.min.js");
 const worker = await readFile(path.join(root, "pwa/sw.js"), "utf8");
 if (!worker.includes("{/*AW_FILES*/}")) throw new Error("file list marker missing in sw.js");
 await writeFile(path.join(dist, "sw.js"), worker.replace("{/*AW_FILES*/}", JSON.stringify(keep)));

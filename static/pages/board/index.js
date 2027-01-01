@@ -2,6 +2,7 @@
 import { t } from "/shared/i18n.js";
 import { escapeHtml } from "../../modules/state.js";
 import { onEvent } from "../../modules/websocket.js";
+import { onLineBack } from "../../modules/net-status.js";
 import { createBoardStore } from "./store.js";
 import { renderRail } from "./rail.js";
 import { renderChannelHeader } from "./header.js";
@@ -421,6 +422,13 @@ export function createBoardPage(container, options = {}) {
     if (input) store.setQuery(input.value);
   }
 
+  // A board opened off line has only its kept posts: load it properly, not just what is new.
+  onLineBack(container, () => {
+    if (signal.aborted) return;
+    void store.loadChannels?.();
+    void store.loadAnimas?.();
+    if (store.state.selectedName) void store.loadMessages?.();
+  });
   railElement.addEventListener("click", onRailClick, { signal });
   railElement.addEventListener("change", onRailChange, { signal });
   homeElement.addEventListener("click", onHomeClick, { signal });

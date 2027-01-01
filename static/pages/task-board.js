@@ -1,6 +1,7 @@
 // ── TaskBoard Page (Kanban) ─────────────────
 import { api } from "../modules/api.js";
 import { keepPanels } from "../modules/kept-panels.js";
+import { onLineBack } from "../modules/net-status.js";
 import { openAnimaChat } from "../modules/presence-ui.js";
 import { escapeAttr, escapeHtml } from "../modules/state.js";
 import { t } from "/shared/i18n.js";
@@ -87,6 +88,7 @@ export async function render(container) {
 
   _bindEvents();
   keepPanels(container, "task-board", ["taskboardMobileTabs", "taskboardColumns"]);
+  onLineBack(container, () => void _loadBoard({ quiet: true }));
   const names = _loadAnimas();
   await _loadBoard({ token });
   await names;

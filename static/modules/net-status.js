@@ -31,6 +31,16 @@ function _set(down) {
   if (!down) window.dispatchEvent(new CustomEvent("aw:net-recovered"));
 }
 
+/** Run `fn` when the line is back, for as long as the page now in `container` is open. */
+export function onLineBack(container, fn) {
+  const page = container.firstElementChild;
+  const back = () => {
+    if (page && page.isConnected) fn();
+    else window.removeEventListener("aw:net-recovered", back);
+  };
+  window.addEventListener("aw:net-recovered", back);
+}
+
 export function initNetStatus() {
   if (_started) return;
   _started = true;
@@ -39,6 +49,10 @@ export function initNetStatus() {
     if (detail.ok) _set(false);
     else if (_failures >= FAILURES_BEFORE_NOTICE || navigator.onLine === false) _set(true);
   });
+  // The notice sits inside the page; opening another one takes it away.
+  new MutationObserver(() => {
+    if (_down && !document.getElementById("awNetStatus")) _render();
+  }).observe(document.body, { childList: true, subtree: true });
   window.addEventListener("offline", () => _set(true));
   // "online" only means there is a network; the next request says whether the server answers.
   window.addEventListener("online", () => window.dispatchEvent(new CustomEvent("aw:net-recovered")));

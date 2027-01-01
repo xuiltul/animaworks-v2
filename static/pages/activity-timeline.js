@@ -2,11 +2,13 @@
 // Loaded as the default tab of activity.js tab host.
 
 import { api } from "../modules/api.js";
+import { keepPanels } from "../modules/kept-panels.js";
+import { onLineBack } from "../modules/net-status.js";
+import { recall, remember } from "../modules/local-store.js";
 import { escapeHtml, smartTimestamp } from "../modules/state.js";
 import { onEvent } from "../modules/websocket.js";
 import { GROUP_TYPE_CATEGORIES } from "../shared/activity-types.js";
 import { t } from "/shared/i18n.js";
-import { basePath } from "/shared/base-path.js";
 import { renderNowBoard } from "./activity/now-board.js";
 import { renderSwimlane } from "./activity/swimlane.js";
 import { renderGroupDetail } from "./activity/group-detail.js";
@@ -60,7 +62,7 @@ function _ensureD3() {
       return;
     }
     const script = document.createElement("script");
-    script.src = `${basePath}/vendor/d3.v7.min.js`;
+    script.src = new URL("../vendor/d3.v7.min.js", import.meta.url).href;
     script.dataset.activityD3 = "1";
     script.async = true;
     script.onload = () => resolve(window.d3 || null);
@@ -128,8 +130,11 @@ export function render(container) {
     t,
   });
 
+  keepPanels(container, "activity", ["activityNowBoard"]);
+  onLineBack(container, () => { void _loadEvents(true); _nowBoard?.refresh(); });
   _ensureD3().finally(() => {
     _loadEvents(true);
+    void _showKept();
   });
   _refreshInterval = setInterval(() => {
     _refreshLatest();
@@ -277,6 +282,18 @@ function _observeResize() {
 
 // ── Data Loading ───────────────────────────
 
+const _isFirstView = () => !_selectedAnima && !_selectedGroupTypes.length && _rangeHours === 1;
+
+/** The groups of the last visit, until the server's arrive. */
+async function _showKept() {
+  const gen = _loadGen;
+  const kept = await recall("activity-groups");
+  if (gen !== _loadGen || _groups.length || !Array.isArray(kept) || !kept.length) return;
+  _groups = kept;
+  _paintSwimlane();
+  _groups = []; // only painted: paging and refreshes start from the server's answer
+}
+
 async function _loadEvents(reset) {
   if (reset) {
     _groupOffset = 0;
@@ -299,6 +316,7 @@ async function _loadEvents(reset) {
     const data = await api(url);
     if (gen !== _loadGen) return; // stale response (filter/range changed meanwhile)
     const newGroups = data.groups || [];
+    if (reset && _isFirstView()) void remember("activity-groups", newGroups);
     _totalGroups = data.total_groups ?? 0;
     _totalEvents = data.total_events ?? 0;
     _hasMore = data.has_more ?? false;

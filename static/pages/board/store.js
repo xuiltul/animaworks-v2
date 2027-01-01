@@ -500,10 +500,21 @@ export function createBoardStore() {
 
   // ── Anima directory / status ───────────────
   async function loadAnimas() {
+    const fetching = api("/api/animas");
+    fetching.catch(() => {});
+    if (!state.animas.length) {
+      const kept = await recall("board-animas");
+      if (Array.isArray(kept) && kept.length && !state.animas.length) await showAnimas(kept);
+    }
     try {
-      const list = await api("/api/animas");
-      state.animas = Array.isArray(list) ? list : [];
+      const list = await fetching;
+      await showAnimas(Array.isArray(list) ? list : []);
+      void remember("board-animas", state.animas);
     } catch { /* what was shown stays */ }
+  }
+
+  async function showAnimas(list) {
+    state.animas = list;
     state.animaByName = new Map(state.animas.map((anima) => [anima.name, anima]));
     syncAnimaColorStyles();
     await ensureAvatars(state.animas.map((anima) => anima.name));
@@ -1139,6 +1150,7 @@ export function createBoardStore() {
   }
 
   return {
+    loadAnimas,
     state,
     subscribe,
     start,
