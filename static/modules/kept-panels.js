@@ -11,8 +11,10 @@ const SETTLE_MS = 1200;
  * @param {HTMLElement} container
  * @param {string} page - Key of the page
  * @param {string[]} ids - Elements whose content is kept
+ * @param {{ inert?: boolean }} [opts] - inert: for forms. Kept content cannot be used, so
+ *   nobody saves an old value
  */
-export function keepPanels(container, page, ids) {
+export function keepPanels(container, page, ids, { inert = false } = {}) {
   const key = `panels:${page}:${document.documentElement.lang}`;
   const panels = ids.map((id) => container.querySelector(`#${id}`)).filter(Boolean);
   if (!panels.length) return;
@@ -33,6 +35,7 @@ export function keepPanels(container, page, ids) {
     for (const el of panels) {
       if (!records.some((r) => el === r.target || el.contains(r.target))) continue;
       filled.add(el);
+      if (inert) el.inert = false;
       if (!el.querySelector(".loading-placeholder, .usage-loading, .taskboard-loading")) save.set(el.id, el.innerHTML);
     }
     clearTimeout(timer);
@@ -49,7 +52,11 @@ export function keepPanels(container, page, ids) {
     if (!kept || !container.isConnected) return;
     observer.takeRecords();
     observer.disconnect(); // our own drawing is not news
-    for (const el of panels) if (!filled.has(el) && typeof kept[el.id] === "string") el.innerHTML = kept[el.id];
+    for (const el of panels) {
+      if (filled.has(el) || typeof kept[el.id] !== "string") continue;
+      el.innerHTML = kept[el.id];
+      if (inert) el.inert = true;
+    }
     watch();
   });
 }

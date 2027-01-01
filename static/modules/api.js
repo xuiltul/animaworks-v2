@@ -2,6 +2,7 @@
 
 import { createLogger } from "../shared/logger.js";
 import { basePath } from "../shared/base-path.js";
+import { recall, remember, storeGeneration } from "./local-store.js";
 
 const logger = createLogger("api");
 const _inflightRequests = new Map();
@@ -11,6 +12,10 @@ const _inflightRequests = new Map();
 const _known = new Map();
 const KNOWN_MAX = 80;
 const KNOWN_MAX_CHARS = 1_000_000;
+/* The last answer to what the pages list, shown again while the line is down. Nothing
+   that may carry a secret is here: not the configuration, not the vault. */
+const KEPT = /^\/api\/(system\/(status|connections|scheduler)|notifications\/awaiting|external-tasks|task-board(\/summary|\/outcomes)?|activity\/recent|org\/chart|usage|goals(\/[^/?]+\/[^/?]+)?|hub\/(info|members)|users|auth\/me|settings\/(activity-level|openai-auth|anthropic-auth)|animas)(\?|$)/;
+
 /** A read that is still running after this is on a dead connection. */
 const READ_TIMEOUT_MS = 60_000;
 
@@ -77,6 +82,11 @@ async function _sendRequest(path, opts = {}) {
     throwOnHttpError = true,
     ...fetchOpts
   } = opts;
+  const generation = storeGeneration();
+  const keep = (data) => {
+    if (KEPT.test(path) && generation === storeGeneration()) void remember(`get:${path}`, data);
+    return data;
+  };
   try {
     fetchOpts.credentials = "same-origin";
     if (!fetchOpts.cache) fetchOpts.cache = "no-store";
@@ -92,10 +102,15 @@ async function _sendRequest(path, opts = {}) {
     if (isRead && !fetchOpts.signal && typeof AbortSignal?.timeout === "function") {
       fetchOpts.signal = AbortSignal.timeout(READ_TIMEOUT_MS);
     }
-    const res = await fetch(url, fetchOpts).catch((err) => {
-      if (!callerSignal?.aborted) _reportNetwork(false);
-      throw err;
+    const res = await fetch(url, fetchOpts).catch(async (err) => {
+      if (callerSignal?.aborted) throw err;
+      _reportNetwork(false);
+      if (isRead && typeof document !== "undefined") document.dispatchEvent?.(new CustomEvent("aw:read-missed", { detail: { path } }));
+      const kept = isRead && KEPT.test(path) ? await recall(`get:${path}`) : null;
+      if (kept === null) throw err;
+      return { kept };
     });
+    if (res.kept !== undefined) return res.kept;
     _reportNetwork(true);
     if (known && res.status === 304) return JSON.parse(known.text);
 
@@ -122,14 +137,14 @@ async function _sendRequest(path, opts = {}) {
     }
     if (!isRead) return rawResponse ? res : res.json();
     const etag = res.headers?.get?.("etag");
-    if (!etag || res.status !== 200) return res.json();
+    if (!etag || res.status !== 200) return res.ok ? keep(await res.json()) : res.json();
     const text = await res.text();
     _known.delete(url);
     if (text.length <= KNOWN_MAX_CHARS) {
       _known.set(url, { etag, text });
       if (_known.size > KNOWN_MAX) _known.delete(_known.keys().next().value);
     }
-    return JSON.parse(text);
+    return keep(JSON.parse(text));
   } catch (err) {
     if (logErrors && err.message && !err.message.startsWith("API ") && err.message !== "Unauthorized" && !err.status) {
       logger.error("Network error", { url: path, error: err.message });

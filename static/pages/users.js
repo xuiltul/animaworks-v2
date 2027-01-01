@@ -1,5 +1,6 @@
 // ── AuthUser Management ─────────────────────
 import { api } from "../modules/api.js";
+import { keepPanels } from "../modules/kept-panels.js";
 import { escapeHtml } from "../modules/state.js";
 import { t } from "/shared/i18n.js";
 
@@ -16,6 +17,7 @@ export function render(container) {
       <div class="loading-placeholder">${t("common.loading")}</div>
     </div>
   `;
+  keepPanels(container, "users", ["usersContent"], { inert: true });
   _loadUsers();
 }
 

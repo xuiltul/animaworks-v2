@@ -182,6 +182,10 @@ async function _loadBoard({ quiet = false, preserveFeedback = false, token = _re
     if (!preserveFeedback) _setFeedback(_summaryText(data), "ok");
   } catch (err) {
     if (!_container || token !== _renderToken) return;
+    if (!err.status) { // the line is down: leave what is on screen
+      _setFeedback(t("pwa.offline"), "loading");
+      return;
+    }
     _setFeedback(`${t("taskboard.load_failed")}: ${err.message || err}`, "error");
     if (!_tasks.length) _renderBoard();
   } finally {

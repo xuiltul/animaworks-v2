@@ -31,14 +31,30 @@ function _set(down) {
   if (!down) window.dispatchEvent(new CustomEvent("aw:net-recovered"));
 }
 
-/** Run `fn` when the line is back, for as long as the page now in `container` is open. */
-export function onLineBack(container, fn) {
+/**
+ * Run `fn` when the line is back after a read failed, for as long as the page now in
+ * `container` is open. One lost request is enough: the page may show a kept answer.
+ * @param {(path: string) => boolean | void} [onMiss] - Told of each failed read; false ignores it
+ */
+export function onLineBack(container, fn, onMiss) {
   const page = container.firstElementChild;
-  const back = () => {
-    if (page && page.isConnected) fn();
-    else window.removeEventListener("aw:net-recovered", back);
+  let missed = false;
+  const gone = () => {
+    if (page?.isConnected) return false;
+    document.removeEventListener("aw:read-missed", miss);
+    document.removeEventListener("aw:net", net);
+    return true;
   };
-  window.addEventListener("aw:net-recovered", back);
+  const miss = ({ detail }) => {
+    if (!gone() && onMiss?.(detail.path) !== false) missed = true;
+  };
+  const net = ({ detail }) => {
+    if (gone() || !detail.ok || !missed) return;
+    missed = false;
+    setTimeout(() => { if (!gone()) fn(); }, 200);
+  };
+  document.addEventListener("aw:read-missed", miss);
+  document.addEventListener("aw:net", net);
 }
 
 export function initNetStatus() {

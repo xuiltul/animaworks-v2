@@ -1740,5 +1740,6 @@
   "goals.wake_time": "{time}에 시간",
   "nav.goals": "목표",
   "pwa.update_ready": "새 버전 적용",
-  "pwa.offline": "연결을 기다리는 중 (저장된 내용 표시)"
+  "pwa.offline": "연결을 기다리는 중 (저장된 내용 표시)",
+  "pwa.not_kept": "이 항목은 기기에 저장하지 않습니다. 연결이 복구되면 표시됩니다."
 }

@@ -2,6 +2,8 @@
 import { api } from "../modules/api.js";
 import { escapeHtml } from "../modules/state.js";
 import { createPageTabs } from "../shared/page-tabs.js";
+import { keepPanels } from "../modules/kept-panels.js";
+import { onLineBack } from "../modules/net-status.js";
 import { t } from "/shared/i18n.js";
 import { applyTheme, applyDisplayMode, getDisplayMode, applyFontSize, getFontSize } from "../modules/app.js";
 
@@ -77,6 +79,9 @@ const THEMES = [
   { id: "business",  label: "Business",  colors: ["#1e40af", "#f8fafc", "#fff"] },
 ];
 
+/** What the tabs read from the server. */
+const _TAB_READS = /^\/api\/(settings\/|vault\/|users|auth\/me|system\/config|setup\/)/;
+
 /**
  * @param {HTMLElement} container
  * @param {{ subPath?: string }} [opts]
@@ -110,6 +115,15 @@ export async function render(container, { subPath } = {}) {
 
   const content = document.getElementById("settingsTabContent");
   if (!content) return;
+
+  if (_activeTab !== "general") {
+    // Old values may be looked at, not saved: the tab is usable again once it is reloaded.
+    onLineBack(container, () => void render(container, { subPath }), (path) => {
+      if (!_TAB_READS.test(path)) return false;
+      content.inert = true;
+      return true;
+    });
+  }
 
   if (_activeTab === "secrets") {
     try {
@@ -190,6 +204,8 @@ function _renderApiAuth(container) {
     </section>
   `;
 
+  // Not the keys: what the configuration holds stays off the phone.
+  keepPanels(container, "settings-api", ["anthropicAuthSettings", "openaiAuthSettings", "authSettings"], { inert: true });
   _loadApiKeys();
   _loadAnthropicAuthSettings();
   _loadOpenAIAuthSettings();
@@ -408,30 +424,24 @@ function _updateThemeGrid(container, theme) {
 }
 
 async function _initActivityLevel(container) {
-  let schedule = [];
-  let level = 100;
-  let fromApi = false;
+  let { level, schedule } = _loadCachedActivityState();
+  const control = container.querySelector(".activity-level-control");
+  _paintActivity(container, level, schedule);
+  if (control) control.inert = true; // until the server says what is set
   try {
     const data = await api("/api/settings/activity-level");
     level = data.activity_level || 100;
     schedule = data.activity_schedule || [];
-    fromApi = true;
     _cacheActivityState(level, schedule);
   } catch (err) {
     console.warn("[Settings] GET activity-level error:", err);
-    ({ level, schedule } = _loadCachedActivityState());
-    if (!schedule.length) _showSettingsStatus(container, t("settings.load_error"), true);
+    if (err.status && !schedule.length) _showSettingsStatus(container, t("settings.load_error"), true);
   }
+
+  if (control) control.inert = false;
+  _paintActivity(container, level, schedule);
 
   const slider = container.querySelector("#activityLevelSlider");
-  const display = container.querySelector("#activityLevelValue");
-  if (slider) {
-    slider.value = level;
-    _updateActivityDisplay(display, level);
-    _updateActivityEffect(container, level);
-    _updatePresetButtons(container, level);
-  }
-
   if (slider) {
     slider.addEventListener("input", (e) => {
       const val = parseInt(e.target.value, 10);
@@ -459,7 +469,18 @@ async function _initActivityLevel(container) {
     });
   });
 
-  _initNightMode(container, schedule);
+  _initNightMode(container);
+}
+
+function _paintActivity(container, level, schedule) {
+  const slider = container.querySelector("#activityLevelSlider");
+  if (slider) {
+    slider.value = level;
+    _updateActivityDisplay(container.querySelector("#activityLevelValue"), level);
+    _updateActivityEffect(container, level);
+    _updatePresetButtons(container, level);
+  }
+  _paintNightMode(container, schedule);
 }
 
 function _updateActivityDisplay(el, value) {
@@ -514,7 +535,7 @@ async function _setActivityLevel(level, container) {
 
 // ── Night Mode ──────────────────────────────
 
-function _initNightMode(container, schedule) {
+function _paintNightMode(container, schedule) {
   const toggle = container.querySelector("#nightModeToggle");
   const settings = container.querySelector("#nightModeSettings");
   const nightStart = container.querySelector("#nightStart");
@@ -524,9 +545,10 @@ function _initNightMode(container, schedule) {
   if (!toggle || !settings) return;
 
   // Restore from schedule: 2 entries = night mode ON
-  if (schedule.length >= 2) {
-    toggle.checked = true;
-    settings.style.display = "";
+  const on = schedule.length >= 2;
+  toggle.checked = on;
+  settings.style.display = on ? "" : "none";
+  if (on) {
     // Entry with lower level is the night entry
     const sorted = [...schedule].sort((a, b) => a.level - b.level);
     const nightEntry = sorted[0];
@@ -546,6 +568,16 @@ function _initNightMode(container, schedule) {
       _updatePresetButtons(container, dayEntry.level);
     }
   }
+}
+
+function _initNightMode(container) {
+  const toggle = container.querySelector("#nightModeToggle");
+  const settings = container.querySelector("#nightModeSettings");
+  const nightStart = container.querySelector("#nightStart");
+  const nightEnd = container.querySelector("#nightEnd");
+  const nightSlider = container.querySelector("#nightLevelSlider");
+  const nightDisplay = container.querySelector("#nightLevelValue");
+  if (!toggle || !settings) return;
 
   toggle.addEventListener("change", () => {
     if (toggle.checked) {
@@ -731,8 +763,8 @@ async function _loadApiKeys() {
     } else {
       keysEl.innerHTML = `<div class="loading-placeholder">${t("settings.api_auth.api_keys_not_in_config")}</div>`;
     }
-  } catch {
-    keysEl.innerHTML = `<div class="loading-placeholder">${t("settings.api_auth.config_unavailable")}</div>`;
+  } catch (err) {
+    keysEl.innerHTML = `<div class="loading-placeholder">${t(err.status ? "settings.api_auth.config_unavailable" : "pwa.not_kept")}</div>`;
   }
 }
 
@@ -904,8 +936,8 @@ async function _loadCliToolsAuth() {
         `).join("")}
       </div>
     `;
-  } catch {
-    el.innerHTML = `<div class="loading-placeholder">${t("settings.api_auth.network_error")}</div>`;
+  } catch (err) {
+    el.innerHTML = `<div class="loading-placeholder">${t(err.status ? "settings.api_auth.network_error" : "pwa.not_kept")}</div>`;
   }
 }
 

@@ -58,7 +58,7 @@ async function _loadOverview() {
     _renderAll();
   } catch (err) {
     if (!_container) return;
-    const message = _errorText(err, "secrets.error.load");
+    const message = err.status ? _errorText(err, "secrets.error.load") : t("pwa.not_kept");
     root.innerHTML = `
       <div class="secrets-load-error">${escapeHtml(message)}</div>
       <button type="button" class="preset-btn" data-action="reload">${t("secrets.retry")}</button>

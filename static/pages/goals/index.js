@@ -2,6 +2,7 @@
 // List (#/goals) and detail (#/goals/<anima>/<id>) views, actions, live
 // updates and the in-page create / confirm / send-back dialogs.
 import { api } from "../../modules/api.js";
+import { onLineBack } from "../../modules/net-status.js";
 import { onEvent } from "../../modules/websocket.js";
 import { t } from "/shared/i18n.js";
 import {
@@ -453,6 +454,7 @@ export function createGoalsPage(container, options = {}) {
       <div class="goals-modal-root" data-goals-modal-root></div>
     </div>`;
     bindEvents();
+    onLineBack(container, () => void loadCurrent({ silent: true }));
     refreshTimer = setInterval(() => {
       if (!destroyed && document.visibilityState === "visible") {
         void loadCurrent({ silent: true });

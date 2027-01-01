@@ -1792,5 +1792,6 @@
   "goals.wake_time": "time at {time}",
   "nav.goals": "Goals",
   "pwa.update_ready": "Apply the new version",
-  "pwa.offline": "Waiting for connection (showing saved)"
+  "pwa.offline": "Waiting for connection (showing saved)",
+  "pwa.not_kept": "Not stored on this device. It appears when the connection is back."
 }

@@ -1792,5 +1792,6 @@
   "goals.wake_time": "{time}に見直す",
   "nav.goals": "目標",
   "pwa.update_ready": "新しい版を適用する",
-  "pwa.offline": "接続を待っています（保存済みを表示中）"
+  "pwa.offline": "接続を待っています（保存済みを表示中）",
+  "pwa.not_kept": "この項目は端末に保存していません。回線が戻ると表示します。"
 }
